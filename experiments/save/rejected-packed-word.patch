@@ -1,0 +1,41 @@
+diff --git a/src/Stepladder/Internal/Core.hs b/src/Stepladder/Internal/Core.hs
+index 8b608ce..c3f3198 100644
+--- a/src/Stepladder/Internal/Core.hs
++++ b/src/Stepladder/Internal/Core.hs
+@@ -27,6 +27,9 @@ import Data.Word (Word8, Word64)
+ import Data.Bits ((.|.), shiftL, shiftR, complement)
+ import qualified Data.ByteString as Bytes
+ import qualified Data.ByteString.Builder as Encoding
++import qualified Data.ByteString.Builder.Prim as EncodingPrim
++import qualified Data.ByteString.Builder.Prim.Internal as EncodingPrim
++import Foreign.Ptr (plusPtr)
+ import qualified Data.Text as TextValue
+ import Data.Char (ord, toUpper)
+ import Numeric (showHex)
+@@ -363,8 +366,7 @@ encodeCore (Core names values records payloads headers sections) =
+     name (Symbol tag payload)
+       | tag == 9 = text (indexSmallArray names (fromIntegral payload))
+       | otherwise = short tag payload
+-    short count payload = indexed (fromIntegral count) $ \i ->
+-      Encoding.word8 (fromIntegral (shiftR (fromIntegral payload :: Word64) (8*i)))
++    short count payload = EncodingPrim.primBounded packedText (Symbol count payload)
+     quoted string = "'" <> TextValue.foldr (\c rest -> escape c <> rest) mempty string <> "'"
+     escape '\'' = "''"
+     escape '\\' = "\\\\"
+@@ -408,6 +410,16 @@ encodeCore (Core names values records payloads headers sections) =
+     section (Section arguments bindings) = "DATA" <> maybe mempty parameters arguments
+       <> ";\n" <> indexed (sizeofSmallArray bindings) (binding . indexSmallArray bindings) <> "ENDSEC;\n"
+ 
++-- Inline spellings contain zero to eight bytes in little-endian order.
++-- Reserve all eight bytes before the word store; only the meaningful prefix
++-- advances the output cursor. The unused suffix stays inside the reservation
++-- and is overwritten by subsequent output, never included in the result.
++packedText :: EncodingPrim.BoundedPrim Symbol
++packedText = EncodingPrim.boundedPrim 8 $ \(Symbol count payload) output -> do
++  EncodingPrim.runF EncodingPrim.word64LE (fromIntegral payload) output
++  pure (output `plusPtr` fromIntegral count)
++{-# INLINE packedText #-}
++
+ -- | Equivalence classes of equal payloads, not merged entity identities.
+ payloadClasses :: Core -> [[Surface.EntityId]]
+ payloadClasses (Core _ _ _ _ _ sections) = IntMap.elems $ IntMap.fromListWith (++)

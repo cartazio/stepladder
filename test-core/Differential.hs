@@ -10,6 +10,7 @@ import qualified Data.Text as Unicode
 import Data.List.NonEmpty (NonEmpty (..))
 import qualified Data.ByteString as Bytes
 import qualified Data.ByteString.Builder as Builder
+import qualified Data.ByteString.Builder.Extra as BuilderExtra
 import qualified Data.ByteString.Lazy as Lazy
 import qualified Data.ByteString.Char8 as ASCII
 import qualified Data.Text.Encoding as Text
@@ -20,6 +21,7 @@ import Stepladder.Reader
 
 checkExamples :: IO ()
 checkExamples = do
+  checkPackedEncoding
   checkCodePages
   checkCommentBoundaries
   checkPageBoundaries
@@ -116,6 +118,24 @@ checkExamples = do
       unless (expand core == reference) (fail "shared core changed document meaning")
       unless (Lazy.toStrict (Builder.toLazyByteString (encodeCore core)) == Text.encodeUtf8 encoded)
         (fail "Core builder differs from surface encoding")
+
+-- Compare encoding independently of format validation: even raw spellings
+-- containing zero/high bytes must survive the packed storage path unchanged.
+checkPackedEncoding :: IO ()
+checkPackedEncoding = do
+  let spellings = [Unicode.take count source | count <- [0..9],
+        source <- ["123456789", "A\NULBCDEFGH", "ééééé", "😀😀😀"]]
+      fields = concatMap (\spelling -> [RealValue spelling, BinaryValue spelling,
+        Enumeration spelling, StringValue spelling]) spellings
+      document = StepFile [] (DataSection Nothing
+        [Entity (EntityId identifier) (Record label fields :| [])
+        | (identifier, label) <- zip [1..] spellings] :| [])
+      expected = Text.encodeUtf8 (writeStep document)
+  core <- either (fail . show) pure (share document)
+  forM_ [1..32] $ \bufferSize -> do
+    let actual = Lazy.toStrict (BuilderExtra.toLazyByteStringWith
+          (BuilderExtra.safeStrategy bufferSize bufferSize) Lazy.empty (encodeCore core))
+    unless (actual == expected) (fail "packed encoding changed bytes at a buffer boundary")
 
 wrap :: Bytes.ByteString -> Bytes.ByteString
 wrap body = "ISO-10303-21;HEADER;ENDSEC;DATA;" <> body <> "ENDSEC;END-ISO-10303-21;"
