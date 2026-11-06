@@ -2,9 +2,10 @@
 -- | Binary64 formatting for semantic numeric fields. Encoding and checking
 -- are separate: finite inputs produce STEP REAL literals; nonfinite inputs
 -- retain their diagnostic NaN/Infinity spelling, which STEP cannot represent.
-module Stepladder.Numeric (encodeReal, isFiniteReal) where
+module Stepladder.Numeric (encodeReal, decodeReal, RealError(..), isFiniteReal) where
 
 import qualified Data.ByteString.Builder as Bytes
+import Stepladder.Internal.Decimal (decodeReal, RealError(..))
 import Stepladder.Internal.Ryu.Double (d2s')
 import Stepladder.Internal.Ryu.Arithmetic (NonNumbersAndZero(..))
 
