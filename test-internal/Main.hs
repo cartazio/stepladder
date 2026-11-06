@@ -12,10 +12,12 @@ import qualified Stepladder.Internal.Scanner as Scanner
 import qualified Stepladder.Internal.Pool as Pool
 import Stepladder.Internal.CodePage (pageCharacter)
 import IncrementalLaws (checkIncremental)
+import StructureLaws (checkStructure)
 
 main :: IO ()
 main = do
   checkIncremental
+  checkStructure
   forM_ [minBound, 0, 10, maxBound] $ \page ->
     assert "code page bounds" (pageCharacter page 32 == Nothing)
   forM_ [minBound, 31, 127, maxBound] $ \payload ->
