@@ -36,8 +36,8 @@ main = do
     _ -> usage
   where
     usage = die "Usage: stepladder-lexer-measure (verify|stream|drain|tape) FILE CHUNK_BYTES +RTS -T -s"
-    count (Counts tokens bytes) token =
-      pure $! Counts (tokens+1) (bytes + B.length (I.tokenBytes token))
+    count (Counts tokens bytes) _ _ _ length' =
+      pure $! Counts (tokens+1) (bytes + length')
 
 measure :: Show a => IO a -> IO ()
 measure action = do
@@ -56,15 +56,15 @@ measure action = do
     (allocated_bytes after - allocated_bytes before)
     (max_live_bytes after)
 
-stream :: (a -> I.Token -> IO a) -> a -> Handle -> Int -> IO a
+stream :: (a -> Int -> B.ByteString -> Int -> Int -> IO a) -> a -> Handle -> Int -> IO a
 stream consume initial handle chunkSize = loop I.initial initial
   where
     loop lexer !acc = do
       bytes <- B.hGetSome handle chunkSize
       if B.null bytes
-        then I.finishM consume acc lexer >>= either (die . show) pure
+        then I.finishSpansM consume acc lexer >>= either (die . show) pure
         else do
-          result <- I.feedM consume acc lexer bytes
+          result <- I.feedSpansM consume acc lexer bytes
           (next, updated) <- either (die . show) pure result
           loop next updated
 {-# INLINE stream #-}
@@ -81,10 +81,11 @@ verify :: FilePath -> Int -> IO ()
 verify path chunkSize = do
   source <- B.readFile path
   tape <- either (die . show) pure (S.scan source)
-  let compareToken !index token = do
-        unless (S.tokenAt tape index == Just (I.tokenBytes token)
-             && S.tokenOffsetAt tape index == Just (I.tokenOffset token)) $
-          die ("token mismatch at " ++ show index ++ ": " ++ show token)
+  let compareToken !index offset buffer start length' = do
+        let spelling = B.take length' (B.drop start buffer)
+        unless (S.tokenAt tape index == Just spelling
+             && S.tokenOffsetAt tape index == Just offset) $
+          die ("token mismatch at " ++ show index ++ ": " ++ show spelling)
         pure $! index+1
   count <- withBinaryFile path ReadMode $ \handle -> stream compareToken 0 handle chunkSize
   unless (count == S.tokenCount tape) (die "token count mismatch")

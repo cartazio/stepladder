@@ -78,6 +78,31 @@ tokens = 54462665
 token_bytes = 232349573
 exact_token_comparison_passed = true
 
+[[voron]]
+variant = "run_state_only_at_chunk_boundary"
+seconds = 1.616851
+allocated_bytes = 1972297176
+max_live_bytes = 10968
+
+[[voron]]
+variant = "separate_lexical_state_loops"
+seconds = 1.582532
+allocated_bytes = 1101560048
+max_live_bytes = 10968
+
+[[voron]]
+variant = "separate_loops_span_consumer"
+seconds = 1.492799
+allocated_bytes = 1111018760
+max_live_bytes = 10968
+assessment = "Span interface avoids mandatory token/slice construction for downstream semantic builders; allocation budget still unmet."
+
+[[scania]]
+variant = "separate_loops_span_consumer"
+seconds = 2.148781
+allocated_bytes = 1606924096
+max_live_bytes = 10968
+
 [inputs.scania]
 path = "test/large/Scania-Engine-V8-XT-Turbo.step"
 bytes = 374345560

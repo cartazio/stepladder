@@ -6,7 +6,8 @@
 -- retain their spelling should copy or intern it. A direct semantic consumer
 -- can decode the slice immediately. Unfinished tokens alone span feed calls.
 module Stepladder.Internal.Incremental
-  ( Lexer, initial, Token, tokenOffset, tokenBytes, feedM, finishM ) where
+  ( Lexer, initial, Token, tokenOffset, tokenBytes, feedM, finishM
+  , feedSpansM, finishSpansM ) where
 
 import qualified Data.ByteString as B
 import Data.Word (Word8)
@@ -29,17 +30,33 @@ initial = Lexer Between 0 [] B.empty
 feedM :: Monad m
       => (a -> Token -> m a) -> a -> Lexer -> B.ByteString
       -> m (Either ScanError (Lexer, a))
-feedM consume accumulator lexer bytes
+feedM consume = feedSpansM (\acc offset buffer start length' ->
+  consume acc (Token offset (B.take length' (B.drop start buffer))))
+{-# INLINE feedM #-}
+
+-- | Deliver logical offset, buffer, start and length. The buffer belongs to
+-- this immutable chunk; retain a copy only when retaining a token spelling.
+feedSpansM :: Monad m
+           => (a -> Int -> B.ByteString -> Int -> Int -> m a)
+           -> a -> Lexer -> B.ByteString -> m (Either ScanError (Lexer, a))
+feedSpansM consume accumulator lexer bytes
   | B.null bytes = pure (Right (lexer, accumulator))
   | otherwise = drive False consume accumulator lexer (logical bytes)
-{-# INLINE feedM #-}
+{-# INLINE feedSpansM #-}
 
 -- EOF is an operation, never an interpretation of an empty feed.
 finishM :: Monad m
         => (a -> Token -> m a) -> a -> Lexer -> m (Either ScanError a)
-finishM consume accumulator lexer =
-  fmap (fmap snd) (drive True consume accumulator lexer B.empty)
+finishM consume = finishSpansM (\acc offset buffer start length' ->
+  consume acc (Token offset (B.take length' (B.drop start buffer))))
 {-# INLINE finishM #-}
+
+finishSpansM :: Monad m
+             => (a -> Int -> B.ByteString -> Int -> Int -> m a)
+             -> a -> Lexer -> m (Either ScanError a)
+finishSpansM consume accumulator lexer =
+  fmap (fmap snd) (drive True consume accumulator lexer B.empty)
+{-# INLINE finishSpansM #-}
 
 logical :: B.ByteString -> B.ByteString
 logical bytes
@@ -48,10 +65,16 @@ logical bytes
   where control byte = byte < 32 || byte == 127
 
 drive :: Monad m
-      => Bool -> (a -> Token -> m a) -> a -> Lexer -> B.ByteString
+      => Bool -> (a -> Int -> B.ByteString -> Int -> Int -> m a) -> a -> Lexer -> B.ByteString
       -> m (Either ScanError (Lexer, a))
 drive eof consume accumulator (Lexer mode base fragments pending) chunk =
-  loop mode fragments 0 0 accumulator
+  case mode of
+    Between -> between 0 accumulator
+    WordRun start -> scanRun WordRun word start fragments 0 0 accumulator
+    NumberRun start -> scanRun NumberRun number start fragments 0 0 accumulator
+    Enumeration start -> enumeration start fragments 0 0 accumulator
+    Quoted start delimiter -> quoted start delimiter fragments 0 0 accumulator
+    Comment start -> comment start 0 accumulator
   where
     source | B.null pending = chunk
            | otherwise = pending <> chunk
@@ -66,69 +89,64 @@ drive eof consume accumulator (Lexer mode base fragments pending) chunk =
         (if captures current then save pieces start cursor else [])
         (B.copy (B.drop cursor source)), acc))
     emit start pieces begin end acc = do
-      let bytes = case pieces of
-            [] -> slice begin end
-            _ -> B.concat (reverse (slice begin end : pieces))
-      updated <- consume acc (Token start bytes)
-      loop Between [] end end updated
+      updated <- case pieces of
+        [] -> consume acc start source begin (end-begin)
+        _ -> let bytes = B.concat (reverse (slice begin end : pieces))
+             in consume acc start bytes 0 (B.length bytes)
+      between end updated
     failAt err = pure (Left err)
-    loop !current !pieces !begin !cursor !acc = case current of
-      Between
-        | cursor == size -> suspend Between [] cursor cursor acc
-        | c == 32 -> loop Between [] (cursor+1) (cursor+1) acc
-        | c == 47 ->
+    between !cursor !acc
+        | cursor == size = suspend Between [] cursor cursor acc
+        | c == 32 = between (advance (== 32) (cursor+1)) acc
+        | c == 47 =
             if cursor+1 == size && not eof then suspend Between [] cursor cursor acc
             else if cursor+1 < size && byte (cursor+1) == 42
-              then loop (Comment (base+cursor)) [] (cursor+2) (cursor+2) acc
+              then comment (base+cursor) (cursor+2) acc
               else failAt (Unexpected (base+cursor) c)
-        | c == 92 ->
+        | c == 92 =
             if size-cursor < 3 && not eof then suspend Between [] cursor cursor acc
             else if cursor+2 < size && byte (cursor+1) `elem` [78,70] && byte (cursor+2) == 92
-              then loop Between [] (cursor+3) (cursor+3) acc
+              then between (cursor+3) acc
               else failAt (Unexpected (base+cursor) c)
-        | c == 39 || c == 34 -> loop (Quoted (base+cursor) c) [] cursor (cursor+1) acc
-        | letter c || c `elem` [33,35,64] -> loop (WordRun (base+cursor)) [] cursor (cursor+1) acc
-        | digit c || c == 43 || c == 45 -> loop (NumberRun (base+cursor)) [] cursor (cursor+1) acc
-        | c == 46 -> loop (Enumeration (base+cursor)) [] cursor (cursor+1) acc
-        | c `elem` [40,41,44,59,61,36,42,60,62] -> emit (base+cursor) [] cursor (cursor+1) acc
-        | otherwise -> failAt (Unexpected (base+cursor) c)
+        | c == 39 || c == 34 = quoted (base+cursor) c [] cursor (cursor+1) acc
+        | letter c || c `elem` [33,35,64] = scanRun WordRun word (base+cursor) [] cursor (cursor+1) acc
+        | digit c || c == 43 || c == 45 = scanRun NumberRun number (base+cursor) [] cursor (cursor+1) acc
+        | c == 46 = enumeration (base+cursor) [] cursor (cursor+1) acc
+        | c `elem` [40,41,44,59,61,36,42,60,62] = emit (base+cursor) [] cursor (cursor+1) acc
+        | otherwise = failAt (Unexpected (base+cursor) c)
         where c = byte cursor
-      WordRun start -> run word start
-      NumberRun start -> run number start
-      Enumeration start
-        | end == size -> atEnd start end
-        | byte end == 46 -> emit start pieces begin (end+1) acc
-        | otherwise -> emit start pieces begin end acc
+    enumeration !start !pieces !begin !cursor !acc
+        | end == size && not eof = suspend (Enumeration start) pieces begin end acc
+        | end == size = emit start pieces begin end acc
+        | byte end == 46 = emit start pieces begin (end+1) acc
+        | otherwise = emit start pieces begin end acc
         where end = advance (\c -> letter c || digit c) cursor
-      Comment start
-        | cursor == size || cursor+1 == size ->
+    comment !start !cursor !acc
+        | cursor == size || cursor+1 == size =
             if eof then failAt (Unterminated start)
-            else suspend current [] cursor cursor acc
-        | byte cursor == 42 && byte (cursor+1) == 47 ->
-            loop Between [] (cursor+2) (cursor+2) acc
-        | otherwise -> loop current [] (cursor+1) (cursor+1) acc
-      Quoted start delimiter
-        | cursor == size ->
+            else suspend (Comment start) [] cursor cursor acc
+        | byte cursor == 42 && byte (cursor+1) == 47 =
+            between (cursor+2) acc
+        | otherwise = comment start (cursor+1) acc
+    quoted !start !delimiter !pieces !begin !cursor !acc
+        | cursor == size =
             if eof then failAt (Unterminated start)
-            else suspend current pieces begin cursor acc
-        | delimiter == 39 && byte cursor == 92 ->
-            if size-cursor < 4 && not eof then suspend current pieces begin cursor acc
-            else loop current pieces begin (cursor + escapeWidth cursor) acc
-        | byte cursor == delimiter ->
+            else suspend (Quoted start delimiter) pieces begin cursor acc
+        | delimiter == 39 && byte cursor == 92 =
+            if size-cursor < 4 && not eof then suspend (Quoted start delimiter) pieces begin cursor acc
+            else quoted start delimiter pieces begin (cursor + escapeWidth cursor) acc
+        | byte cursor == delimiter =
             if delimiter == 39 && cursor+1 == size && not eof
-              then suspend current pieces begin cursor acc
+              then suspend (Quoted start delimiter) pieces begin cursor acc
             else if delimiter == 39 && cursor+1 < size && byte (cursor+1) == 39
-              then loop current pieces begin (cursor+2) acc
+              then quoted start delimiter pieces begin (cursor+2) acc
               else emit start pieces begin (cursor+1) acc
-        | otherwise -> loop current pieces begin (cursor+1) acc
-      where
-        atEnd start end
-          | eof = emit start pieces begin end acc
-          | otherwise = suspend current pieces begin end acc
-        run predicate start =
-          let end = advance predicate cursor
-          in if end == size then atEnd start end
-             else emit start pieces begin end acc
+        | otherwise = quoted start delimiter pieces begin (cursor+1) acc
+    scanRun suspended predicate !start !pieces !begin !cursor !acc =
+      let end = advance predicate cursor
+      in if end == size && not eof
+         then suspend (suspended start) pieces begin end acc
+         else emit start pieces begin end acc
     -- Scan a run in a tight pure loop; carry the monadic consumer and token
     -- assembly state only at token/chunk boundaries, never at every byte.
     advance predicate = go
