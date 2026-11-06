@@ -49,7 +49,7 @@ checkTypes schema = do
       result -> fail ("accepted malformed type: " ++ show (source,result))
   eofTape <- lexed "LIST OF   -- tail"
   case parseTypeAt eofTape 0 of
-    Left (TypeError _ offset _) | offset == L.sourceLength eofTape -> pure ()
+    Left (ParseError _ offset _) | offset == L.sourceLength eofTape -> pure ()
     result -> fail ("incorrect end-of-source diagnostic: " ++ show result)
   putStrLn "EXPRESS types: all 528 AP242 bodies, structural expectations and malformed-input checks passed"
   where
