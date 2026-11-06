@@ -27,12 +27,14 @@ data Event
 data Expect = FirstValue | NextValue | Separator
 data Frame = Frame !Path !Int !Expect !Parent
 data Parent = Top | AggregateParent !Frame | TypedParent !Frame
-data Structure = Reading !Frame | TypedOpening !Frame !B.ByteString | Complete
+-- Keep active fields directly in the state. Frame objects are saved only when
+-- descending, never reconstructed merely to pass an active state to a helper.
+data Structure = Reading !Path !Int !Expect !Parent | TypedOpening !Frame !B.ByteString | Complete
 
 data StructureError = StructureError !Int !String deriving (Eq, Show)
 
 initial :: Structure
-initial = Reading (Frame Root 0 FirstValue Top)
+initial = Reading Root 0 FirstValue Top
 
 complete :: Structure -> Bool
 complete Complete = True
@@ -65,39 +67,40 @@ stepWith failure success consume !acc structure offset buffer start count
       TypedOpening frame@(Frame path index _ _) name
         | singleton 40 -> do
             updated <- consume acc (OpenTyped path index name)
-            success (Reading (Frame (TypedAt path index name) 0 NextValue (TypedParent frame))) updated
+            success (Reading (TypedAt path index name) 0 NextValue (TypedParent frame)) updated
         | otherwise -> bad "expected opening parenthesis after type name"
-      Reading frame@(Frame path index expected parent) -> case expected of
+      Reading path index expected parent -> case expected of
         Separator
-          | singleton 41 -> close frame
+          | singleton 41 -> close index parent
           | singleton 44 -> case parent of
               TypedParent _ -> bad "typed parameter has exactly one argument"
-              _ -> success (Reading (Frame path index NextValue parent)) acc
+              _ -> success (Reading path index NextValue parent) acc
           | otherwise -> bad "expected comma or closing parenthesis"
         FirstValue
-          | singleton 41 -> close frame
-          | otherwise -> value frame
-        NextValue -> value frame
+          | singleton 41 -> close index parent
+          | otherwise -> value path index expected parent
+        NextValue -> value path index expected parent
   where
     byte = B.index buffer start
     singleton wanted = count == 1 && byte == wanted
     bad message = failure (StructureError offset message)
-    value frame@(Frame path index _ parent)
+    value path index expected parent
       | singleton 40 = do
           updated <- consume acc (OpenAggregate path index)
-          success (Reading (Frame (AggregateAt path index) 0 FirstValue (AggregateParent frame))) updated
+          success (Reading (AggregateAt path index) 0 FirstValue
+            (AggregateParent (Frame path index expected parent))) updated
       | upper byte || byte == 33 =
           let name = B.take count (B.drop start buffer)
               body = if byte == 33 then B.drop 1 name else name
           in case B.uncons body of
             Just (first, rest) | upper first && B.all nameByte rest ->
-              success (TypedOpening frame (B.copy name)) acc
+              success (TypedOpening (Frame path index expected parent) (B.copy name)) acc
             _ -> bad "invalid typed parameter name"
       | byte `elem` [35,64,39,34,46,43,45] || digit byte || singleton 36 || singleton 42 = do
           updated <- consume acc (Atom path index buffer start count)
-          success (Reading (Frame path (index+1) Separator parent)) updated
+          success (Reading path (index+1) Separator parent) updated
       | otherwise = bad "expected parameter"
-    close (Frame _ count' _ parent) = case parent of
+    close count' parent = case parent of
       Top -> do
         updated <- consume acc (EndArguments count')
         success Complete updated
@@ -107,7 +110,7 @@ stepWith failure success consume !acc structure offset buffer start count
       TypedParent outer@(Frame path index _ _) -> do
         updated <- consume acc (CloseTyped path index)
         success (resume outer) updated
-    resume (Frame path index _ parent) = Reading (Frame path (index+1) Separator parent)
+    resume (Frame path index _ parent) = Reading path (index+1) Separator parent
     upper c = c >= 65 && c <= 90 || c == 95
     digit c = c >= 48 && c <= 57
     nameByte c = upper c || digit c
