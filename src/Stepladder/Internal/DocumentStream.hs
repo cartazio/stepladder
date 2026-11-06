@@ -7,6 +7,7 @@ module Stepladder.Internal.DocumentStream
   ( Document, initial, step, stepWith, finish, Event(..), RecordKind(..), Error(..) ) where
 
 import qualified Data.ByteString as B
+import Data.Word (Word64)
 import qualified Stepladder.Internal.Structure as S
 
 data RecordKind = HeaderRecord | SimpleRecord | ComplexRecord deriving (Eq, Show)
@@ -70,7 +71,7 @@ stepWith failure success consume acc state offset buffer start count
       Entities
         | token == "ENDSEC" -> emit EndData (SpecialSemi (offset+count) AfterData)
         | B.head token == 35 && count > 1 && B.all digit (B.tail token) ->
-            emit (BeginEntity (B.foldl' (\n b -> n*10 + fromIntegral (b-48)) 0 (B.tail token))) EntityEquals
+            emit (BeginEntity (decimalLabel (B.tail token))) EntityEquals
         | otherwise -> bad "expected entity instance or ENDSEC"
       EntityEquals
         | token == "=" -> accept EntityBody
@@ -126,6 +127,16 @@ stepWith failure success consume acc state offset buffer start count
         (\a event -> consume a (Parameter event)) acc arguments offset buffer start count
     digit c = c >= 48 && c <= 57
 {-# INLINE stepWith #-}
+
+-- Digits have already been checked. Eighteen decimal digits fit in Word64;
+-- convert once rather than allocating Integer arithmetic at every digit.
+-- Longer source labels remain arbitrary precision, including leading zeros.
+decimalLabel :: B.ByteString -> Integer
+decimalLabel digits
+  | B.length digits <= 18 = toInteger (B.foldl' stepDigit (0 :: Word64) digits)
+  | otherwise = B.foldl' stepDigit 0 digits
+  where
+    stepDigit n b = n*10 + fromIntegral (b-48)
 
 validName :: B.ByteString -> Bool
 validName spelling = case B.uncons body of

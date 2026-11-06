@@ -4,6 +4,7 @@ module DocumentLaws (checkDocument) where
 
 import Control.Monad (foldM, forM_, unless)
 import qualified Data.ByteString as B
+import qualified Data.ByteString.Char8 as C
 import Data.Functor.Identity (runIdentity)
 import qualified Data.List.NonEmpty as NE
 import qualified Data.Text.Encoding as Text
@@ -15,6 +16,15 @@ import qualified Stepladder.Internal.Structure as S
 
 checkDocument :: IO ()
 checkDocument = do
+  forM_ ["0", "00000000000000000000001", "999999999999999999",
+         "1000000000000000000", "18446744073709551615",
+         "18446744073709551616", "1234567890123456789012345678901234567890"] $ \label -> do
+    let input = prefix <> "#" <> label <> "=A();" <> suffix
+        expectedLabel = read (C.unpack label) :: Integer
+    forM_ [1,17,4096] $ \size -> do
+      events <- either fail pure (parseChunks (chunksOf size input))
+      unless ([value | D.BeginEntity value <- events] == [expectedLabel]) $
+        fail ("source label changed: " ++ show label)
   forM_ ["test/upstream/stepcode/comments.p21", "test/upstream/stepcode/lazy_index.stp",
          "test/upstream/ifcopenshell/encoding.ifc", "test/corpus/boxy.stp"] $ \path -> do
     source <- B.readFile path

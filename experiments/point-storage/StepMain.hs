@@ -37,8 +37,9 @@ main = do
   case args of
     [path] -> runCore False path
     ["--stages", path] -> runCore True path
-    ["--stream", path] -> runStream path
-    _ -> die "step-point-storage [--stages|--stream] FILE.step +RTS -T"
+    ["--stream", path] -> runStream True path
+    ["--stream-only", path] -> runStream False path
+    _ -> die "step-point-storage [--stages|--stream|--stream-only] FILE.step +RTS -T"
 
 runCore :: Bool -> FilePath -> IO ()
 runCore stages path = do
@@ -55,18 +56,20 @@ runCore stages path = do
   putStrLn "Every selected coordinate agrees bit-for-bit with Data.Text.Read.rational."
   putStrLn "Projection only: arrays retain each explicit CARTESIAN_POINT binding, not topology or entity IDs."
 
-runStream :: FilePath -> IO ()
-runStream path = do
+runStream :: Bool -> FilePath -> IO ()
+runStream verifyOutput path = do
   points@(Points one two three) <- measure "stream + decode coordinate arrays" (extractStream path)
   printf "point counts by dimension: %d %d %d; coordinate payload: %d bytes\n"
     (S.length one) (S.length two) (S.length three)
     (8*S.length one + 16*S.length two + 24*S.length three)
-  putStrLn "Loading reference Core for verification outside the streaming measurement."
-  hFlush stdout
-  source <- B.readFile path
-  core <- either (die . show) pure (readCoreBytes source)
-  verify core points
-  putStrLn "Every streamed coordinate agrees bit-for-bit with the Core-based independent numeric oracle."
+  if verifyOutput then do
+    putStrLn "Loading reference Core for verification outside the streaming measurement."
+    hFlush stdout
+    source <- B.readFile path
+    core <- either (die . show) pure (readCoreBytes source)
+    verify core points
+    putStrLn "Every streamed coordinate agrees bit-for-bit with the Core-based independent numeric oracle."
+  else putStrLn "Verification omitted for isolated load profiling; use --stream for the independent check."
   putStrLn "Projection only: output arrays do not retain entity IDs or other CAD entities."
 
 extractStream :: FilePath -> IO Points

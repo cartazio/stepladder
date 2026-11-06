@@ -71,6 +71,43 @@ verification = "After timing, load reference Core and compare every selected coo
 retained = "Coordinate arrays only; the library callback also supplies source identity, but this benchmark discards it."
 limitation = "Temporary allocation remains excessive; speed and retained-array size do not establish allocation target completion."
 
+[streaming_projection.profile]
+date = "2026-11-06"
+source_commit = "cc6156a"
+input = "Voron_2.4r2_Assembly.step"
+build = "cabal build step-point-storage --builddir=dist-profile-stream --enable-profiling --enable-library-profiling --profiling-detail=late --library-profiling-detail=late"
+mode = "--stream-only: no Core reference loading or verification in the profiled process"
+rts = "+RTS -T -p -hy -i0.02"
+seconds_instrumented = 6.220614
+rts_allocated_bytes_including_overhead = 31695580464
+profile_allocated_bytes_excluding_overhead = 19908800184
+fold_cost_centre_allocation_percent = 92.3
+heap_samples = 21
+peak_sampled_heap_bytes = 50455728
+peak_array_words_bytes = 50417968
+additional_live_bytes_after_final_gc = 26962272
+retainer_rts = "+RTS -T -hr -i0.02 -L100"
+retainer_peak_sampled_heap_bytes = 50455776
+retainer_system_bytes_at_peak = 50438408
+interpretation = "Late profiling folds most allocations into foldCartesianPoints, so it does not resolve individual inlined state transitions. Heap samples are dominated by array storage; retainer attribution is almost entirely SYSTEM and does not identify fine-grained ownership. Sampled heap is not exact peak or RSS. Instrumented elapsed time is not comparable to optimized timing; the report's 0.39 second tick total is inconsistent with measured elapsed time and is not used."
+artifacts = "Ignored dist-profile-stream/step-point-storage.{prof,hp} and dist-profile-stream/retainers/step-point-storage.{prof,hp}; results above retain the observations."
+
+[[streaming_projection.experiment]]
+name = "machine_word_short_entity_labels"
+file = "Voron_2.4r2_Assembly.step"
+seconds = 3.008708
+allocated_bytes = 18963841216
+additional_live_bytes = 26929208
+verification = "All 1,121,632 points agree bit-for-bit with the Core-based independent numeric oracle."
+
+[[streaming_projection.experiment]]
+name = "machine_word_short_entity_labels"
+file = "Scania-Engine-V8-XT-Turbo.step"
+seconds = 4.065311
+allocated_bytes = 27264218448
+additional_live_bytes = 69642872
+verification = "All 2,901,368 points agree bit-for-bit with the Core-based independent numeric oracle."
+
 [[streaming_projection.file]]
 name = "Voron_2.4r2_Assembly.step"
 input_bytes = 241522213
