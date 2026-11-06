@@ -16,6 +16,15 @@ schema = "Ap242_managed_model_based_3d_engineering_mim_lf"
 source_header = "ISO TC184/SC4/WG12 N11521 - ISO/TS 10303-442 AP242 managed model based 3d engineering - EXPRESS MIM Long form; supersedes ISO TC184/SC4/WG3 N11273"
 status = "Source header recorded verbatim; not independently certified as the latest ISO publication."
 
+[lexical_verification]
+tokens = 269227
+types = 528
+entities = 2407
+functions = 348
+rules = 58
+note = "The source header's counts of 2404 entities and 334 functions are stale. Actual declaration/terminator lines and the native lexer agree on the counts above. This is lexical verification, not schema grammar or semantic validation."
+implementation_reference = "https://github.com/stepcode/stepcode/blob/24783b448511b8f6bce2829286a3f00015430236/src/express/expscan.l"
+
 [geometry_declarations]
 cartesian_point = "SUBTYPE OF point; coordinates : LIST [1:3] OF length_measure"
 direction = "SUBTYPE OF geometric_representation_item; direction_ratios : LIST [2:3] OF REAL; at least one nonzero ratio"

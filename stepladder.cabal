@@ -9,7 +9,9 @@ build-type: Simple
 extra-source-files: test/upstream/unicode/*.TXT,
                     test/upstream/unicode/LICENSE.txt,
                     tools/Generate-CodePages.py, tools/Check-CodePages.hs,
-                    vendor/ryu/LICENSE, vendor/ryu/provenance.toml
+                    vendor/ryu/LICENSE, vendor/ryu/provenance.toml,
+                    test/upstream/express/ap242.exp, test/upstream/express/COPYING,
+                    test/upstream/express/provenance.toml
 
 common settings
   default-language: GHC2024
@@ -22,7 +24,7 @@ library
   hs-source-dirs: src
   exposed-modules: Stepladder, Stepladder.Types, Stepladder.Graph, Stepladder.Codec,
                    Stepladder.Core, Stepladder.Reader, Stepladder.Numeric,
-                   Stepladder.Geometry
+                   Stepladder.Geometry, Stepladder.Express.Lexer
   other-modules: Stepladder.Internal.Arena, Stepladder.Internal.Scanner,
                  Stepladder.Internal.Interpret, Stepladder.Internal.Pool,
                  Stepladder.Internal.CodePage, Stepladder.Internal.Core,
@@ -38,6 +40,13 @@ test-suite geometry-laws
   hs-source-dirs: test-geometry
   main-is: Main.hs
   build-depends: stepladder, bytestring, vector >=0.13 && <0.14
+
+test-suite express-laws
+  import: settings
+  type: exitcode-stdio-1.0
+  hs-source-dirs: test-express
+  main-is: Main.hs
+  build-depends: stepladder, bytestring
 
 test-suite examples
   import: settings
