@@ -15,11 +15,10 @@ import Foreign.StablePtr (newStablePtr, deRefStablePtr, freeStablePtr)
 import Force (forceFile)
 import GHC.Clock (getMonotonicTimeNSec)
 import GHC.Stats
-import Stepladder.Core (expand, share)
+import Stepladder.Core (expand, share, encodeCore)
 import qualified Stepladder.Types as Surface
-import Stepladder.Codec (writeStep)
+import Stepladder.Codec (writeStep, validateEncoding)
 import Stepladder.Reader (readCoreBytes, readStepBytes)
-import Stepladder.Internal.Core (encodeCoreUnchecked)
 import System.Directory (doesPathExist, getFileSize)
 import System.Environment (getArgs)
 import System.Exit (die)
@@ -82,8 +81,8 @@ main = do
       core <- measure "load Core (excluded from save)" $ do
         source <- B.readFile input
         either (die . show) pure (readCoreBytes source)
-      measure "direct builder and file close (OS cache; unchecked encoder)" $
-        withBinaryFile output WriteMode (\handle -> Bytes.hPutBuilder handle (encodeCoreUnchecked core))
+      measure "direct builder and file close (OS cache)" $
+        withBinaryFile output WriteMode (\handle -> Bytes.hPutBuilder handle (encodeCore core))
       equal <- measure "reload and structural equality (excluded from save)" $ do
         saved <- B.readFile output
         reparsed <- either (die . show) pure (readStepBytes saved)
@@ -98,7 +97,7 @@ main = do
         either (die . show) pure (readCoreBytes bytes)
       saveBegin <- getMonotonicTimeNSec
       document <- measureWith forceFile "expand Core" (pure (expand core))
-      rendered <- measure "checked serialization" (either (die . show) pure (writeStep document))
+      rendered <- measure "surface serialization" (pure (writeStep document))
       bytes <- measure "UTF-8 encoding" (pure (T.encodeUtf8 rendered))
       measure "write and close (OS cache; no durable flush)" (B.writeFile output bytes)
       saveEnd <- getMonotonicTimeNSec
@@ -115,7 +114,8 @@ main = do
     _ -> die "save-probe INPUT OUTPUT +RTS -T -s"
   where
     check label core = do
-      expected <- either (die . show) pure (writeStep (expand core))
-      let actual = Lazy.toStrict (Bytes.toLazyByteString (encodeCoreUnchecked core))
+      either (die . show) pure (validateEncoding (expand core))
+      let expected = writeStep (expand core)
+          actual = Lazy.toStrict (Bytes.toLazyByteString (encodeCore core))
       unless (actual == T.encodeUtf8 expected) (die (label ++ ": checked-writer byte mismatch"))
       putStrLn (label ++ ": exact checked-writer byte agreement")

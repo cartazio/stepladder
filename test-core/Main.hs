@@ -239,7 +239,7 @@ checkUpstream = do
   duplicateCore <- either (fail . show) pure (readCoreBytes duplicateBytes)
   unless (expand duplicateCore == duplicateDocument)
     (fail "core discarded upstream duplicate occurrences")
-  duplicateOutput <- either (fail . show) pure (writeStep duplicateDocument)
+  let duplicateOutput = writeStep duplicateDocument
   unless (readStepBytes (Encoding.encodeUtf8 duplicateOutput) == Right duplicateDocument)
     (fail "writer discarded upstream duplicate occurrences")
   forM_ [("03_astral_occt801.stp", "Part 😀 𠀋")
@@ -311,7 +311,7 @@ checkPageMappings = do
             (fail ("upstream page mapping differs: " ++ show (page, payload)))
           core <- either (fail . show) pure (readCoreBytes encoded)
           unless (expand core == expected) (fail "page mapping changed shared core")
-          written <- either (fail . show) pure (writeStep expected)
+          let written = writeStep expected
           unless (readStepBytes (Encoding.encodeUtf8 written) == Right expected)
             (fail "page mapping changed on writing")
         Nothing -> do
@@ -340,7 +340,7 @@ checkFile expectedDiagnostics path = do
   _ <- evaluate (force core)
   unless (expand core == document) (fail (path ++ ": expansion law failed"))
   putStrLn (path ++ ": core expansion agrees; checking writer roundtrip")
-  encoded <- either (fail . show) pure (writeStep candidate)
+  let encoded = writeStep candidate
   reparsed <- either (fail . show) pure (readStepBytes (Encoding.encodeUtf8 encoded))
   unless (reparsed == document) (fail (path ++ ": writer roundtrip changed meaning"))
   -- Count component records, including each component of complex instances.

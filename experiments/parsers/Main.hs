@@ -55,7 +55,7 @@ main = do
       forM_ [("Megaparsec", readMega), ("Attoparsec", readAtto)] $ \(label, parser) -> do
         candidate <- either die pure (parser source)
         unless (candidate == expected) (die (path ++ ": " ++ label ++ " AST mismatch"))
-        encoded <- either (die . show) pure (writeStep candidate)
+        let encoded = writeStep candidate
         reparsed <- either die pure (parser (T.encodeUtf8 encoded))
         unless (reparsed == expected) (die (path ++ ": " ++ label ++ " roundtrip mismatch"))
         putStrLn (path ++ ": " ++ label ++ " AST equality and structural roundtrip passed")

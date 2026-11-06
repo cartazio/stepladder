@@ -40,7 +40,7 @@ main = do
     tape <- either (fail . show) pure (scan source)
     candidate <- either (fail . show) pure (interpret tape)
     unless (candidate == reference) (fail (path ++ ": full-value mismatch"))
-    output <- either (fail . show) pure (writeStep candidate)
+    let output = writeStep candidate
     unless (parseStep "written" output == Right reference) (fail (path ++ ": writer mismatch"))
     putStrLn (path ++ ": full-value equality and writer roundtrip passed")
 

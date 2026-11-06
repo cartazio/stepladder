@@ -14,7 +14,7 @@ module Stepladder.Internal.Core
   , share, expand, coreStats, payloadClasses
   , Build, Builder, emptyBuild, assembleCore
   , internValue, internName, internAggregate, internTyped, internRecordIds, internEntityIds
-  , encodeCoreUnchecked
+  , encodeCore
   ) where
 
 import Control.Monad.Trans.State.Strict (StateT, get, put, runStateT)
@@ -345,14 +345,13 @@ coreStats (Core names values records payloads _ sections) = CoreStats
   (sizeofSmallArray names) (sizeofSmallArray values) (sizeofSmallArray records)
   (sizeofSmallArray payloads) (sum [sizeofSmallArray bindings | Section _ bindings <- toList sections])
 
--- | Experimental encoding fold over packed storage. This is deliberately
--- internal: Core can also be built from unchecked public surface constructors.
--- It assumes syntactically representable values; it does not validate schemas
--- or references. The benchmark checks its output against the checked writer.
+-- | Encode packed storage directly. Validation is a separate operation:
+-- raw names and numeric/binary spellings are emitted as supplied, and strings
+-- are escaped. This does not check schemas, references, or representability.
 -- Builders are consumed incrementally; no expanded document or token list is
 -- constructed, and each explicit entity binding is emitted independently.
-encodeCoreUnchecked :: Core -> Encoding.Builder
-encodeCoreUnchecked (Core names values records payloads headers sections) =
+encodeCore :: Core -> Encoding.Builder
+encodeCore (Core names values records payloads headers sections) =
   "ISO-10303-21;\nHEADER;\n"
   <> indexed (sizeofPrimArray headers) (\i -> record (indexPrimArray headers i) <> ";\n")
   <> "ENDSEC;\n" <> foldMap section sections <> "END-ISO-10303-21;\n"

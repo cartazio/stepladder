@@ -28,8 +28,8 @@ main = do
       putStrLn ("entity kinds: " ++ show (M.size (entityCounts file)))
       timed "validate references" $
         unless (null (validateReferences file)) (die "reference validation failed")
-      output <- timed "write (including writer validation)" $ do
-        t <- either (die . show) pure (writeStep file)
+      output <- timed "encode" $ do
+        let t = writeStep file
         _ <- evaluate (T.length t)
         pure t
       timed "reparse and full equality" $

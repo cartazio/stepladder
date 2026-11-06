@@ -9,6 +9,8 @@ import Data.Char (chr)
 import qualified Data.Text as Unicode
 import Data.List.NonEmpty (NonEmpty (..))
 import qualified Data.ByteString as Bytes
+import qualified Data.ByteString.Builder as Builder
+import qualified Data.ByteString.Lazy as Lazy
 import qualified Data.ByteString.Char8 as ASCII
 import qualified Data.Text.Encoding as Text
 import Stepladder
@@ -106,12 +108,14 @@ checkExamples = do
       reference <- either (fail . show) pure (parseStep "reference" (Text.decodeLatin1 source))
       candidate <- either (fail . show) pure (readStepBytes source)
       unless (candidate == reference) (fail "library reader differs from reference")
-      encoded <- either (fail . show) pure (writeStep candidate)
+      let encoded = writeStep candidate
       reparsed <- either (fail . show) pure (readStepBytes (Text.encodeUtf8 encoded))
       unless (reparsed == candidate) (fail "writer/byte-reader roundtrip changed meaning")
       core <- either (fail . show) pure (readCoreBytes source)
       _ <- evaluate (force core)
       unless (expand core == reference) (fail "shared core changed document meaning")
+      unless (Lazy.toStrict (Builder.toLazyByteString (encodeCore core)) == Text.encodeUtf8 encoded)
+        (fail "Core builder differs from surface encoding")
 
 wrap :: Bytes.ByteString -> Bytes.ByteString
 wrap body = "ISO-10303-21;HEADER;ENDSEC;DATA;" <> body <> "ENDSEC;END-ISO-10303-21;"
@@ -138,7 +142,7 @@ checkCodePages = do
       (fail "reference page selection/reset failed")
     core <- either (fail . show) pure (readCoreBytes source)
     unless (expand core == expected) (fail "page decoding changed shared core")
-    written <- either (fail . show) pure (writeStep expected)
+    let written = writeStep expected
     unless (readStepBytes (Text.encodeUtf8 written) == Right expected)
       (fail "page-decoded string failed writer roundtrip")
   forM_ ["\\PJ\\", "\\PZ\\", "\\PF\\\\S\\!", "\\PC\\\\S\\%"] $ \encoded -> do
@@ -248,7 +252,7 @@ checkUtf8 = do
         (fail "byte reader changed raw or physically split UTF-8")
       core <- either (fail . show) pure (readCoreBytes variant)
       unless (expand core == expected) (fail "core changed raw Unicode")
-    rendered <- either (fail . show) pure (writeStep expected)
+    let rendered = writeStep expected
     unless (readStepBytes (Text.encodeUtf8 rendered) == Right expected)
       (fail "Unicode writer roundtrip changed meaning")
   forM_ [[0x80], [0xc0,0xaf], [0xed,0xa0,0x80], [0xf4,0x90,0x80,0x80], [0xe3,0x81]] $ \invalid ->

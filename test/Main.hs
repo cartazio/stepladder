@@ -27,7 +27,7 @@ main = do
         , "ENDSEC;END-ISO-10303-21;"
         ]
   model <- either (fail . show) pure (parseStep "example" source)
-  output <- either (fail . show) pure (writeStep model)
+  let output = writeStep model
   unless (parseStep "roundtrip" output == Right model) (fail "round-trip failed")
   unless (null (validateReferences model)) (fail "unexpected reference diagnostic")
   putStrLn "example round-trip passed"
@@ -58,6 +58,7 @@ main = do
   assert "index preserves instances" (M.elems index == entities model)
   assert "diagnostics printable" (not (null (show (validateReferences bad))))
   let mk v = StepFile [] (DataSection Nothing [Entity (EntityId 1) (Record "A" [v] :| [])] :| [])
+  assert "writing does not run validation" ("A(oops);" `T.isInfixOf` writeStep (mk (RealValue "oops")))
   writerReject (mk (RealValue "oops"))
   writerReject (mk (RealValue "1"))
   mapM_ (writerReject . mk . BinaryValue) ["", "F", "4", "40", "1", "2", "3", "18", "24", "32", "0a"]
@@ -66,7 +67,7 @@ main = do
     writerReject (StepFile [] (DataSection Nothing [Entity (EntityId 1) (Record name [] :| [])] :| [])))
     ["!", "!1"]
   let multi = StepFile [] (DataSection (Just [StringValue "one", Aggregate [StringValue "S"]]) [] :| [DataSection Nothing []])
-  encoded <- either (fail . show) pure (writeStep multi)
+  let encoded = writeStep multi
   assert "multiple sections" (parseStep "multi" encoded == Right multi)
   putStrLn "syntax and negative examples passed"
 
@@ -82,7 +83,7 @@ decode = either (fail . show) pure . parseStep "example"
 roundtrip :: T.Text -> IO ()
 roundtrip body = do
   file <- decode (wrap body)
-  encoded <- either (fail . show) pure (writeStep file)
+  let encoded = writeStep file
   assert "syntax roundtrip" (parseStep "encoded" encoded == Right file)
 
 reject :: T.Text -> IO ()
@@ -91,15 +92,15 @@ reject body = case parseStep "bad" (wrap body) of
   Left err -> assert "parse diagnostic" (not (null (show err)))
 
 writerReject :: StepFile -> IO ()
-writerReject f = case writeStep f of
-  Right _ -> fail "writer accepted malformed value"
-  Left err -> assert "writer diagnostic" (T.length err > 0)
+writerReject f = case validateEncoding f of
+  Right _ -> fail "encoding validator accepted malformed value"
+  Left err -> assert "encoding diagnostic" (T.length err > 0)
 
 corpus :: FilePath -> IO ()
 corpus name = do
   source <- TIO.readFile ("test/corpus" </> name)
   file <- either (fail . show) pure (parseStep name source)
-  output <- either (fail . show) pure (writeStep file)
+  let output = writeStep file
   assert (name ++ " roundtrip") (parseStep name output == Right file)
   assert (name ++ " references") (null (validateReferences file))
   putStrLn (name ++ ": " ++ show (length (entities file)) ++ " instances, " ++ show (M.size (entityCounts file)) ++ " entity kinds; roundtrip and references passed")

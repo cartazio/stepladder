@@ -1,6 +1,6 @@
 {-# LANGUAGE OverloadedStrings #-}
 {-# LANGUAGE BangPatterns #-}
-module Stepladder.Codec (parseStep, parseStepValue, writeStep) where
+module Stepladder.Codec (parseStep, parseStepValue, writeStep, validateEncoding) where
 
 import Control.Monad (void, when)
 import qualified Control.Applicative as A
@@ -188,16 +188,22 @@ document = do
   eof
   pure (StepFile hs ds)
 
--- | Check public constructors before emitting. This prevents caller-created
--- invalid identifiers, numeric literals or binary literals from injecting syntax.
--- Reference validation is separate, allowing inspection/repair of broken graphs.
-writeStep :: StepFile -> Either Text Text
-writeStep file = do
+-- | Encode an exchange document. Validation is a separate, explicit operation.
+-- Raw names and numeric/binary spellings are emitted as supplied; callers can
+-- inspect their representability with 'validateEncoding'. Strings are escaped.
+writeStep :: StepFile -> Text
+writeStep = renderFile
+
+-- | Check that the current exchange codec can represent the supplied values
+-- unchanged. This is an explicit, expensive render/reparse check, not schema or
+-- reference validation. Neither writer invokes it.
+validateEncoding :: StepFile -> Either Text ()
+validateEncoding file = do
   let output = renderFile file
-  case parseStep "<writer validation>" output of
+  case parseStep "<encoding validation>" output of
     Left err -> Left (T.pack (show err))
     Right reparsed
-      | reparsed == file -> Right output
+      | reparsed == file -> Right ()
       | otherwise -> Left "model contains values that are not representable without alteration"
 
 renderFile :: StepFile -> Text
