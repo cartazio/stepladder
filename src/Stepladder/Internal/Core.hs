@@ -365,10 +365,12 @@ coreStats (Core names values records payloads _ sections) = CoreStats
 -- constructed, and each explicit entity binding is emitted independently.
 encodeCore :: Core -> Encoding.Builder
 encodeCore (Core names values records payloads headers sections) =
-  "ISO-10303-21;\nHEADER;\n"
-  <> indexed (sizeofPrimArray headers) (\i -> record (indexPrimArray headers i) <> ";\n")
-  <> "ENDSEC;\n" <> foldMap section sections <> "END-ISO-10303-21;\n"
+  Encoding.byteString "ISO-10303-21;\nHEADER;\n"
+  <> indexed (sizeofPrimArray headers) (\i -> record (indexPrimArray headers i) <> terminator)
+  <> Encoding.byteString "ENDSEC;\n" <> foldMap section sections <> Encoding.byteString "END-ISO-10303-21;\n"
   where
+    ascii = Encoding.char8
+    terminator = ascii ';' <> ascii '\n'
     -- foldMap element [0 .. count-1], with the loop inside the build step.
     -- Pass the buffer onward instead of allocating a deferred Builder for
     -- each remaining suffix. runBuilderWith preserves refill continuations.
@@ -383,27 +385,29 @@ encodeCore (Core names values records payloads headers sections) =
       | otherwise = short tag payload
     short count payload = indexed (fromIntegral count) $ \i ->
       Encoding.word8 (fromIntegral (shiftR (fromIntegral payload :: Word64) (8*i)))
-    quoted string = "'" <> TextValue.foldr (\c rest -> escape c <> rest) mempty string <> "'"
-    escape '\'' = "''"
-    escape '\\' = "\\\\"
+    quoted string = ascii '\'' <> TextValue.foldr (\c rest -> escape c <> rest) mempty string <> ascii '\''
+    escape '\'' = ascii '\'' <> ascii '\''
+    escape '\\' = ascii '\\' <> ascii '\\'
     escape c | ord c >= 32 && ord c <= 126 = Encoding.char8 c
-             | otherwise = "\\X4\\" <> Encoding.string8 (replicate (8-length digits) '0' ++ digits) <> "\\X0\\"
+             | otherwise = Encoding.byteString "\\X4\\"
+                 <> Encoding.string8 (replicate (8-length digits) '0' ++ digits)
+                 <> Encoding.byteString "\\X0\\"
       where digits = map toUpper (showHex (ord c) "")
-    reference (Surface.EntityId identifier) = "#" <> Encoding.integerDec identifier
-    parameters (ValueIds packed) = "(" <> indexed count element <> ")"
+    reference (Surface.EntityId identifier) = ascii '#' <> Encoding.integerDec identifier
+    parameters (ValueIds packed) = ascii '(' <> indexed count element <> ascii ')'
       where
         count = sizeofByteArray packed `quot` 9
-        element i = (if i == 0 then mempty else ",") <>
+        element i = (if i == 0 then mempty else ascii ',') <>
           value (ValueId (indexByteArray packed (8*count+i)) (indexByteArray packed i))
     value (ValueId tag payload) = case tag of
       1 -> Encoding.int64Dec payload
-      2 -> "#" <> Encoding.int64Dec payload
-      3 -> "." <> name (Symbol 9 payload) <> "."
-      4 -> "$"
-      5 -> "*"
-      6 -> "()"
-      _ | tag >= 64 -> "." <> short (tag-64) payload <> "."
-        | tag >= 48 -> "\"" <> short (tag-48) payload <> "\""
+      2 -> ascii '#' <> Encoding.int64Dec payload
+      3 -> ascii '.' <> name (Symbol 9 payload) <> ascii '.'
+      4 -> ascii '$'
+      5 -> ascii '*'
+      6 -> ascii '(' <> ascii ')'
+      _ | tag >= 64 -> ascii '.' <> short (tag-64) payload <> ascii '.'
+        | tag >= 48 -> ascii '"' <> short (tag-48) payload <> ascii '"'
         | tag >= 32 -> quoted (unpackShortText (tag-32) payload)
         | tag >= 16 -> short (tag-16) payload
         | otherwise -> shared (indexSmallArray values (fromIntegral payload))
@@ -411,20 +415,20 @@ encodeCore (Core names values records payloads headers sections) =
       SharedInteger number -> Encoding.integerDec number
       SharedReal spelling -> text spelling
       SharedString string -> quoted string
-      SharedBinary bits -> "\"" <> text bits <> "\""
+      SharedBinary bits -> ascii '"' <> text bits <> ascii '"'
       SharedReference identifier -> reference identifier
       SharedAggregate children -> parameters children
-      SharedTyped label child -> name label <> "(" <> value child <> ")"
+      SharedTyped label child -> name label <> ascii '(' <> value child <> ascii ')'
     record identifier = case indexSmallArray records (fromIntegral identifier) of
       SharedRecord label children -> name label <> parameters children
-    binding (Binding identifier payload) = reference identifier <> "=" <> body <> ";\n"
+    binding (Binding identifier payload) = reference identifier <> ascii '=' <> body <> terminator
       where
         body | payload < 0 = record (complement payload)
-             | otherwise = "(" <> components (indexSmallArray payloads (fromIntegral payload)) <> ")"
+             | otherwise = ascii '(' <> components (indexSmallArray payloads (fromIntegral payload)) <> ascii ')'
         components (RecordId first NonEmpty.:| rest) = record first <>
-          foldMap (\(RecordId component) -> " " <> record component) rest
-    section (Section arguments bindings) = "DATA" <> maybe mempty parameters arguments
-      <> ";\n" <> indexed (sizeofSmallArray bindings) (binding . indexSmallArray bindings) <> "ENDSEC;\n"
+          foldMap (\(RecordId component) -> ascii ' ' <> record component) rest
+    section (Section arguments bindings) = Encoding.byteString "DATA" <> maybe mempty parameters arguments
+      <> terminator <> indexed (sizeofSmallArray bindings) (binding . indexSmallArray bindings) <> Encoding.byteString "ENDSEC;\n"
 
 -- | Equivalence classes of equal payloads, not merged entity identities.
 payloadClasses :: Core -> [[Surface.EntityId]]
