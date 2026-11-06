@@ -1,0 +1,24 @@
+author = "Carter Schonwald"
+purpose = "Pinned real EXPRESS input for schema representation and parser development. Vendoring does not imply schema support or conformance."
+repository = "https://github.com/stepcode/stepcode"
+commit = "24783b448511b8f6bce2829286a3f00015430236"
+retrieved = "2026-11-06"
+upstream_license_notice = "COPYING"
+
+[[files]]
+path = "ap242.exp"
+upstream_path = "data/ap242/242_mim_lf.exp"
+url = "https://raw.githubusercontent.com/stepcode/stepcode/24783b448511b8f6bce2829286a3f00015430236/data/ap242/242_mim_lf.exp"
+bytes = 2529983
+git_blob = "10d96eca726fad66b6c5fc61468eb609fee1cbd1"
+sha256 = "e7e93cf97880fd87d634e4b9ee58400da0a1be6c06a1de76ec13807ecdc15ccb"
+schema = "Ap242_managed_model_based_3d_engineering_mim_lf"
+source_header = "ISO TC184/SC4/WG12 N11521 - ISO/TS 10303-442 AP242 managed model based 3d engineering - EXPRESS MIM Long form; supersedes ISO TC184/SC4/WG3 N11273"
+status = "Source header recorded verbatim; not independently certified as the latest ISO publication."
+
+[geometry_declarations]
+cartesian_point = "SUBTYPE OF point; coordinates : LIST [1:3] OF length_measure"
+direction = "SUBTYPE OF geometric_representation_item; direction_ratios : LIST [2:3] OF REAL; at least one nonzero ratio"
+b_spline_curve = "control_points_list : LIST [2:?] OF cartesian_point; entity references, not a numeric coordinate array"
+b_spline_curve_with_knots = "knot_multiplicities : LIST [2:?] OF INTEGER; knots : LIST [2:?] OF parameter_value"
+rational_b_spline_curve = "weights_data : LIST [2:?] OF REAL; same count as control_points_list; positive weights"
