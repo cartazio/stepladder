@@ -1,5 +1,6 @@
 {-# LANGUAGE BangPatterns #-}
 -- Author: Carter Schonwald
+-- File IO is included in timings; verification is a separate exact comparison.
 module Main (main) where
 
 import Control.Exception (evaluate)
@@ -28,6 +29,7 @@ main = do
         "stream" -> measure $ withBinaryFile path ReadMode $ \handle ->
           stream count (Counts 0 0) handle size
         "drain" -> measure $ withBinaryFile path ReadMode $ \handle -> drain handle size 0
+        "logical" -> measure $ withBinaryFile path ReadMode $ \handle -> logicalBytes handle size 0
         "tape" -> measure $ do
           source <- B.readFile path
           tape <- either (die . show) pure (S.scan source)
@@ -35,7 +37,7 @@ main = do
         _ -> usage
     _ -> usage
   where
-    usage = die "Usage: stepladder-lexer-measure (verify|stream|drain|tape) FILE CHUNK_BYTES +RTS -T -s"
+    usage = die "Usage: stepladder-lexer-measure (verify|stream|drain|logical|tape) FILE CHUNK_BYTES +RTS -T -s"
     count (Counts tokens bytes) _ _ _ length' =
       pure $! Counts (tokens+1) (bytes + length')
 
@@ -74,6 +76,15 @@ drain handle chunkSize !total = do
   bytes <- B.hGetSome handle chunkSize
   if B.null bytes then pure total
   else drain handle chunkSize (total + B.length bytes)
+
+-- Isolate physical-control filtering from lexical state and consumer costs.
+logicalBytes :: Handle -> Int -> Int -> IO Int
+logicalBytes handle chunkSize !total = do
+  bytes <- B.hGetSome handle chunkSize
+  if B.null bytes then pure total
+  else do
+    let graphic = I.logicalChunk bytes
+    logicalBytes handle chunkSize (total + B.length graphic)
 
 -- Exact token bytes AND logical offsets, not a checksum or only counts.
 -- This intentionally retains the reference tape and is outside performance runs.

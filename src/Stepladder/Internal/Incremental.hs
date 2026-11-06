@@ -7,10 +7,12 @@
 -- can decode the slice immediately. Unfinished tokens alone span feed calls.
 module Stepladder.Internal.Incremental
   ( Lexer, initial, Token, tokenOffset, tokenBytes, feedM, finishM
-  , feedSpansM, finishSpansM ) where
+  , feedSpansM, finishSpansM, logicalChunk ) where
 
 import qualified Data.ByteString as B
+import qualified Data.ByteString.Internal as BI
 import Data.Word (Word8)
+import Foreign.Storable (pokeByteOff)
 import Stepladder.Internal.Scanner (ScanError (..))
 
 data Token = Token { tokenOffset :: !Int, tokenBytes :: !B.ByteString }
@@ -41,7 +43,7 @@ feedSpansM :: Monad m
            -> a -> Lexer -> B.ByteString -> m (Either ScanError (Lexer, a))
 feedSpansM consume accumulator lexer bytes
   | B.null bytes = pure (Right (lexer, accumulator))
-  | otherwise = drive False consume accumulator lexer (logical bytes)
+  | otherwise = drive False consume accumulator lexer (logicalChunk bytes)
 {-# INLINE feedSpansM #-}
 
 -- EOF is an operation, never an interpretation of an empty feed.
@@ -58,11 +60,24 @@ finishSpansM consume accumulator lexer =
   fmap (fmap snd) (drive True consume accumulator lexer B.empty)
 {-# INLINE finishSpansM #-}
 
-logical :: B.ByteString -> B.ByteString
-logical bytes
-  | B.any control bytes = B.filter (not . control) bytes
+-- | Remove physical controls with one output allocation. The returned slice
+-- keeps unused capacity in this bounded input chunk rather than copying it
+-- into a second allocation merely to trim that capacity.
+logicalChunk :: B.ByteString -> B.ByteString
+logicalChunk bytes
+  | B.any control bytes = BI.unsafeCreateUptoN size $ \target ->
+      let copy !input !output
+            | input == size = pure output
+            | control (B.index bytes input) = copy (input+1) output
+            | otherwise = do
+                -- output <= input < size; every exposed output byte is written.
+                pokeByteOff target output (B.index bytes input)
+                copy (input+1) (output+1)
+      in copy 0 0
   | otherwise = bytes
-  where control byte = byte < 32 || byte == 127
+  where
+    size = B.length bytes
+    control byte = byte < 32 || byte == 127
 
 drive :: Monad m
       => Bool -> (a -> Int -> B.ByteString -> Int -> Int -> m a) -> a -> Lexer -> B.ByteString

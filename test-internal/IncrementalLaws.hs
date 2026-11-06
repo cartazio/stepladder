@@ -10,6 +10,14 @@ import qualified Stepladder.Internal.Scanner as S
 
 checkIncremental :: IO ()
 checkIncremental = do
+  let allBytes = B.pack [0..255]
+  forM_ [B.empty, allBytes, B.drop 7 allBytes, B.take 127 allBytes,
+         B.replicate 65536 0, B.replicate 65536 65,
+         B.concat (replicate 256 allBytes)] $ \source -> do
+    let expected = B.filter (\b -> b >= 32 && b /= 127) source
+        actual = I.logicalChunk source
+    unless (actual == expected && I.logicalChunk actual == actual) $
+      fail "single-buffer physical-control filtering"
   forM_ examples $ \source -> do
     let expected = reference source
         partitions = [ [B.take n source, B.empty, B.drop n source]

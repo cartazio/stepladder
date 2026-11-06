@@ -97,6 +97,13 @@ allocated_bytes = 1111018760
 max_live_bytes = 10968
 assessment = "Span interface avoids mandatory token/slice construction for downstream semantic builders; allocation budget still unmet."
 
+[[voron]]
+variant = "explicit_Int_hash_run_cursor_rejected"
+seconds = 1.565904
+allocated_bytes = 1368368632
+max_live_bytes = 10968
+assessment = "Explicit Int# recursion increased allocation from 1111018760; reverted. Boxed cursors observed in simplified Core did not establish this change would improve code generation."
+
 [[scania]]
 variant = "separate_loops_span_consumer"
 seconds = 2.148781
@@ -109,3 +116,34 @@ bytes = 374345560
 tokens = 68169059
 token_bytes = 360298855
 exact_token_comparison_passed = true
+
+[[voron]]
+variant = "read_and_ByteString_filter_only"
+seconds = 0.239960
+allocated_bytes = 717660848
+max_live_bytes = 10968
+
+[[voron]]
+variant = "read_and_single_buffer_filter_only"
+seconds = 0.278682
+allocated_bytes = 485321520
+max_live_bytes = 10968
+
+[[voron]]
+variant = "span_consumer_single_buffer_filter"
+seconds = 1.458374
+allocated_bytes = 878679432
+max_live_bytes = 10968
+
+[[voron]]
+variant = "direct_scanRun_recursion_rejected"
+seconds = 1.540496
+allocated_bytes = 880046720
+max_live_bytes = 10968
+assessment = "No allocation improvement; retained simpler shared advance loop."
+
+[[scania]]
+variant = "span_consumer_single_buffer_filter"
+seconds = 2.208384
+allocated_bytes = 1246676896
+max_live_bytes = 10968
