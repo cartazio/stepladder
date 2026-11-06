@@ -6,7 +6,7 @@ import Control.Monad (unless)
 import qualified Data.ByteString as B
 import Data.Either (isLeft)
 import Data.Time.Clock (diffUTCTime, getCurrentTime)
-import Scanner
+import Stepladder.Internal.Scanner
 import System.Environment (getArgs)
 import System.Exit (die)
 import Text.Printf (printf)

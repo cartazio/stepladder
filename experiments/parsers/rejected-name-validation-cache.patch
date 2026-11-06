@@ -1,0 +1,46 @@
+diff --git a/dist-coverage/run-20261106T0402072038392Z/sources/src/Stepladder/Internal/Interpret.hs b/src/Stepladder/Internal/Interpret.hs
+index 3850c86..e5c6dea 100644
+--- a/dist-coverage/run-20261106T0402072038392Z/sources/src/Stepladder/Internal/Interpret.hs
++++ b/src/Stepladder/Internal/Interpret.hs
+@@ -115,26 +115,25 @@ interpretWith algebra tape = do
+       i <- readPrimArray cursor 0
+       unless (tokensAdjacent tape (i-1)) (bad cursor "semicolon without a token separator")
+       exact cursor ";"
+-    -- Resolve each spelling once, in this document's construction scope.
++    -- Validate and resolve each spelling once, in this document's scope.
+     -- Core uses canonical symbols here; the surface algebra keeps Text.
+-    intern :: MutVar s (M.Map B.ByteString label) -> B.ByteString -> STE Failure s label
+-    intern table key = do
+-      m <- readMutVar table
+-      case M.lookup key m of
+-        Just token -> pure token
+-        Nothing -> do
+-          token <- nameValue algebra (TE.decodeLatin1 key)
+-          writeMutVar table (M.insert (B.copy key) token m)
+-          pure token
+     name :: Cursor s -> MutVar s (M.Map B.ByteString label) -> STE Failure s label
+     name cursor symbolTable = do
+       token <- peek cursor
+-      let upper x = x >= 65 && x <= 90 || x == 95
+-          rest x = upper x || x >= 48 && x <= 57
+-          body = if B.take 1 token == "!" then B.drop 1 token else token
+-      case B.uncons body of
+-        Just (x,xs) | upper x && B.all rest xs -> step cursor >> intern symbolTable token
+-        _ -> bad cursor "record name"
++      symbols <- readMutVar symbolTable
++      case M.lookup token symbols of
++        Just symbol -> step cursor >> pure symbol
++        Nothing -> do
++          let upper x = x >= 65 && x <= 90 || x == 95
++              rest x = upper x || x >= 48 && x <= 57
++              body = if B.take 1 token == "!" then B.drop 1 token else token
++          case B.uncons body of
++            Just (x,xs) | upper x && B.all rest xs -> do
++              step cursor
++              symbol <- nameValue algebra (TE.decodeLatin1 token)
++              writeMutVar symbolTable (M.insert (B.copy token) symbol symbols)
++              pure symbol
++            _ -> bad cursor "record name"
+     record :: Cursor s -> MutVar s (M.Map B.ByteString label) -> STE Failure s record
+     record cursor symbolTable = do
+       n <- name cursor symbolTable

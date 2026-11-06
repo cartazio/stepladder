@@ -1,0 +1,35 @@
+# Author: Carter Schonwald
+# Read GHC .hp samples without treating profiling output as executable input.
+[CmdletBinding()]
+param(
+    [Parameter(Mandatory)][string]$Path,
+    [int]$Top = 15
+)
+$ErrorActionPreference = 'Stop'
+$resolved = (Resolve-Path -LiteralPath $Path).ProviderPath
+$culture = [Globalization.CultureInfo]::InvariantCulture
+$samples = [Collections.Generic.List[object]]::new()
+$categories = $null
+$time = 0.0
+foreach ($line in [IO.File]::ReadLines($resolved)) {
+    if ($line.StartsWith('BEGIN_SAMPLE ')) {
+        $time = [double]::Parse($line.Substring(13), $culture)
+        $categories = @{}
+    } elseif ($line.StartsWith('END_SAMPLE ') -and $null -ne $categories) {
+        [long]$total = 0
+        foreach ($bytes in $categories.Values) { $total += $bytes }
+        $samples.Add([pscustomobject]@{ Seconds = $time; Bytes = $total; Categories = $categories })
+        $categories = $null
+    } elseif ($null -ne $categories -and $line -match '^(.+)\s+(\d+)$') {
+        $name = $Matches[1].TrimEnd()
+        $categories[$name] = [long]$categories[$name] + [long]$Matches[2]
+    }
+}
+if ($samples.Count -eq 0) { throw "No complete heap samples in $resolved" }
+$peak = $samples | Sort-Object Bytes -Descending | Select-Object -First 1
+"Profile: $resolved"
+"Complete samples: $($samples.Count)"
+"Peak sampled heap: $($peak.Bytes) bytes at $($peak.Seconds) CPU seconds"
+$peak.Categories.GetEnumerator() | Sort-Object Value -Descending | Select-Object -First $Top |
+    Format-Table @{Name='Category at peak'; Expression={$_.Key}}, @{Name='Bytes'; Expression={$_.Value}}
+$samples | Select-Object Seconds, Bytes | Format-Table

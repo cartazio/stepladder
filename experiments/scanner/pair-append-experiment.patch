@@ -1,0 +1,308 @@
+diff --git a/src/Stepladder/Internal/Arena.hs b/src/Stepladder/Internal/Arena.hs
+index f7ef4b5..0767a27 100644
+--- a/src/Stepladder/Internal/Arena.hs
++++ b/src/Stepladder/Internal/Arena.hs
+@@ -1,45 +1,85 @@
+ {-# LANGUAGE BangPatterns #-}
++{-# LANGUAGE RankNTypes #-}
+ -- Author: Carter Schonwald
+ -- A growable flat arena. Mutable ownership remains inside the STE scope;
+ -- freezing copies exactly the occupied prefix, so subsequent writes cannot
+ -- mutate a previously returned snapshot.
+-module Stepladder.Internal.Arena (Arena, new, append, snapshot, at, Bounds (..)) where
++module Stepladder.Internal.Arena (Arena, build, new, append, appendPair, snapshot, at, Bounds (..)) where
+ 
+ import Control.Monad.STE
+ import Data.Primitive.PrimArray
+ import Data.Primitive.MutVar
+ 
+ data Bounds = BadIndex !Int !Int deriving (Eq, Show)
+-data Storage s = Storage !(MutablePrimArray s Int) !Int !Int
+-newtype Arena s = Arena (MutVar s (Storage s))
++-- The counter is unboxed mutable storage. Appending must not allocate a fresh
++-- boxed descriptor for every word; only growth replaces the buffer reference.
++data Arena s = Arena !(MutVar s (MutablePrimArray s Int)) !(MutablePrimArray s Int)
++
++-- | Finalize an exclusively scoped builder without copying its occupied data.
++-- The callback cannot return the arena or perform writes after finalization.
++-- Snapshots taken inside it remain independent copies.
++build :: (forall s. Arena s -> STE e s ()) -> Either e (PrimArray Int)
++build populate = handleSTE id $ do
++  arena@(Arena ref counter) <- new
++  populate arena
++  buffer <- readMutVar ref
++  used <- readPrimArray counter 0
++  shrinkMutablePrimArray buffer used
++  unsafeFreezePrimArray buffer
+ 
+ new :: STE e s (Arena s)
+ new = do
+   a <- newPrimArray 16
+-  Arena <$> newMutVar (Storage a 0 16)
++  used <- newPrimArray 1
++  writePrimArray used 0 0
++  ref <- newMutVar a
++  pure (Arena ref used)
+ 
+ append :: Arena s -> Int -> STE e s Int
+-append (Arena ref) !value = do
+-  Storage old used capacity <- readMutVar ref
+-  (a, capacity') <- if used == capacity
++append (Arena ref counter) !value = do
++  old <- readMutVar ref
++  used <- readPrimArray counter 0
++  capacity <- getSizeofMutablePrimArray old
++  a <- if used == capacity
+     then do
+       let capacity' = capacity * 2
+       a <- newPrimArray capacity'
+       copyMutablePrimArray a 0 old 0 used
+-      pure (a, capacity')
+-    else pure (old, capacity)
++      writeMutVar ref a
++      pure a
++    else pure old
+   writePrimArray a used value
+-  writeMutVar ref (Storage a (used + 1) capacity')
++  writePrimArray counter 0 (used + 1)
+   pure used
+ 
++-- | Append adjacent words with a single reservation and counter update.
++appendPair :: Arena s -> Int -> Int -> STE e s ()
++appendPair (Arena ref counter) !first !second = do
++  old <- readMutVar ref
++  used <- readPrimArray counter 0
++  capacity <- getSizeofMutablePrimArray old
++  buffer <- if capacity - used < 2
++    then do
++      grown <- newPrimArray (capacity * 2)
++      copyMutablePrimArray grown 0 old 0 used
++      writeMutVar ref grown
++      pure grown
++    else pure old
++  writePrimArray buffer used first
++  writePrimArray buffer (used + 1) second
++  writePrimArray counter 0 (used + 2)
++{-# INLINE appendPair #-}
++
+ snapshot :: Arena s -> STE e s (PrimArray Int)
+-snapshot (Arena ref) = do
+-  Storage a used _ <- readMutVar ref
++snapshot (Arena ref counter) = do
++  a <- readMutVar ref
++  used <- readPrimArray counter 0
+   freezePrimArray a 0 used
+ 
+ at :: Arena s -> Int -> STE Bounds s Int
+-at (Arena ref) i = do
+-  Storage a used _ <- readMutVar ref
++at (Arena ref counter) i = do
++  a <- readMutVar ref
++  used <- readPrimArray counter 0
+   if i < 0 || i >= used
+     then throwSTE (BadIndex i used)
+     else readPrimArray a i
+diff --git a/src/Stepladder/Internal/Scanner.hs b/src/Stepladder/Internal/Scanner.hs
+index 630b092..77996b0 100644
+--- a/src/Stepladder/Internal/Scanner.hs
++++ b/src/Stepladder/Internal/Scanner.hs
+@@ -1,13 +1,12 @@
+ {-# LANGUAGE BangPatterns #-}
+ -- Author: Carter Schonwald
+--- Experimental lexical boundary scanner, NOT a STEP grammar validator.
+--- Keeps two unboxed Ints per token (offset, length), plus the original bytes.
++-- Lexical boundary scanner; grammar validation belongs to the interpreter.
++-- Keeps two unboxed Ints per token plus bytes with physical controls removed.
+ -- String escape interpretation and numeric/keyword validity belong to the
+ -- grammar pass. No AST, identifier index, or schema validation is built here.
+-module Stepladder.Internal.Scanner (scan, TokenTape, tokenCount, tokenAt, ScanError (..)) where
++module Stepladder.Internal.Scanner (scan, TokenTape, tokenCount, tokenAt, tokensAdjacent, ScanError (..)) where
+ 
+ import qualified Stepladder.Internal.Arena as Arena
+-import Control.Monad (void)
+ import Control.Monad.STE
+ import qualified Data.ByteString as B
+ import Data.Primitive.PrimArray
+@@ -24,15 +23,44 @@ tokenAt tape@(TokenTape source a) i
+   | i < 0 || i >= tokenCount tape = Nothing
+   | otherwise = Just (B.take (indexPrimArray a (2*i+1)) (B.drop (indexPrimArray a (2*i)) source))
+ 
++-- | Whether a token touches its successor in the logical source. Physical
++-- controls have already been removed; spaces, comments and print directives
++-- still occupy a gap. This lets grammar tokens span several scanner spans
++-- without admitting separators inside an indivisible special token.
++tokensAdjacent :: TokenTape -> Int -> Bool
++tokensAdjacent tape@(TokenTape _ spans) i
++  | i < 0 || i >= tokenCount tape - 1 = False
++  | otherwise = indexPrimArray spans (2*i) + indexPrimArray spans (2*i+1)
++             == indexPrimArray spans (2*i+2)
++
+ scan :: B.ByteString -> Either ScanError TokenTape
+-scan source = handleSTE id $ do
+-  arena <- Arena.new
+-  loop arena 0
+-  TokenTape source <$> Arena.snapshot arena
++scan source
++  | not (B.any physicalControl source) = scanLogical source
++  | otherwise = case scanLogical (B.filter (not . physicalControl) source) of
++      Left (Unterminated offset) -> Left (Unterminated (physicalOffset offset))
++      Left (Unexpected offset byte) -> Left (Unexpected (physicalOffset offset) byte)
++      Right tape -> Right tape
++  where
++    -- Reconstruct offsets only on failure; successful loads need no offset map.
++    physicalOffset target = go 0 0
++      where
++        go !physical !logical
++          | physical == B.length source = physical
++          | physicalControl (B.index source physical) = go (physical + 1) logical
++          | logical == target = physical
++          | otherwise = go (physical + 1) (logical + 1)
++
++-- Physical controls are not token separators (Part 21, sections 5.2 and 5.6).
++-- Escaped controls remain ordinary graphic bytes here and are decoded later.
++physicalControl :: Word8 -> Bool
++physicalControl byte = byte < 32 || byte == 127
++
++scanLogical :: B.ByteString -> Either ScanError TokenTape
++scanLogical source = TokenTape source <$> Arena.build (\arena -> loop arena 0)
+   where
+     !n = B.length source
+     byte = B.index source
+-    ws c = c == 32 || c == 9 || c == 10 || c == 13
++    ws c = c == 32
+     letter c = c >= 65 && c <= 90 || c >= 97 && c <= 122 || c == 95
+     digit c = c >= 48 && c <= 57
+     word c = letter c || digit c || c == 45
+@@ -42,19 +70,23 @@ scan source = handleSTE id $ do
+                   | otherwise = i
+     emit :: Arena.Arena s -> Int -> Int -> STE ScanError s ()
+     emit arena !start !end = do
+-      void (Arena.append arena start)
+-      void (Arena.append arena (end-start))
++      Arena.appendPair arena start (end-start)
+       loop arena end
++    {-# NOINLINE emit #-}
+     loop :: Arena.Arena s -> Int -> STE ScanError s ()
+     loop arena !i
+       | i == n = pure ()
+       | ws c = loop arena (advance ws (i+1))
++      | c == 92 && i+2 < n && (byte (i+1) == 78 || byte (i+1) == 70)
++          && byte (i+2) == 92 = loop arena (i+3)
+       | c == 47 && i+1 < n && byte (i+1) == 42 = comment arena i (i+2)
+       | c == 39 || c == 34 = quoted arena i c (i+1)
+       | letter c || c == 33 = emit arena i (advance word (i+1))
+       | digit c || c == 43 || c == 45 = emit arena i (advance number (i+1))
+       | c == 35 || c == 64 = emit arena i (advance word (i+1))
+-      | c == 46 = emit arena i (advance (\x -> letter x || digit x) (i+1))
++      | c == 46 =
++          let end = advance (\x -> letter x || digit x) (i+1)
++          in emit arena i (if end < n && byte end == 46 then end+1 else end)
+       | c `elem` [40,41,44,59,61,36,42,60,62] = emit arena i (i+1)
+       | otherwise = throwSTE (Unexpected i c)
+       where c = byte i
+@@ -66,6 +98,19 @@ scan source = handleSTE id $ do
+     quoted :: Arena.Arena s -> Int -> Word8 -> Int -> STE ScanError s ()
+     quoted arena !start !delimiter !i
+       | i >= n = throwSTE (Unterminated start)
++      -- Consume whole directive introducers. Otherwise the terminating slash
++      -- of one directive and the opening slash of the next look like an
++      -- escaped slash, hiding a subsequent PAGE apostrophe payload.
++      | delimiter == 39 && byte i == 92 && i+1 < n && byte (i+1) == 92 =
++          quoted arena start delimiter (i+2)
++      | delimiter == 39 && byte i == 92 && i+3 < n && byte (i+1) == 83
++          && byte (i+2) == 92 = quoted arena start delimiter (i+4)
++      | delimiter == 39 && byte i == 92 && i+3 < n && byte (i+3) == 92
++          && ((byte (i+1) == 80 && byte (i+2) >= 65 && byte (i+2) <= 73)
++              || (byte (i+1) == 88 && byte (i+2) `elem` [48,50,52])) =
++          quoted arena start delimiter (i+4)
++      | delimiter == 39 && byte i == 92 && i+2 < n && byte (i+2) == 92
++          && byte (i+1) `elem` [78,70,88] = quoted arena start delimiter (i+3)
+       | byte i == delimiter =
+           if delimiter == 39 && i+1 < n && byte (i+1) == 39
+           then quoted arena start delimiter (i+2)
+diff --git a/test-internal/Main.hs b/test-internal/Main.hs
+index 5a138fb..dd3219d 100644
+--- a/test-internal/Main.hs
++++ b/test-internal/Main.hs
+@@ -9,9 +9,16 @@ import Data.Primitive.PrimArray (primArrayToList)
+ import qualified Stepladder.Internal.Arena as Arena
+ import qualified Stepladder.Internal.Scanner as Scanner
+ import qualified Stepladder.Internal.Pool as Pool
++import Stepladder.Internal.CodePage (pageCharacter)
+ 
+ main :: IO ()
+ main = do
++  forM_ [minBound, 0, 10, maxBound] $ \page ->
++    assert "code page bounds" (pageCharacter page 32 == Nothing)
++  forM_ [minBound, 31, 127, maxBound] $ \payload ->
++    assert "code page payload bounds" (pageCharacter 1 payload == Nothing)
++  assert "assigned page position" (pageCharacter 2 33 == Just '\x0104')
++  assert "unassigned page position" (pageCharacter 6 33 == Nothing)
+   let empty = Pool.emptyPoolWithCapacity 2 :: Pool.Pool String
+   (firstId, first) <- either (fail . show) pure (Pool.intern "first" empty)
+   (secondId, full) <- either (fail . show) pure (Pool.intern "second" first)
+@@ -32,6 +39,9 @@ main = do
+   -- Exercise both sides of every growth boundary, including an empty arena.
+   forM_ [0, 1, 15, 16, 17, 31, 32, 33, 1024] $ \count -> do
+     let expected = take count (cycle [minBound, -1, 0, 1, maxBound :: Int])
++        scoped = Arena.build $ \arena -> do
++          _ <- traverse (Arena.append arena) expected
++          pure ()
+         result = handleSTE id $ do
+           arena <- Arena.new
+           indices <- traverse (Arena.append arena) expected
+@@ -42,12 +52,27 @@ main = do
+           pure (indices, primArrayToList before, primArrayToList after, values)
+     assert "arena growth/snapshot/index law"
+       (result == Right ([0 .. count - 1], expected, expected ++ [42..74], expected))
++    assert "scoped arena finalization" (fmap primArrayToList scoped == (Right expected :: Either Arena.Bounds [Int]))
+     forM_ [-1, count, count + 1] $ \index -> do
+       let resultAt = handleSTE id $ do
+             arena <- Arena.new
+             _ <- traverse (Arena.append arena) expected
+             Arena.at arena index
+       assert "arena bounds" (resultAt == Left (Arena.BadIndex index count))
++  forM_ [0..65] $ \count -> do
++    let expected = [0..count-1]
++        result = handleSTE id $ do
++          arena <- Arena.new
++          _ <- traverse (Arena.append arena) expected
++          before <- Arena.snapshot arena
++          Arena.appendPair arena minBound maxBound
++          after <- Arena.snapshot arena
++          Arena.appendPair arena 17 23
++          final <- Arena.snapshot arena
++          pure (primArrayToList before, primArrayToList after, primArrayToList final)
++    assert "pair append across odd/even growth boundaries and snapshots"
++      (result == (Right (expected, expected ++ [minBound,maxBound],
++        expected ++ [minBound,maxBound,17,23]) :: Either Arena.Bounds ([Int],[Int],[Int])))
+   forM_ tokenExamples $ \(source, expected) -> do
+     tape <- either (fail . show) pure (Scanner.scan source)
+     assert "token count" (Scanner.tokenCount tape == length expected)
+@@ -55,9 +80,16 @@ main = do
+       (traverse (Scanner.tokenAt tape) [0 .. length expected - 1] == Just expected)
+     forM_ [-1, length expected, length expected + 1] $ \index ->
+       assert "token bounds" (Scanner.tokenAt tape index == Nothing)
++  forM_ [("A;", True), ("A\r\n;", True), ("A ;", False)
++        ,("A/**/;", False), ("A\\N\\;", False), ("A", False), ("", False)] $ \(source, expected) -> do
++    tape <- either (fail . show) pure (Scanner.scan source)
++    assert "logical token adjacency" (Scanner.tokensAdjacent tape 0 == expected)
++    forM_ [-1, Scanner.tokenCount tape, maxBound] $ \index ->
++      assert "adjacency bounds" (not (Scanner.tokensAdjacent tape index))
+   forM_ [("/*", Scanner.Unterminated 0), ("  'abc", Scanner.Unterminated 2)
+         ,("\"abc", Scanner.Unterminated 0), ("?", Scanner.Unexpected 0 63)
+-        ,("/", Scanner.Unexpected 0 47)] $ \(source, expected) ->
++        ,("/", Scanner.Unexpected 0 47), (" \r\n?", Scanner.Unexpected 3 63)
++        ,("\n'abc", Scanner.Unterminated 1)] $ \(source, expected) ->
+     case Scanner.scan source of
+       Left diagnostic -> assert "scanner error location" (diagnostic == expected)
+       Right _ -> fail "scanner accepted unterminated or unexpected input"
+@@ -70,7 +102,7 @@ tokenExamples :: [(Bytes.ByteString, [Bytes.ByteString])]
+ tokenExamples =
+   [("", []), (" \t\r\n/* a*b */", [])
+   ,("#1=A('it''s',\"0ABC\",.T.,-1.2E+3,$,*);"
+-    ,["#1","=","A","(","'it''s'",",","\"0ABC\"",",",".T",".",",","-1.2E+3",",","$",",","*",")",";"])
++    ,["#1","=","A","(","'it''s'",",","\"0ABC\"",",",".T.",",","-1.2E+3",",","$",",","*",")",";"])
+   ,("@2 !CUSTOM lower _NAME < > +1", ["@2","!CUSTOM","lower","_NAME","<",">","+1"])
+   ,("/*comment*/A/*after*/", ["A"])
+   ]

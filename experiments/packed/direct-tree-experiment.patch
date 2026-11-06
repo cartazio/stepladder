@@ -1,0 +1,48 @@
+diff --git a/src/Stepladder/Internal/Pool.hs b/src/Stepladder/Internal/Pool.hs
+index 3ede089..1791ebf 100644
+--- a/src/Stepladder/Internal/Pool.hs
++++ b/src/Stepladder/Internal/Pool.hs
+@@ -6,6 +6,7 @@ module Stepladder.Internal.Pool
+ 
+ import Data.Int (Int64)
+ import qualified Data.Map.Strict as Map
++import qualified Data.Map.Internal as Tree
+ 
+ data Pool key = Pool !Int64 !Int64 !(Map.Map key Int64) [key]
+ data CapacityError = TableCapacityExceeded deriving (Eq, Show)
+@@ -18,12 +19,30 @@ emptyPool = emptyPoolWithCapacity maxBound
+ emptyPoolWithCapacity :: Int64 -> Pool key
+ emptyPoolWithCapacity capacity = Pool capacity 0 Map.empty []
+ 
++-- Hits preserve the original map. Misses rebuild only their search path,
++-- using containers' balancing operations after growing exactly one subtree.
++data Insertion a = Existing !Int64 | Exhausted | Inserted !a
++
+ intern :: Ord key => key -> Pool key -> Either CapacityError (Int64, Pool key)
+-intern key pool@(Pool capacity next identifiers entries) = case Map.lookup key identifiers of
+-  Just identifier -> Right (identifier, pool)
+-  Nothing
+-    | next >= capacity -> Left TableCapacityExceeded
+-    | otherwise -> Right (next, Pool capacity (next + 1) (Map.insert key next identifiers) (key:entries))
++intern key pool@(Pool capacity next identifiers entries) =
++  case descend identifiers of
++    Existing identifier -> Right (identifier, pool)
++    Exhausted -> Left TableCapacityExceeded
++    Inserted updated -> Right (next, Pool capacity (next + 1) updated (key:entries))
++  where
++    descend Tree.Tip
++      | next >= capacity = Exhausted
++      | otherwise = Inserted (Tree.singleton key next)
++    descend (Tree.Bin _ present identifier left right) =
++      case compare key present of
++        LT -> case descend left of
++          Inserted updated -> Inserted (Tree.balanceL present identifier updated right)
++          result -> result
++        EQ -> Existing identifier
++        GT -> case descend right of
++          Inserted updated -> Inserted (Tree.balanceR present identifier left updated)
++          result -> result
++{-# INLINE intern #-}
+ 
+ poolEntries :: Pool key -> [key]
+ poolEntries (Pool _ _ _ entries) = reverse entries

@@ -1,0 +1,2575 @@
+
+==================== Tidy Core ====================
+2026-11-06 02:54:09.9934365 UTC
+
+Result size of Tidy Core
+  = {terms: 761, types: 1,347, coercions: 411, joins: 0/4}
+
+-- RHS size: {terms: 1, types: 0, coercions: 0, joins: 0/0}
+Stepladder.Internal.Arena.$fShowBounds2
+  :: ghc-internal:GHC.Internal.Prim.Addr#
+[GblId,
+ Unf=Unf{Src=<vanilla>, TopLvl=True,
+         Value=True, ConLike=True, WorkFree=True, Expandable=True,
+         Guidance=IF_ARGS [] 40 0}]
+Stepladder.Internal.Arena.$fShowBounds2 = "BadIndex "#
+
+-- RHS size: {terms: 59, types: 19, coercions: 0, joins: 0/2}
+Stepladder.Internal.Arena.$w$cshowsPrec [InlPrag=[2]]
+  :: ghc-internal:GHC.Internal.Prim.Int#
+     -> ghc-internal:GHC.Internal.Prim.Int#
+     -> ghc-internal:GHC.Internal.Prim.Int#
+     -> String
+     -> String
+[GblId,
+ Arity=4,
+ Str=<L><L><L><L>,
+ Unf=Unf{Src=<vanilla>, TopLvl=True,
+         Value=True, ConLike=True, WorkFree=True, Expandable=True,
+         Guidance=IF_ARGS [0 0 0 0] 363 10}]
+Stepladder.Internal.Arena.$w$cshowsPrec
+  = \ (ww_s21K :: ghc-internal:GHC.Internal.Prim.Int#)
+      (ww1_s21O :: ghc-internal:GHC.Internal.Prim.Int#)
+      (ww2_s21P :: ghc-internal:GHC.Internal.Prim.Int#)
+      (eta_s21R :: String) ->
+      let {
+        p_s1ZH [Dmd=MC(1,L)] :: ShowS
+        [LclId, Arity=1, Str=<L>, Unf=OtherCon []]
+        p_s1ZH
+          = \ (z_a1r1 [OS=OneShot] :: String) ->
+              ghc-internal:GHC.Internal.CString.unpackAppendCString#
+                Stepladder.Internal.Arena.$fShowBounds2
+                (let {
+                   r_s20p :: [Char]
+                   [LclId]
+                   r_s20p
+                     = case ghc-internal:GHC.Internal.Prim.<# ww2_s21P 0# of {
+                         __DEFAULT -> ghc-internal:GHC.Internal.Show.itos ww2_s21P z_a1r1;
+                         1# ->
+                           ghc-internal:GHC.Internal.Types.:
+                             @Char
+                             ghc-internal:GHC.Internal.Show.$fShowCallStack3
+                             (ghc-internal:GHC.Internal.Show.itos
+                                ww2_s21P
+                                (ghc-internal:GHC.Internal.Types.:
+                                   @Char ghc-internal:GHC.Internal.Show.$fShowCallStack2 z_a1r1))
+                       } } in
+                 case ghc-internal:GHC.Internal.Prim.<# ww1_s21O 0# of {
+                   __DEFAULT ->
+                     ghc-internal:GHC.Internal.Show.itos
+                       ww1_s21O
+                       (ghc-internal:GHC.Internal.Types.:
+                          @Char ghc-internal:GHC.Internal.Show.showSpace1 r_s20p);
+                   1# ->
+                     ghc-internal:GHC.Internal.Types.:
+                       @Char
+                       ghc-internal:GHC.Internal.Show.$fShowCallStack3
+                       (ghc-internal:GHC.Internal.Show.itos
+                          ww1_s21O
+                          (ghc-internal:GHC.Internal.Types.:
+                             @Char
+                             ghc-internal:GHC.Internal.Show.$fShowCallStack2
+                             (ghc-internal:GHC.Internal.Types.:
+                                @Char ghc-internal:GHC.Internal.Show.showSpace1 r_s20p)))
+                 }) } in
+      case ghc-internal:GHC.Internal.Prim.>=# ww_s21K 11# of {
+        __DEFAULT -> p_s1ZH eta_s21R;
+        1# ->
+          ghc-internal:GHC.Internal.Types.:
+            @Char
+            ghc-internal:GHC.Internal.Show.$fShowCallStack3
+            (p_s1ZH
+               (ghc-internal:GHC.Internal.Types.:
+                  @Char ghc-internal:GHC.Internal.Show.$fShowCallStack2 eta_s21R))
+      }
+
+-- RHS size: {terms: 14, types: 8, coercions: 0, joins: 0/0}
+Stepladder.Internal.Arena.$fShowBounds_$cshowsPrec [InlPrag=[2]]
+  :: Int -> Bounds -> ShowS
+[GblId,
+ Arity=3,
+ Str=<1!P(L)><1!P(L,L)><L>,
+ Unf=Unf{Src=StableSystem, TopLvl=True,
+         Value=True, ConLike=True, WorkFree=True, Expandable=True,
+         Guidance=ALWAYS_IF(arity=3,unsat_ok=True,boring_ok=False)
+         Tmpl= \ (a_s21I [Occ=Once1!] :: Int)
+                 (ds_s21M [Occ=Once1!] :: Bounds)
+                 (eta_s21R [Occ=Once1] :: String) ->
+                 case a_s21I of
+                 { ghc-internal:GHC.Internal.Types.I# ww_s21K [Occ=Once1] ->
+                 case ds_s21M of
+                 { BadIndex ww1_s21O [Occ=Once1] ww2_s21P [Occ=Once1] ->
+                 Stepladder.Internal.Arena.$w$cshowsPrec
+                   ww_s21K ww1_s21O ww2_s21P eta_s21R
+                 }
+                 }}]
+Stepladder.Internal.Arena.$fShowBounds_$cshowsPrec
+  = \ (a_s21I :: Int) (ds_s21M :: Bounds) (eta_s21R :: String) ->
+      case a_s21I of { ghc-internal:GHC.Internal.Types.I# ww_s21K ->
+      case ds_s21M of { BadIndex ww1_s21O ww2_s21P ->
+      Stepladder.Internal.Arena.$w$cshowsPrec
+        ww_s21K ww1_s21O ww2_s21P eta_s21R
+      }
+      }
+
+-- RHS size: {terms: 10, types: 5, coercions: 0, joins: 0/0}
+Stepladder.Internal.Arena.$fShowBounds1 :: Bounds -> ShowS
+[GblId,
+ Arity=2,
+ Str=<1!P(L,L)><L>,
+ Unf=Unf{Src=<vanilla>, TopLvl=True,
+         Value=True, ConLike=True, WorkFree=True, Expandable=True,
+         Guidance=IF_ARGS [20 0] 60 0}]
+Stepladder.Internal.Arena.$fShowBounds1
+  = \ (ds_s21M :: Bounds) (eta_s21R [OS=OneShot] :: String) ->
+      case ds_s21M of { BadIndex ww_s21O ww1_s21P ->
+      Stepladder.Internal.Arena.$w$cshowsPrec
+        0# ww_s21O ww1_s21P eta_s21R
+      }
+
+-- RHS size: {terms: 6, types: 4, coercions: 0, joins: 0/0}
+Stepladder.Internal.Arena.$fShowBounds_$cshowList
+  :: [Bounds] -> ShowS
+[GblId,
+ Arity=2,
+ Str=<1L><L>,
+ Unf=Unf{Src=<vanilla>, TopLvl=True,
+         Value=True, ConLike=True, WorkFree=True, Expandable=True,
+         Guidance=IF_ARGS [0 0] 40 0}]
+Stepladder.Internal.Arena.$fShowBounds_$cshowList
+  = \ (ls_a1MU :: [Bounds]) (s_a1MV :: String) ->
+      ghc-internal:GHC.Internal.Show.showList__
+        @Bounds Stepladder.Internal.Arena.$fShowBounds1 ls_a1MU s_a1MV
+
+-- RHS size: {terms: 2, types: 0, coercions: 0, joins: 0/0}
+Stepladder.Internal.Arena.$fShowBounds3 :: Int
+[GblId,
+ Unf=Unf{Src=<vanilla>, TopLvl=True,
+         Value=True, ConLike=True, WorkFree=True, Expandable=True,
+         Guidance=IF_ARGS [] 10 10}]
+Stepladder.Internal.Arena.$fShowBounds3
+  = ghc-internal:GHC.Internal.Types.I# 0#
+
+-- RHS size: {terms: 9, types: 5, coercions: 0, joins: 0/0}
+Stepladder.Internal.Arena.$fShowBounds_$cshow :: Bounds -> String
+[GblId,
+ Arity=1,
+ Str=<1!P(L,L)>,
+ Unf=Unf{Src=StableSystem, TopLvl=True,
+         Value=True, ConLike=True, WorkFree=True, Expandable=True,
+         Guidance=ALWAYS_IF(arity=1,unsat_ok=True,boring_ok=False)
+         Tmpl= \ (x_a1MZ [Occ=Once1] :: Bounds) ->
+                 Stepladder.Internal.Arena.$fShowBounds_$cshowsPrec
+                   Stepladder.Internal.Arena.$fShowBounds3
+                   x_a1MZ
+                   (ghc-internal:GHC.Internal.Types.[] @Char)}]
+Stepladder.Internal.Arena.$fShowBounds_$cshow
+  = \ (x_a1MZ :: Bounds) ->
+      case x_a1MZ of { BadIndex ww_s21O ww1_s21P ->
+      Stepladder.Internal.Arena.$w$cshowsPrec
+        0# ww_s21O ww1_s21P (ghc-internal:GHC.Internal.Types.[] @Char)
+      }
+
+-- RHS size: {terms: 4, types: 1, coercions: 0, joins: 0/0}
+Stepladder.Internal.Arena.$fShowBounds [InlPrag=CONLIKE]
+  :: Show Bounds
+[GblId[DFunId],
+ Unf=DFun: \ ->
+       ghc-internal:GHC.Internal.Show.C:Show TYPE: Bounds
+                                             Stepladder.Internal.Arena.$fShowBounds_$cshowsPrec
+                                             Stepladder.Internal.Arena.$fShowBounds_$cshow
+                                             Stepladder.Internal.Arena.$fShowBounds_$cshowList]
+Stepladder.Internal.Arena.$fShowBounds
+  = ghc-internal:GHC.Internal.Show.C:Show
+      @Bounds
+      Stepladder.Internal.Arena.$fShowBounds_$cshowsPrec
+      Stepladder.Internal.Arena.$fShowBounds_$cshow
+      Stepladder.Internal.Arena.$fShowBounds_$cshowList
+
+-- RHS size: {terms: 19, types: 10, coercions: 0, joins: 0/0}
+Stepladder.Internal.Arena.$fEqBounds_$c==
+  :: Bounds -> Bounds -> Bool
+[GblId,
+ Arity=2,
+ Str=<1!P(L,L)><1!P(L,L)>,
+ Unf=Unf{Src=StableSystem, TopLvl=True,
+         Value=True, ConLike=True, WorkFree=True, Expandable=True,
+         Guidance=ALWAYS_IF(arity=2,unsat_ok=True,boring_ok=False)
+         Tmpl= \ (ds_d1LM [Occ=Once1!] :: Bounds)
+                 (ds1_d1LN [Occ=Once1!] :: Bounds) ->
+                 case ds_d1LM of
+                 { BadIndex bx_d1MC [Occ=Once1] bx1_d1MD [Occ=Once1] ->
+                 case ds1_d1LN of
+                 { BadIndex bx2_d1MF [Occ=Once1] bx3_d1MG [Occ=Once1] ->
+                 case ghc-internal:GHC.Internal.Prim.==# bx_d1MC bx2_d1MF of {
+                   __DEFAULT -> ghc-internal:GHC.Internal.Types.False;
+                   1# ->
+                     ghc-internal:GHC.Internal.Prim.tagToEnum#
+                       @Bool (ghc-internal:GHC.Internal.Prim.==# bx1_d1MD bx3_d1MG)
+                 }
+                 }
+                 }}]
+Stepladder.Internal.Arena.$fEqBounds_$c==
+  = \ (ds_d1LM :: Bounds) (ds1_d1LN :: Bounds) ->
+      case ds_d1LM of { BadIndex bx_d1MC bx1_d1MD ->
+      case ds1_d1LN of { BadIndex bx2_d1MF bx3_d1MG ->
+      case ghc-internal:GHC.Internal.Prim.==# bx_d1MC bx2_d1MF of {
+        __DEFAULT -> ghc-internal:GHC.Internal.Types.False;
+        1# ->
+          ghc-internal:GHC.Internal.Prim.tagToEnum#
+            @Bool (ghc-internal:GHC.Internal.Prim.==# bx1_d1MD bx3_d1MG)
+      }
+      }
+      }
+
+-- RHS size: {terms: 23, types: 10, coercions: 0, joins: 0/0}
+Stepladder.Internal.Arena.$fEqBounds_$c/= [InlPrag=INLINE (sat-args=2)]
+  :: Bounds -> Bounds -> Bool
+[GblId,
+ Arity=2,
+ Str=<1!P(L,L)><1!P(L,L)>,
+ Unf=Unf{Src=StableUser, TopLvl=True,
+         Value=True, ConLike=True, WorkFree=True, Expandable=True,
+         Guidance=ALWAYS_IF(arity=2,unsat_ok=False,boring_ok=False)
+         Tmpl= \ (x_a1MK [Occ=Once1!] :: Bounds)
+                 (y_a1ML [Occ=Once1!] :: Bounds) ->
+                 case x_a1MK of
+                 { BadIndex bx_d1MC [Occ=Once1] bx1_d1MD [Occ=Once1] ->
+                 case y_a1ML of
+                 { BadIndex bx2_d1MF [Occ=Once1] bx3_d1MG [Occ=Once1] ->
+                 case ghc-internal:GHC.Internal.Prim.==# bx_d1MC bx2_d1MF of {
+                   __DEFAULT -> ghc-internal:GHC.Internal.Types.True;
+                   1# ->
+                     case ghc-internal:GHC.Internal.Prim.==# bx1_d1MD bx3_d1MG of {
+                       __DEFAULT -> ghc-internal:GHC.Internal.Types.True;
+                       1# -> ghc-internal:GHC.Internal.Types.False
+                     }
+                 }
+                 }
+                 }}]
+Stepladder.Internal.Arena.$fEqBounds_$c/=
+  = \ (eta_B0 :: Bounds) (eta1_B1 :: Bounds) ->
+      case eta_B0 of { BadIndex bx_d1MC bx1_d1MD ->
+      case eta1_B1 of { BadIndex bx2_d1MF bx3_d1MG ->
+      case ghc-internal:GHC.Internal.Prim.==# bx_d1MC bx2_d1MF of {
+        __DEFAULT -> ghc-internal:GHC.Internal.Types.True;
+        1# ->
+          case ghc-internal:GHC.Internal.Prim.==# bx1_d1MD bx3_d1MG of {
+            __DEFAULT -> ghc-internal:GHC.Internal.Types.True;
+            1# -> ghc-internal:GHC.Internal.Types.False
+          }
+      }
+      }
+      }
+
+-- RHS size: {terms: 3, types: 1, coercions: 0, joins: 0/0}
+Stepladder.Internal.Arena.$fEqBounds [InlPrag=CONLIKE] :: Eq Bounds
+[GblId[DFunId],
+ Unf=DFun: \ ->
+       ghc-internal:GHC.Internal.Classes.C:Eq TYPE: Bounds
+                                              Stepladder.Internal.Arena.$fEqBounds_$c==
+                                              Stepladder.Internal.Arena.$fEqBounds_$c/=]
+Stepladder.Internal.Arena.$fEqBounds
+  = ghc-internal:GHC.Internal.Classes.C:Eq
+      @Bounds
+      Stepladder.Internal.Arena.$fEqBounds_$c==
+      Stepladder.Internal.Arena.$fEqBounds_$c/=
+
+-- RHS size: {terms: 31, types: 118, coercions: 26, joins: 0/0}
+Stepladder.Internal.Arena.new1
+  :: forall e s. Control.Monad.STE.Internal.STERep s (Arena s)
+[GblId,
+ Arity=1,
+ Str=<L>,
+ Cpr=1(, 1),
+ Unf=Unf{Src=StableSystem, TopLvl=True,
+         Value=True, ConLike=True, WorkFree=True, Expandable=True,
+         Guidance=ALWAYS_IF(arity=1,unsat_ok=True,boring_ok=False)
+         Tmpl= \ (@e_a1Gu)
+                 (@s_a1Gv)
+                 (s1_a1Os [Occ=Once1]
+                    :: ghc-internal:GHC.Internal.Prim.State# s_a1Gv) ->
+                 case ghc-internal:GHC.Internal.Prim.newByteArray#
+                        @(Control.Monad.Primitive.PrimState (STE e_a1Gu s_a1Gv))
+                        128#
+                        (s1_a1Os
+                         `cast` ((ghc-internal:GHC.Internal.Prim.State#
+                                    (Sym (Control.Monad.STE.Internal.D:R:PrimStateSTE
+                                              <e_a1Gu>_N <s_a1Gv>_N)))_R
+                                 :: ghc-internal:GHC.Internal.Prim.State# s_a1Gv
+                                    ~R# ghc-internal:GHC.Internal.Prim.State#
+                                          (Control.Monad.Primitive.PrimState (STE e_a1Gu s_a1Gv))))
+                 of
+                 { (# ipv_a1Qn [Occ=Once1], ipv1_a1Qo [Occ=Once1] #) ->
+                 case ghc-internal:GHC.Internal.Prim.newByteArray#
+                        @(Control.Monad.Primitive.PrimState (STE e_a1Gu s_a1Gv))
+                        8#
+                        ipv_a1Qn
+                 of
+                 { (# ipv2_X2 [Occ=Once1], ipv3_X3 #) ->
+                 case ghc-internal:GHC.Internal.Prim.writeIntArray#
+                        @(Control.Monad.Primitive.PrimState (STE e_a1Gu s_a1Gv))
+                        ipv3_X3
+                        0#
+                        0#
+                        ipv2_X2
+                 of s'#_a1R1 [Occ=Once1]
+                 { __DEFAULT ->
+                 case ghc-internal:GHC.Internal.Prim.newMutVar#
+                        @ghc-internal:GHC.Internal.Types.Lifted
+                        @(MutablePrimArray s_a1Gv Int)
+                        @(Control.Monad.Primitive.PrimState (STE e_a1Gu s_a1Gv))
+                        ((Data.Primitive.PrimArray.MutablePrimArray
+                            @(Control.Monad.Primitive.PrimState (STE e_a1Gu s_a1Gv))
+                            @Int
+                            ipv1_a1Qo)
+                         `cast` ((MutablePrimArray
+                                    (Control.Monad.STE.Internal.D:R:PrimStateSTE
+                                         <e_a1Gu>_N <s_a1Gv>_N)
+                                    <Int>_P)_R
+                                 :: MutablePrimArray
+                                      (Control.Monad.Primitive.PrimState (STE e_a1Gu s_a1Gv)) Int
+                                    ~R# MutablePrimArray s_a1Gv Int))
+                        s'#_a1R1
+                 of
+                 { (# ipv4_a1Rh [Occ=Once1], ipv5_a1Ri [Occ=Once1] #) ->
+                 (# ipv4_a1Rh
+                    `cast` ((ghc-internal:GHC.Internal.Prim.State#
+                               (Control.Monad.STE.Internal.D:R:PrimStateSTE
+                                    <e_a1Gu>_N <s_a1Gv>_N))_R
+                            :: ghc-internal:GHC.Internal.Prim.State#
+                                 (Control.Monad.Primitive.PrimState (STE e_a1Gu s_a1Gv))
+                               ~R# ghc-internal:GHC.Internal.Prim.State# s_a1Gv),
+                    Stepladder.Internal.Arena.Arena
+                      @s_a1Gv
+                      (ipv5_a1Ri
+                       `cast` ((ghc-internal:GHC.Internal.Prim.MutVar#
+                                  <ghc-internal:GHC.Internal.Types.Lifted>_N
+                                  (Control.Monad.STE.Internal.D:R:PrimStateSTE
+                                       <e_a1Gu>_N <s_a1Gv>_N)
+                                  <MutablePrimArray s_a1Gv Int>_R)_R
+                               :: ghc-internal:GHC.Internal.Prim.MutVar#
+                                    (Control.Monad.Primitive.PrimState (STE e_a1Gu s_a1Gv))
+                                    (MutablePrimArray s_a1Gv Int)
+                                  ~R# ghc-internal:GHC.Internal.Prim.MutVar#
+                                        s_a1Gv (MutablePrimArray s_a1Gv Int)))
+                      (ipv3_X3
+                       `cast` ((ghc-internal:GHC.Internal.Prim.MutableByteArray#
+                                  (Control.Monad.STE.Internal.D:R:PrimStateSTE
+                                       <e_a1Gu>_N <s_a1Gv>_N))_R
+                               :: ghc-internal:GHC.Internal.Prim.MutableByteArray#
+                                    (Control.Monad.Primitive.PrimState (STE e_a1Gu s_a1Gv))
+                                  ~R# ghc-internal:GHC.Internal.Prim.MutableByteArray# s_a1Gv)) #)
+                 }
+                 }
+                 }
+                 }}]
+Stepladder.Internal.Arena.new1
+  = \ (@e_a1Gu)
+      (@s_a1Gv)
+      (s1_a1Os :: ghc-internal:GHC.Internal.Prim.State# s_a1Gv) ->
+      case ghc-internal:GHC.Internal.Prim.newByteArray#
+             @(Control.Monad.Primitive.PrimState (STE e_a1Gu s_a1Gv))
+             128#
+             (s1_a1Os
+              `cast` ((ghc-internal:GHC.Internal.Prim.State#
+                         (Sym (Control.Monad.STE.Internal.D:R:PrimStateSTE
+                                   <e_a1Gu>_N <s_a1Gv>_N)))_R
+                      :: ghc-internal:GHC.Internal.Prim.State# s_a1Gv
+                         ~R# ghc-internal:GHC.Internal.Prim.State#
+                               (Control.Monad.Primitive.PrimState (STE e_a1Gu s_a1Gv))))
+      of
+      { (# ipv_a1Qn, ipv1_a1Qo #) ->
+      case ghc-internal:GHC.Internal.Prim.newByteArray#
+             @(Control.Monad.Primitive.PrimState (STE e_a1Gu s_a1Gv))
+             8#
+             ipv_a1Qn
+      of
+      { (# ipv2_X2, ipv3_X3 #) ->
+      case ghc-internal:GHC.Internal.Prim.writeIntArray#
+             @(Control.Monad.Primitive.PrimState (STE e_a1Gu s_a1Gv))
+             ipv3_X3
+             0#
+             0#
+             ipv2_X2
+      of s'#_a1R1
+      { __DEFAULT ->
+      case ghc-internal:GHC.Internal.Prim.newMutVar#
+             @ghc-internal:GHC.Internal.Types.Lifted
+             @(MutablePrimArray s_a1Gv Int)
+             @(Control.Monad.Primitive.PrimState (STE e_a1Gu s_a1Gv))
+             ((Data.Primitive.PrimArray.MutablePrimArray
+                 @(Control.Monad.Primitive.PrimState (STE e_a1Gu s_a1Gv))
+                 @Int
+                 ipv1_a1Qo)
+              `cast` ((MutablePrimArray
+                         (Control.Monad.STE.Internal.D:R:PrimStateSTE <e_a1Gu>_N <s_a1Gv>_N)
+                         <Int>_P)_R
+                      :: MutablePrimArray
+                           (Control.Monad.Primitive.PrimState (STE e_a1Gu s_a1Gv)) Int
+                         ~R# MutablePrimArray s_a1Gv Int))
+             s'#_a1R1
+      of
+      { (# ipv4_a1Rh, ipv5_a1Ri #) ->
+      (# ipv4_a1Rh
+         `cast` ((ghc-internal:GHC.Internal.Prim.State#
+                    (Control.Monad.STE.Internal.D:R:PrimStateSTE
+                         <e_a1Gu>_N <s_a1Gv>_N))_R
+                 :: ghc-internal:GHC.Internal.Prim.State#
+                      (Control.Monad.Primitive.PrimState (STE e_a1Gu s_a1Gv))
+                    ~R# ghc-internal:GHC.Internal.Prim.State# s_a1Gv),
+         Stepladder.Internal.Arena.Arena
+           @s_a1Gv
+           (ipv5_a1Ri
+            `cast` ((ghc-internal:GHC.Internal.Prim.MutVar#
+                       <ghc-internal:GHC.Internal.Types.Lifted>_N
+                       (Control.Monad.STE.Internal.D:R:PrimStateSTE <e_a1Gu>_N <s_a1Gv>_N)
+                       <MutablePrimArray s_a1Gv Int>_R)_R
+                    :: ghc-internal:GHC.Internal.Prim.MutVar#
+                         (Control.Monad.Primitive.PrimState (STE e_a1Gu s_a1Gv))
+                         (MutablePrimArray s_a1Gv Int)
+                       ~R# ghc-internal:GHC.Internal.Prim.MutVar#
+                             s_a1Gv (MutablePrimArray s_a1Gv Int)))
+           (ipv3_X3
+            `cast` ((ghc-internal:GHC.Internal.Prim.MutableByteArray#
+                       (Control.Monad.STE.Internal.D:R:PrimStateSTE
+                            <e_a1Gu>_N <s_a1Gv>_N))_R
+                    :: ghc-internal:GHC.Internal.Prim.MutableByteArray#
+                         (Control.Monad.Primitive.PrimState (STE e_a1Gu s_a1Gv))
+                       ~R# ghc-internal:GHC.Internal.Prim.MutableByteArray# s_a1Gv)) #)
+      }
+      }
+      }
+      }
+
+-- RHS size: {terms: 1, types: 0, coercions: 10, joins: 0/0}
+new :: forall e s. STE e s (Arena s)
+[GblId,
+ Arity=1,
+ Str=<L>,
+ Cpr=1(, 1),
+ Unf=Unf{Src=<vanilla>, TopLvl=True,
+         Value=True, ConLike=True, WorkFree=True, Expandable=True,
+         Guidance=ALWAYS_IF(arity=0,unsat_ok=True,boring_ok=True)}]
+new
+  = Stepladder.Internal.Arena.new1
+    `cast` (forall (e :: <*>_N) (s :: <*>_N).
+            Sym (Control.Monad.STE.Internal.N:STE <e>_P <s>_N <Arena s>_R)
+            :: (forall e s. Control.Monad.STE.Internal.STERep s (Arena s))
+               ~R# (forall e s. STE e s (Arena s)))
+
+-- RHS size: {terms: 76, types: 333, coercions: 63, joins: 0/0}
+build
+  :: forall e.
+     (forall s. Arena s -> STE e s ()) -> Either e (PrimArray Int)
+[GblId,
+ Arity=1,
+ Str=<MC(1,C(1,P(L,A)))>,
+ Unf=Unf{Src=<vanilla>, TopLvl=True,
+         Value=True, ConLike=True, WorkFree=True, Expandable=True,
+         Guidance=IF_ARGS [60] 201 0}]
+build
+  = \ (@e_a1Hs)
+      (populate_a1eh :: forall s. Arena s -> STE e_a1Hs s ()) ->
+      ghc-internal:GHC.Internal.Magic.runRW#
+        @ghc-internal:GHC.Internal.Types.LiftedRep
+        @(Either e_a1Hs (PrimArray Int))
+        (\ (s_a1Sm
+              :: ghc-internal:GHC.Internal.Prim.State#
+                   ghc-internal:GHC.Internal.Prim.RealWorld) ->
+           case ghc-internal:GHC.Internal.Prim.catch#
+                  @ghc-internal:GHC.Internal.Types.LiftedRep
+                  @ghc-internal:GHC.Internal.Types.Lifted
+                  @(Either e_a1Hs (PrimArray Int))
+                  @ghc-internal:GHC.Internal.Exception.Type.SomeException
+                  (case ghc-internal:GHC.Internal.Unsafe.Coerce.unsafeEqualityProof
+                          @(*)
+                          @(ghc-internal:GHC.Internal.Prim.State#
+                              ghc-internal:GHC.Internal.Prim.RealWorld
+                            -> (# ghc-internal:GHC.Internal.Prim.State#
+                                    ghc-internal:GHC.Internal.Prim.RealWorld,
+                                  Either
+                                    (ghc-internal:GHC.Internal.Types.ZonkAny 0) (PrimArray Int) #))
+                          @(ghc-internal:GHC.Internal.Prim.State#
+                              ghc-internal:GHC.Internal.Prim.RealWorld
+                            -> (# ghc-internal:GHC.Internal.Prim.State#
+                                    ghc-internal:GHC.Internal.Prim.RealWorld,
+                                  Either e_a1Hs (PrimArray Int) #))
+                   of
+                   { ghc-internal:GHC.Internal.Unsafe.Coerce.UnsafeRefl co_a21p ->
+                   (\ (s1_a1VX [OS=OneShot]
+                         :: ghc-internal:GHC.Internal.Prim.State#
+                              ghc-internal:GHC.Internal.Prim.RealWorld) ->
+                      case ghc-internal:GHC.Internal.Prim.newByteArray#
+                             @(Control.Monad.Primitive.PrimState
+                                 (STE e_a1Hs ghc-internal:GHC.Internal.Prim.RealWorld))
+                             128#
+                             (s1_a1VX
+                              `cast` ((ghc-internal:GHC.Internal.Prim.State#
+                                         (Sym (Control.Monad.STE.Internal.D:R:PrimStateSTE
+                                                   <e_a1Hs>_N
+                                                   <ghc-internal:GHC.Internal.Prim.RealWorld>_N)))_R
+                                      :: ghc-internal:GHC.Internal.Prim.State#
+                                           ghc-internal:GHC.Internal.Prim.RealWorld
+                                         ~R# ghc-internal:GHC.Internal.Prim.State#
+                                               (Control.Monad.Primitive.PrimState
+                                                  (STE
+                                                     e_a1Hs
+                                                     ghc-internal:GHC.Internal.Prim.RealWorld))))
+                      of
+                      { (# ipv_a1Qn, ipv1_a1Qo #) ->
+                      case ghc-internal:GHC.Internal.Prim.newByteArray#
+                             @(Control.Monad.Primitive.PrimState
+                                 (STE e_a1Hs ghc-internal:GHC.Internal.Prim.RealWorld))
+                             8#
+                             ipv_a1Qn
+                      of
+                      { (# ipv2_X2, ipv3_X3 #) ->
+                      case ghc-internal:GHC.Internal.Prim.writeIntArray#
+                             @(Control.Monad.Primitive.PrimState
+                                 (STE e_a1Hs ghc-internal:GHC.Internal.Prim.RealWorld))
+                             ipv3_X3
+                             0#
+                             0#
+                             ipv2_X2
+                      of s'#_a1R1
+                      { __DEFAULT ->
+                      case ghc-internal:GHC.Internal.Prim.newMutVar#
+                             @ghc-internal:GHC.Internal.Types.Lifted
+                             @(MutablePrimArray ghc-internal:GHC.Internal.Prim.RealWorld Int)
+                             @(Control.Monad.Primitive.PrimState
+                                 (STE e_a1Hs ghc-internal:GHC.Internal.Prim.RealWorld))
+                             ((Data.Primitive.PrimArray.MutablePrimArray
+                                 @(Control.Monad.Primitive.PrimState
+                                     (STE e_a1Hs ghc-internal:GHC.Internal.Prim.RealWorld))
+                                 @Int
+                                 ipv1_a1Qo)
+                              `cast` ((MutablePrimArray
+                                         (Control.Monad.STE.Internal.D:R:PrimStateSTE
+                                              <e_a1Hs>_N
+                                              <ghc-internal:GHC.Internal.Prim.RealWorld>_N)
+                                         <Int>_P)_R
+                                      :: MutablePrimArray
+                                           (Control.Monad.Primitive.PrimState
+                                              (STE e_a1Hs ghc-internal:GHC.Internal.Prim.RealWorld))
+                                           Int
+                                         ~R# MutablePrimArray
+                                               ghc-internal:GHC.Internal.Prim.RealWorld Int))
+                             s'#_a1R1
+                      of
+                      { (# ipv4_a1Rh, ipv5_a1Ri #) ->
+                      case ((populate_a1eh
+                               @ghc-internal:GHC.Internal.Prim.RealWorld
+                               (Stepladder.Internal.Arena.Arena
+                                  @ghc-internal:GHC.Internal.Prim.RealWorld
+                                  (ipv5_a1Ri
+                                   `cast` ((ghc-internal:GHC.Internal.Prim.MutVar#
+                                              <ghc-internal:GHC.Internal.Types.Lifted>_N
+                                              (Control.Monad.STE.Internal.D:R:PrimStateSTE
+                                                   <e_a1Hs>_N
+                                                   <ghc-internal:GHC.Internal.Prim.RealWorld>_N)
+                                              <MutablePrimArray
+                                                 ghc-internal:GHC.Internal.Prim.RealWorld Int>_R)_R
+                                           :: ghc-internal:GHC.Internal.Prim.MutVar#
+                                                (Control.Monad.Primitive.PrimState
+                                                   (STE
+                                                      e_a1Hs
+                                                      ghc-internal:GHC.Internal.Prim.RealWorld))
+                                                (MutablePrimArray
+                                                   ghc-internal:GHC.Internal.Prim.RealWorld Int)
+                                              ~R# ghc-internal:GHC.Internal.Prim.MutVar#
+                                                    ghc-internal:GHC.Internal.Prim.RealWorld
+                                                    (MutablePrimArray
+                                                       ghc-internal:GHC.Internal.Prim.RealWorld
+                                                       Int)))
+                                  (ipv3_X3
+                                   `cast` ((ghc-internal:GHC.Internal.Prim.MutableByteArray#
+                                              (Control.Monad.STE.Internal.D:R:PrimStateSTE
+                                                   <e_a1Hs>_N
+                                                   <ghc-internal:GHC.Internal.Prim.RealWorld>_N))_R
+                                           :: ghc-internal:GHC.Internal.Prim.MutableByteArray#
+                                                (Control.Monad.Primitive.PrimState
+                                                   (STE
+                                                      e_a1Hs
+                                                      ghc-internal:GHC.Internal.Prim.RealWorld))
+                                              ~R# ghc-internal:GHC.Internal.Prim.MutableByteArray#
+                                                    ghc-internal:GHC.Internal.Prim.RealWorld))))
+                            `cast` (Control.Monad.STE.Internal.N:STE
+                                        <e_a1Hs>_P
+                                        <ghc-internal:GHC.Internal.Prim.RealWorld>_N
+                                        <()>_R
+                                    :: STE e_a1Hs ghc-internal:GHC.Internal.Prim.RealWorld ()
+                                       ~R# Control.Monad.STE.Internal.STERep
+                                             ghc-internal:GHC.Internal.Prim.RealWorld ()))
+                             (ipv4_a1Rh
+                              `cast` ((ghc-internal:GHC.Internal.Prim.State#
+                                         (Control.Monad.STE.Internal.D:R:PrimStateSTE
+                                              <e_a1Hs>_N
+                                              <ghc-internal:GHC.Internal.Prim.RealWorld>_N))_R
+                                      :: ghc-internal:GHC.Internal.Prim.State#
+                                           (Control.Monad.Primitive.PrimState
+                                              (STE e_a1Hs ghc-internal:GHC.Internal.Prim.RealWorld))
+                                         ~R# ghc-internal:GHC.Internal.Prim.State#
+                                               ghc-internal:GHC.Internal.Prim.RealWorld))
+                      of
+                      { (# ipv6_a1QK, _ [Occ=Dead] #) ->
+                      case (ghc-internal:GHC.Internal.Prim.readMutVar#
+                              @ghc-internal:GHC.Internal.Types.Lifted
+                              @(Control.Monad.Primitive.PrimState
+                                  (STE e_a1Hs ghc-internal:GHC.Internal.Prim.RealWorld))
+                              @(MutablePrimArray ghc-internal:GHC.Internal.Prim.RealWorld Int)
+                              ipv5_a1Ri
+                              (ipv6_a1QK
+                               `cast` ((ghc-internal:GHC.Internal.Prim.State#
+                                          (Sym (Control.Monad.STE.Internal.D:R:PrimStateSTE
+                                                    <e_a1Hs>_N
+                                                    <ghc-internal:GHC.Internal.Prim.RealWorld>_N)))_R
+                                       :: ghc-internal:GHC.Internal.Prim.State#
+                                            ghc-internal:GHC.Internal.Prim.RealWorld
+                                          ~R# ghc-internal:GHC.Internal.Prim.State#
+                                                (Control.Monad.Primitive.PrimState
+                                                   (STE
+                                                      e_a1Hs
+                                                      ghc-internal:GHC.Internal.Prim.RealWorld)))))
+                           `cast` (((#,#)
+                                      <ghc-internal:GHC.Internal.Types.ZeroBitRep>_R
+                                      <ghc-internal:GHC.Internal.Types.LiftedRep>_R
+                                      (ghc-internal:GHC.Internal.Prim.State#
+                                         (Control.Monad.STE.Internal.D:R:PrimStateSTE
+                                              <e_a1Hs>_N
+                                              <ghc-internal:GHC.Internal.Prim.RealWorld>_N))_R
+                                      <MutablePrimArray
+                                         ghc-internal:GHC.Internal.Prim.RealWorld Int>_R)_R
+                                   :: (# ghc-internal:GHC.Internal.Prim.State#
+                                           (Control.Monad.Primitive.PrimState
+                                              (STE
+                                                 e_a1Hs ghc-internal:GHC.Internal.Prim.RealWorld)),
+                                         MutablePrimArray
+                                           ghc-internal:GHC.Internal.Prim.RealWorld Int #)
+                                      ~R# (# ghc-internal:GHC.Internal.Prim.State#
+                                               ghc-internal:GHC.Internal.Prim.RealWorld,
+                                             MutablePrimArray
+                                               ghc-internal:GHC.Internal.Prim.RealWorld Int #))
+                      of
+                      { (# ipv8_X5, ipv9_X6 #) ->
+                      case ghc-internal:GHC.Internal.Prim.readIntArray#
+                             @(Control.Monad.Primitive.PrimState
+                                 (STE e_a1Hs ghc-internal:GHC.Internal.Prim.RealWorld))
+                             ipv3_X3
+                             0#
+                             (ipv8_X5
+                              `cast` ((ghc-internal:GHC.Internal.Prim.State#
+                                         (Sym (Control.Monad.STE.Internal.D:R:PrimStateSTE
+                                                   <e_a1Hs>_N
+                                                   <ghc-internal:GHC.Internal.Prim.RealWorld>_N)))_R
+                                      :: ghc-internal:GHC.Internal.Prim.State#
+                                           ghc-internal:GHC.Internal.Prim.RealWorld
+                                         ~R# ghc-internal:GHC.Internal.Prim.State#
+                                               (Control.Monad.Primitive.PrimState
+                                                  (STE
+                                                     e_a1Hs
+                                                     ghc-internal:GHC.Internal.Prim.RealWorld))))
+                      of
+                      { (# ipv10_a1WB, ipv11_a1WC #) ->
+                      case ipv9_X6
+                           `cast` ((MutablePrimArray
+                                      (Sym (Control.Monad.STE.Internal.D:R:PrimStateSTE
+                                                <e_a1Hs>_N
+                                                <ghc-internal:GHC.Internal.Prim.RealWorld>_N))
+                                      <Int>_P)_R
+                                   :: MutablePrimArray ghc-internal:GHC.Internal.Prim.RealWorld Int
+                                      ~R# MutablePrimArray
+                                            (Control.Monad.Primitive.PrimState
+                                               (STE
+                                                  e_a1Hs ghc-internal:GHC.Internal.Prim.RealWorld))
+                                            Int)
+                      of
+                      { MutablePrimArray arr#_a1WM ->
+                      case ghc-internal:GHC.Internal.Prim.shrinkMutableByteArray#
+                             @(Control.Monad.Primitive.PrimState
+                                 (STE e_a1Hs ghc-internal:GHC.Internal.Prim.RealWorld))
+                             arr#_a1WM
+                             (ghc-internal:GHC.Internal.Prim.*# ipv11_a1WC 8#)
+                             ipv10_a1WB
+                      of s'#1_a1WS
+                      { __DEFAULT ->
+                      case ghc-internal:GHC.Internal.Prim.unsafeFreezeByteArray#
+                             @(Control.Monad.Primitive.PrimState
+                                 (STE e_a1Hs ghc-internal:GHC.Internal.Prim.RealWorld))
+                             arr#_a1WM
+                             s'#1_a1WS
+                      of
+                      { (# s'#2_a1X2, arr'#_a1X3 #) ->
+                      (# s'#2_a1X2
+                         `cast` ((ghc-internal:GHC.Internal.Prim.State#
+                                    (Control.Monad.STE.Internal.D:R:PrimStateSTE
+                                         <e_a1Hs>_N <ghc-internal:GHC.Internal.Prim.RealWorld>_N))_R
+                                 :: ghc-internal:GHC.Internal.Prim.State#
+                                      (Control.Monad.Primitive.PrimState
+                                         (STE e_a1Hs ghc-internal:GHC.Internal.Prim.RealWorld))
+                                    ~R# ghc-internal:GHC.Internal.Prim.State#
+                                          ghc-internal:GHC.Internal.Prim.RealWorld),
+                         ghc-internal:GHC.Internal.Data.Either.Right
+                           @(ghc-internal:GHC.Internal.Types.ZonkAny 0)
+                           @(PrimArray Int)
+                           (Data.Primitive.PrimArray.PrimArray @Int arr'#_a1X3) #)
+                      }
+                      }
+                      }
+                      }
+                      }
+                      }
+                      }
+                      }
+                      }
+                      })
+                   `cast` (Sub (Sym co_a21p)
+                           :: (ghc-internal:GHC.Internal.Prim.State#
+                                 ghc-internal:GHC.Internal.Prim.RealWorld
+                               -> (# ghc-internal:GHC.Internal.Prim.State#
+                                       ghc-internal:GHC.Internal.Prim.RealWorld,
+                                     Either
+                                       (ghc-internal:GHC.Internal.Types.ZonkAny 0)
+                                       (PrimArray Int) #))
+                              ~R# (ghc-internal:GHC.Internal.Prim.State#
+                                     ghc-internal:GHC.Internal.Prim.RealWorld
+                                   -> (# ghc-internal:GHC.Internal.Prim.State#
+                                           ghc-internal:GHC.Internal.Prim.RealWorld,
+                                         Either e_a1Hs (PrimArray Int) #)))
+                   })
+                  (Control.Monad.STE.Internal.handleSTE_handler'
+                     @e_a1Hs @(PrimArray Int))
+                  s_a1Sm
+           of
+           { (# _ [Occ=Dead], ipv1_a1W8 #) ->
+           ipv1_a1W8
+           })
+
+-- RHS size: {terms: 105, types: 191, coercions: 72, joins: 0/1}
+Stepladder.Internal.Arena.append1
+  :: forall s e.
+     Arena s -> Int -> Control.Monad.STE.Internal.STERep s Int
+[GblId,
+ Arity=3,
+ Str=<1!P(L,L)><1!P(L)><L>,
+ Cpr=1(, 1),
+ Unf=Unf{Src=StableSystem, TopLvl=True,
+         Value=True, ConLike=True, WorkFree=True, Expandable=True,
+         Guidance=ALWAYS_IF(arity=3,unsat_ok=True,boring_ok=False)
+         Tmpl= \ (@s_a1Ef)
+                 (@e_a1Eg)
+                 (ds_d1LF [Occ=Once1!] :: Arena s_a1Ef)
+                 (value_a1l0 [Occ=Once1!] :: Int)
+                 (eta_B0 [Occ=Once1, OS=OneShot]
+                    :: ghc-internal:GHC.Internal.Prim.State# s_a1Ef) ->
+                 case ds_d1LF of { Arena bx_d1Mw bx1_d1Mx ->
+                 case value_a1l0 of
+                 { ghc-internal:GHC.Internal.Types.I# ipv_s1X6 [Occ=Once2] ->
+                 case (ghc-internal:GHC.Internal.Prim.readMutVar#
+                         @ghc-internal:GHC.Internal.Types.Lifted
+                         @(Control.Monad.Primitive.PrimState (STE e_a1Eg s_a1Ef))
+                         @(MutablePrimArray s_a1Ef Int)
+                         (bx_d1Mw
+                          `cast` ((ghc-internal:GHC.Internal.Prim.MutVar#
+                                     <ghc-internal:GHC.Internal.Types.Lifted>_N
+                                     (Sym (Control.Monad.STE.Internal.D:R:PrimStateSTE
+                                               <e_a1Eg>_N <s_a1Ef>_N))
+                                     <MutablePrimArray s_a1Ef Int>_R)_R
+                                  :: ghc-internal:GHC.Internal.Prim.MutVar#
+                                       s_a1Ef (MutablePrimArray s_a1Ef Int)
+                                     ~R# ghc-internal:GHC.Internal.Prim.MutVar#
+                                           (Control.Monad.Primitive.PrimState (STE e_a1Eg s_a1Ef))
+                                           (MutablePrimArray s_a1Ef Int)))
+                         (eta_B0
+                          `cast` ((ghc-internal:GHC.Internal.Prim.State#
+                                     (Sym (Control.Monad.STE.Internal.D:R:PrimStateSTE
+                                               <e_a1Eg>_N <s_a1Ef>_N)))_R
+                                  :: ghc-internal:GHC.Internal.Prim.State# s_a1Ef
+                                     ~R# ghc-internal:GHC.Internal.Prim.State#
+                                           (Control.Monad.Primitive.PrimState
+                                              (STE e_a1Eg s_a1Ef)))))
+                      `cast` (((#,#)
+                                 <ghc-internal:GHC.Internal.Types.ZeroBitRep>_R
+                                 <ghc-internal:GHC.Internal.Types.LiftedRep>_R
+                                 (ghc-internal:GHC.Internal.Prim.State#
+                                    (Control.Monad.STE.Internal.D:R:PrimStateSTE
+                                         <e_a1Eg>_N <s_a1Ef>_N))_R
+                                 <MutablePrimArray s_a1Ef Int>_R)_R
+                              :: (# ghc-internal:GHC.Internal.Prim.State#
+                                      (Control.Monad.Primitive.PrimState (STE e_a1Eg s_a1Ef)),
+                                    MutablePrimArray s_a1Ef Int #)
+                                 ~R# (# ghc-internal:GHC.Internal.Prim.State# s_a1Ef,
+                                        MutablePrimArray s_a1Ef Int #))
+                 of
+                 { (# ipv1_a1Ov [Occ=Once1], ipv2_a1Ow [Occ=Once1!] #) ->
+                 case ghc-internal:GHC.Internal.Prim.readIntArray#
+                        @(Control.Monad.Primitive.PrimState (STE e_a1Eg s_a1Ef))
+                        (bx1_d1Mx
+                         `cast` ((ghc-internal:GHC.Internal.Prim.MutableByteArray#
+                                    (Sym (Control.Monad.STE.Internal.D:R:PrimStateSTE
+                                              <e_a1Eg>_N <s_a1Ef>_N)))_R
+                                 :: ghc-internal:GHC.Internal.Prim.MutableByteArray# s_a1Ef
+                                    ~R# ghc-internal:GHC.Internal.Prim.MutableByteArray#
+                                          (Control.Monad.Primitive.PrimState (STE e_a1Eg s_a1Ef))))
+                        0#
+                        (ipv1_a1Ov
+                         `cast` ((ghc-internal:GHC.Internal.Prim.State#
+                                    (Sym (Control.Monad.STE.Internal.D:R:PrimStateSTE
+                                              <e_a1Eg>_N <s_a1Ef>_N)))_R
+                                 :: ghc-internal:GHC.Internal.Prim.State# s_a1Ef
+                                    ~R# ghc-internal:GHC.Internal.Prim.State#
+                                          (Control.Monad.Primitive.PrimState (STE e_a1Eg s_a1Ef))))
+                 of
+                 { (# ipv3_a1WB [Occ=Once1], ipv4_a1WC #) ->
+                 case ipv2_a1Ow
+                      `cast` ((MutablePrimArray
+                                 (Sym (Control.Monad.STE.Internal.D:R:PrimStateSTE
+                                           <e_a1Eg>_N <s_a1Ef>_N))
+                                 <Int>_P)_R
+                              :: MutablePrimArray s_a1Ef Int
+                                 ~R# MutablePrimArray
+                                       (Control.Monad.Primitive.PrimState (STE e_a1Eg s_a1Ef)) Int)
+                 of
+                 { MutablePrimArray arr#_a1Xe ->
+                 case ghc-internal:GHC.Internal.Prim.getSizeofMutableByteArray#
+                        @(Control.Monad.Primitive.PrimState (STE e_a1Eg s_a1Ef))
+                        arr#_a1Xe
+                        ipv3_a1WB
+                 of
+                 { (# s'#_a1Xi [Occ=Once2], sz#_a1Xj [Occ=Once1] #) ->
+                 let {
+                   ipv5_s20B :: ghc-internal:GHC.Internal.Prim.Int#
+                   [LclId]
+                   ipv5_s20B
+                     = ghc-internal:GHC.Internal.Prim.quotInt# sz#_a1Xj 8# } in
+                 case ghc-internal:GHC.Internal.Prim.==# ipv4_a1WC ipv5_s20B of {
+                   __DEFAULT ->
+                     case ghc-internal:GHC.Internal.Prim.writeIntArray#
+                            @(Control.Monad.Primitive.PrimState (STE e_a1Eg s_a1Ef))
+                            arr#_a1Xe
+                            ipv4_a1WC
+                            ipv_s1X6
+                            s'#_a1Xi
+                     of s'#1_a1R1 [Occ=Once1]
+                     { __DEFAULT ->
+                     case ghc-internal:GHC.Internal.Prim.writeIntArray#
+                            @(Control.Monad.Primitive.PrimState (STE e_a1Eg s_a1Ef))
+                            (bx1_d1Mx
+                             `cast` ((ghc-internal:GHC.Internal.Prim.MutableByteArray#
+                                        (Sym (Control.Monad.STE.Internal.D:R:PrimStateSTE
+                                                  <e_a1Eg>_N <s_a1Ef>_N)))_R
+                                     :: ghc-internal:GHC.Internal.Prim.MutableByteArray# s_a1Ef
+                                        ~R# ghc-internal:GHC.Internal.Prim.MutableByteArray#
+                                              (Control.Monad.Primitive.PrimState
+                                                 (STE e_a1Eg s_a1Ef))))
+                            0#
+                            (ghc-internal:GHC.Internal.Prim.+# ipv4_a1WC 1#)
+                            s'#1_a1R1
+                     of s'#2_X9 [Occ=Once1]
+                     { __DEFAULT ->
+                     (# s'#2_X9
+                        `cast` ((ghc-internal:GHC.Internal.Prim.State#
+                                   (Control.Monad.STE.Internal.D:R:PrimStateSTE
+                                        <e_a1Eg>_N <s_a1Ef>_N))_R
+                                :: ghc-internal:GHC.Internal.Prim.State#
+                                     (Control.Monad.Primitive.PrimState (STE e_a1Eg s_a1Ef))
+                                   ~R# ghc-internal:GHC.Internal.Prim.State# s_a1Ef),
+                        ghc-internal:GHC.Internal.Types.I# ipv4_a1WC #)
+                     }
+                     };
+                   1# ->
+                     case ghc-internal:GHC.Internal.Prim.newByteArray#
+                            @(Control.Monad.Primitive.PrimState (STE e_a1Eg s_a1Ef))
+                            (ghc-internal:GHC.Internal.Prim.*# 16# ipv5_s20B)
+                            s'#_a1Xi
+                     of
+                     { (# ipv6_a1Qn [Occ=Once1], ipv7_a1Qo #) ->
+                     case ghc-internal:GHC.Internal.Prim.copyMutableByteArray#
+                            @(Control.Monad.Primitive.PrimState (STE e_a1Eg s_a1Ef))
+                            arr#_a1Xe
+                            0#
+                            ipv7_a1Qo
+                            0#
+                            (ghc-internal:GHC.Internal.Prim.*# ipv4_a1WC 8#)
+                            ipv6_a1Qn
+                     of s'#1_a1XU [Occ=Once1]
+                     { __DEFAULT ->
+                     case ghc-internal:GHC.Internal.Prim.writeMutVar#
+                            @ghc-internal:GHC.Internal.Types.Lifted
+                            @(Control.Monad.Primitive.PrimState (STE e_a1Eg s_a1Ef))
+                            @(MutablePrimArray s_a1Ef Int)
+                            (bx_d1Mw
+                             `cast` ((ghc-internal:GHC.Internal.Prim.MutVar#
+                                        <ghc-internal:GHC.Internal.Types.Lifted>_N
+                                        (Sym (Control.Monad.STE.Internal.D:R:PrimStateSTE
+                                                  <e_a1Eg>_N <s_a1Ef>_N))
+                                        <MutablePrimArray s_a1Ef Int>_R)_R
+                                     :: ghc-internal:GHC.Internal.Prim.MutVar#
+                                          s_a1Ef (MutablePrimArray s_a1Ef Int)
+                                        ~R# ghc-internal:GHC.Internal.Prim.MutVar#
+                                              (Control.Monad.Primitive.PrimState
+                                                 (STE e_a1Eg s_a1Ef))
+                                              (MutablePrimArray s_a1Ef Int)))
+                            ((Data.Primitive.PrimArray.MutablePrimArray
+                                @(Control.Monad.Primitive.PrimState (STE e_a1Eg s_a1Ef))
+                                @Int
+                                ipv7_a1Qo)
+                             `cast` ((MutablePrimArray
+                                        (Control.Monad.STE.Internal.D:R:PrimStateSTE
+                                             <e_a1Eg>_N <s_a1Ef>_N)
+                                        <Int>_P)_R
+                                     :: MutablePrimArray
+                                          (Control.Monad.Primitive.PrimState (STE e_a1Eg s_a1Ef))
+                                          Int
+                                        ~R# MutablePrimArray s_a1Ef Int))
+                            s'#1_a1XU
+                     of s'#2_a1Y4 [Occ=Once1]
+                     { __DEFAULT ->
+                     case ghc-internal:GHC.Internal.Prim.writeIntArray#
+                            @(Control.Monad.Primitive.PrimState (STE e_a1Eg s_a1Ef))
+                            ipv7_a1Qo
+                            ipv4_a1WC
+                            ipv_s1X6
+                            s'#2_a1Y4
+                     of s'#3_a1R1 [Occ=Once1]
+                     { __DEFAULT ->
+                     case ghc-internal:GHC.Internal.Prim.writeIntArray#
+                            @(Control.Monad.Primitive.PrimState (STE e_a1Eg s_a1Ef))
+                            (bx1_d1Mx
+                             `cast` ((ghc-internal:GHC.Internal.Prim.MutableByteArray#
+                                        (Sym (Control.Monad.STE.Internal.D:R:PrimStateSTE
+                                                  <e_a1Eg>_N <s_a1Ef>_N)))_R
+                                     :: ghc-internal:GHC.Internal.Prim.MutableByteArray# s_a1Ef
+                                        ~R# ghc-internal:GHC.Internal.Prim.MutableByteArray#
+                                              (Control.Monad.Primitive.PrimState
+                                                 (STE e_a1Eg s_a1Ef))))
+                            0#
+                            (ghc-internal:GHC.Internal.Prim.+# ipv4_a1WC 1#)
+                            s'#3_a1R1
+                     of s'#4_X9 [Occ=Once1]
+                     { __DEFAULT ->
+                     (# s'#4_X9
+                        `cast` ((ghc-internal:GHC.Internal.Prim.State#
+                                   (Control.Monad.STE.Internal.D:R:PrimStateSTE
+                                        <e_a1Eg>_N <s_a1Ef>_N))_R
+                                :: ghc-internal:GHC.Internal.Prim.State#
+                                     (Control.Monad.Primitive.PrimState (STE e_a1Eg s_a1Ef))
+                                   ~R# ghc-internal:GHC.Internal.Prim.State# s_a1Ef),
+                        ghc-internal:GHC.Internal.Types.I# ipv4_a1WC #)
+                     }
+                     }
+                     }
+                     }
+                     }
+                 }
+                 }
+                 }
+                 }
+                 }
+                 }
+                 }}]
+Stepladder.Internal.Arena.append1
+  = \ (@s_a1Ef)
+      (@e_a1Eg)
+      (ds_d1LF :: Arena s_a1Ef)
+      (value_a1l0 [OS=OneShot] :: Int)
+      (eta_B0 [OS=OneShot]
+         :: ghc-internal:GHC.Internal.Prim.State# s_a1Ef) ->
+      case ds_d1LF of { Arena bx_d1Mw bx1_d1Mx ->
+      case value_a1l0 of { ghc-internal:GHC.Internal.Types.I# ipv_s1X6 ->
+      case (ghc-internal:GHC.Internal.Prim.readMutVar#
+              @ghc-internal:GHC.Internal.Types.Lifted
+              @(Control.Monad.Primitive.PrimState (STE e_a1Eg s_a1Ef))
+              @(MutablePrimArray s_a1Ef Int)
+              (bx_d1Mw
+               `cast` ((ghc-internal:GHC.Internal.Prim.MutVar#
+                          <ghc-internal:GHC.Internal.Types.Lifted>_N
+                          (Sym (Control.Monad.STE.Internal.D:R:PrimStateSTE
+                                    <e_a1Eg>_N <s_a1Ef>_N))
+                          <MutablePrimArray s_a1Ef Int>_R)_R
+                       :: ghc-internal:GHC.Internal.Prim.MutVar#
+                            s_a1Ef (MutablePrimArray s_a1Ef Int)
+                          ~R# ghc-internal:GHC.Internal.Prim.MutVar#
+                                (Control.Monad.Primitive.PrimState (STE e_a1Eg s_a1Ef))
+                                (MutablePrimArray s_a1Ef Int)))
+              (eta_B0
+               `cast` ((ghc-internal:GHC.Internal.Prim.State#
+                          (Sym (Control.Monad.STE.Internal.D:R:PrimStateSTE
+                                    <e_a1Eg>_N <s_a1Ef>_N)))_R
+                       :: ghc-internal:GHC.Internal.Prim.State# s_a1Ef
+                          ~R# ghc-internal:GHC.Internal.Prim.State#
+                                (Control.Monad.Primitive.PrimState (STE e_a1Eg s_a1Ef)))))
+           `cast` (((#,#)
+                      <ghc-internal:GHC.Internal.Types.ZeroBitRep>_R
+                      <ghc-internal:GHC.Internal.Types.LiftedRep>_R
+                      (ghc-internal:GHC.Internal.Prim.State#
+                         (Control.Monad.STE.Internal.D:R:PrimStateSTE
+                              <e_a1Eg>_N <s_a1Ef>_N))_R
+                      <MutablePrimArray s_a1Ef Int>_R)_R
+                   :: (# ghc-internal:GHC.Internal.Prim.State#
+                           (Control.Monad.Primitive.PrimState (STE e_a1Eg s_a1Ef)),
+                         MutablePrimArray s_a1Ef Int #)
+                      ~R# (# ghc-internal:GHC.Internal.Prim.State# s_a1Ef,
+                             MutablePrimArray s_a1Ef Int #))
+      of
+      { (# ipv1_a1Ov, ipv2_a1Ow #) ->
+      case ghc-internal:GHC.Internal.Prim.readIntArray#
+             @(Control.Monad.Primitive.PrimState (STE e_a1Eg s_a1Ef))
+             (bx1_d1Mx
+              `cast` ((ghc-internal:GHC.Internal.Prim.MutableByteArray#
+                         (Sym (Control.Monad.STE.Internal.D:R:PrimStateSTE
+                                   <e_a1Eg>_N <s_a1Ef>_N)))_R
+                      :: ghc-internal:GHC.Internal.Prim.MutableByteArray# s_a1Ef
+                         ~R# ghc-internal:GHC.Internal.Prim.MutableByteArray#
+                               (Control.Monad.Primitive.PrimState (STE e_a1Eg s_a1Ef))))
+             0#
+             (ipv1_a1Ov
+              `cast` ((ghc-internal:GHC.Internal.Prim.State#
+                         (Sym (Control.Monad.STE.Internal.D:R:PrimStateSTE
+                                   <e_a1Eg>_N <s_a1Ef>_N)))_R
+                      :: ghc-internal:GHC.Internal.Prim.State# s_a1Ef
+                         ~R# ghc-internal:GHC.Internal.Prim.State#
+                               (Control.Monad.Primitive.PrimState (STE e_a1Eg s_a1Ef))))
+      of
+      { (# ipv3_a1WB, ipv4_a1WC #) ->
+      case ipv2_a1Ow
+           `cast` ((MutablePrimArray
+                      (Sym (Control.Monad.STE.Internal.D:R:PrimStateSTE
+                                <e_a1Eg>_N <s_a1Ef>_N))
+                      <Int>_P)_R
+                   :: MutablePrimArray s_a1Ef Int
+                      ~R# MutablePrimArray
+                            (Control.Monad.Primitive.PrimState (STE e_a1Eg s_a1Ef)) Int)
+      of
+      { MutablePrimArray arr#_a1Xe ->
+      case ghc-internal:GHC.Internal.Prim.getSizeofMutableByteArray#
+             @(Control.Monad.Primitive.PrimState (STE e_a1Eg s_a1Ef))
+             arr#_a1Xe
+             ipv3_a1WB
+      of
+      { (# s'#_a1Xi, sz#_a1Xj #) ->
+      let {
+        ipv5_s20B :: ghc-internal:GHC.Internal.Prim.Int#
+        [LclId]
+        ipv5_s20B
+          = ghc-internal:GHC.Internal.Prim.quotInt# sz#_a1Xj 8# } in
+      case ghc-internal:GHC.Internal.Prim.==# ipv4_a1WC ipv5_s20B of {
+        __DEFAULT ->
+          case ghc-internal:GHC.Internal.Prim.writeIntArray#
+                 @(Control.Monad.Primitive.PrimState (STE e_a1Eg s_a1Ef))
+                 arr#_a1Xe
+                 ipv4_a1WC
+                 ipv_s1X6
+                 s'#_a1Xi
+          of s'#1_a1R1
+          { __DEFAULT ->
+          case ghc-internal:GHC.Internal.Prim.writeIntArray#
+                 @(Control.Monad.Primitive.PrimState (STE e_a1Eg s_a1Ef))
+                 (bx1_d1Mx
+                  `cast` ((ghc-internal:GHC.Internal.Prim.MutableByteArray#
+                             (Sym (Control.Monad.STE.Internal.D:R:PrimStateSTE
+                                       <e_a1Eg>_N <s_a1Ef>_N)))_R
+                          :: ghc-internal:GHC.Internal.Prim.MutableByteArray# s_a1Ef
+                             ~R# ghc-internal:GHC.Internal.Prim.MutableByteArray#
+                                   (Control.Monad.Primitive.PrimState (STE e_a1Eg s_a1Ef))))
+                 0#
+                 (ghc-internal:GHC.Internal.Prim.+# ipv4_a1WC 1#)
+                 s'#1_a1R1
+          of s'#2_X9
+          { __DEFAULT ->
+          (# s'#2_X9
+             `cast` ((ghc-internal:GHC.Internal.Prim.State#
+                        (Control.Monad.STE.Internal.D:R:PrimStateSTE
+                             <e_a1Eg>_N <s_a1Ef>_N))_R
+                     :: ghc-internal:GHC.Internal.Prim.State#
+                          (Control.Monad.Primitive.PrimState (STE e_a1Eg s_a1Ef))
+                        ~R# ghc-internal:GHC.Internal.Prim.State# s_a1Ef),
+             ghc-internal:GHC.Internal.Types.I# ipv4_a1WC #)
+          }
+          };
+        1# ->
+          case ghc-internal:GHC.Internal.Prim.newByteArray#
+                 @(Control.Monad.Primitive.PrimState (STE e_a1Eg s_a1Ef))
+                 (ghc-internal:GHC.Internal.Prim.*# 16# ipv5_s20B)
+                 s'#_a1Xi
+          of
+          { (# ipv6_a1Qn, ipv7_a1Qo #) ->
+          case ghc-internal:GHC.Internal.Prim.copyMutableByteArray#
+                 @(Control.Monad.Primitive.PrimState (STE e_a1Eg s_a1Ef))
+                 arr#_a1Xe
+                 0#
+                 ipv7_a1Qo
+                 0#
+                 (ghc-internal:GHC.Internal.Prim.*# ipv4_a1WC 8#)
+                 ipv6_a1Qn
+          of s'#1_a1XU
+          { __DEFAULT ->
+          case ghc-internal:GHC.Internal.Prim.writeMutVar#
+                 @ghc-internal:GHC.Internal.Types.Lifted
+                 @(Control.Monad.Primitive.PrimState (STE e_a1Eg s_a1Ef))
+                 @(MutablePrimArray s_a1Ef Int)
+                 (bx_d1Mw
+                  `cast` ((ghc-internal:GHC.Internal.Prim.MutVar#
+                             <ghc-internal:GHC.Internal.Types.Lifted>_N
+                             (Sym (Control.Monad.STE.Internal.D:R:PrimStateSTE
+                                       <e_a1Eg>_N <s_a1Ef>_N))
+                             <MutablePrimArray s_a1Ef Int>_R)_R
+                          :: ghc-internal:GHC.Internal.Prim.MutVar#
+                               s_a1Ef (MutablePrimArray s_a1Ef Int)
+                             ~R# ghc-internal:GHC.Internal.Prim.MutVar#
+                                   (Control.Monad.Primitive.PrimState (STE e_a1Eg s_a1Ef))
+                                   (MutablePrimArray s_a1Ef Int)))
+                 ((Data.Primitive.PrimArray.MutablePrimArray
+                     @(Control.Monad.Primitive.PrimState (STE e_a1Eg s_a1Ef))
+                     @Int
+                     ipv7_a1Qo)
+                  `cast` ((MutablePrimArray
+                             (Control.Monad.STE.Internal.D:R:PrimStateSTE <e_a1Eg>_N <s_a1Ef>_N)
+                             <Int>_P)_R
+                          :: MutablePrimArray
+                               (Control.Monad.Primitive.PrimState (STE e_a1Eg s_a1Ef)) Int
+                             ~R# MutablePrimArray s_a1Ef Int))
+                 s'#1_a1XU
+          of s'#2_a1Y4
+          { __DEFAULT ->
+          case ghc-internal:GHC.Internal.Prim.writeIntArray#
+                 @(Control.Monad.Primitive.PrimState (STE e_a1Eg s_a1Ef))
+                 ipv7_a1Qo
+                 ipv4_a1WC
+                 ipv_s1X6
+                 s'#2_a1Y4
+          of s'#3_a1R1
+          { __DEFAULT ->
+          case ghc-internal:GHC.Internal.Prim.writeIntArray#
+                 @(Control.Monad.Primitive.PrimState (STE e_a1Eg s_a1Ef))
+                 (bx1_d1Mx
+                  `cast` ((ghc-internal:GHC.Internal.Prim.MutableByteArray#
+                             (Sym (Control.Monad.STE.Internal.D:R:PrimStateSTE
+                                       <e_a1Eg>_N <s_a1Ef>_N)))_R
+                          :: ghc-internal:GHC.Internal.Prim.MutableByteArray# s_a1Ef
+                             ~R# ghc-internal:GHC.Internal.Prim.MutableByteArray#
+                                   (Control.Monad.Primitive.PrimState (STE e_a1Eg s_a1Ef))))
+                 0#
+                 (ghc-internal:GHC.Internal.Prim.+# ipv4_a1WC 1#)
+                 s'#3_a1R1
+          of s'#4_X9
+          { __DEFAULT ->
+          (# s'#4_X9
+             `cast` ((ghc-internal:GHC.Internal.Prim.State#
+                        (Control.Monad.STE.Internal.D:R:PrimStateSTE
+                             <e_a1Eg>_N <s_a1Ef>_N))_R
+                     :: ghc-internal:GHC.Internal.Prim.State#
+                          (Control.Monad.Primitive.PrimState (STE e_a1Eg s_a1Ef))
+                        ~R# ghc-internal:GHC.Internal.Prim.State# s_a1Ef),
+             ghc-internal:GHC.Internal.Types.I# ipv4_a1WC #)
+          }
+          }
+          }
+          }
+          }
+      }
+      }
+      }
+      }
+      }
+      }
+      }
+
+-- RHS size: {terms: 1, types: 0, coercions: 16, joins: 0/0}
+append :: forall s e. Arena s -> Int -> STE e s Int
+[GblId,
+ Arity=3,
+ Str=<1!P(L,L)><1!P(L)><L>,
+ Cpr=1(, 1),
+ Unf=Unf{Src=<vanilla>, TopLvl=True,
+         Value=True, ConLike=True, WorkFree=True, Expandable=True,
+         Guidance=ALWAYS_IF(arity=0,unsat_ok=True,boring_ok=True)}]
+append
+  = Stepladder.Internal.Arena.append1
+    `cast` (forall (s :: <*>_N) (e :: <*>_N).
+            <Arena s>_R
+            %<Many>_N ->_R <Int>_R
+            %<Many>_N ->_R Sym (Control.Monad.STE.Internal.N:STE
+                                    <e>_P <s>_N <Int>_R)
+            :: (forall s e.
+                Arena s -> Int -> Control.Monad.STE.Internal.STERep s Int)
+               ~R# (forall s e. Arena s -> Int -> STE e s Int))
+
+-- RHS size: {terms: 127, types: 218, coercions: 99, joins: 0/1}
+appendPair [InlPrag=INLINE (sat-args=3)]
+  :: forall s e. Arena s -> Int -> Int -> STE e s ()
+[GblId,
+ Arity=4,
+ Str=<1!P(L,L)><1!P(L)><1!P(L)><L>,
+ Cpr=1(, 1),
+ Unf=Unf{Src=StableUser, TopLvl=True,
+         Value=True, ConLike=True, WorkFree=True, Expandable=True,
+         Guidance=ALWAYS_IF(arity=3,unsat_ok=False,boring_ok=False)
+         Tmpl= (\ (@s_a1BK)
+                  (@e_a1BL)
+                  (ds_d1LC [Occ=Once1!] :: Arena s_a1BK)
+                  (first_a1nX [Occ=Once1!] :: Int)
+                  (second_a1nY [Occ=Once1!] :: Int)
+                  (eta_B0 [Occ=Once1, OS=OneShot]
+                     :: ghc-internal:GHC.Internal.Prim.State# s_a1BK) ->
+                  case ds_d1LC of { Arena bx_d1Mt bx1_d1Mu ->
+                  case first_a1nX of
+                  { ghc-internal:GHC.Internal.Types.I# ipv_s1Yr [Occ=Once2] ->
+                  case second_a1nY of
+                  { ghc-internal:GHC.Internal.Types.I# ipv1_s1Yt [Occ=Once2] ->
+                  case (ghc-internal:GHC.Internal.Prim.readMutVar#
+                          @ghc-internal:GHC.Internal.Types.Lifted
+                          @(Control.Monad.Primitive.PrimState (STE e_a1BL s_a1BK))
+                          @(MutablePrimArray s_a1BK Int)
+                          (bx_d1Mt
+                           `cast` ((ghc-internal:GHC.Internal.Prim.MutVar#
+                                      <ghc-internal:GHC.Internal.Types.Lifted>_N
+                                      (Sym (Control.Monad.STE.Internal.D:R:PrimStateSTE
+                                                <e_a1BL>_N <s_a1BK>_N))
+                                      <MutablePrimArray s_a1BK Int>_R)_R
+                                   :: ghc-internal:GHC.Internal.Prim.MutVar#
+                                        s_a1BK (MutablePrimArray s_a1BK Int)
+                                      ~R# ghc-internal:GHC.Internal.Prim.MutVar#
+                                            (Control.Monad.Primitive.PrimState (STE e_a1BL s_a1BK))
+                                            (MutablePrimArray s_a1BK Int)))
+                          (eta_B0
+                           `cast` ((ghc-internal:GHC.Internal.Prim.State#
+                                      (Sym (Control.Monad.STE.Internal.D:R:PrimStateSTE
+                                                <e_a1BL>_N <s_a1BK>_N)))_R
+                                   :: ghc-internal:GHC.Internal.Prim.State# s_a1BK
+                                      ~R# ghc-internal:GHC.Internal.Prim.State#
+                                            (Control.Monad.Primitive.PrimState
+                                               (STE e_a1BL s_a1BK)))))
+                       `cast` (((#,#)
+                                  <ghc-internal:GHC.Internal.Types.ZeroBitRep>_R
+                                  <ghc-internal:GHC.Internal.Types.LiftedRep>_R
+                                  (ghc-internal:GHC.Internal.Prim.State#
+                                     (Control.Monad.STE.Internal.D:R:PrimStateSTE
+                                          <e_a1BL>_N <s_a1BK>_N))_R
+                                  <MutablePrimArray s_a1BK Int>_R)_R
+                               :: (# ghc-internal:GHC.Internal.Prim.State#
+                                       (Control.Monad.Primitive.PrimState (STE e_a1BL s_a1BK)),
+                                     MutablePrimArray s_a1BK Int #)
+                                  ~R# (# ghc-internal:GHC.Internal.Prim.State# s_a1BK,
+                                         MutablePrimArray s_a1BK Int #))
+                  of
+                  { (# ipv2_a1Ov [Occ=Once1], ipv3_a1Ow [Occ=Once1!] #) ->
+                  case ghc-internal:GHC.Internal.Prim.readIntArray#
+                         @(Control.Monad.Primitive.PrimState (STE e_a1BL s_a1BK))
+                         (bx1_d1Mu
+                          `cast` ((ghc-internal:GHC.Internal.Prim.MutableByteArray#
+                                     (Sym (Control.Monad.STE.Internal.D:R:PrimStateSTE
+                                               <e_a1BL>_N <s_a1BK>_N)))_R
+                                  :: ghc-internal:GHC.Internal.Prim.MutableByteArray# s_a1BK
+                                     ~R# ghc-internal:GHC.Internal.Prim.MutableByteArray#
+                                           (Control.Monad.Primitive.PrimState (STE e_a1BL s_a1BK))))
+                         0#
+                         (ipv2_a1Ov
+                          `cast` ((ghc-internal:GHC.Internal.Prim.State#
+                                     (Sym (Control.Monad.STE.Internal.D:R:PrimStateSTE
+                                               <e_a1BL>_N <s_a1BK>_N)))_R
+                                  :: ghc-internal:GHC.Internal.Prim.State# s_a1BK
+                                     ~R# ghc-internal:GHC.Internal.Prim.State#
+                                           (Control.Monad.Primitive.PrimState (STE e_a1BL s_a1BK))))
+                  of
+                  { (# ipv4_a1WB [Occ=Once1], ipv5_a1WC #) ->
+                  case ipv3_a1Ow
+                       `cast` ((MutablePrimArray
+                                  (Sym (Control.Monad.STE.Internal.D:R:PrimStateSTE
+                                            <e_a1BL>_N <s_a1BK>_N))
+                                  <Int>_P)_R
+                               :: MutablePrimArray s_a1BK Int
+                                  ~R# MutablePrimArray
+                                        (Control.Monad.Primitive.PrimState (STE e_a1BL s_a1BK)) Int)
+                  of
+                  { MutablePrimArray arr#_a1Xe ->
+                  case ghc-internal:GHC.Internal.Prim.getSizeofMutableByteArray#
+                         @(Control.Monad.Primitive.PrimState (STE e_a1BL s_a1BK))
+                         arr#_a1Xe
+                         ipv4_a1WB
+                  of
+                  { (# s'#_a1Xi [Occ=Once2], sz#_a1Xj [Occ=Once1] #) ->
+                  let {
+                    ipv6_s20F :: ghc-internal:GHC.Internal.Prim.Int#
+                    [LclId]
+                    ipv6_s20F
+                      = ghc-internal:GHC.Internal.Prim.quotInt# sz#_a1Xj 8# } in
+                  case ghc-internal:GHC.Internal.Classes.ltInt
+                         (ghc-internal:GHC.Internal.Types.I#
+                            (ghc-internal:GHC.Internal.Prim.-# ipv6_s20F ipv5_a1WC))
+                         (ghc-internal:GHC.Internal.Types.I# 2#)
+                  of {
+                    False ->
+                      case ghc-internal:GHC.Internal.Prim.writeIntArray#
+                             @(Control.Monad.Primitive.PrimState (STE e_a1BL s_a1BK))
+                             arr#_a1Xe
+                             ipv5_a1WC
+                             ipv_s1Yr
+                             s'#_a1Xi
+                      of s'#1_a1R1 [Occ=Once1]
+                      { __DEFAULT ->
+                      case ghc-internal:GHC.Internal.Prim.writeIntArray#
+                             @(Control.Monad.Primitive.PrimState (STE e_a1BL s_a1BK))
+                             arr#_a1Xe
+                             (ghc-internal:GHC.Internal.Prim.+# ipv5_a1WC 1#)
+                             ipv1_s1Yt
+                             s'#1_a1R1
+                      of s'#2_Xa [Occ=Once1]
+                      { __DEFAULT ->
+                      case ghc-internal:GHC.Internal.Prim.writeIntArray#
+                             @(Control.Monad.Primitive.PrimState (STE e_a1BL s_a1BK))
+                             (bx1_d1Mu
+                              `cast` ((ghc-internal:GHC.Internal.Prim.MutableByteArray#
+                                         (Sym (Control.Monad.STE.Internal.D:R:PrimStateSTE
+                                                   <e_a1BL>_N <s_a1BK>_N)))_R
+                                      :: ghc-internal:GHC.Internal.Prim.MutableByteArray# s_a1BK
+                                         ~R# ghc-internal:GHC.Internal.Prim.MutableByteArray#
+                                               (Control.Monad.Primitive.PrimState
+                                                  (STE e_a1BL s_a1BK))))
+                             0#
+                             (ghc-internal:GHC.Internal.Prim.+# ipv5_a1WC 2#)
+                             s'#2_Xa
+                      of s'#3_Xb [Occ=Once1]
+                      { __DEFAULT ->
+                      (# s'#3_Xb, ghc-internal:GHC.Internal.Tuple.() #)
+                      `cast` (((#,#)
+                                 <ghc-internal:GHC.Internal.Types.ZeroBitRep>_R
+                                 <ghc-internal:GHC.Internal.Types.LiftedRep>_R
+                                 (ghc-internal:GHC.Internal.Prim.State#
+                                    (Control.Monad.STE.Internal.D:R:PrimStateSTE
+                                         <e_a1BL>_N <s_a1BK>_N))_R
+                                 <()>_R)_R
+                              :: (# ghc-internal:GHC.Internal.Prim.State#
+                                      (Control.Monad.Primitive.PrimState (STE e_a1BL s_a1BK)),
+                                    () #)
+                                 ~R# (# ghc-internal:GHC.Internal.Prim.State# s_a1BK, () #))
+                      }
+                      }
+                      };
+                    True ->
+                      case ghc-internal:GHC.Internal.Prim.newByteArray#
+                             @(Control.Monad.Primitive.PrimState (STE e_a1BL s_a1BK))
+                             (ghc-internal:GHC.Internal.Prim.*# 16# ipv6_s20F)
+                             s'#_a1Xi
+                      of
+                      { (# ipv7_a1Qn [Occ=Once1], ipv8_a1Qo #) ->
+                      case ghc-internal:GHC.Internal.Prim.copyMutableByteArray#
+                             @(Control.Monad.Primitive.PrimState (STE e_a1BL s_a1BK))
+                             arr#_a1Xe
+                             0#
+                             ipv8_a1Qo
+                             0#
+                             (ghc-internal:GHC.Internal.Prim.*# ipv5_a1WC 8#)
+                             ipv7_a1Qn
+                      of s'#1_a1XU [Occ=Once1]
+                      { __DEFAULT ->
+                      case ghc-internal:GHC.Internal.Prim.writeMutVar#
+                             @ghc-internal:GHC.Internal.Types.Lifted
+                             @(Control.Monad.Primitive.PrimState (STE e_a1BL s_a1BK))
+                             @(MutablePrimArray s_a1BK Int)
+                             (bx_d1Mt
+                              `cast` ((ghc-internal:GHC.Internal.Prim.MutVar#
+                                         <ghc-internal:GHC.Internal.Types.Lifted>_N
+                                         (Sym (Control.Monad.STE.Internal.D:R:PrimStateSTE
+                                                   <e_a1BL>_N <s_a1BK>_N))
+                                         <MutablePrimArray s_a1BK Int>_R)_R
+                                      :: ghc-internal:GHC.Internal.Prim.MutVar#
+                                           s_a1BK (MutablePrimArray s_a1BK Int)
+                                         ~R# ghc-internal:GHC.Internal.Prim.MutVar#
+                                               (Control.Monad.Primitive.PrimState
+                                                  (STE e_a1BL s_a1BK))
+                                               (MutablePrimArray s_a1BK Int)))
+                             ((Data.Primitive.PrimArray.MutablePrimArray
+                                 @(Control.Monad.Primitive.PrimState (STE e_a1BL s_a1BK))
+                                 @Int
+                                 ipv8_a1Qo)
+                              `cast` ((MutablePrimArray
+                                         (Control.Monad.STE.Internal.D:R:PrimStateSTE
+                                              <e_a1BL>_N <s_a1BK>_N)
+                                         <Int>_P)_R
+                                      :: MutablePrimArray
+                                           (Control.Monad.Primitive.PrimState (STE e_a1BL s_a1BK))
+                                           Int
+                                         ~R# MutablePrimArray s_a1BK Int))
+                             s'#1_a1XU
+                      of s'#2_a1Y4 [Occ=Once1]
+                      { __DEFAULT ->
+                      case ghc-internal:GHC.Internal.Prim.writeIntArray#
+                             @(Control.Monad.Primitive.PrimState (STE e_a1BL s_a1BK))
+                             ipv8_a1Qo
+                             ipv5_a1WC
+                             ipv_s1Yr
+                             s'#2_a1Y4
+                      of s'#3_a1R1 [Occ=Once1]
+                      { __DEFAULT ->
+                      case ghc-internal:GHC.Internal.Prim.writeIntArray#
+                             @(Control.Monad.Primitive.PrimState (STE e_a1BL s_a1BK))
+                             ipv8_a1Qo
+                             (ghc-internal:GHC.Internal.Prim.+# ipv5_a1WC 1#)
+                             ipv1_s1Yt
+                             s'#3_a1R1
+                      of s'#4_Xa [Occ=Once1]
+                      { __DEFAULT ->
+                      case ghc-internal:GHC.Internal.Prim.writeIntArray#
+                             @(Control.Monad.Primitive.PrimState (STE e_a1BL s_a1BK))
+                             (bx1_d1Mu
+                              `cast` ((ghc-internal:GHC.Internal.Prim.MutableByteArray#
+                                         (Sym (Control.Monad.STE.Internal.D:R:PrimStateSTE
+                                                   <e_a1BL>_N <s_a1BK>_N)))_R
+                                      :: ghc-internal:GHC.Internal.Prim.MutableByteArray# s_a1BK
+                                         ~R# ghc-internal:GHC.Internal.Prim.MutableByteArray#
+                                               (Control.Monad.Primitive.PrimState
+                                                  (STE e_a1BL s_a1BK))))
+                             0#
+                             (ghc-internal:GHC.Internal.Prim.+# ipv5_a1WC 2#)
+                             s'#4_Xa
+                      of s'#5_Xb [Occ=Once1]
+                      { __DEFAULT ->
+                      (# s'#5_Xb, ghc-internal:GHC.Internal.Tuple.() #)
+                      `cast` (((#,#)
+                                 <ghc-internal:GHC.Internal.Types.ZeroBitRep>_R
+                                 <ghc-internal:GHC.Internal.Types.LiftedRep>_R
+                                 (ghc-internal:GHC.Internal.Prim.State#
+                                    (Control.Monad.STE.Internal.D:R:PrimStateSTE
+                                         <e_a1BL>_N <s_a1BK>_N))_R
+                                 <()>_R)_R
+                              :: (# ghc-internal:GHC.Internal.Prim.State#
+                                      (Control.Monad.Primitive.PrimState (STE e_a1BL s_a1BK)),
+                                    () #)
+                                 ~R# (# ghc-internal:GHC.Internal.Prim.State# s_a1BK, () #))
+                      }
+                      }
+                      }
+                      }
+                      }
+                      }
+                  }
+                  }
+                  }
+                  }
+                  }
+                  }
+                  }
+                  })
+               `cast` (forall (s :: <*>_N) (e :: <*>_N).
+                       <Arena s>_R
+                       %<Many>_N ->_R <Int>_R
+                       %<Many>_N ->_R <Int>_R
+                       %<Many>_N ->_R Sym (Control.Monad.STE.Internal.N:STE
+                                               <e>_P <s>_N <()>_R)
+                       :: (forall s e.
+                           Arena s -> Int -> Int -> Control.Monad.STE.Internal.STERep s ())
+                          ~R# (forall s e. Arena s -> Int -> Int -> STE e s ()))}]
+appendPair
+  = (\ (@s_a1BK)
+       (@e_a1BL)
+       (eta_B0 :: Arena s_a1BK)
+       (eta1_B1 :: Int)
+       (eta2_B2 :: Int)
+       (eta3_X3 [OS=OneShot]
+          :: ghc-internal:GHC.Internal.Prim.State# s_a1BK) ->
+       case eta_B0 of { Arena bx_d1Mt bx1_d1Mu ->
+       case eta1_B1 of { ghc-internal:GHC.Internal.Types.I# ipv_s1Ye ->
+       case eta2_B2 of { ghc-internal:GHC.Internal.Types.I# ipv1_s1Yg ->
+       case (ghc-internal:GHC.Internal.Prim.readMutVar#
+               @ghc-internal:GHC.Internal.Types.Lifted
+               @(Control.Monad.Primitive.PrimState (STE e_a1BL s_a1BK))
+               @(MutablePrimArray s_a1BK Int)
+               (bx_d1Mt
+                `cast` ((ghc-internal:GHC.Internal.Prim.MutVar#
+                           <ghc-internal:GHC.Internal.Types.Lifted>_N
+                           (Sym (Control.Monad.STE.Internal.D:R:PrimStateSTE
+                                     <e_a1BL>_N <s_a1BK>_N))
+                           <MutablePrimArray s_a1BK Int>_R)_R
+                        :: ghc-internal:GHC.Internal.Prim.MutVar#
+                             s_a1BK (MutablePrimArray s_a1BK Int)
+                           ~R# ghc-internal:GHC.Internal.Prim.MutVar#
+                                 (Control.Monad.Primitive.PrimState (STE e_a1BL s_a1BK))
+                                 (MutablePrimArray s_a1BK Int)))
+               (eta3_X3
+                `cast` ((ghc-internal:GHC.Internal.Prim.State#
+                           (Sym (Control.Monad.STE.Internal.D:R:PrimStateSTE
+                                     <e_a1BL>_N <s_a1BK>_N)))_R
+                        :: ghc-internal:GHC.Internal.Prim.State# s_a1BK
+                           ~R# ghc-internal:GHC.Internal.Prim.State#
+                                 (Control.Monad.Primitive.PrimState (STE e_a1BL s_a1BK)))))
+            `cast` (((#,#)
+                       <ghc-internal:GHC.Internal.Types.ZeroBitRep>_R
+                       <ghc-internal:GHC.Internal.Types.LiftedRep>_R
+                       (ghc-internal:GHC.Internal.Prim.State#
+                          (Control.Monad.STE.Internal.D:R:PrimStateSTE
+                               <e_a1BL>_N <s_a1BK>_N))_R
+                       <MutablePrimArray s_a1BK Int>_R)_R
+                    :: (# ghc-internal:GHC.Internal.Prim.State#
+                            (Control.Monad.Primitive.PrimState (STE e_a1BL s_a1BK)),
+                          MutablePrimArray s_a1BK Int #)
+                       ~R# (# ghc-internal:GHC.Internal.Prim.State# s_a1BK,
+                              MutablePrimArray s_a1BK Int #))
+       of
+       { (# ipv2_a1Ov, ipv3_a1Ow #) ->
+       case ghc-internal:GHC.Internal.Prim.readIntArray#
+              @(Control.Monad.Primitive.PrimState (STE e_a1BL s_a1BK))
+              (bx1_d1Mu
+               `cast` ((ghc-internal:GHC.Internal.Prim.MutableByteArray#
+                          (Sym (Control.Monad.STE.Internal.D:R:PrimStateSTE
+                                    <e_a1BL>_N <s_a1BK>_N)))_R
+                       :: ghc-internal:GHC.Internal.Prim.MutableByteArray# s_a1BK
+                          ~R# ghc-internal:GHC.Internal.Prim.MutableByteArray#
+                                (Control.Monad.Primitive.PrimState (STE e_a1BL s_a1BK))))
+              0#
+              (ipv2_a1Ov
+               `cast` ((ghc-internal:GHC.Internal.Prim.State#
+                          (Sym (Control.Monad.STE.Internal.D:R:PrimStateSTE
+                                    <e_a1BL>_N <s_a1BK>_N)))_R
+                       :: ghc-internal:GHC.Internal.Prim.State# s_a1BK
+                          ~R# ghc-internal:GHC.Internal.Prim.State#
+                                (Control.Monad.Primitive.PrimState (STE e_a1BL s_a1BK))))
+       of
+       { (# ipv4_a1WB, ipv5_a1WC #) ->
+       case ipv3_a1Ow
+            `cast` ((MutablePrimArray
+                       (Sym (Control.Monad.STE.Internal.D:R:PrimStateSTE
+                                 <e_a1BL>_N <s_a1BK>_N))
+                       <Int>_P)_R
+                    :: MutablePrimArray s_a1BK Int
+                       ~R# MutablePrimArray
+                             (Control.Monad.Primitive.PrimState (STE e_a1BL s_a1BK)) Int)
+       of
+       { MutablePrimArray arr#_a1Xe ->
+       case ghc-internal:GHC.Internal.Prim.getSizeofMutableByteArray#
+              @(Control.Monad.Primitive.PrimState (STE e_a1BL s_a1BK))
+              arr#_a1Xe
+              ipv4_a1WB
+       of
+       { (# s'#_a1Xi, sz#_a1Xj #) ->
+       let {
+         ipv6_s20D :: ghc-internal:GHC.Internal.Prim.Int#
+         [LclId]
+         ipv6_s20D
+           = ghc-internal:GHC.Internal.Prim.quotInt# sz#_a1Xj 8# } in
+       case ghc-internal:GHC.Internal.Prim.<#
+              (ghc-internal:GHC.Internal.Prim.-# ipv6_s20D ipv5_a1WC) 2#
+       of {
+         __DEFAULT ->
+           case ghc-internal:GHC.Internal.Prim.writeIntArray#
+                  @(Control.Monad.Primitive.PrimState (STE e_a1BL s_a1BK))
+                  arr#_a1Xe
+                  ipv5_a1WC
+                  ipv_s1Ye
+                  s'#_a1Xi
+           of s'#1_a1R1
+           { __DEFAULT ->
+           case ghc-internal:GHC.Internal.Prim.writeIntArray#
+                  @(Control.Monad.Primitive.PrimState (STE e_a1BL s_a1BK))
+                  arr#_a1Xe
+                  (ghc-internal:GHC.Internal.Prim.+# ipv5_a1WC 1#)
+                  ipv1_s1Yg
+                  s'#1_a1R1
+           of s'#2_Xb
+           { __DEFAULT ->
+           case ghc-internal:GHC.Internal.Prim.writeIntArray#
+                  @(Control.Monad.Primitive.PrimState (STE e_a1BL s_a1BK))
+                  (bx1_d1Mu
+                   `cast` ((ghc-internal:GHC.Internal.Prim.MutableByteArray#
+                              (Sym (Control.Monad.STE.Internal.D:R:PrimStateSTE
+                                        <e_a1BL>_N <s_a1BK>_N)))_R
+                           :: ghc-internal:GHC.Internal.Prim.MutableByteArray# s_a1BK
+                              ~R# ghc-internal:GHC.Internal.Prim.MutableByteArray#
+                                    (Control.Monad.Primitive.PrimState (STE e_a1BL s_a1BK))))
+                  0#
+                  (ghc-internal:GHC.Internal.Prim.+# ipv5_a1WC 2#)
+                  s'#2_Xb
+           of s'#3_Xc
+           { __DEFAULT ->
+           (# s'#3_Xc, ghc-internal:GHC.Internal.Tuple.() #)
+           `cast` (((#,#)
+                      <ghc-internal:GHC.Internal.Types.ZeroBitRep>_R
+                      <ghc-internal:GHC.Internal.Types.LiftedRep>_R
+                      (ghc-internal:GHC.Internal.Prim.State#
+                         (Control.Monad.STE.Internal.D:R:PrimStateSTE
+                              <e_a1BL>_N <s_a1BK>_N))_R
+                      <()>_R)_R
+                   :: (# ghc-internal:GHC.Internal.Prim.State#
+                           (Control.Monad.Primitive.PrimState (STE e_a1BL s_a1BK)),
+                         () #)
+                      ~R# (# ghc-internal:GHC.Internal.Prim.State# s_a1BK, () #))
+           }
+           }
+           };
+         1# ->
+           case ghc-internal:GHC.Internal.Prim.newByteArray#
+                  @(Control.Monad.Primitive.PrimState (STE e_a1BL s_a1BK))
+                  (ghc-internal:GHC.Internal.Prim.*# 16# ipv6_s20D)
+                  s'#_a1Xi
+           of
+           { (# ipv7_a1Qn, ipv8_a1Qo #) ->
+           case ghc-internal:GHC.Internal.Prim.copyMutableByteArray#
+                  @(Control.Monad.Primitive.PrimState (STE e_a1BL s_a1BK))
+                  arr#_a1Xe
+                  0#
+                  ipv8_a1Qo
+                  0#
+                  (ghc-internal:GHC.Internal.Prim.*# ipv5_a1WC 8#)
+                  ipv7_a1Qn
+           of s'#1_a1XU
+           { __DEFAULT ->
+           case ghc-internal:GHC.Internal.Prim.writeMutVar#
+                  @ghc-internal:GHC.Internal.Types.Lifted
+                  @(Control.Monad.Primitive.PrimState (STE e_a1BL s_a1BK))
+                  @(MutablePrimArray s_a1BK Int)
+                  (bx_d1Mt
+                   `cast` ((ghc-internal:GHC.Internal.Prim.MutVar#
+                              <ghc-internal:GHC.Internal.Types.Lifted>_N
+                              (Sym (Control.Monad.STE.Internal.D:R:PrimStateSTE
+                                        <e_a1BL>_N <s_a1BK>_N))
+                              <MutablePrimArray s_a1BK Int>_R)_R
+                           :: ghc-internal:GHC.Internal.Prim.MutVar#
+                                s_a1BK (MutablePrimArray s_a1BK Int)
+                              ~R# ghc-internal:GHC.Internal.Prim.MutVar#
+                                    (Control.Monad.Primitive.PrimState (STE e_a1BL s_a1BK))
+                                    (MutablePrimArray s_a1BK Int)))
+                  ((Data.Primitive.PrimArray.MutablePrimArray
+                      @(Control.Monad.Primitive.PrimState (STE e_a1BL s_a1BK))
+                      @Int
+                      ipv8_a1Qo)
+                   `cast` ((MutablePrimArray
+                              (Control.Monad.STE.Internal.D:R:PrimStateSTE <e_a1BL>_N <s_a1BK>_N)
+                              <Int>_P)_R
+                           :: MutablePrimArray
+                                (Control.Monad.Primitive.PrimState (STE e_a1BL s_a1BK)) Int
+                              ~R# MutablePrimArray s_a1BK Int))
+                  s'#1_a1XU
+           of s'#2_a1Y4
+           { __DEFAULT ->
+           case ghc-internal:GHC.Internal.Prim.writeIntArray#
+                  @(Control.Monad.Primitive.PrimState (STE e_a1BL s_a1BK))
+                  ipv8_a1Qo
+                  ipv5_a1WC
+                  ipv_s1Ye
+                  s'#2_a1Y4
+           of s'#3_a1R1
+           { __DEFAULT ->
+           case ghc-internal:GHC.Internal.Prim.writeIntArray#
+                  @(Control.Monad.Primitive.PrimState (STE e_a1BL s_a1BK))
+                  ipv8_a1Qo
+                  (ghc-internal:GHC.Internal.Prim.+# ipv5_a1WC 1#)
+                  ipv1_s1Yg
+                  s'#3_a1R1
+           of s'#4_Xb
+           { __DEFAULT ->
+           case ghc-internal:GHC.Internal.Prim.writeIntArray#
+                  @(Control.Monad.Primitive.PrimState (STE e_a1BL s_a1BK))
+                  (bx1_d1Mu
+                   `cast` ((ghc-internal:GHC.Internal.Prim.MutableByteArray#
+                              (Sym (Control.Monad.STE.Internal.D:R:PrimStateSTE
+                                        <e_a1BL>_N <s_a1BK>_N)))_R
+                           :: ghc-internal:GHC.Internal.Prim.MutableByteArray# s_a1BK
+                              ~R# ghc-internal:GHC.Internal.Prim.MutableByteArray#
+                                    (Control.Monad.Primitive.PrimState (STE e_a1BL s_a1BK))))
+                  0#
+                  (ghc-internal:GHC.Internal.Prim.+# ipv5_a1WC 2#)
+                  s'#4_Xb
+           of s'#5_Xc
+           { __DEFAULT ->
+           (# s'#5_Xc, ghc-internal:GHC.Internal.Tuple.() #)
+           `cast` (((#,#)
+                      <ghc-internal:GHC.Internal.Types.ZeroBitRep>_R
+                      <ghc-internal:GHC.Internal.Types.LiftedRep>_R
+                      (ghc-internal:GHC.Internal.Prim.State#
+                         (Control.Monad.STE.Internal.D:R:PrimStateSTE
+                              <e_a1BL>_N <s_a1BK>_N))_R
+                      <()>_R)_R
+                   :: (# ghc-internal:GHC.Internal.Prim.State#
+                           (Control.Monad.Primitive.PrimState (STE e_a1BL s_a1BK)),
+                         () #)
+                      ~R# (# ghc-internal:GHC.Internal.Prim.State# s_a1BK, () #))
+           }
+           }
+           }
+           }
+           }
+           }
+       }
+       }
+       }
+       }
+       }
+       }
+       }
+       })
+    `cast` (forall (s :: <*>_N) (e :: <*>_N).
+            <Arena s>_R
+            %<Many>_N ->_R <Int>_R
+            %<Many>_N ->_R <Int>_R
+            %<Many>_N ->_R Sym (Control.Monad.STE.Internal.N:STE
+                                    <e>_P <s>_N <()>_R)
+            :: (forall s e.
+                Arena s -> Int -> Int -> Control.Monad.STE.Internal.STERep s ())
+               ~R# (forall s e. Arena s -> Int -> Int -> STE e s ()))
+
+-- RHS size: {terms: 48, types: 132, coercions: 49, joins: 0/0}
+Stepladder.Internal.Arena.snapshot1
+  :: forall s e.
+     Arena s -> Control.Monad.STE.Internal.STERep s (PrimArray Int)
+[GblId,
+ Arity=2,
+ Str=<1!P(L,L)><L>,
+ Cpr=1(, 1),
+ Unf=Unf{Src=StableSystem, TopLvl=True,
+         Value=True, ConLike=True, WorkFree=True, Expandable=True,
+         Guidance=ALWAYS_IF(arity=2,unsat_ok=True,boring_ok=False)
+         Tmpl= \ (@s_a1Ba)
+                 (@e_a1Bb)
+                 (ds_d1Lz [Occ=Once1!] :: Arena s_a1Ba)
+                 (eta_B0 [Occ=Once1, OS=OneShot]
+                    :: ghc-internal:GHC.Internal.Prim.State# s_a1Ba) ->
+                 case ds_d1Lz of { Arena bx_d1Mq [Occ=Once1] bx1_d1Mr [Occ=Once1] ->
+                 case (ghc-internal:GHC.Internal.Prim.readMutVar#
+                         @ghc-internal:GHC.Internal.Types.Lifted
+                         @(Control.Monad.Primitive.PrimState (STE e_a1Bb s_a1Ba))
+                         @(MutablePrimArray s_a1Ba Int)
+                         (bx_d1Mq
+                          `cast` ((ghc-internal:GHC.Internal.Prim.MutVar#
+                                     <ghc-internal:GHC.Internal.Types.Lifted>_N
+                                     (Sym (Control.Monad.STE.Internal.D:R:PrimStateSTE
+                                               <e_a1Bb>_N <s_a1Ba>_N))
+                                     <MutablePrimArray s_a1Ba Int>_R)_R
+                                  :: ghc-internal:GHC.Internal.Prim.MutVar#
+                                       s_a1Ba (MutablePrimArray s_a1Ba Int)
+                                     ~R# ghc-internal:GHC.Internal.Prim.MutVar#
+                                           (Control.Monad.Primitive.PrimState (STE e_a1Bb s_a1Ba))
+                                           (MutablePrimArray s_a1Ba Int)))
+                         (eta_B0
+                          `cast` ((ghc-internal:GHC.Internal.Prim.State#
+                                     (Sym (Control.Monad.STE.Internal.D:R:PrimStateSTE
+                                               <e_a1Bb>_N <s_a1Ba>_N)))_R
+                                  :: ghc-internal:GHC.Internal.Prim.State# s_a1Ba
+                                     ~R# ghc-internal:GHC.Internal.Prim.State#
+                                           (Control.Monad.Primitive.PrimState
+                                              (STE e_a1Bb s_a1Ba)))))
+                      `cast` (((#,#)
+                                 <ghc-internal:GHC.Internal.Types.ZeroBitRep>_R
+                                 <ghc-internal:GHC.Internal.Types.LiftedRep>_R
+                                 (ghc-internal:GHC.Internal.Prim.State#
+                                    (Control.Monad.STE.Internal.D:R:PrimStateSTE
+                                         <e_a1Bb>_N <s_a1Ba>_N))_R
+                                 <MutablePrimArray s_a1Ba Int>_R)_R
+                              :: (# ghc-internal:GHC.Internal.Prim.State#
+                                      (Control.Monad.Primitive.PrimState (STE e_a1Bb s_a1Ba)),
+                                    MutablePrimArray s_a1Ba Int #)
+                                 ~R# (# ghc-internal:GHC.Internal.Prim.State# s_a1Ba,
+                                        MutablePrimArray s_a1Ba Int #))
+                 of
+                 { (# ipv_a1Ov [Occ=Once1], ipv1_a1Ow [Occ=Once1!] #) ->
+                 case ghc-internal:GHC.Internal.Prim.readIntArray#
+                        @(Control.Monad.Primitive.PrimState (STE e_a1Bb s_a1Ba))
+                        (bx1_d1Mr
+                         `cast` ((ghc-internal:GHC.Internal.Prim.MutableByteArray#
+                                    (Sym (Control.Monad.STE.Internal.D:R:PrimStateSTE
+                                              <e_a1Bb>_N <s_a1Ba>_N)))_R
+                                 :: ghc-internal:GHC.Internal.Prim.MutableByteArray# s_a1Ba
+                                    ~R# ghc-internal:GHC.Internal.Prim.MutableByteArray#
+                                          (Control.Monad.Primitive.PrimState (STE e_a1Bb s_a1Ba))))
+                        0#
+                        (ipv_a1Ov
+                         `cast` ((ghc-internal:GHC.Internal.Prim.State#
+                                    (Sym (Control.Monad.STE.Internal.D:R:PrimStateSTE
+                                              <e_a1Bb>_N <s_a1Ba>_N)))_R
+                                 :: ghc-internal:GHC.Internal.Prim.State# s_a1Ba
+                                    ~R# ghc-internal:GHC.Internal.Prim.State#
+                                          (Control.Monad.Primitive.PrimState (STE e_a1Bb s_a1Ba))))
+                 of
+                 { (# ipv2_a1WB [Occ=Once1], ipv3_a1WC #) ->
+                 case ipv1_a1Ow
+                      `cast` ((MutablePrimArray
+                                 (Sym (Control.Monad.STE.Internal.D:R:PrimStateSTE
+                                           <e_a1Bb>_N <s_a1Ba>_N))
+                                 <Int>_P)_R
+                              :: MutablePrimArray s_a1Ba Int
+                                 ~R# MutablePrimArray
+                                       (Control.Monad.Primitive.PrimState (STE e_a1Bb s_a1Ba)) Int)
+                 of
+                 { MutablePrimArray ipv4_a1YF [Occ=Once1] ->
+                 case ghc-internal:GHC.Internal.Prim.newByteArray#
+                        @(Control.Monad.Primitive.PrimState (STE e_a1Bb s_a1Ba))
+                        (ghc-internal:GHC.Internal.Prim.*# ipv3_a1WC 8#)
+                        ipv2_a1WB
+                 of
+                 { (# ipv5_a1YP [Occ=Once1], ipv6_a1YQ #) ->
+                 case ghc-internal:GHC.Internal.Prim.copyMutableByteArray#
+                        @(Control.Monad.Primitive.PrimState (STE e_a1Bb s_a1Ba))
+                        ipv4_a1YF
+                        0#
+                        ipv6_a1YQ
+                        0#
+                        (ghc-internal:GHC.Internal.Prim.*# ipv3_a1WC 8#)
+                        ipv5_a1YP
+                 of s'#_a1YX [Occ=Once1]
+                 { __DEFAULT ->
+                 case ghc-internal:GHC.Internal.Prim.unsafeFreezeByteArray#
+                        @(Control.Monad.Primitive.PrimState (STE e_a1Bb s_a1Ba))
+                        ipv6_a1YQ
+                        s'#_a1YX
+                 of
+                 { (# s'#1_a1Z3 [Occ=Once1], arr'#_a1Z4 [Occ=Once1] #) ->
+                 (# s'#1_a1Z3, Data.Primitive.PrimArray.PrimArray @Int arr'#_a1Z4 #)
+                 `cast` (((#,#)
+                            <ghc-internal:GHC.Internal.Types.ZeroBitRep>_R
+                            <ghc-internal:GHC.Internal.Types.LiftedRep>_R
+                            (ghc-internal:GHC.Internal.Prim.State#
+                               (Control.Monad.STE.Internal.D:R:PrimStateSTE
+                                    <e_a1Bb>_N <s_a1Ba>_N))_R
+                            <PrimArray Int>_R)_R
+                         :: (# ghc-internal:GHC.Internal.Prim.State#
+                                 (Control.Monad.Primitive.PrimState (STE e_a1Bb s_a1Ba)),
+                               PrimArray Int #)
+                            ~R# (# ghc-internal:GHC.Internal.Prim.State# s_a1Ba,
+                                   PrimArray Int #))
+                 }
+                 }
+                 }
+                 }
+                 }
+                 }
+                 }}]
+Stepladder.Internal.Arena.snapshot1
+  = \ (@s_a1Ba)
+      (@e_a1Bb)
+      (ds_d1Lz :: Arena s_a1Ba)
+      (eta_B0 [OS=OneShot]
+         :: ghc-internal:GHC.Internal.Prim.State# s_a1Ba) ->
+      case ds_d1Lz of { Arena bx_d1Mq bx1_d1Mr ->
+      case (ghc-internal:GHC.Internal.Prim.readMutVar#
+              @ghc-internal:GHC.Internal.Types.Lifted
+              @(Control.Monad.Primitive.PrimState (STE e_a1Bb s_a1Ba))
+              @(MutablePrimArray s_a1Ba Int)
+              (bx_d1Mq
+               `cast` ((ghc-internal:GHC.Internal.Prim.MutVar#
+                          <ghc-internal:GHC.Internal.Types.Lifted>_N
+                          (Sym (Control.Monad.STE.Internal.D:R:PrimStateSTE
+                                    <e_a1Bb>_N <s_a1Ba>_N))
+                          <MutablePrimArray s_a1Ba Int>_R)_R
+                       :: ghc-internal:GHC.Internal.Prim.MutVar#
+                            s_a1Ba (MutablePrimArray s_a1Ba Int)
+                          ~R# ghc-internal:GHC.Internal.Prim.MutVar#
+                                (Control.Monad.Primitive.PrimState (STE e_a1Bb s_a1Ba))
+                                (MutablePrimArray s_a1Ba Int)))
+              (eta_B0
+               `cast` ((ghc-internal:GHC.Internal.Prim.State#
+                          (Sym (Control.Monad.STE.Internal.D:R:PrimStateSTE
+                                    <e_a1Bb>_N <s_a1Ba>_N)))_R
+                       :: ghc-internal:GHC.Internal.Prim.State# s_a1Ba
+                          ~R# ghc-internal:GHC.Internal.Prim.State#
+                                (Control.Monad.Primitive.PrimState (STE e_a1Bb s_a1Ba)))))
+           `cast` (((#,#)
+                      <ghc-internal:GHC.Internal.Types.ZeroBitRep>_R
+                      <ghc-internal:GHC.Internal.Types.LiftedRep>_R
+                      (ghc-internal:GHC.Internal.Prim.State#
+                         (Control.Monad.STE.Internal.D:R:PrimStateSTE
+                              <e_a1Bb>_N <s_a1Ba>_N))_R
+                      <MutablePrimArray s_a1Ba Int>_R)_R
+                   :: (# ghc-internal:GHC.Internal.Prim.State#
+                           (Control.Monad.Primitive.PrimState (STE e_a1Bb s_a1Ba)),
+                         MutablePrimArray s_a1Ba Int #)
+                      ~R# (# ghc-internal:GHC.Internal.Prim.State# s_a1Ba,
+                             MutablePrimArray s_a1Ba Int #))
+      of
+      { (# ipv_a1Ov, ipv1_a1Ow #) ->
+      case ghc-internal:GHC.Internal.Prim.readIntArray#
+             @(Control.Monad.Primitive.PrimState (STE e_a1Bb s_a1Ba))
+             (bx1_d1Mr
+              `cast` ((ghc-internal:GHC.Internal.Prim.MutableByteArray#
+                         (Sym (Control.Monad.STE.Internal.D:R:PrimStateSTE
+                                   <e_a1Bb>_N <s_a1Ba>_N)))_R
+                      :: ghc-internal:GHC.Internal.Prim.MutableByteArray# s_a1Ba
+                         ~R# ghc-internal:GHC.Internal.Prim.MutableByteArray#
+                               (Control.Monad.Primitive.PrimState (STE e_a1Bb s_a1Ba))))
+             0#
+             (ipv_a1Ov
+              `cast` ((ghc-internal:GHC.Internal.Prim.State#
+                         (Sym (Control.Monad.STE.Internal.D:R:PrimStateSTE
+                                   <e_a1Bb>_N <s_a1Ba>_N)))_R
+                      :: ghc-internal:GHC.Internal.Prim.State# s_a1Ba
+                         ~R# ghc-internal:GHC.Internal.Prim.State#
+                               (Control.Monad.Primitive.PrimState (STE e_a1Bb s_a1Ba))))
+      of
+      { (# ipv2_a1WB, ipv3_a1WC #) ->
+      case ipv1_a1Ow
+           `cast` ((MutablePrimArray
+                      (Sym (Control.Monad.STE.Internal.D:R:PrimStateSTE
+                                <e_a1Bb>_N <s_a1Ba>_N))
+                      <Int>_P)_R
+                   :: MutablePrimArray s_a1Ba Int
+                      ~R# MutablePrimArray
+                            (Control.Monad.Primitive.PrimState (STE e_a1Bb s_a1Ba)) Int)
+      of
+      { MutablePrimArray ipv4_a1YF ->
+      case ghc-internal:GHC.Internal.Prim.newByteArray#
+             @(Control.Monad.Primitive.PrimState (STE e_a1Bb s_a1Ba))
+             (ghc-internal:GHC.Internal.Prim.*# ipv3_a1WC 8#)
+             ipv2_a1WB
+      of
+      { (# ipv5_a1YP, ipv6_a1YQ #) ->
+      case ghc-internal:GHC.Internal.Prim.copyMutableByteArray#
+             @(Control.Monad.Primitive.PrimState (STE e_a1Bb s_a1Ba))
+             ipv4_a1YF
+             0#
+             ipv6_a1YQ
+             0#
+             (ghc-internal:GHC.Internal.Prim.*# ipv3_a1WC 8#)
+             ipv5_a1YP
+      of s'#_a1YX
+      { __DEFAULT ->
+      case ghc-internal:GHC.Internal.Prim.unsafeFreezeByteArray#
+             @(Control.Monad.Primitive.PrimState (STE e_a1Bb s_a1Ba))
+             ipv6_a1YQ
+             s'#_a1YX
+      of
+      { (# s'#1_a1Z3, arr'#_a1Z4 #) ->
+      (# s'#1_a1Z3, Data.Primitive.PrimArray.PrimArray @Int arr'#_a1Z4 #)
+      `cast` (((#,#)
+                 <ghc-internal:GHC.Internal.Types.ZeroBitRep>_R
+                 <ghc-internal:GHC.Internal.Types.LiftedRep>_R
+                 (ghc-internal:GHC.Internal.Prim.State#
+                    (Control.Monad.STE.Internal.D:R:PrimStateSTE
+                         <e_a1Bb>_N <s_a1Ba>_N))_R
+                 <PrimArray Int>_R)_R
+              :: (# ghc-internal:GHC.Internal.Prim.State#
+                      (Control.Monad.Primitive.PrimState (STE e_a1Bb s_a1Ba)),
+                    PrimArray Int #)
+                 ~R# (# ghc-internal:GHC.Internal.Prim.State# s_a1Ba,
+                        PrimArray Int #))
+      }
+      }
+      }
+      }
+      }
+      }
+      }
+
+-- RHS size: {terms: 1, types: 0, coercions: 14, joins: 0/0}
+snapshot :: forall s e. Arena s -> STE e s (PrimArray Int)
+[GblId,
+ Arity=2,
+ Str=<1!P(L,L)><L>,
+ Cpr=1(, 1),
+ Unf=Unf{Src=<vanilla>, TopLvl=True,
+         Value=True, ConLike=True, WorkFree=True, Expandable=True,
+         Guidance=ALWAYS_IF(arity=0,unsat_ok=True,boring_ok=True)}]
+snapshot
+  = Stepladder.Internal.Arena.snapshot1
+    `cast` (forall (s :: <*>_N) (e :: <*>_N).
+            <Arena s>_R
+            %<Many>_N ->_R Sym (Control.Monad.STE.Internal.N:STE
+                                    <e>_P <s>_N <PrimArray Int>_R)
+            :: (forall s e.
+                Arena s -> Control.Monad.STE.Internal.STERep s (PrimArray Int))
+               ~R# (forall s e. Arena s -> STE e s (PrimArray Int)))
+
+-- RHS size: {terms: 9, types: 8, coercions: 0, joins: 0/0}
+lvl_r23y
+  :: forall s. Int -> Int -> Control.Monad.STE.Internal.STERep s Int
+[GblId, Arity=3, Str=<ML><ML><L>x, Cpr=b, Unf=OtherCon []]
+lvl_r23y
+  = \ (@s_a1A9)
+      (i_a1of :: Int)
+      (used_s1ZP [OS=OneShot] :: Int)
+      (eta_B0 [OS=OneShot]
+         :: ghc-internal:GHC.Internal.Prim.State# s_a1A9) ->
+      Control.Monad.STE.Internal.throwSTE1
+        @Bounds
+        @s_a1A9
+        @Int
+        (Stepladder.Internal.Arena.$WBadIndex i_a1of used_s1ZP)
+        eta_B0
+
+-- RHS size: {terms: 9, types: 9, coercions: 4, joins: 0/0}
+Stepladder.Internal.Arena.at2
+  :: forall s.
+     ghc-internal:GHC.Internal.Prim.State#
+       (Control.Monad.Primitive.PrimState (STE Bounds s))
+     -> ghc-internal:GHC.Internal.Prim.Int#
+     -> Int
+     -> (# ghc-internal:GHC.Internal.Prim.State# s, Int #)
+[GblId, Arity=3, Str=<L><L><ML>x, Cpr=b, Unf=OtherCon []]
+Stepladder.Internal.Arena.at2
+  = \ (@s_s23a)
+      (ipv_a1WB
+         :: ghc-internal:GHC.Internal.Prim.State#
+              (Control.Monad.Primitive.PrimState (STE Bounds s_s23a)))
+      (ipv1_a1WC :: ghc-internal:GHC.Internal.Prim.Int#)
+      (i_s23g :: Int) ->
+      lvl_r23y
+        @s_s23a
+        i_s23g
+        (ghc-internal:GHC.Internal.Types.I# ipv1_a1WC)
+        (ipv_a1WB
+         `cast` ((ghc-internal:GHC.Internal.Prim.State#
+                    (Control.Monad.STE.Internal.D:R:PrimStateSTE
+                         <Bounds>_N <s_s23a>_N))_R
+                 :: ghc-internal:GHC.Internal.Prim.State#
+                      (Control.Monad.Primitive.PrimState (STE Bounds s_s23a))
+                    ~R# ghc-internal:GHC.Internal.Prim.State# s_s23a))
+
+-- RHS size: {terms: 54, types: 97, coercions: 44, joins: 0/0}
+Stepladder.Internal.Arena.at1 [InlPrag=[2]]
+  :: forall s.
+     Arena s -> Int -> Control.Monad.STE.Internal.STERep s Int
+[GblId,
+ Arity=3,
+ Str=<1!P(L,L)><1L><L>,
+ Cpr=1(, 1),
+ Unf=Unf{Src=StableSystem, TopLvl=True,
+         Value=True, ConLike=True, WorkFree=True, Expandable=True,
+         Guidance=ALWAYS_IF(arity=3,unsat_ok=True,boring_ok=False)
+         Tmpl= \ (@s_s23a)
+                 (ds_s23b [Occ=Once1!] :: Arena s_s23a)
+                 (i_s23g [Occ=Once1!] :: Int)
+                 (eta_s23h [Occ=Once1, OS=OneShot]
+                    :: ghc-internal:GHC.Internal.Prim.State# s_s23a) ->
+                 case ds_s23b of { Arena ww_s23d [Occ=Once1] ww1_s23e [Occ=Once1] ->
+                 case (ghc-internal:GHC.Internal.Prim.readMutVar#
+                         @ghc-internal:GHC.Internal.Types.Lifted
+                         @(Control.Monad.Primitive.PrimState (STE Bounds s_s23a))
+                         @(MutablePrimArray s_s23a Int)
+                         (ww_s23d
+                          `cast` ((ghc-internal:GHC.Internal.Prim.MutVar#
+                                     <ghc-internal:GHC.Internal.Types.Lifted>_N
+                                     (Sym (Control.Monad.STE.Internal.D:R:PrimStateSTE
+                                               <Bounds>_N <s_s23a>_N))
+                                     <MutablePrimArray s_s23a Int>_R)_R
+                                  :: ghc-internal:GHC.Internal.Prim.MutVar#
+                                       s_s23a (MutablePrimArray s_s23a Int)
+                                     ~R# ghc-internal:GHC.Internal.Prim.MutVar#
+                                           (Control.Monad.Primitive.PrimState (STE Bounds s_s23a))
+                                           (MutablePrimArray s_s23a Int)))
+                         (eta_s23h
+                          `cast` ((ghc-internal:GHC.Internal.Prim.State#
+                                     (Sym (Control.Monad.STE.Internal.D:R:PrimStateSTE
+                                               <Bounds>_N <s_s23a>_N)))_R
+                                  :: ghc-internal:GHC.Internal.Prim.State# s_s23a
+                                     ~R# ghc-internal:GHC.Internal.Prim.State#
+                                           (Control.Monad.Primitive.PrimState
+                                              (STE Bounds s_s23a)))))
+                      `cast` (((#,#)
+                                 <ghc-internal:GHC.Internal.Types.ZeroBitRep>_R
+                                 <ghc-internal:GHC.Internal.Types.LiftedRep>_R
+                                 (ghc-internal:GHC.Internal.Prim.State#
+                                    (Control.Monad.STE.Internal.D:R:PrimStateSTE
+                                         <Bounds>_N <s_s23a>_N))_R
+                                 <MutablePrimArray s_s23a Int>_R)_R
+                              :: (# ghc-internal:GHC.Internal.Prim.State#
+                                      (Control.Monad.Primitive.PrimState (STE Bounds s_s23a)),
+                                    MutablePrimArray s_s23a Int #)
+                                 ~R# (# ghc-internal:GHC.Internal.Prim.State# s_s23a,
+                                        MutablePrimArray s_s23a Int #))
+                 of
+                 { (# ipv_a1Ov [Occ=Once1], ipv1_a1Ow [Occ=Once1!] #) ->
+                 case ghc-internal:GHC.Internal.Prim.readIntArray#
+                        @(Control.Monad.Primitive.PrimState (STE Bounds s_s23a))
+                        (ww1_s23e
+                         `cast` ((ghc-internal:GHC.Internal.Prim.MutableByteArray#
+                                    (Sym (Control.Monad.STE.Internal.D:R:PrimStateSTE
+                                              <Bounds>_N <s_s23a>_N)))_R
+                                 :: ghc-internal:GHC.Internal.Prim.MutableByteArray# s_s23a
+                                    ~R# ghc-internal:GHC.Internal.Prim.MutableByteArray#
+                                          (Control.Monad.Primitive.PrimState (STE Bounds s_s23a))))
+                        0#
+                        (ipv_a1Ov
+                         `cast` ((ghc-internal:GHC.Internal.Prim.State#
+                                    (Sym (Control.Monad.STE.Internal.D:R:PrimStateSTE
+                                              <Bounds>_N <s_s23a>_N)))_R
+                                 :: ghc-internal:GHC.Internal.Prim.State# s_s23a
+                                    ~R# ghc-internal:GHC.Internal.Prim.State#
+                                          (Control.Monad.Primitive.PrimState (STE Bounds s_s23a))))
+                 of
+                 { (# ipv2_a1WB [Occ=Once3!], ipv3_a1WC #) ->
+                 case i_s23g of wild1_a21u [Occ=Once2!]
+                 { ghc-internal:GHC.Internal.Types.I# x_a21v ->
+                 case ghc-internal:GHC.Internal.Prim.<# x_a21v 0# of {
+                   __DEFAULT ->
+                     case ghc-internal:GHC.Internal.Prim.>=# x_a21v ipv3_a1WC of {
+                       __DEFAULT ->
+                         case ipv1_a1Ow
+                              `cast` ((MutablePrimArray
+                                         (Sym (Control.Monad.STE.Internal.D:R:PrimStateSTE
+                                                   <Bounds>_N <s_s23a>_N))
+                                         <Int>_P)_R
+                                      :: MutablePrimArray s_s23a Int
+                                         ~R# MutablePrimArray
+                                               (Control.Monad.Primitive.PrimState
+                                                  (STE Bounds s_s23a))
+                                               Int)
+                         of
+                         { MutablePrimArray arr#_a1Wr [Occ=Once1] ->
+                         case ghc-internal:GHC.Internal.Prim.readIntArray#
+                                @(Control.Monad.Primitive.PrimState (STE Bounds s_s23a))
+                                arr#_a1Wr
+                                x_a21v
+                                ipv2_a1WB
+                         of
+                         { (# ipv4_X3 [Occ=Once1], ipv5_X4 [Occ=Once1] #) ->
+                         (# ipv4_X3
+                            `cast` ((ghc-internal:GHC.Internal.Prim.State#
+                                       (Control.Monad.STE.Internal.D:R:PrimStateSTE
+                                            <Bounds>_N <s_s23a>_N))_R
+                                    :: ghc-internal:GHC.Internal.Prim.State#
+                                         (Control.Monad.Primitive.PrimState (STE Bounds s_s23a))
+                                       ~R# ghc-internal:GHC.Internal.Prim.State# s_s23a),
+                            ghc-internal:GHC.Internal.Types.I# ipv5_X4 #)
+                         }
+                         };
+                       1# ->
+                         Stepladder.Internal.Arena.at2
+                           @s_s23a ipv2_a1WB ipv3_a1WC wild1_a21u
+                     };
+                   1# ->
+                     Stepladder.Internal.Arena.at2
+                       @s_s23a ipv2_a1WB ipv3_a1WC wild1_a21u
+                 }
+                 }
+                 }
+                 }
+                 }}]
+Stepladder.Internal.Arena.at1
+  = \ (@s_s23a)
+      (ds_s23b :: Arena s_s23a)
+      (i_s23g [OS=OneShot] :: Int)
+      (eta_s23h [OS=OneShot]
+         :: ghc-internal:GHC.Internal.Prim.State# s_s23a) ->
+      case ds_s23b of { Arena ww_s23d ww1_s23e ->
+      case (ghc-internal:GHC.Internal.Prim.readMutVar#
+              @ghc-internal:GHC.Internal.Types.Lifted
+              @(Control.Monad.Primitive.PrimState (STE Bounds s_s23a))
+              @(MutablePrimArray s_s23a Int)
+              (ww_s23d
+               `cast` ((ghc-internal:GHC.Internal.Prim.MutVar#
+                          <ghc-internal:GHC.Internal.Types.Lifted>_N
+                          (Sym (Control.Monad.STE.Internal.D:R:PrimStateSTE
+                                    <Bounds>_N <s_s23a>_N))
+                          <MutablePrimArray s_s23a Int>_R)_R
+                       :: ghc-internal:GHC.Internal.Prim.MutVar#
+                            s_s23a (MutablePrimArray s_s23a Int)
+                          ~R# ghc-internal:GHC.Internal.Prim.MutVar#
+                                (Control.Monad.Primitive.PrimState (STE Bounds s_s23a))
+                                (MutablePrimArray s_s23a Int)))
+              (eta_s23h
+               `cast` ((ghc-internal:GHC.Internal.Prim.State#
+                          (Sym (Control.Monad.STE.Internal.D:R:PrimStateSTE
+                                    <Bounds>_N <s_s23a>_N)))_R
+                       :: ghc-internal:GHC.Internal.Prim.State# s_s23a
+                          ~R# ghc-internal:GHC.Internal.Prim.State#
+                                (Control.Monad.Primitive.PrimState (STE Bounds s_s23a)))))
+           `cast` (((#,#)
+                      <ghc-internal:GHC.Internal.Types.ZeroBitRep>_R
+                      <ghc-internal:GHC.Internal.Types.LiftedRep>_R
+                      (ghc-internal:GHC.Internal.Prim.State#
+                         (Control.Monad.STE.Internal.D:R:PrimStateSTE
+                              <Bounds>_N <s_s23a>_N))_R
+                      <MutablePrimArray s_s23a Int>_R)_R
+                   :: (# ghc-internal:GHC.Internal.Prim.State#
+                           (Control.Monad.Primitive.PrimState (STE Bounds s_s23a)),
+                         MutablePrimArray s_s23a Int #)
+                      ~R# (# ghc-internal:GHC.Internal.Prim.State# s_s23a,
+                             MutablePrimArray s_s23a Int #))
+      of
+      { (# ipv_a1Ov, ipv1_a1Ow #) ->
+      case ghc-internal:GHC.Internal.Prim.readIntArray#
+             @(Control.Monad.Primitive.PrimState (STE Bounds s_s23a))
+             (ww1_s23e
+              `cast` ((ghc-internal:GHC.Internal.Prim.MutableByteArray#
+                         (Sym (Control.Monad.STE.Internal.D:R:PrimStateSTE
+                                   <Bounds>_N <s_s23a>_N)))_R
+                      :: ghc-internal:GHC.Internal.Prim.MutableByteArray# s_s23a
+                         ~R# ghc-internal:GHC.Internal.Prim.MutableByteArray#
+                               (Control.Monad.Primitive.PrimState (STE Bounds s_s23a))))
+             0#
+             (ipv_a1Ov
+              `cast` ((ghc-internal:GHC.Internal.Prim.State#
+                         (Sym (Control.Monad.STE.Internal.D:R:PrimStateSTE
+                                   <Bounds>_N <s_s23a>_N)))_R
+                      :: ghc-internal:GHC.Internal.Prim.State# s_s23a
+                         ~R# ghc-internal:GHC.Internal.Prim.State#
+                               (Control.Monad.Primitive.PrimState (STE Bounds s_s23a))))
+      of
+      { (# ipv2_a1WB, ipv3_a1WC #) ->
+      case i_s23g of wild1_a21u
+      { ghc-internal:GHC.Internal.Types.I# x_a21v ->
+      case ghc-internal:GHC.Internal.Prim.<# x_a21v 0# of {
+        __DEFAULT ->
+          case ghc-internal:GHC.Internal.Prim.>=# x_a21v ipv3_a1WC of {
+            __DEFAULT ->
+              case ipv1_a1Ow
+                   `cast` ((MutablePrimArray
+                              (Sym (Control.Monad.STE.Internal.D:R:PrimStateSTE
+                                        <Bounds>_N <s_s23a>_N))
+                              <Int>_P)_R
+                           :: MutablePrimArray s_s23a Int
+                              ~R# MutablePrimArray
+                                    (Control.Monad.Primitive.PrimState (STE Bounds s_s23a)) Int)
+              of
+              { MutablePrimArray arr#_a1Wr ->
+              case ghc-internal:GHC.Internal.Prim.readIntArray#
+                     @(Control.Monad.Primitive.PrimState (STE Bounds s_s23a))
+                     arr#_a1Wr
+                     x_a21v
+                     ipv2_a1WB
+              of
+              { (# ipv4_X3, ipv5_X4 #) ->
+              (# ipv4_X3
+                 `cast` ((ghc-internal:GHC.Internal.Prim.State#
+                            (Control.Monad.STE.Internal.D:R:PrimStateSTE
+                                 <Bounds>_N <s_s23a>_N))_R
+                         :: ghc-internal:GHC.Internal.Prim.State#
+                              (Control.Monad.Primitive.PrimState (STE Bounds s_s23a))
+                            ~R# ghc-internal:GHC.Internal.Prim.State# s_s23a),
+                 ghc-internal:GHC.Internal.Types.I# ipv5_X4 #)
+              }
+              };
+            1# ->
+              Stepladder.Internal.Arena.at2
+                @s_s23a ipv2_a1WB ipv3_a1WC wild1_a21u
+          };
+        1# ->
+          Stepladder.Internal.Arena.at2
+            @s_s23a ipv2_a1WB ipv3_a1WC wild1_a21u
+      }
+      }
+      }
+      }
+      }
+
+-- RHS size: {terms: 1, types: 0, coercions: 14, joins: 0/0}
+at :: forall s. Arena s -> Int -> STE Bounds s Int
+[GblId,
+ Arity=3,
+ Str=<1!P(L,L)><1L><L>,
+ Cpr=1(, 1),
+ Unf=Unf{Src=<vanilla>, TopLvl=True,
+         Value=True, ConLike=True, WorkFree=True, Expandable=True,
+         Guidance=ALWAYS_IF(arity=0,unsat_ok=True,boring_ok=True)}]
+at
+  = Stepladder.Internal.Arena.at1
+    `cast` (forall (s :: <*>_N).
+            <Arena s>_R
+            %<Many>_N ->_R <Int>_R
+            %<Many>_N ->_R Sym (Control.Monad.STE.Internal.N:STE
+                                    <Bounds>_P <s>_N <Int>_R)
+            :: (forall s.
+                Arena s -> Int -> Control.Monad.STE.Internal.STERep s Int)
+               ~R# (forall s. Arena s -> Int -> STE Bounds s Int))
+
+-- RHS size: {terms: 1, types: 0, coercions: 0, joins: 0/0}
+Stepladder.Internal.Arena.$trModule4
+  :: ghc-internal:GHC.Internal.Prim.Addr#
+[GblId,
+ Unf=Unf{Src=<vanilla>, TopLvl=True,
+         Value=True, ConLike=True, WorkFree=True, Expandable=True,
+         Guidance=IF_ARGS [] 120 0}]
+Stepladder.Internal.Arena.$trModule4
+  = "scanner-probe-0.1.0.0-inplace-scanner-probe"#
+
+-- RHS size: {terms: 2, types: 0, coercions: 0, joins: 0/0}
+Stepladder.Internal.Arena.$trModule3
+  :: ghc-internal:GHC.Internal.Types.TrName
+[GblId,
+ Unf=Unf{Src=<vanilla>, TopLvl=True,
+         Value=True, ConLike=True, WorkFree=True, Expandable=True,
+         Guidance=IF_ARGS [] 10 10}]
+Stepladder.Internal.Arena.$trModule3
+  = ghc-internal:GHC.Internal.Types.TrNameS
+      Stepladder.Internal.Arena.$trModule4
+
+-- RHS size: {terms: 1, types: 0, coercions: 0, joins: 0/0}
+Stepladder.Internal.Arena.$trModule2
+  :: ghc-internal:GHC.Internal.Prim.Addr#
+[GblId,
+ Unf=Unf{Src=<vanilla>, TopLvl=True,
+         Value=True, ConLike=True, WorkFree=True, Expandable=True,
+         Guidance=IF_ARGS [] 80 0}]
+Stepladder.Internal.Arena.$trModule2 = "Stepladder.Internal.Arena"#
+
+-- RHS size: {terms: 2, types: 0, coercions: 0, joins: 0/0}
+Stepladder.Internal.Arena.$trModule1
+  :: ghc-internal:GHC.Internal.Types.TrName
+[GblId,
+ Unf=Unf{Src=<vanilla>, TopLvl=True,
+         Value=True, ConLike=True, WorkFree=True, Expandable=True,
+         Guidance=IF_ARGS [] 10 10}]
+Stepladder.Internal.Arena.$trModule1
+  = ghc-internal:GHC.Internal.Types.TrNameS
+      Stepladder.Internal.Arena.$trModule2
+
+-- RHS size: {terms: 3, types: 0, coercions: 0, joins: 0/0}
+Stepladder.Internal.Arena.$trModule
+  :: ghc-internal:GHC.Internal.Types.Module
+[GblId,
+ Unf=Unf{Src=<vanilla>, TopLvl=True,
+         Value=True, ConLike=True, WorkFree=True, Expandable=True,
+         Guidance=IF_ARGS [] 10 10}]
+Stepladder.Internal.Arena.$trModule
+  = ghc-internal:GHC.Internal.Types.Module
+      Stepladder.Internal.Arena.$trModule3
+      Stepladder.Internal.Arena.$trModule1
+
+-- RHS size: {terms: 3, types: 1, coercions: 0, joins: 0/0}
+$krep_r23z :: ghc-internal:GHC.Internal.Types.KindRep
+[GblId, Unf=OtherCon []]
+$krep_r23z
+  = ghc-internal:GHC.Internal.Types.KindRepTyConApp
+      ghc-internal:GHC.Internal.Types.$tcInt
+      (ghc-internal:GHC.Internal.Types.[]
+         @ghc-internal:GHC.Internal.Types.KindRep)
+
+-- RHS size: {terms: 2, types: 0, coercions: 0, joins: 0/0}
+$krep1_r23A :: ghc-internal:GHC.Internal.Types.KindRep
+[GblId, Unf=OtherCon []]
+$krep1_r23A = ghc-internal:GHC.Internal.Types.KindRepVar 0#
+
+-- RHS size: {terms: 3, types: 2, coercions: 0, joins: 0/0}
+$krep2_r23B :: [ghc-internal:GHC.Internal.Types.KindRep]
+[GblId, Unf=OtherCon []]
+$krep2_r23B
+  = ghc-internal:GHC.Internal.Types.:
+      @ghc-internal:GHC.Internal.Types.KindRep
+      $krep_r23z
+      (ghc-internal:GHC.Internal.Types.[]
+         @ghc-internal:GHC.Internal.Types.KindRep)
+
+-- RHS size: {terms: 3, types: 1, coercions: 0, joins: 0/0}
+$krep3_r23C :: [ghc-internal:GHC.Internal.Types.KindRep]
+[GblId, Unf=OtherCon []]
+$krep3_r23C
+  = ghc-internal:GHC.Internal.Types.:
+      @ghc-internal:GHC.Internal.Types.KindRep $krep1_r23A $krep2_r23B
+
+-- RHS size: {terms: 3, types: 0, coercions: 0, joins: 0/0}
+$krep4_r23D :: ghc-internal:GHC.Internal.Types.KindRep
+[GblId, Unf=OtherCon []]
+$krep4_r23D
+  = ghc-internal:GHC.Internal.Types.KindRepTyConApp
+      Data.Primitive.PrimArray.$tcMutablePrimArray $krep3_r23C
+
+-- RHS size: {terms: 3, types: 2, coercions: 0, joins: 0/0}
+$krep5_r23E :: [ghc-internal:GHC.Internal.Types.KindRep]
+[GblId, Unf=OtherCon []]
+$krep5_r23E
+  = ghc-internal:GHC.Internal.Types.:
+      @ghc-internal:GHC.Internal.Types.KindRep
+      $krep4_r23D
+      (ghc-internal:GHC.Internal.Types.[]
+         @ghc-internal:GHC.Internal.Types.KindRep)
+
+-- RHS size: {terms: 3, types: 1, coercions: 0, joins: 0/0}
+$krep6_r23F :: [ghc-internal:GHC.Internal.Types.KindRep]
+[GblId, Unf=OtherCon []]
+$krep6_r23F
+  = ghc-internal:GHC.Internal.Types.:
+      @ghc-internal:GHC.Internal.Types.KindRep $krep1_r23A $krep5_r23E
+
+-- RHS size: {terms: 3, types: 0, coercions: 0, joins: 0/0}
+$krep7_r23G :: ghc-internal:GHC.Internal.Types.KindRep
+[GblId, Unf=OtherCon []]
+$krep7_r23G
+  = ghc-internal:GHC.Internal.Types.KindRepTyConApp
+      Data.Primitive.MutVar.$tcMutVar $krep6_r23F
+
+-- RHS size: {terms: 1, types: 0, coercions: 0, joins: 0/0}
+Stepladder.Internal.Arena.$tcBounds2
+  :: ghc-internal:GHC.Internal.Prim.Addr#
+[GblId,
+ Unf=Unf{Src=<vanilla>, TopLvl=True,
+         Value=True, ConLike=True, WorkFree=True, Expandable=True,
+         Guidance=IF_ARGS [] 30 0}]
+Stepladder.Internal.Arena.$tcBounds2 = "Bounds"#
+
+-- RHS size: {terms: 2, types: 0, coercions: 0, joins: 0/0}
+Stepladder.Internal.Arena.$tcBounds1
+  :: ghc-internal:GHC.Internal.Types.TrName
+[GblId,
+ Unf=Unf{Src=<vanilla>, TopLvl=True,
+         Value=True, ConLike=True, WorkFree=True, Expandable=True,
+         Guidance=IF_ARGS [] 10 10}]
+Stepladder.Internal.Arena.$tcBounds1
+  = ghc-internal:GHC.Internal.Types.TrNameS
+      Stepladder.Internal.Arena.$tcBounds2
+
+-- RHS size: {terms: 7, types: 0, coercions: 0, joins: 0/0}
+Stepladder.Internal.Arena.$tcBounds
+  :: ghc-internal:GHC.Internal.Types.TyCon
+[GblId,
+ Unf=Unf{Src=<vanilla>, TopLvl=True,
+         Value=True, ConLike=True, WorkFree=True, Expandable=True,
+         Guidance=IF_ARGS [] 10 10}]
+Stepladder.Internal.Arena.$tcBounds
+  = ghc-internal:GHC.Internal.Types.TyCon
+      13390031885052439882#Word64
+      173572699924953674#Word64
+      Stepladder.Internal.Arena.$trModule
+      Stepladder.Internal.Arena.$tcBounds1
+      0#
+      ghc-internal:GHC.Internal.Types.krep$*
+
+-- RHS size: {terms: 3, types: 1, coercions: 0, joins: 0/0}
+$krep8_r23H :: ghc-internal:GHC.Internal.Types.KindRep
+[GblId, Unf=OtherCon []]
+$krep8_r23H
+  = ghc-internal:GHC.Internal.Types.KindRepTyConApp
+      Stepladder.Internal.Arena.$tcBounds
+      (ghc-internal:GHC.Internal.Types.[]
+         @ghc-internal:GHC.Internal.Types.KindRep)
+
+-- RHS size: {terms: 3, types: 0, coercions: 0, joins: 0/0}
+$krep9_r23I :: ghc-internal:GHC.Internal.Types.KindRep
+[GblId, Unf=OtherCon []]
+$krep9_r23I
+  = ghc-internal:GHC.Internal.Types.KindRepFun $krep_r23z $krep8_r23H
+
+-- RHS size: {terms: 3, types: 0, coercions: 0, joins: 0/0}
+Stepladder.Internal.Arena.$tc'BadIndex1 [InlPrag=[~]]
+  :: ghc-internal:GHC.Internal.Types.KindRep
+[GblId, Unf=OtherCon []]
+Stepladder.Internal.Arena.$tc'BadIndex1
+  = ghc-internal:GHC.Internal.Types.KindRepFun $krep_r23z $krep9_r23I
+
+-- RHS size: {terms: 1, types: 0, coercions: 0, joins: 0/0}
+Stepladder.Internal.Arena.$tc'BadIndex3
+  :: ghc-internal:GHC.Internal.Prim.Addr#
+[GblId,
+ Unf=Unf{Src=<vanilla>, TopLvl=True,
+         Value=True, ConLike=True, WorkFree=True, Expandable=True,
+         Guidance=IF_ARGS [] 40 0}]
+Stepladder.Internal.Arena.$tc'BadIndex3 = "'BadIndex"#
+
+-- RHS size: {terms: 2, types: 0, coercions: 0, joins: 0/0}
+Stepladder.Internal.Arena.$tc'BadIndex2
+  :: ghc-internal:GHC.Internal.Types.TrName
+[GblId,
+ Unf=Unf{Src=<vanilla>, TopLvl=True,
+         Value=True, ConLike=True, WorkFree=True, Expandable=True,
+         Guidance=IF_ARGS [] 10 10}]
+Stepladder.Internal.Arena.$tc'BadIndex2
+  = ghc-internal:GHC.Internal.Types.TrNameS
+      Stepladder.Internal.Arena.$tc'BadIndex3
+
+-- RHS size: {terms: 7, types: 0, coercions: 0, joins: 0/0}
+Stepladder.Internal.Arena.$tc'BadIndex
+  :: ghc-internal:GHC.Internal.Types.TyCon
+[GblId,
+ Unf=Unf{Src=<vanilla>, TopLvl=True,
+         Value=True, ConLike=True, WorkFree=True, Expandable=True,
+         Guidance=IF_ARGS [] 10 10}]
+Stepladder.Internal.Arena.$tc'BadIndex
+  = ghc-internal:GHC.Internal.Types.TyCon
+      9659743160525896388#Word64
+      16393221368737910831#Word64
+      Stepladder.Internal.Arena.$trModule
+      Stepladder.Internal.Arena.$tc'BadIndex2
+      0#
+      Stepladder.Internal.Arena.$tc'BadIndex1
+
+-- RHS size: {terms: 1, types: 0, coercions: 0, joins: 0/0}
+Stepladder.Internal.Arena.$tcArena2
+  :: ghc-internal:GHC.Internal.Prim.Addr#
+[GblId,
+ Unf=Unf{Src=<vanilla>, TopLvl=True,
+         Value=True, ConLike=True, WorkFree=True, Expandable=True,
+         Guidance=IF_ARGS [] 30 0}]
+Stepladder.Internal.Arena.$tcArena2 = "Arena"#
+
+-- RHS size: {terms: 2, types: 0, coercions: 0, joins: 0/0}
+Stepladder.Internal.Arena.$tcArena1
+  :: ghc-internal:GHC.Internal.Types.TrName
+[GblId,
+ Unf=Unf{Src=<vanilla>, TopLvl=True,
+         Value=True, ConLike=True, WorkFree=True, Expandable=True,
+         Guidance=IF_ARGS [] 10 10}]
+Stepladder.Internal.Arena.$tcArena1
+  = ghc-internal:GHC.Internal.Types.TrNameS
+      Stepladder.Internal.Arena.$tcArena2
+
+-- RHS size: {terms: 7, types: 0, coercions: 0, joins: 0/0}
+Stepladder.Internal.Arena.$tcArena
+  :: ghc-internal:GHC.Internal.Types.TyCon
+[GblId,
+ Unf=Unf{Src=<vanilla>, TopLvl=True,
+         Value=True, ConLike=True, WorkFree=True, Expandable=True,
+         Guidance=IF_ARGS [] 10 10}]
+Stepladder.Internal.Arena.$tcArena
+  = ghc-internal:GHC.Internal.Types.TyCon
+      8017159529315867580#Word64
+      16281321351690375652#Word64
+      Stepladder.Internal.Arena.$trModule
+      Stepladder.Internal.Arena.$tcArena1
+      0#
+      ghc-internal:GHC.Internal.Types.krep$*Arr*
+
+-- RHS size: {terms: 3, types: 2, coercions: 0, joins: 0/0}
+$krep10_r23J :: [ghc-internal:GHC.Internal.Types.KindRep]
+[GblId, Unf=OtherCon []]
+$krep10_r23J
+  = ghc-internal:GHC.Internal.Types.:
+      @ghc-internal:GHC.Internal.Types.KindRep
+      $krep1_r23A
+      (ghc-internal:GHC.Internal.Types.[]
+         @ghc-internal:GHC.Internal.Types.KindRep)
+
+-- RHS size: {terms: 3, types: 0, coercions: 0, joins: 0/0}
+$krep11_r23K :: ghc-internal:GHC.Internal.Types.KindRep
+[GblId, Unf=OtherCon []]
+$krep11_r23K
+  = ghc-internal:GHC.Internal.Types.KindRepTyConApp
+      Stepladder.Internal.Arena.$tcArena $krep10_r23J
+
+-- RHS size: {terms: 3, types: 0, coercions: 0, joins: 0/0}
+$krep12_r23L :: ghc-internal:GHC.Internal.Types.KindRep
+[GblId, Unf=OtherCon []]
+$krep12_r23L
+  = ghc-internal:GHC.Internal.Types.KindRepFun
+      $krep4_r23D $krep11_r23K
+
+-- RHS size: {terms: 3, types: 0, coercions: 0, joins: 0/0}
+Stepladder.Internal.Arena.$tc'Arena1 [InlPrag=[~]]
+  :: ghc-internal:GHC.Internal.Types.KindRep
+[GblId, Unf=OtherCon []]
+Stepladder.Internal.Arena.$tc'Arena1
+  = ghc-internal:GHC.Internal.Types.KindRepFun
+      $krep7_r23G $krep12_r23L
+
+-- RHS size: {terms: 1, types: 0, coercions: 0, joins: 0/0}
+Stepladder.Internal.Arena.$tc'Arena3
+  :: ghc-internal:GHC.Internal.Prim.Addr#
+[GblId,
+ Unf=Unf{Src=<vanilla>, TopLvl=True,
+         Value=True, ConLike=True, WorkFree=True, Expandable=True,
+         Guidance=IF_ARGS [] 30 0}]
+Stepladder.Internal.Arena.$tc'Arena3 = "'Arena"#
+
+-- RHS size: {terms: 2, types: 0, coercions: 0, joins: 0/0}
+Stepladder.Internal.Arena.$tc'Arena2
+  :: ghc-internal:GHC.Internal.Types.TrName
+[GblId,
+ Unf=Unf{Src=<vanilla>, TopLvl=True,
+         Value=True, ConLike=True, WorkFree=True, Expandable=True,
+         Guidance=IF_ARGS [] 10 10}]
+Stepladder.Internal.Arena.$tc'Arena2
+  = ghc-internal:GHC.Internal.Types.TrNameS
+      Stepladder.Internal.Arena.$tc'Arena3
+
+-- RHS size: {terms: 7, types: 0, coercions: 0, joins: 0/0}
+Stepladder.Internal.Arena.$tc'Arena
+  :: ghc-internal:GHC.Internal.Types.TyCon
+[GblId,
+ Unf=Unf{Src=<vanilla>, TopLvl=True,
+         Value=True, ConLike=True, WorkFree=True, Expandable=True,
+         Guidance=IF_ARGS [] 10 10}]
+Stepladder.Internal.Arena.$tc'Arena
+  = ghc-internal:GHC.Internal.Types.TyCon
+      8044216976807465457#Word64
+      12418606710354242924#Word64
+      Stepladder.Internal.Arena.$trModule
+      Stepladder.Internal.Arena.$tc'Arena2
+      1#
+      Stepladder.Internal.Arena.$tc'Arena1
+
+

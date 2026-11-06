@@ -1,0 +1,16 @@
+cabal-version: 3.0
+name: snapshot-probe
+version: 0.1.0.0
+build-type: Simple
+author: Carter Schonwald
+license: NONE
+
+executable snapshot-probe
+  default-language: GHC2024
+  main-is: Main.hs
+  other-modules: Snapshot
+  ghc-options: -Wall -O2 -rtsopts
+  build-depends: base >=4.22 && <4.23, bytestring, stepladder, deepseq, time, directory
+  if !os(linux)
+    buildable: False
+

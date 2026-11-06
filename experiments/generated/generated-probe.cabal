@@ -1,0 +1,17 @@
+cabal-version: 3.0
+name: generated-probe
+version: 0.1.0.0
+build-type: Simple
+author: Carter Schonwald
+license: NONE
+
+executable generated-probe
+  default-language: GHC2024
+  ghc-options: -Wall -O2 -rtsopts
+  hs-source-dirs: . ../../src
+  main-is: Main.hs
+  other-modules: GeneratedScanner, Stepladder.Internal.Scanner,
+                 Stepladder.Internal.Arena
+  build-depends: base >=4.22 && <4.23, bytestring, primitive,
+                 monad-ste ==0.1.0.0, array
+  build-tool-depends: alex:alex ==3.5.4.2
