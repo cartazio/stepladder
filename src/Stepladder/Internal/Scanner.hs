@@ -4,7 +4,7 @@
 -- Keeps two unboxed Ints per token plus bytes with physical controls removed.
 -- String escape interpretation and numeric/keyword validity belong to the
 -- grammar pass. No AST, identifier index, or schema validation is built here.
-module Stepladder.Internal.Scanner (scan, TokenTape, tokenCount, tokenAt, tokensAdjacent, ScanError (..)) where
+module Stepladder.Internal.Scanner (scan, TokenTape, tokenCount, tokenAt, tokenOffsetAt, tokensAdjacent, ScanError (..)) where
 
 import qualified Stepladder.Internal.Arena as Arena
 import Control.Monad (void)
@@ -19,6 +19,12 @@ data TokenTape = TokenTape !B.ByteString !(PrimArray Int)
 
 tokenCount :: TokenTape -> Int
 tokenCount (TokenTape _ a) = sizeofPrimArray a `quot` 2
+
+-- | Start in logical bytes, after physical control removal.
+tokenOffsetAt :: TokenTape -> Int -> Maybe Int
+tokenOffsetAt tape@(TokenTape _ spans) i
+  | i < 0 || i >= tokenCount tape = Nothing
+  | otherwise = Just (indexPrimArray spans (2*i))
 
 tokenAt :: TokenTape -> Int -> Maybe B.ByteString
 tokenAt tape@(TokenTape source a) i

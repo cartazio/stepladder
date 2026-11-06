@@ -11,9 +11,11 @@ import qualified Stepladder.Internal.Arena as Arena
 import qualified Stepladder.Internal.Scanner as Scanner
 import qualified Stepladder.Internal.Pool as Pool
 import Stepladder.Internal.CodePage (pageCharacter)
+import IncrementalLaws (checkIncremental)
 
 main :: IO ()
 main = do
+  checkIncremental
   forM_ [minBound, 0, 10, maxBound] $ \page ->
     assert "code page bounds" (pageCharacter page 32 == Nothing)
   forM_ [minBound, 31, 127, maxBound] $ \payload ->
