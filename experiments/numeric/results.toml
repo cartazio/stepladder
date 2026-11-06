@@ -20,6 +20,8 @@ ratio_seconds = 0.495476
 ratio_allocated_bytes = 840792272
 direct_rational_seconds = 0.407575
 direct_rational_allocated_bytes = 813093040
+inlined_seconds = 0.372960
+inlined_allocated_bytes = 600917216
 
 [[corpus]]
 file = "Scania-Engine-V8-XT-Turbo.step"
@@ -33,3 +35,5 @@ ratio_seconds = 0.661067
 ratio_allocated_bytes = 1000913960
 direct_rational_seconds = 0.641981
 direct_rational_allocated_bytes = 995145352
+inlined_seconds = 0.537947
+inlined_allocated_bytes = 549065416

@@ -18,6 +18,9 @@ newtype RealError = RealError { realErrorOffset :: Int }
 -- environment. Overflow yields infinity and underflow can yield signed zero;
 -- finite representability is a separate check, not a lexical failure.
 decodeReal :: B.ByteString -> Either RealError Double
+-- Expose the result to packed-array consumers; measured allocation reductions
+-- on both large CAD fixtures are recorded in experiments/numeric/results.toml.
+{-# INLINE decodeReal #-}
 decodeReal source = do
   let (!negative, !start) = signAt 0
       !point = digitsEnd start
