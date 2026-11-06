@@ -25,7 +25,6 @@ import Data.Foldable (toList)
 import Data.Int (Int64)
 import Data.Word (Word8, Word64)
 import Data.Bits ((.|.), shiftL, shiftR, complement)
-import qualified Data.ByteString as Bytes
 import qualified Data.ByteString.Builder as Encoding
 import qualified Data.Text as TextValue
 import Data.Char (ord, toUpper)
@@ -192,9 +191,22 @@ packShortText (TextInternal.Text bytes offset byteCount)
                  .|. shiftL (pack (index + 1)) 8
 
 unpackShortText :: Word8 -> Int64 -> Text
-unpackShortText byteCount payload = Text.decodeUtf8 (Bytes.pack
-  [fromIntegral (shiftR (fromIntegral payload :: Word64) (8 * offset))
-  | offset <- [0 .. fromIntegral byteCount - 1]])
+unpackShortText 0 _ = TextValue.empty
+unpackShortText byteCount payload = TextInternal.Text bytes 0 count
+  where
+    count = fromIntegral byteCount
+    -- Private inline payloads originate in packShortText: the prefix is
+    -- already valid UTF-8. Rebuild that exact prefix without an intermediate
+    -- list, pinned ByteString, or another UTF-8 validation/copy pass.
+    bytes = TextArray.run $ do
+      target <- TextArray.new count
+      let fill offset
+            | offset == count = pure target
+            | otherwise = do
+                TextArray.unsafeWrite target offset
+                  (fromIntegral (shiftR (fromIntegral payload :: Word64) (8 * offset)))
+                fill (offset + 1)
+      fill 0
 
 internTextValue :: Word8 -> (Text -> ValueKey) -> Text -> Builder ValueId
 internTextValue baseTag makeKey text = case packShortText text of
