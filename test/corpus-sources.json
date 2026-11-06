@@ -1,0 +1,28 @@
+{
+  "author": "Carter Schonwald",
+  "fixtures": [
+    {
+      "file": "corpus/voron-bambu.step",
+      "source": "https://raw.githubusercontent.com/VoronDesign/Voron-0/a53fc87562fd630c846af38d7de850c894dc3d85/CAD/Hotend%20Mounts/Standard/Hotend_Mount_Bambu_X1C.step"
+    },
+    {
+      "file": "corpus/voron-manta.step",
+      "source": "https://raw.githubusercontent.com/VoronDesign/Voron-0/a53fc87562fd630c846af38d7de850c894dc3d85/CAD/Electronics%20Mounts/Manta_M4P_Din_Mount_2pc.step"
+    },
+    {
+      "file": "corpus/moon-buggy.stp",
+      "source": "https://downloads.steptools.com/docs/stpfiles/ap203/moon_buggy_asm.stp"
+    },
+    {
+      "file": "corpus/boxy.stp",
+      "source": "https://downloads.steptools.com/docs/stpfiles/ap214/boxy_with_diamsize.stp"
+    },
+    {
+      "file": "large/Voron_2.4r2_Assembly.step",
+      "downloaded_from": "https://raw.githubusercontent.com/VoronDesign/Voron-2/Voron2.4/CAD/Voron_2.4r2_Assembly_STEP.zip",
+      "branch_head_at_download": "7b32e405f0719881cca782500c822e01e3b16bf2",
+      "bytes": 241522213,
+      "sha256": "06b372e40217caa1a7d1f516cb74887247f809e41e1e389f740f290e98441b55"
+    }
+  ]
+}

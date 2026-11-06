@@ -1,0 +1,16 @@
+cabal-version: 3.0
+name: packed-probe
+version: 0.1.0.0
+build-type: Simple
+author: Carter Schonwald
+license: NONE
+
+test-suite builder
+  type: exitcode-stdio-1.0
+  default-language: GHC2024
+  ghc-options: -Wall -O2
+  hs-source-dirs: .
+  main-is: Main.hs
+  other-modules: Arena
+  build-depends: base >=4.22 && <4.23, primitive >=0.9 && <0.10,
+                 monad-ste ==0.1.0.0

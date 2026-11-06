@@ -1,0 +1,43 @@
+cabal-version: 3.0
+name: grammar-probe
+version: 0.1.0.0
+author: Carter Schonwald
+license: NONE
+build-type: Simple
+
+executable grammar-probe
+  default-language: GHC2024
+  ghc-options: -Wall -O2 -rtsopts
+  hs-source-dirs: . ../scanner ../packed
+  main-is: Probe.hs
+  other-modules: Grammar, Scanner, Arena
+  build-depends: base >=4.22 && <4.23, bytestring, primitive >=0.9 && <0.10,
+                 monad-ste ==0.1.0.0, time
+
+executable interpret-probe
+  default-language: GHC2024
+  ghc-options: -Wall -O2 -rtsopts
+  hs-source-dirs: . ../scanner ../packed
+  main-is: Interpret.hs
+  other-modules: Fast, Scanner, Arena
+  build-depends: base >=4.22 && <4.23, bytestring, primitive >=0.9 && <0.10,
+                 monad-ste ==0.1.0.0, time, text, containers, stepladder
+
+test-suite differential
+  type: exitcode-stdio-1.0
+  default-language: GHC2024
+  ghc-options: -Wall -O2
+  hs-source-dirs: . ../scanner ../packed
+  main-is: Differential.hs
+  other-modules: Fast, Scanner, Arena
+  build-depends: base >=4.22 && <4.23, bytestring, primitive >=0.9 && <0.10,
+                 monad-ste ==0.1.0.0, text, containers, stepladder
+
+executable measure-probe
+  default-language: GHC2024
+  ghc-options: -Wall -O2 -rtsopts
+  hs-source-dirs: . ../scanner ../packed
+  main-is: Measure.hs
+  other-modules: Fast, Force, Scanner, Arena
+  build-depends: base >=4.22 && <4.23, bytestring, primitive >=0.9 && <0.10,
+                 monad-ste ==0.1.0.0, time, text, containers, stepladder, directory
