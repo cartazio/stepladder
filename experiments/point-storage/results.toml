@@ -1,0 +1,63 @@
+author = "Carter Schonwald"
+date = "2026-11-06"
+ghc = "9.14.1"
+optimization = 2
+platform = "native Windows x86_64"
+linear = "1.23.3"
+vector = "0.13.2.0"
+primitive = "0.9.1.0"
+command = "cabal run point-storage --offline -- COUNT +RTS -T"
+input = "Synthetic distinct coordinates (i, i+0.25, -i-0.5); this is not a STEP loading benchmark. All five representations hold identical coordinates."
+measurement = "Build and checksum; includes GC triggered during construction, excludes explicit boundary GCs. Allocation and retained heap measured via RTS stats across major-GC boundaries with the result rooted by StablePtr. Checksums checked again after retention measurement."
+ordering = "Five layouts run in the listed order, each in a separate major-GC-delimited phase. Three separate process runs at one million points; one at three million. Fixed order is not randomized."
+conclusion = "Packed linear instances match raw primitive payload size and are close in this construction/traversal test. Ordinary boxed linear coordinates carry substantially more storage and GC cost. This does not establish the dependency's value for a complete STEP semantic loader."
+
+[[layout]]
+name = "SmallArray (Point V3 Double)"
+retained_bytes_per_point = 88
+million_seconds = [0.148671, 0.145410, 0.148253]
+million_allocated_bytes = 88001160
+million_additional_live_bytes = 88001064
+three_million_seconds = 0.766586
+three_million_allocated_bytes = 264001160
+three_million_additional_live_bytes = 264001064
+
+[[layout]]
+name = "SmallArray monomorphic unpacked point"
+retained_bytes_per_point = 40
+million_seconds = [0.044349, 0.043859, 0.045546]
+million_allocated_bytes = 40001144
+million_additional_live_bytes = 40001072
+three_million_seconds = 0.257251
+three_million_allocated_bytes = 120001144
+three_million_additional_live_bytes = 120001072
+
+[[layout]]
+name = "Storable.Vector (Point V3 Double)"
+retained_bytes_per_point = 24
+million_seconds = [0.007527, 0.007123, 0.007009]
+million_allocated_bytes = 24001176
+million_additional_live_bytes = 24001104
+three_million_seconds = 0.022263
+three_million_allocated_bytes = 72001176
+three_million_additional_live_bytes = 72001104
+
+[[layout]]
+name = "Unboxed.Vector (Point V3 Double)"
+retained_bytes_per_point = 24
+million_seconds = [0.007051, 0.006962, 0.006715]
+million_allocated_bytes = 24001184
+million_additional_live_bytes = 24001112
+three_million_seconds = 0.023839
+three_million_allocated_bytes = 72001184
+three_million_additional_live_bytes = 72001112
+
+[[layout]]
+name = "PrimArray Double, three consecutive coordinates"
+retained_bytes_per_point = 24
+million_seconds = [0.007119, 0.006890, 0.006988]
+million_allocated_bytes = 24001144
+million_additional_live_bytes = 24001040
+three_million_seconds = 0.021302
+three_million_allocated_bytes = 72001144
+three_million_additional_live_bytes = 72001040

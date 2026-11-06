@@ -6,6 +6,9 @@
 -- The underlying @linear@ types provide affine operations, lenses, @Storable@
 -- and unboxed-vector instances. A storable array uses 8, 16 or 24 bytes per
 -- point; no list or per-coordinate pointer is stored in either packed layout.
+-- This does not describe boxed collections: a SmallArray Point3 retained 88
+-- bytes per point in the storage probe, versus 24 for either packed vector.
+-- Keep bulk coordinates in packed arrays; these patterns are their value view.
 -- Arithmetic vectors here are displacements, not the STEP VECTOR entity
 -- (whose attributes are an orientation reference and a magnitude).
 module Stepladder.Geometry
