@@ -2,8 +2,9 @@
 -- Author: Carter Schonwald
 -- Incremental lexical boundaries for Part 21. Like Scanner, this deliberately
 -- leaves token validity to the grammar. Offsets count logical bytes (physical
--- controls removed). A consumer owns emitted token bytes: no input chunk is
--- retained by a short token. Only the unfinished token spans feed calls.
+-- controls removed). Tokens wholly within a chunk are slices: consumers that
+-- retain their spelling should copy or intern it. A direct semantic consumer
+-- can decode the slice immediately. Unfinished tokens alone span feed calls.
 module Stepladder.Internal.Incremental
   ( Lexer, initial, Token, tokenOffset, tokenBytes, feedM, finishM ) where
 
@@ -31,12 +32,14 @@ feedM :: Monad m
 feedM consume accumulator lexer bytes
   | B.null bytes = pure (Right (lexer, accumulator))
   | otherwise = drive False consume accumulator lexer (logical bytes)
+{-# INLINE feedM #-}
 
 -- EOF is an operation, never an interpretation of an empty feed.
 finishM :: Monad m
         => (a -> Token -> m a) -> a -> Lexer -> m (Either ScanError a)
 finishM consume accumulator lexer =
   fmap (fmap snd) (drive True consume accumulator lexer B.empty)
+{-# INLINE finishM #-}
 
 logical :: B.ByteString -> B.ByteString
 logical bytes
@@ -64,7 +67,7 @@ drive eof consume accumulator (Lexer mode base fragments pending) chunk =
         (B.copy (B.drop cursor source)), acc))
     emit start pieces begin end acc = do
       let bytes = case pieces of
-            [] -> B.copy (slice begin end)
+            [] -> slice begin end
             _ -> B.concat (reverse (slice begin end : pieces))
       updated <- consume acc (Token start bytes)
       loop Between [] end end updated
@@ -93,11 +96,10 @@ drive eof consume accumulator (Lexer mode base fragments pending) chunk =
       WordRun start -> run word start
       NumberRun start -> run number start
       Enumeration start
-        | cursor == size -> atEnd start
-        | letter c || digit c -> loop current pieces begin (cursor+1) acc
-        | c == 46 -> emit start pieces begin (cursor+1) acc
-        | otherwise -> emit start pieces begin cursor acc
-        where c = byte cursor
+        | end == size -> atEnd start end
+        | byte end == 46 -> emit start pieces begin (end+1) acc
+        | otherwise -> emit start pieces begin end acc
+        where end = advance (\c -> letter c || digit c) cursor
       Comment start
         | cursor == size || cursor+1 == size ->
             if eof then failAt (Unterminated start)
@@ -120,13 +122,20 @@ drive eof consume accumulator (Lexer mode base fragments pending) chunk =
               else emit start pieces begin (cursor+1) acc
         | otherwise -> loop current pieces begin (cursor+1) acc
       where
-        atEnd start
-          | eof = emit start pieces begin cursor acc
-          | otherwise = suspend current pieces begin cursor acc
-        run predicate start
-          | cursor == size = atEnd start
-          | predicate (byte cursor) = loop current pieces begin (cursor+1) acc
-          | otherwise = emit start pieces begin cursor acc
+        atEnd start end
+          | eof = emit start pieces begin end acc
+          | otherwise = suspend current pieces begin end acc
+        run predicate start =
+          let end = advance predicate cursor
+          in if end == size then atEnd start end
+             else emit start pieces begin end acc
+    -- Scan a run in a tight pure loop; carry the monadic consumer and token
+    -- assembly state only at token/chunk boundaries, never at every byte.
+    advance predicate = go
+      where
+        go !cursor
+          | cursor < size && predicate (byte cursor) = go (cursor+1)
+          | otherwise = cursor
     escapeWidth cursor
       | cursor+1 < size && byte (cursor+1) == 92 = 2
       | cursor+3 < size && byte (cursor+1) == 83 && byte (cursor+2) == 92 = 4
@@ -135,6 +144,8 @@ drive eof consume accumulator (Lexer mode base fragments pending) chunk =
             || (byte (cursor+1) == 88 && byte (cursor+2) `elem` [48,50,52])) = 4
       | cursor+2 < size && byte (cursor+2) == 92 && byte (cursor+1) `elem` [78,70,88] = 3
       | otherwise = 1
+
+{-# INLINE drive #-}
 
 captures :: Mode -> Bool
 captures Between = False

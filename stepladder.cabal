@@ -112,3 +112,13 @@ test-suite internal-laws
                  Stepladder.Internal.Pool, Stepladder.Internal.CodePage
   build-depends: primitive >=0.9 && <0.10, bytestring >=0.12 && <0.13,
                  monad-ste ==0.1.0.0
+
+executable stepladder-lexer-measure
+  import: settings
+  hs-source-dirs: bench-lexer, src
+  main-is: Main.hs
+  ghc-options: -rtsopts
+  other-modules: Stepladder.Internal.Incremental, Stepladder.Internal.Scanner,
+                 Stepladder.Internal.Arena
+  build-depends: primitive >=0.9 && <0.10, bytestring >=0.12 && <0.13,
+                 monad-ste ==0.1.0.0

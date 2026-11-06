@@ -1,0 +1,86 @@
+# Author: Carter Schonwald
+# Native Windows, GHC 9.14.1, cabal -O2. Single trials, not distributions.
+# All timings include file reading. Streaming consumes every token into strict
+# counts, retaining no model. Allocation includes input buffers and final GC.
+# max_live_bytes is RTS sampled live heap, not process RSS or exact peak memory.
+# Correctness runs compare every token spelling and logical offset against the
+# existing tape scanner; those runs are separate from the performance runs.
+# REQUIRED allocation target: at most 2 * file size. NOT YET MET.
+chunk_bytes = 65536
+verification_chunk_bytes = 65521
+
+[[voron]]
+variant = "initial_owned_tokens"
+seconds = 4.786559
+allocated_bytes = 26527340488
+max_live_bytes = 88848
+
+[[voron]]
+variant = "inline_lexer_owned_tokens"
+seconds = 2.819247
+allocated_bytes = 15355958808
+max_live_bytes = 87784
+
+[[voron]]
+variant = "inline_lexer_token_slices"
+seconds = 2.262217
+allocated_bytes = 12705300240
+max_live_bytes = 88120
+
+[[voron]]
+variant = "pure_run_loop_generic_consumer"
+seconds = 2.092816
+allocated_bytes = 14034373952
+max_live_bytes = 87304
+assessment = "Allocation regression; motivates specializing the consumer too."
+
+[[voron]]
+variant = "inline_chunk_driver_and_consumer"
+seconds = 2.007852
+allocated_bytes = 2526435992
+max_live_bytes = 10968
+
+[[voron]]
+variant = "SPEC_marker_experiment"
+seconds = 2.046952
+allocated_bytes = 2526435992
+max_live_bytes = 10968
+assessment = "No allocation benefit; marker removed."
+
+[[voron]]
+variant = "whole_file_token_tape"
+seconds = 1.618427
+allocated_bytes = 2862944128
+max_live_bytes = 473913464
+
+[[voron]]
+variant = "read_and_discard_chunks"
+seconds = 0.087081
+allocated_bytes = 243445448
+max_live_bytes = 10968
+
+[[scania]]
+variant = "inline_lexer_token_slices"
+seconds = 2.957532
+allocated_bytes = 16143515776
+max_live_bytes = 87104
+
+[[scania]]
+variant = "inline_chunk_driver_and_consumer"
+seconds = 2.928250
+allocated_bytes = 3438963440
+max_live_bytes = 10968
+
+[inputs.voron]
+path = "test/large/Voron_2.4r2_Assembly.step"
+bytes = 241522213
+tokens = 54462665
+token_bytes = 232349573
+exact_token_comparison_passed = true
+
+[inputs.scania]
+path = "test/large/Scania-Engine-V8-XT-Turbo.step"
+bytes = 374345560
+tokens = 68169059
+token_bytes = 360298855
+exact_token_comparison_passed = true

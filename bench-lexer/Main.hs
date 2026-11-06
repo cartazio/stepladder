@@ -1,0 +1,91 @@
+{-# LANGUAGE BangPatterns #-}
+-- Author: Carter Schonwald
+module Main (main) where
+
+import Control.Exception (evaluate)
+import Control.Monad (unless)
+import qualified Data.ByteString as B
+import GHC.Clock (getMonotonicTimeNSec)
+import GHC.Stats
+import qualified Stepladder.Internal.Incremental as I
+import qualified Stepladder.Internal.Scanner as S
+import System.Environment (getArgs)
+import System.Exit (die)
+import System.IO (Handle, IOMode (ReadMode), withBinaryFile)
+import System.Mem (performMajorGC)
+import Text.Printf (printf)
+import Text.Read (readMaybe)
+
+data Counts = Counts !Int !Int deriving Show
+
+main :: IO ()
+main = do
+  args <- getArgs
+  case args of
+    [mode, path, sizeText] | Just size <- readMaybe sizeText, size > 0 ->
+      case mode of
+        "verify" -> verify path size
+        "stream" -> measure $ withBinaryFile path ReadMode $ \handle ->
+          stream count (Counts 0 0) handle size
+        "drain" -> measure $ withBinaryFile path ReadMode $ \handle -> drain handle size 0
+        "tape" -> measure $ do
+          source <- B.readFile path
+          tape <- either (die . show) pure (S.scan source)
+          evaluate (S.tokenCount tape)
+        _ -> usage
+    _ -> usage
+  where
+    usage = die "Usage: stepladder-lexer-measure (verify|stream|drain|tape) FILE CHUNK_BYTES +RTS -T -s"
+    count (Counts tokens bytes) token =
+      pure $! Counts (tokens+1) (bytes + B.length (I.tokenBytes token))
+
+measure :: Show a => IO a -> IO ()
+measure action = do
+  enabled <- getRTSStatsEnabled
+  unless enabled (die "RTS statistics require +RTS -T")
+  performMajorGC
+  before <- getRTSStats
+  start <- getMonotonicTimeNSec
+  result <- action >>= evaluate
+  end <- getMonotonicTimeNSec
+  performMajorGC
+  after <- getRTSStats
+  print result
+  printf "seconds=%.6f allocated_bytes=%d max_live_bytes=%d\n"
+    (fromIntegral (end-start) / 1e9 :: Double)
+    (allocated_bytes after - allocated_bytes before)
+    (max_live_bytes after)
+
+stream :: (a -> I.Token -> IO a) -> a -> Handle -> Int -> IO a
+stream consume initial handle chunkSize = loop I.initial initial
+  where
+    loop lexer !acc = do
+      bytes <- B.hGetSome handle chunkSize
+      if B.null bytes
+        then I.finishM consume acc lexer >>= either (die . show) pure
+        else do
+          result <- I.feedM consume acc lexer bytes
+          (next, updated) <- either (die . show) pure result
+          loop next updated
+{-# INLINE stream #-}
+
+drain :: Handle -> Int -> Int -> IO Int
+drain handle chunkSize !total = do
+  bytes <- B.hGetSome handle chunkSize
+  if B.null bytes then pure total
+  else drain handle chunkSize (total + B.length bytes)
+
+-- Exact token bytes AND logical offsets, not a checksum or only counts.
+-- This intentionally retains the reference tape and is outside performance runs.
+verify :: FilePath -> Int -> IO ()
+verify path chunkSize = do
+  source <- B.readFile path
+  tape <- either (die . show) pure (S.scan source)
+  let compareToken !index token = do
+        unless (S.tokenAt tape index == Just (I.tokenBytes token)
+             && S.tokenOffsetAt tape index == Just (I.tokenOffset token)) $
+          die ("token mismatch at " ++ show index ++ ": " ++ show token)
+        pure $! index+1
+  count <- withBinaryFile path ReadMode $ \handle -> stream compareToken 0 handle chunkSize
+  unless (count == S.tokenCount tape) (die "token count mismatch")
+  printf "verified %d token spellings and offsets, chunk_bytes=%d\n" count chunkSize
