@@ -1,0 +1,13 @@
+Author: Carter Schonwald
+Unmodified upstream fixtures from:
+https://github.com/IfcOpenShell/step-file-parser/tree/9400d243d880dace57490949d74ab1932ce99a09/fixtures
+
+fail_double_comma.ifc: missing parameter between two commas.
+fail_double_semi.ifc: extra semicolon following the final entity.
+fail_reverse_string.ifc: unescaped backslash in C:\path.
+fail_invalid_0.ifc: entity identifier zero.
+fail_utf_encoding.ifc: literal C/Python-style backslash-x escapes, not UTF-8 bytes.
+
+These are syntax-negative regressions, not real valid models. Tests require
+both readers and the core reader to reject them and force the diagnostics.
+Upstream schema/header-validation failures are not classified as syntax errors.

@@ -6,6 +6,9 @@ description: STEP Part 21 entity graphs, readers, writers and CAD views.
 license: NONE
 author: Carter Schonwald
 build-type: Simple
+extra-source-files: test/upstream/unicode/*.TXT,
+                    test/upstream/unicode/LICENSE.txt,
+                    tools/Generate-CodePages.py, tools/Check-CodePages.hs
 
 common settings
   default-language: GHC2024
@@ -19,7 +22,8 @@ library
   exposed-modules: Stepladder, Stepladder.Types, Stepladder.Graph, Stepladder.Codec,
                    Stepladder.Core, Stepladder.Reader
   other-modules: Stepladder.Internal.Arena, Stepladder.Internal.Scanner,
-                 Stepladder.Internal.Interpret, Stepladder.Internal.Pool
+                 Stepladder.Internal.Interpret, Stepladder.Internal.Pool,
+                 Stepladder.Internal.CodePage, Stepladder.Internal.Core
   build-depends: parsec >=3.1 && <3.2, primitive >=0.9 && <0.10,
                  transformers >=0.6 && <0.7, bytestring >=0.12 && <0.13,
                  monad-ste ==0.1.0.0, deepseq
@@ -35,7 +39,7 @@ executable stepladder
   import: settings
   hs-source-dirs: app
   main-is: Main.hs
-  build-depends: stepladder
+  build-depends: stepladder, bytestring
 
 executable stepladder-large
   import: settings
@@ -50,7 +54,7 @@ test-suite core-laws
   hs-source-dirs: test-core
   main-is: Main.hs
   other-modules: Differential
-  build-depends: stepladder, bytestring, deepseq
+  build-depends: stepladder, bytestring, deepseq, directory, filepath
 
 executable stepladder-core-measure
   import: settings
@@ -65,6 +69,6 @@ test-suite internal-laws
   hs-source-dirs: test-internal, src
   main-is: Main.hs
   other-modules: Stepladder.Internal.Arena, Stepladder.Internal.Scanner,
-                 Stepladder.Internal.Pool
+                 Stepladder.Internal.Pool, Stepladder.Internal.CodePage
   build-depends: primitive >=0.9 && <0.10, bytestring >=0.12 && <0.13,
                  monad-ste ==0.1.0.0

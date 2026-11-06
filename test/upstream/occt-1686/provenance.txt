@@ -1,0 +1,24 @@
+Author: Carter Schonwald
+
+Unmodified exporter regression files from Open-Cascade-SAS/OCCT issue 1686:
+https://github.com/Open-Cascade-SAS/OCCT/issues/1686
+https://github.com/user-attachments/files/34056136/test_cases.zip
+Archive SHA256: 954b525e7282c3824cbf03dc56aef99b4ac5f1a12ba2f32d13814f8c709481ad
+
+AP214_opensource/03_astral_occt801.stp: raw UTF-8 astral PRODUCT labels.
+AP214_opensource/06_long_hangul_occt801.stp: raw UTF-8 Hangul PRODUCT labels,
+including a physical newline inside a multibyte encoding.
+Expected labels are independently asserted from intended_strings.txt in the archive.
+
+AP214_opensource/04_quote_backslash_occt801.stp: escaped apostrophe and
+backslash; decoded label matches the intended label.
+AP214_opensource/05_directive_like_occt801.stp: the intended label was the
+literal text \X2\30A2\X0\, but the exporter wrote it as an active directive.
+The correct decoding of the file is ア. This test asserts the actual encoded
+meaning, not the original label that the exporter failed to preserve.
+
+AP214_sld2026sp32/03_astral_sld2026sp32.STEP: negative fixture; contains
+non-hexadecimal characters in X2 escapes. It must be rejected, not repaired.
+
+These are exporter regression models, not industrial assemblies. Acceptance
+of raw UTF-8 does not establish validation of the declared Part 21 edition.

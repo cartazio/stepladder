@@ -18,12 +18,23 @@ emptyPool = emptyPoolWithCapacity maxBound
 emptyPoolWithCapacity :: Int64 -> Pool key
 emptyPoolWithCapacity capacity = Pool capacity 0 Map.empty []
 
+-- An existing key short-circuits alterF without rebuilding the search path.
+-- A new key rebuilds that path once, with no second lookup for insertion.
+data Insertion a = Existing !Int64 | Exhausted | Inserted a
+  deriving Functor
+
 intern :: Ord key => key -> Pool key -> Either CapacityError (Int64, Pool key)
-intern key pool@(Pool capacity next identifiers entries) = case Map.lookup key identifiers of
-  Just identifier -> Right (identifier, pool)
-  Nothing
-    | next >= capacity -> Left TableCapacityExceeded
-    | otherwise -> Right (next, Pool capacity (next + 1) (Map.insert key next identifiers) (key:entries))
+intern key pool@(Pool capacity next identifiers entries) =
+  case Map.alterF choose key identifiers of
+    Existing identifier -> Right (identifier, pool)
+    Exhausted -> Left TableCapacityExceeded
+    Inserted updated -> Right (next, Pool capacity (next + 1) updated (key:entries))
+  where
+    choose (Just identifier) = Existing identifier
+    choose Nothing
+      | next >= capacity = Exhausted
+      | otherwise = Inserted (Just next)
+{-# INLINE intern #-}
 
 poolEntries :: Pool key -> [key]
 poolEntries (Pool _ _ _ entries) = reverse entries

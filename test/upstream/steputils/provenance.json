@@ -1,0 +1,16 @@
+[
+  {
+    "file": "archicad.step",
+    "source": "https://raw.githubusercontent.com/mozman/steputils/547860b349a36cf24c564d6c87ffd8f60484f6fb/tests/p21/test_p21_parser.py",
+    "literal": "STEP_FILE",
+    "source_sha256": "90E33239C7B4B6A4423A5D988979037C3A93C29A4B8F7EC56E04DA1765C15EE3",
+    "sha256": "6977CBFE94D6ABDF74E56DCBEB87B91DE681BE38EE5A7FB0BC45C0452C6F568A"
+  },
+  {
+    "file": "nested-typed.step",
+    "source": "https://raw.githubusercontent.com/mozman/steputils/547860b349a36cf24c564d6c87ffd8f60484f6fb/tests/p21/test_p21_parser.py",
+    "literal": "COMPLEX_FILE",
+    "source_sha256": "90E33239C7B4B6A4423A5D988979037C3A93C29A4B8F7EC56E04DA1765C15EE3",
+    "sha256": "2D7E116E71ABB5E2B2BBD2FFFA6336B5C40D970E71E577C8FC165C0CECF90267"
+  }
+]

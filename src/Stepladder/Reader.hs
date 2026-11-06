@@ -3,7 +3,7 @@
 module Stepladder.Reader (ReadError (..), readStepBytes, readCoreBytes) where
 
 import Data.ByteString (ByteString)
-import Stepladder.Core (Core, CapacityError, share)
+import Stepladder.Core (Core, CapacityError)
 import qualified Stepladder.Internal.Interpret as Interpret
 import qualified Stepladder.Internal.Scanner as Scanner
 import Stepladder.Types (StepFile)
@@ -21,5 +21,8 @@ readStepBytes source = do
 
 readCoreBytes :: ByteString -> Either ReadError Core
 readCoreBytes source = do
-  document <- readStepBytes source
-  either (Left . StorageError) Right (share document)
+  tokens <- either (Left . LexicalError . show) Right (Scanner.scan source)
+  either (Left . failure) Right (Interpret.interpretCore tokens)
+  where
+    failure (Interpret.StorageFailure capacity) = StorageError capacity
+    failure grammar = GrammarError (show grammar)

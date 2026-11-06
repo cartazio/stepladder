@@ -1,108 +1,175 @@
 {-# LANGUAGE OverloadedStrings #-}
+{-# LANGUAGE BangPatterns #-}
+{-# LANGUAGE ScopedTypeVariables #-}
 -- Author: Carter Schonwald
--- Token-driven comparison implementation. Produces the current public AST;
--- this isolates parser allocation from a later packed graph representation.
-module Stepladder.Internal.Interpret (interpret, Failure (..)) where
+-- One grammar, folded into either the exchange AST or the shared Core.
+module Stepladder.Internal.Interpret (interpret, interpretCore, Failure (..)) where
 
 import Control.Monad (unless)
 import Control.Monad.STE
+import Control.Monad.Trans.State.Strict (runStateT)
 import qualified Data.ByteString as B
 import qualified Data.ByteString.Char8 as C
 import Data.List.NonEmpty (NonEmpty (..))
+import qualified Data.List.NonEmpty as NonEmpty
 import qualified Data.Map.Strict as M
 import Data.Primitive.MutVar
+import Data.Primitive.PrimArray
 import qualified Data.Text as T
 import qualified Data.Text.Encoding as TE
 import Stepladder.Internal.Scanner
 import Stepladder.Types
 import Stepladder.Codec (parseStepValue)
+import qualified Stepladder.Internal.Core as Core
 
-data Failure = Failure !Int !String deriving (Eq, Show)
+data Failure = Failure !Int !String | StorageFailure !Core.CapacityError
+  deriving (Eq, Show)
+
+-- One grammar, with construction performed as each syntax node completes.
+-- The Core algebra returns handles instead of intermediate recursive trees.
+data Algebra s name value record entity = Algebra
+  { nameValue :: T.Text -> STE Failure s name
+  , scalarValue :: Value -> STE Failure s value
+  , aggregateValue :: [value] -> STE Failure s value
+  , typedValue :: name -> value -> STE Failure s value
+  , recordValue :: name -> [value] -> STE Failure s record
+  , entityValue :: EntityId -> NonEmpty record -> STE Failure s entity
+  }
+
+data DocumentBuilder value record entity = DocumentBuilder
+  [record] [(Maybe [value], [entity])] (Maybe [value]) [entity]
+
+-- One unboxed position cell; a MutVar Int allocates a box on every advance.
+type Cursor s = MutablePrimArray s Int
 
 interpret :: TokenTape -> Either Failure StepFile
 interpret tape = handleSTE id $ do
-  cursor <- newMutVar 0
+  (headers, sections) <- interpretWith Algebra
+    { nameValue = pure
+    , scalarValue = pure
+    , aggregateValue = pure . Aggregate
+    , typedValue = \name parameter -> pure (Typed name parameter)
+    , recordValue = \name parameters -> pure (Record name parameters)
+    , entityValue = \identifier records -> pure (Entity identifier records)
+    } tape
+  pure (StepFile headers (fmap (uncurry DataSection) sections))
+
+interpretCore :: TokenTape -> Either Failure Core.Core
+interpretCore tape = handleSTE id $ do
+  tables <- newMutVar Core.emptyBuild
+  (headers, sections) <- interpretWith Algebra
+    { nameValue = lowerBuilder tables . Core.internName
+    , scalarValue = lowerBuilder tables . Core.internValue
+    , aggregateValue = lowerBuilder tables . Core.internAggregate
+    , typedValue = \symbol parameter -> lowerBuilder tables (Core.internTyped symbol parameter)
+    , recordValue = \symbol parameters -> lowerBuilder tables (Core.internRecordIds symbol parameters)
+    , entityValue = \identifier records -> lowerBuilder tables (Core.internEntityIds identifier records)
+    } tape
+  finalTables <- readMutVar tables
+  pure (Core.assembleCore finalTables headers sections)
+
+lowerBuilder :: MutVar s Core.Build -> Core.Builder a -> STE Failure s a
+lowerBuilder tables action = do
+  previous <- readMutVar tables
+  case runStateT action previous of
+    Left failure -> throwSTE (StorageFailure failure)
+    Right (result, updated) -> writeMutVar tables updated >> pure result
+{-# INLINE lowerBuilder #-}
+
+interpretWith :: forall s label value record entity. Algebra s label value record entity -> TokenTape
+  -> STE Failure s ([record], NonEmpty (Maybe [value], [entity]))
+interpretWith algebra tape = do
+  cursor <- newPrimArray 1
+  writePrimArray cursor 0 0
   symbolTable <- newMutVar M.empty
-  exact cursor "ISO-10303-21"
-  exact cursor ";"
-  exact cursor "HEADER"
-  exact cursor ";"
+  special cursor "ISO-10303-21"
+  special cursor "HEADER"
   hs <- recordsUntil cursor symbolTable
-  first <- section cursor symbolTable
-  rest <- sections cursor symbolTable
-  exact cursor "END-ISO-10303-21"
-  exact cursor ";"
-  i <- readMutVar cursor
+  parameters <- sectionParametersAt cursor symbolTable
+  let initial = DocumentBuilder hs [] parameters []
+  first <- instances cursor symbolTable initial
+  final <- sections cursor symbolTable first
+  special cursor "END-ISO-10303-21"
+  i <- readPrimArray cursor 0
   unless (i == tokenCount tape) (bad cursor "end of input")
-  pure (StepFile hs (first :| rest))
+  let DocumentBuilder headers previous ps es = final
+  pure (headers, NonEmpty.reverse ((ps, reverse es) :| previous))
   where
-    peek :: MutVar s Int -> STE Failure s B.ByteString
+    peek :: Cursor s -> STE Failure s B.ByteString
     peek cursor = do
-      i <- readMutVar cursor
+      i <- readPrimArray cursor 0
       pure (maybe B.empty id (tokenAt tape i))
-    step :: MutVar s Int -> STE Failure s ()
-    step cursor = modifyMutVar' cursor (+1)
-    bad :: MutVar s Int -> String -> STE Failure s a
-    bad cursor msg = readMutVar cursor >>= \i -> throwSTE (Failure i msg)
-    exact :: MutVar s Int -> B.ByteString -> STE Failure s ()
+    step :: Cursor s -> STE Failure s ()
+    step cursor = do
+      position <- readPrimArray cursor 0
+      writePrimArray cursor 0 (position + 1)
+    bad :: Cursor s -> String -> STE Failure s a
+    bad cursor msg = readPrimArray cursor 0 >>= \i -> throwSTE (Failure i msg)
+    exact :: Cursor s -> B.ByteString -> STE Failure s ()
     exact cursor wanted = do
       token <- peek cursor
       if token == wanted then step cursor else bad cursor ("expected " ++ C.unpack wanted)
-    intern :: MutVar s (M.Map B.ByteString T.Text) -> B.ByteString -> STE Failure s T.Text
+    special :: Cursor s -> B.ByteString -> STE Failure s ()
+    special cursor wanted = do
+      exact cursor wanted
+      i <- readPrimArray cursor 0
+      unless (tokensAdjacent tape (i-1)) (bad cursor "semicolon without a token separator")
+      exact cursor ";"
+    -- Resolve each spelling once, in this document's construction scope.
+    -- Core uses canonical symbols here; the surface algebra keeps Text.
+    intern :: MutVar s (M.Map B.ByteString label) -> B.ByteString -> STE Failure s label
     intern table key = do
       m <- readMutVar table
       case M.lookup key m of
         Just token -> pure token
         Nothing -> do
-          let token = TE.decodeLatin1 key
+          token <- nameValue algebra (TE.decodeLatin1 key)
           writeMutVar table (M.insert (B.copy key) token m)
           pure token
-    name :: MutVar s Int -> MutVar s (M.Map B.ByteString T.Text) -> STE Failure s T.Text
+    name :: Cursor s -> MutVar s (M.Map B.ByteString label) -> STE Failure s label
     name cursor symbolTable = do
       token <- peek cursor
-      let upper x = x >= 65 && x <= 90
-          rest x = upper x || x >= 48 && x <= 57 || x == 95
+      let upper x = x >= 65 && x <= 90 || x == 95
+          rest x = upper x || x >= 48 && x <= 57
           body = if B.take 1 token == "!" then B.drop 1 token else token
       case B.uncons body of
         Just (x,xs) | upper x && B.all rest xs -> step cursor >> intern symbolTable token
         _ -> bad cursor "record name"
-    record :: MutVar s Int -> MutVar s (M.Map B.ByteString T.Text) -> STE Failure s Record
+    record :: Cursor s -> MutVar s (M.Map B.ByteString label) -> STE Failure s record
     record cursor symbolTable = do
       n <- name cursor symbolTable
       exact cursor "("
-      Record n <$> values cursor symbolTable
-    values :: MutVar s Int -> MutVar s (M.Map B.ByteString T.Text) -> STE Failure s [Value]
+      parameters <- values cursor symbolTable
+      recordValue algebra n parameters
+    values :: Cursor s -> MutVar s (M.Map B.ByteString label) -> STE Failure s [value]
     values cursor symbolTable = do
       token <- peek cursor
       if token == ")" then step cursor >> pure [] else do
         v <- value cursor symbolTable
         moreValues cursor symbolTable [v]
-    moreValues :: MutVar s Int -> MutVar s (M.Map B.ByteString T.Text) -> [Value] -> STE Failure s [Value]
+    moreValues :: Cursor s -> MutVar s (M.Map B.ByteString label) -> [value] -> STE Failure s [value]
     moreValues cursor symbolTable reversedValues = do
       token <- peek cursor
       case token of
         ")" -> step cursor >> pure (reverse reversedValues)
         "," -> step cursor >> value cursor symbolTable >>= \v -> moreValues cursor symbolTable (v:reversedValues)
         _ -> bad cursor "comma or closing parenthesis"
-    value :: MutVar s Int -> MutVar s (M.Map B.ByteString T.Text) -> STE Failure s Value
+    value :: Cursor s -> MutVar s (M.Map B.ByteString label) -> STE Failure s value
     value cursor symbolTable = do
       token <- peek cursor
       case B.uncons token of
-        Just (40,_) -> step cursor >> Aggregate <$> values cursor symbolTable
-        Just (36,xs) | B.null xs -> step cursor >> pure Omitted
-        Just (42,xs) | B.null xs -> step cursor >> pure Derived
-        Just (35,xs) -> do
-          n <- integer cursor xs
-          unless (n > 0) (bad cursor "positive entity reference")
-          step cursor
-          pure (Reference (EntityId n))
+        Just (40,_) -> step cursor >> values cursor symbolTable >>= aggregateValue algebra
+        Just (36,xs) | B.null xs -> step cursor >> scalarValue algebra Omitted
+        Just (42,xs) | B.null xs -> step cursor >> scalarValue algebra Derived
+        Just (35,_) -> reference cursor >>= scalarValue algebra . Reference
         Just (46,xs) -> do
-          -- Scanner leaves the terminating dot as a separate token.
-          unless (not (B.null xs)) (bad cursor "enumeration name")
-          v <- literal cursor (token <> ".")
+          unless (B.length xs >= 2 && B.last xs == 46) (bad cursor "enumeration terminator")
+          let body = B.init xs
+              upper x = x >= 65 && x <= 90 || x == 95
+          unless (upper (B.head body) && B.all (\x -> upper x || x >= 48 && x <= 57) body)
+            (bad cursor "enumeration name")
           step cursor
-          exact cursor "."
-          pure v
+          scalarValue algebra (Enumeration (TE.decodeLatin1 body))
         Just (39,_) -> do
           -- Common empty/plain strings bypass the compatibility decoder.
           let inside = B.drop 1 (B.take (B.length token-1) token)
@@ -111,22 +178,32 @@ interpret tape = handleSTE id $ do
                then pure (StringValue (TE.decodeLatin1 inside))
                else literal cursor token
           step cursor
-          pure v
-        Just (34,_) -> literal cursor token <* step cursor
+          scalarValue algebra v
+        Just (34,_) -> (literal cursor token >>= scalarValue algebra) <* step cursor
         Just (x,_) | x == 43 || x == 45 || x >= 48 && x <= 57 -> do
           v <- if B.elem 46 token
                then if validReal token then pure (RealValue (TE.decodeLatin1 token)) else bad cursor "real"
                else IntegerValue <$> integer cursor token
           step cursor
-          pure v
-        Just (x,_) | x >= 65 && x <= 90 || x == 33 -> do
+          scalarValue algebra v
+        Just (x,_) | x >= 65 && x <= 90 || x == 33 || x == 95 -> do
           n <- name cursor symbolTable
           exact cursor "("
           v <- value cursor symbolTable
           exact cursor ")"
-          pure (Typed n v)
+          typedValue algebra n v
         _ -> bad cursor "parameter"
-    integer :: MutVar s Int -> B.ByteString -> STE Failure s Integer
+    reference :: Cursor s -> STE Failure s EntityId
+    reference cursor = do
+      token <- peek cursor
+      case B.uncons token of
+        Just (35, digits) -> do
+          identifier <- integer cursor digits
+          unless (identifier > 0) (bad cursor "positive entity reference")
+          step cursor
+          pure (EntityId identifier)
+        _ -> bad cursor "entity identifier"
+    integer :: Cursor s -> B.ByteString -> STE Failure s Integer
     integer cursor token = case C.readInteger token of
       Just (n,rest) | B.null rest -> pure n
       _ -> bad cursor "integer"
@@ -146,36 +223,41 @@ interpret tape = handleSTE id $ do
            _ -> False
     -- Escaped literals share the reference codec, so reader equivalence is
     -- not an independent conformance oracle for those literals.
-    literal :: MutVar s Int -> B.ByteString -> STE Failure s Value
-    literal cursor token = case parseStepValue "literal" (TE.decodeLatin1 token) of
-      Right decoded -> pure decoded
+    literal :: Cursor s -> B.ByteString -> STE Failure s Value
+    literal cursor token = case TE.decodeUtf8' token of
       Left diagnostic -> bad cursor (show diagnostic)
-    recordsUntil :: MutVar s Int -> MutVar s (M.Map B.ByteString T.Text) -> STE Failure s [Record]
+      Right text -> case parseStepValue "literal" text of
+        Right decoded -> pure decoded
+        Left diagnostic -> bad cursor (show diagnostic)
+    recordsUntil :: Cursor s -> MutVar s (M.Map B.ByteString label) -> STE Failure s [record]
     recordsUntil cursor symbolTable = do
       token <- peek cursor
-      if token == "ENDSEC" then step cursor >> exact cursor ";" >> pure [] else do
+      if token == "ENDSEC" then special cursor "ENDSEC" >> pure [] else do
         r <- record cursor symbolTable
         exact cursor ";"
         (r:) <$> recordsUntil cursor symbolTable
-    section :: MutVar s Int -> MutVar s (M.Map B.ByteString T.Text) -> STE Failure s DataSection
-    section cursor symbolTable = do
+    sectionParametersAt :: Cursor s -> MutVar s (M.Map B.ByteString label) -> STE Failure s (Maybe [value])
+    sectionParametersAt cursor symbolTable = do
       exact cursor "DATA"
       token <- peek cursor
       ps <- if token == "(" then step cursor >> Just <$> values cursor symbolTable else pure Nothing
       exact cursor ";"
-      DataSection ps <$> instances cursor symbolTable []
-    sections :: MutVar s Int -> MutVar s (M.Map B.ByteString T.Text) -> STE Failure s [DataSection]
-    sections cursor symbolTable = do
+      pure ps
+    sections :: Cursor s -> MutVar s (M.Map B.ByteString label) -> DocumentBuilder value record entity -> STE Failure s (DocumentBuilder value record entity)
+    sections cursor symbolTable !builder = do
       token <- peek cursor
-      if token == "DATA" then (:) <$> section cursor symbolTable <*> sections cursor symbolTable else pure []
-    instances :: MutVar s Int -> MutVar s (M.Map B.ByteString T.Text) -> [Entity] -> STE Failure s [Entity]
-    instances cursor symbolTable reversedValues = do
+      if token == "DATA" then do
+        parameters <- sectionParametersAt cursor symbolTable
+        let DocumentBuilder headers previous oldParameters es = builder
+            started = DocumentBuilder headers ((oldParameters, reverse es):previous) parameters []
+        populated <- instances cursor symbolTable started
+        sections cursor symbolTable populated
+      else pure builder
+    instances :: Cursor s -> MutVar s (M.Map B.ByteString label) -> DocumentBuilder value record entity -> STE Failure s (DocumentBuilder value record entity)
+    instances cursor symbolTable !builder = do
       token <- peek cursor
-      if token == "ENDSEC" then step cursor >> exact cursor ";" >> pure (reverse reversedValues) else do
-        ident <- value cursor symbolTable
-        eid <- case ident of
-          Reference i -> pure i
-          _ -> bad cursor "entity identifier"
+      if token == "ENDSEC" then special cursor "ENDSEC" >> pure builder else do
+        eid <- reference cursor
         exact cursor "="
         next <- peek cursor
         rs <- if next == "(" then do
@@ -184,8 +266,12 @@ interpret tape = handleSTE id $ do
           (r :|) <$> components cursor symbolTable
           else (:| []) <$> record cursor symbolTable
         exact cursor ";"
-        instances cursor symbolTable (Entity eid rs:reversedValues)
-    components :: MutVar s Int -> MutVar s (M.Map B.ByteString T.Text) -> STE Failure s [Record]
+        entry <- entityValue algebra eid rs
+        let DocumentBuilder headers previous parameters es = builder
+            updated = DocumentBuilder headers previous parameters (entry:es)
+        instances cursor symbolTable updated
+    components :: Cursor s -> MutVar s (M.Map B.ByteString label) -> STE Failure s [record]
     components cursor symbolTable = do
       token <- peek cursor
       if token == ")" then step cursor >> pure [] else (:) <$> record cursor symbolTable <*> components cursor symbolTable
+{-# INLINE interpretWith #-}

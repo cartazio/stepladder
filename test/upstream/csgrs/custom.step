@@ -1,0 +1,1 @@
+ISO-10303-21;HEADER;FILE_DESCRIPTION(('Hyper test'),'2;1');FILE_NAME('','',(),(),'','','');FILE_SCHEMA(('TEST'));ENDSEC;DATA;/* before */ #001 = !CUSTOM('one''two','\X2\03C0\X0\','\X4\0001F600\X0\','π',"0","12F",.T.,.F.,.U.,.UNSPECIFIED.);ENDSEC;END-ISO-10303-21;

@@ -1,7 +1,11 @@
 {-# LANGUAGE OverloadedStrings #-}
+{-# LANGUAGE BangPatterns #-}
 module Stepladder.Codec (parseStep, parseStepValue, writeStep) where
 
 import Control.Monad (void, when)
+import qualified Control.Applicative as A
+import Control.Monad.Trans.Class (lift)
+import Control.Monad.Trans.State.Strict (StateT, evalStateT, get, put)
 import Data.Char (chr, digitToInt, isAsciiUpper, ord, toUpper)
 import Data.Foldable (toList)
 import Data.List.NonEmpty (NonEmpty (..))
@@ -11,19 +15,45 @@ import Numeric (showHex)
 import Text.Parsec hiding (parse)
 import qualified Text.Parsec as P
 import Text.Parsec.Text (Parser)
+import Text.Parsec.Error (setErrorPos)
+import Text.Parsec.Pos (initialPos, updatePosChar)
 import Stepladder.Types
+import Stepladder.Internal.CodePage (pageCharacter)
 
 parseStep :: FilePath -> Text -> Either ParseError StepFile
-parseStep = P.parse document
+parseStep = parsePhysical document
 
 -- | Decode exactly one exchange value, including surrounding whitespace and
 -- comments. The source name is used in diagnostics, as with 'parseStep'.
 parseStepValue :: FilePath -> Text -> Either ParseError Value
-parseStepValue = P.parse (spaceComments *> value <* eof)
+parseStepValue = parsePhysical (spaceComments *> value <* eof)
+
+-- Remove physical controls before tokenization, not after string decoding.
+-- Retain physical source coordinates in errors without a per-character map.
+parsePhysical :: Parser a -> FilePath -> Text -> Either ParseError a
+parsePhysical parser name source
+  | not (T.any physicalControl source) = P.parse parser name source
+  | otherwise = case P.parse parser name (T.filter (not . physicalControl) source) of
+      Left diagnostic -> Left (setErrorPos
+        (physicalPosition (sourceColumn (errorPos diagnostic) - 1)) diagnostic)
+      Right result -> Right result
+  where
+    physicalControl character = character < ' ' || character == '\DEL'
+    physicalPosition target = go target (initialPos name) source
+      where
+        go !remaining !position input = case T.uncons input of
+          Nothing -> position
+          Just (character, rest)
+            | physicalControl character -> go remaining (updatePosChar position character) rest
+            | remaining == 0 -> position
+            | otherwise -> go (remaining - 1) (updatePosChar position character) rest
 
 spaceComments :: Parser ()
-spaceComments = skipMany (void (oneOf " \t\r\n") <|> comment)
+spaceComments = skipMany (void (char ' ') <|> printControl <|> comment)
   where comment = try (string "/*") *> void (manyTill anyChar (try (string "*/")))
+
+printControl :: Parser ()
+printControl = try (char '\\' *> oneOf "NF" *> void (char '\\'))
 
 lexeme :: Parser a -> Parser a
 lexeme p = p <* spaceComments
@@ -37,15 +67,20 @@ parens = between (symbol "(") (symbol ")")
 identifier :: Parser Text
 identifier = lexeme $ do
   prefix <- option "" (string "!")
-  body <- (:) <$> satisfy isAsciiUpper <*> many rest
-  pure (T.pack (prefix ++ body))
+  body <- standardIdentifier
+  pure (T.pack prefix <> body)
+
+standardIdentifier :: Parser Text
+standardIdentifier = T.pack <$> ((:) <$> satisfy nameStart <*> many rest)
   where
-    rest = satisfy (\c -> isAsciiUpper c || c >= '0' && c <= '9' || c == '_')
+    nameStart c = isAsciiUpper c || c == '_'
+    rest = satisfy (\c -> nameStart c || c >= '0' && c <= '9')
 
 binary :: Parser Text
 binary = lexeme $ between (char '"') (char '"') $ do
-  padding <- oneOf "0123"
-  digits <- many (oneOf "0123456789ABCDEF")
+  skipMany printControl
+  padding <- oneOf "0123" <* skipMany printControl
+  digits <- many (oneOf "0123456789ABCDEF" <* skipMany printControl)
   case digits of
     [] -> when (padding /= '0') (fail "empty binary must have zero padding")
     first : _ -> when (digitToInt first >= 2 ^ (4 - digitToInt padding))
@@ -78,7 +113,7 @@ number = lexeme $ do
       pure (RealValue (T.pack (sign ++ whole ++ "." ++ f ++ exponentText)))
 
 hexNumber :: Int -> Parser Int
-hexNumber n = foldl (\a c -> 16*a + digitToInt c) 0 <$> count n hexDigit
+hexNumber n = foldl (\a c -> 16*a + digitToInt c) 0 <$> count n (oneOf "0123456789ABCDEF")
 
 scalar :: Int -> Parser Char
 scalar n
@@ -92,19 +127,27 @@ utf16 (a:b:xs) | a >= 0xd800 && a <= 0xdbff && b >= 0xdc00 && b <= 0xdfff =
 utf16 (a:xs) = (:) <$> scalar a <*> utf16 xs
 
 stepString :: Parser Text
-stepString = lexeme $ T.pack . concat <$> between (char '\'') (char '\'') (many piece)
+stepString = lexeme $ between (char '\'') (char '\'')
+  (evalStateT (T.pack . concat <$> A.many piece) 1)
   where
-    piece = try (string "''" *> pure "'")
-      <|> (oneOf "\r\n" *> pure "")
-      <|> ((:[]) <$> satisfy (\c -> c /= '\'' && c /= '\\' && ord c >= 32 && ord c <= 126))
-      <|> (char '\\' *> escape)
-    escape = (char '\\' *> pure "\\")
+    piece :: StateT Int Parser String
+    piece = lift (try (string "''" *> pure "'")
+      <|> ((:[]) <$> satisfy (\c -> c /= '\'' && c /= '\\' && ord c >= 32 && c /= '\DEL')))
+      A.<|> (lift (char '\\') *> escape)
+    escape = lift ((char '\\' *> pure "\\")
       <|> (oneOf "NF" *> char '\\' *> pure "")
-      <|> (try (string "X2\\") *> (manyTill (hexNumber 4) (try (string "\\X0\\")) >>= utf16))
-      <|> (try (string "X4\\") *> (manyTill (hexNumber 8 >>= scalar) (try (string "\\X0\\"))))
-      <|> (try (string "X\\") *> ((:[]) . chr <$> hexNumber 2))
-      <|> (try (string "S\\") *> ((:[]) . chr . (+128) . ord <$> satisfy (\c -> ord c >= 32 && ord c <= 126)))
-      <|> (string "PA\\" *> pure "")
+      <|> (try (string "X2\\") *> ((many1 (hexNumber 4) <* string "\\X0\\") >>= utf16))
+      <|> (try (string "X4\\") *> (many1 (hexNumber 8 >>= scalar) <* string "\\X0\\"))
+      <|> (try (string "X\\") *> ((:[]) . chr <$> hexNumber 2)))
+      A.<|> do
+        payload <- lift (string "S\\" *> satisfy (\c -> ord c >= 32 && ord c <= 126))
+        page <- get
+        maybe (fail "unassigned character in selected ISO-8859 page") (pure . (:[]))
+          (pageCharacter page (ord payload))
+      A.<|> do
+        page <- lift (char 'P' *> oneOf "ABCDEFGHI" <* char '\\')
+        put (ord page - ord 'A' + 1)
+        pure ""
 
 value :: Parser Value
 value = choice
@@ -112,7 +155,7 @@ value = choice
   , Reference <$> referenceId
   , StringValue <$> stepString
   , Aggregate <$> parens (value `sepBy` symbol ",")
-  , Enumeration <$> between (symbol ".") (symbol ".") identifier
+  , Enumeration <$> lexeme (between (char '.') (char '.') standardIdentifier)
   , BinaryValue <$> binary
   , number
   , Typed <$> identifier <*> parens value

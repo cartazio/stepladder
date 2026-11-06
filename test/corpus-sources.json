@@ -1,6 +1,339 @@
 {
   "author": "Carter Schonwald",
+  "fixture_collections": [
+    {
+      "manifest": "upstream/csgrs/invalid-fixtures.json",
+      "source": "https://github.com/timschmidt/csgrs/blob/8931c4261e2006a36cf1e722aa511c26397284e4/crates/hyperbrep-io/tests/part21.rs",
+      "category": "extracted upstream syntax-negative regressions",
+      "description": "Exact 20 malformed inputs from malformed_delimiters_numbers_and_typed_values_are_rejected, expanded through the unchanged upstream file helper.",
+      "extraction_script": "tools/Extract-CsgrsFixtures.ps1",
+      "retained_source": "upstream/csgrs/part21.rs",
+      "license_file": "upstream/csgrs/LICENSE"
+    }
+  ],
   "fixtures": [
+    {
+      "file": "upstream/csgrs/numbers.step",
+      "source": "https://github.com/timschmidt/csgrs/blob/8931c4261e2006a36cf1e722aa511c26397284e4/crates/hyperbrep-io/tests/part21.rs",
+      "category": "extracted upstream regression",
+      "description": "Exact NUMBERS input from the upstream file helper: integer beyond UInt64 and exact real spellings outside binary64 precision/range.",
+      "extraction_script": "tools/Extract-CsgrsFixtures.ps1",
+      "retained_source": "upstream/csgrs/part21.rs",
+      "license_file": "upstream/csgrs/LICENSE",
+      "sha256": "5f80981da6219b0b99f4a696bc066a82c9f44570aa470c2b314008f040644d51"
+    },
+    {
+      "file": "upstream/csgrs/large-reference.step",
+      "source": "https://github.com/timschmidt/csgrs/blob/8931c4261e2006a36cf1e722aa511c26397284e4/crates/hyperbrep-io/tests/part21.rs",
+      "category": "extracted upstream regression",
+      "description": "Exact UInt64-max entity/self-reference input from upstream; external identity is outside Int64 but local core handles remain Int64.",
+      "extraction_script": "tools/Extract-CsgrsFixtures.ps1",
+      "retained_source": "upstream/csgrs/part21.rs",
+      "license_file": "upstream/csgrs/LICENSE",
+      "sha256": "0280dc63b619730da08088dfef68f9f2cbb626bfeffd124adf29ebec49a3d28d"
+    },
+    {
+      "file": "upstream/csgrs/custom.step",
+      "source": "https://github.com/timschmidt/csgrs/blob/8931c4261e2006a36cf1e722aa511c26397284e4/crates/hyperbrep-io/tests/part21.rs",
+      "category": "extracted upstream regression",
+      "description": "Exact upstream raw-string input with user-defined record name, empty binary, nonzero binary padding, logical enumerations and Unicode; no physical controls.",
+      "extraction_script": "tools/Extract-CsgrsFixtures.ps1",
+      "retained_source": "upstream/csgrs/part21.rs",
+      "license_file": "upstream/csgrs/LICENSE",
+      "sha256": "edebcd6601b1d5804a4b7050ed6a3638f8f485c9d405c9aa4429b7463e9e7247"
+    },
+    {
+      "file": "upstream/tessstep/unicode.step",
+      "source": "https://github.com/szabadkai/TessSTEP/blob/4fcef3172859a9e656e8456b27281d4fae2e2193/corpus/part21/valid/unicode.step",
+      "category": "upstream syntax regression",
+      "description": "Independently decoded backslash, hexadecimal, UTF-16, UTF-32, ISO-8859-2 page selection and raw UTF-8 strings.",
+      "license_file": "upstream/tessstep/LICENSE-MIT",
+      "sha256": "081232c4ba23c7b2342bf548f17d2af8049c1b011c040ca4dd4a0d902d0cfe97"
+    },
+    {
+      "file": "upstream/tessstep/binary-padding.step",
+      "source": "https://github.com/szabadkai/TessSTEP/blob/4fcef3172859a9e656e8456b27281d4fae2e2193/corpus/part21/invalid/binary-padding.step",
+      "category": "upstream syntax-negative regression",
+      "description": "Nonzero unused binary padding bits; all readers must reject.",
+      "license_file": "upstream/tessstep/LICENSE-MIT",
+      "sha256": "1adb5f5f2017d6ac8f09235f319b4dd4a5ff6d409dc3329967d2f7157f586f92"
+    },
+    {
+      "file": "upstream/tessstep/unicode-surrogate.step",
+      "source": "https://github.com/szabadkai/TessSTEP/blob/4fcef3172859a9e656e8456b27281d4fae2e2193/corpus/part21/invalid/unicode-surrogate.step",
+      "category": "upstream syntax-negative regression",
+      "description": "Unpaired high surrogate in a UTF-16 escape; all readers must reject.",
+      "license_file": "upstream/tessstep/LICENSE-MIT",
+      "sha256": "bb5b7feda1f508bbe6c4d984399129ed836c5134a7de806e9b2e7f8a8c5eb70b"
+    },
+    {
+      "file": "upstream/tessstep/truncated.step",
+      "source": "https://github.com/szabadkai/TessSTEP/blob/4fcef3172859a9e656e8456b27281d4fae2e2193/corpus/part21/invalid/truncated.step",
+      "category": "upstream syntax-negative regression",
+      "description": "Record parameter list interrupted by ENDSEC; all readers must reject.",
+      "license_file": "upstream/tessstep/LICENSE-MIT",
+      "sha256": "b3bf9f9fef7f668917ffc69bba6592265f28ff26e8e9152ba27f1baec71526fe"
+    },
+    {
+      "file": "upstream/tessstep/multiple.step",
+      "source": "https://github.com/szabadkai/TessSTEP/blob/4fcef3172859a9e656e8456b27281d4fae2e2193/corpus/part21/valid/multiple.step",
+      "category": "upstream syntax regression",
+      "description": "Unmodified two-section exchange; independently assert both section parameters and the cross-section forward reference.",
+      "license_file": "upstream/tessstep/LICENSE-MIT",
+      "sha256": "062f9b847b455dadc6498d54442e6016083a1c898763eaec8a7f1b84b1380ef3"
+    },
+    {
+      "file": "upstream/tessstep/comment.step",
+      "source": "https://github.com/szabadkai/TessSTEP/blob/4fcef3172859a9e656e8456b27281d4fae2e2193/corpus/part21/invalid/comment.step",
+      "category": "upstream syntax-negative regression",
+      "description": "Unterminated comment after a multiline header; byte and core readers must report a lexical error.",
+      "license_file": "upstream/tessstep/LICENSE-MIT",
+      "sha256": "87031a1e6b78a6d7bf7877c7d30183505855a652e9f69453811e29b116fa6f9c"
+    },
+    {
+      "file": "upstream/web-ifc/pixel-texture.ifc",
+      "source": "https://github.com/ThatOpen/engine_web-ifc/blob/bbb34120e2dd2659836d849f84cf97d5f47e6587/tests/functional/fixtures/binary/pixel-texture.ifc",
+      "category": "upstream regression model",
+      "license_file": "upstream/web-ifc/LICENSE.md",
+      "description": "Unmodified extrusion model with a 1x1 RGB pixel texture. Independently assert entity 9000 and preserve its short binary value through core expansion and writing.",
+      "bytes": 1352,
+      "sha256": "662dc7936bf996dd050449168503371de4fde8ef00782c7256c0a203dac9c10b"
+    },
+    {
+      "file": "upstream/ifcopenshell/fail_utf_encoding.ifc",
+      "source": "https://github.com/IfcOpenShell/step-file-parser/blob/9400d243d880dace57490949d74ab1932ce99a09/fixtures/fail_utf_encoding.ifc",
+      "category": "upstream syntax-negative regression",
+      "description": "Literal backslash-x escapes are invalid STEP directives; this is not malformed UTF-8 byte input.",
+      "sha256": "5b85c6a5660c5fe925f155230c13c567bd0ecd62abe4349c2e2e037447d9653e"
+    },
+    {
+      "file": "upstream/ifcopenshell/pass_reverse_comment.ifc",
+      "source": "https://github.com/IfcOpenShell/step-file-parser/blob/9400d243d880dace57490949d74ab1932ce99a09/fixtures/pass_reverse_comment.ifc",
+      "category": "upstream syntax regression",
+      "description": "Backslashes within a comment have no string-escape meaning.",
+      "sha256": "aa00e74023fb06a1abc1edd296e88c5eb2902111e28373eb59c0d91e5cd0af64"
+    },
+    {
+      "file": "upstream/ifcopenshell/fail_double_comma.ifc",
+      "source": "https://github.com/IfcOpenShell/step-file-parser/blob/9400d243d880dace57490949d74ab1932ce99a09/fixtures/fail_double_comma.ifc",
+      "category": "upstream syntax-negative regression",
+      "description": "Missing parameter between commas; all readers must reject.",
+      "sha256": "83deb119b486fe58387756f6aad8110122c86d82637eebc996a8a39db7bb89d5"
+    },
+    {
+      "file": "upstream/ifcopenshell/fail_double_semi.ifc",
+      "source": "https://github.com/IfcOpenShell/step-file-parser/blob/9400d243d880dace57490949d74ab1932ce99a09/fixtures/fail_double_semi.ifc",
+      "category": "upstream syntax-negative regression",
+      "description": "Extra semicolon following the final entity; all readers must reject.",
+      "sha256": "60bd8555464c1742715cbbffeb05a20a3a924f43b6b78517a82b988978f0daa5"
+    },
+    {
+      "file": "upstream/ifcopenshell/fail_reverse_string.ifc",
+      "source": "https://github.com/IfcOpenShell/step-file-parser/blob/9400d243d880dace57490949d74ab1932ce99a09/fixtures/fail_reverse_string.ifc",
+      "category": "upstream syntax-negative regression",
+      "description": "Unescaped backslash in a string; all readers must reject.",
+      "sha256": "016ac3d7a98f68e102951c410993dcc9a8025f5fa05d021724e74c6210668f88"
+    },
+    {
+      "file": "upstream/ifcopenshell/fail_invalid_0.ifc",
+      "source": "https://github.com/IfcOpenShell/step-file-parser/blob/9400d243d880dace57490949d74ab1932ce99a09/fixtures/fail_invalid_0.ifc",
+      "category": "upstream syntax-negative regression",
+      "description": "Entity identifier zero; all readers must reject.",
+      "sha256": "e2713a9d3208f563d20ff396bf184049ce15160f8215133502ac4c7934e84a25"
+    },
+    {
+      "file": "upstream/occt-1686/04_quote_backslash_occt801.stp",
+      "source": "https://github.com/Open-Cascade-SAS/OCCT/issues/1686",
+      "archive": "https://github.com/user-attachments/files/34056136/test_cases.zip",
+      "archive_path": "AP214_opensource/04_quote_backslash_occt801.stp",
+      "category": "upstream exporter regression",
+      "description": "Escaped apostrophe and backslash; independently asserted decoded product label.",
+      "sha256": "8fcd034487268edf9b748e51dd6bd37529e9591300f2b2ccd03db08ada9a06c1"
+    },
+    {
+      "file": "upstream/occt-1686/05_directive_like_occt801.stp",
+      "source": "https://github.com/Open-Cascade-SAS/OCCT/issues/1686",
+      "archive": "https://github.com/user-attachments/files/34056136/test_cases.zip",
+      "archive_path": "AP214_opensource/05_directive_like_occt801.stp",
+      "category": "upstream exporter regression",
+      "description": "Exporter wrote directive-looking source text as an active Unicode escape. Assert actual decoded file meaning rather than repairing intended text.",
+      "sha256": "d137f4fdd1bf9fb7cecf4075ec84f466078efbf1484078add9bdf00660eb63c3"
+    },
+    {
+      "file": "corpus/fractal-vise.step",
+      "source": "https://www.printables.com/model/1254455-fractal-vise-for-revopoint-dual-axis-turntable/files",
+      "original_filename": "turntablefractalvise.step",
+      "creator": "Ken (@Kentacles_535229), remix of TeachingTech's Fractal Vise",
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "category": "real printable mechanism",
+      "description": "Unmodified STEP download of the fractal vise for a Revopoint dual-axis turntable.",
+      "bytes": 1845084,
+      "sha256": "931e8a197c29df305aa9eaba1612ede7da225d6ed14b989f4423f9125d26ca14"
+    },
+    {
+      "file": "corpus/stepcode-ap209-results.stp",
+      "source": "https://github.com/stepcode/stepcode/blob/24783b448511b8f6bce2829286a3f00015430236/data/ap209/ATS8Mod0-outresult.stp",
+      "category": "upstream finite-element analysis model and results",
+      "description": "Unmodified AP209 SimDM/EXPRESS Data Manager export from STEPcode's data corpus; exchange-graph preservation, not validation of analysis results.",
+      "bytes": 1816670,
+      "sha256": "65048d19112bfa464ab1314da061fc173b986561dd2e515adca3c3175faa4ffc"
+    },
+    {
+      "file": "upstream/ifcopenshell/page-encoding.ifc",
+      "source": "https://github.com/IfcOpenShell/step-file-parser/blob/9400d243d880dace57490949d74ab1932ce99a09/fixtures/pass_page_encoding.ifc",
+      "category": "upstream regression",
+      "description": "Apostrophe as the payload of a legacy page directive; independently expected label abc§def.",
+      "sha256": "61e6a8242fccee0aa14d388ba4c936f1bf428eec2213044369490f0eae906705"
+    },
+    {
+      "file": "upstream/ifcopenshell/duplicate-ids.ifc",
+      "source": "https://github.com/IfcOpenShell/step-file-parser/blob/9400d243d880dace57490949d74ab1932ce99a09/fixtures/fail_multiple_duplicate_ids.ifc",
+      "category": "upstream invalid-graph regression",
+      "description": "Preserve all occurrences; reject duplicate IDs 18 and 19 during indexing and report missing reference 18 -> 17.",
+      "sha256": "48e928f7d10bcb0899cd330ddfaeca7d0f7afb4962a23396b46b3fd40d69c766"
+    },
+    {
+      "file": "upstream/occt-1686/03_astral_occt801.stp",
+      "source": "https://github.com/Open-Cascade-SAS/OCCT/issues/1686",
+      "archive": "https://github.com/user-attachments/files/34056136/test_cases.zip",
+      "archive_path": "AP214_opensource/03_astral_occt801.stp",
+      "category": "upstream exporter regression",
+      "description": "Raw UTF-8 astral characters with independently asserted product labels.",
+      "sha256": "728eb16b6913179ce89ad5fa3f571526295737781b05451420fc0e98752a7c2c"
+    },
+    {
+      "file": "upstream/occt-1686/06_long_hangul_occt801.stp",
+      "source": "https://github.com/Open-Cascade-SAS/OCCT/issues/1686",
+      "archive": "https://github.com/user-attachments/files/34056136/test_cases.zip",
+      "archive_path": "AP214_opensource/06_long_hangul_occt801.stp",
+      "category": "upstream exporter regression",
+      "description": "Physical newline splits a UTF-8 codepoint; independently asserted Hangul labels.",
+      "sha256": "245b0dd1182fbd3615e7abfe86420d4fa4ac6f8845b8482903ce506e25b42082"
+    },
+    {
+      "file": "upstream/occt-1686/03_astral_sld2026sp32.STEP",
+      "source": "https://github.com/Open-Cascade-SAS/OCCT/issues/1686",
+      "archive": "https://github.com/user-attachments/files/34056136/test_cases.zip",
+      "archive_path": "AP214_sld2026sp32/03_astral_sld2026sp32.STEP",
+      "category": "upstream malformed exporter regression",
+      "description": "Non-hex characters in X2 escapes must be rejected.",
+      "sha256": "2f28af8d0ad32fb50aa37dd7b874b100a51b3a603e6b95cbef0315e6a8b43ff0"
+    },
+    {
+      "file": "corpus/buildingsmart-blob-texture.ifc",
+      "source": "https://github.com/buildingsmart-community/ifcJSON/blob/6d9b961e343e329f29c007b92f58af2fa8d0bc40/Samples/IFC_4.0/BuildingSMARTSpec/tessellation-with-blob-texture.ifc",
+      "category": "upstream model example exported by Constructivity",
+      "description": "buildingSMART tessellation example containing a PNG binary literal. Tests Part 21 preservation, not image decoding or IFC schema validity.",
+      "bytes": 31884,
+      "sha256": "5ed2522304fd1b73c3be814dcd1db6f294a8950cf4e06aa9afd8140d10b39ef9"
+    },
+    {
+      "file": "corpus/buildingsmart-pixel-texture.ifc",
+      "source": "https://github.com/buildingsmart-community/ifcJSON/blob/6d9b961e343e329f29c007b92f58af2fa8d0bc40/Samples/IFC_4.0/BuildingSMARTSpec/tessellation-with-pixel-texture.ifc",
+      "category": "upstream model example exported by Constructivity",
+      "description": "buildingSMART tessellation example containing a pixel array of binary literals. Tests Part 21 preservation, not rendering or IFC schema validity.",
+      "bytes": 805084,
+      "sha256": "366128817fb449b5f375f11d79891574fa339ca474e224dbec6fed81fc6fe175"
+    },
+    {
+      "file": "upstream/ifcopenshell/encoding.ifc",
+      "source": "https://github.com/IfcOpenShell/files/blob/76d1706279555fe7970e26100989dadee76e7075/encoding.ifc",
+      "category": "upstream regression",
+      "description": "IfcOpenShell string encoding regression: apostrophes, legacy upper-half characters and UTF-16 escapes; independently asserted decoded value.",
+      "bytes": 333,
+      "sha256": "146e5f37602c22ea6e028975ba20e48ddb0c464d8be00aacf6899e19dbfbcd2e"
+    },
+    {
+      "file": "corpus/archicad-house.ifc",
+      "source": "https://github.com/stepcode/stepcode/blob/24783b448511b8f6bce2829286a3f00015430236/data/ifc2x3/Bien-Zenker_Jasmin-Sun-AC14-V2.ifc",
+      "category": "real IFC2X3 building using Part 21 syntax",
+      "description": "ArchiCAD house model; exercises legacy string escapes. IFC schema semantics are not interpreted.",
+      "bytes": 4810511,
+      "sha256": "68b593edbcbabda2debeb3ec678859d6078394f6daf1d15545bf72a2426fd1f1"
+    },
+    {
+      "file": "upstream/stepcode/lazy_index.stp",
+      "source": "https://github.com/stepcode/stepcode/blob/24783b448511b8f6bce2829286a3f00015430236/src/cllazyfile/test/lazy_index.stp",
+      "category": "upstream regression",
+      "expected_reference_diagnostics": [{ "source": 5, "missing_target": 99 }],
+      "license_file": "upstream/stepcode/COPYING",
+      "sha256": "456507468e88c595dc12b3332e7816396858a12d2ec8fe2cefae0cf7dbc7dc20"
+    },
+    {
+      "file": "upstream/stepcode/comments.p21",
+      "source": "https://github.com/stepcode/stepcode/blob/24783b448511b8f6bce2829286a3f00015430236/test/p21/comments.p21",
+      "category": "upstream regression",
+      "expected_reference_diagnostics": [],
+      "license_file": "upstream/stepcode/COPYING",
+      "sha256": "d3543d1f9cb5e1b4d71ea2515d1a7e7a95de80b700bd254d50ae90988755776d"
+    },
+    {
+      "file": "large/Scania-Engine-V8-XT-Turbo.step",
+      "source": "https://www.steptools.com/docs/stpfiles/bigassy/Scania-Engine-V8-XT-Turbo.step",
+      "source_page": "https://www.steptools.com/docs/stpfiles/bigassy/index.html",
+      "original_source": "https://grabcad.com/library/engine-v8-turbo-hydrostatic-transmission-1",
+      "description": "Scania V8 XT turbo engine assembly by Ivo Jardim, Autodesk Inventor 2018 export distributed by STEP Tools",
+      "bytes": 374345560,
+      "sha256": "3b02d0b151aa393db2a9c741b243ca34b05b973619cbe638f9a1d00cffede818"
+    },
+    {
+      "file": "corpus/nist-stc06-ap242.stp",
+      "source": "https://www.nist.gov/document/nist-pmi-step-files",
+      "archive_member": "NIST-PMI-STEP-Files/nist_stc_06_asme1_ap242-e3.stp",
+      "description": "NIST STC06 AP242 edition 3 export with semantic and graphical PMI, Unicode escapes and escaped backslashes",
+      "bytes": 1006401,
+      "sha256": "71777c28da76da0e8a667e4cbe792d5f72c09b5c56440c9744d3d50ca96ecc8d"
+    },
+    {
+      "file": "corpus/nist-ftc08-tessellated.stp",
+      "source": "https://www.nist.gov/document/nist-pmi-step-files",
+      "archive_member": "NIST-PMI-STEP-Files/nist_ftc_08_asme1_ap242-e1-tg.stp",
+      "description": "NIST FTC08 AP242 edition 1 tessellated part geometry with graphical PMI",
+      "bytes": 2120356,
+      "sha256": "841a9ac51a32fe25b872f283b0b8770c77fee4e34adc8499f88a6e1bafd8e578"
+    },
+    {
+      "file": "corpus/twr-hull.stp",
+      "source": "https://www.steptools.com/docs/stpfiles/ship/twr_hull.stp",
+      "description": "CATIA v5r9 ship moulded-form model; AP216 sample distributed by STEP Tools",
+      "bytes": 550290,
+      "sha256": "d62a7e14c4ddbaef5b8e6b2dd411400250e5f5d495a24de0d8ca9c21923f4b8d"
+    },
+    {
+      "file": "corpus/patran-blower.stp",
+      "source": "https://www.steptools.com/docs/stpfiles/ap209/blower.stp",
+      "description": "MSC/Patran v8 structural-analysis design export; AP209 sample distributed by STEP Tools",
+      "bytes": 207370,
+      "sha256": "7fe95aa99b807f97def923d5ea49258758e9198ba0704b24e61bca3a53245d2c"
+    },
+    {
+      "file": "corpus/fms-web-steering-frame.stp",
+      "source": "https://www.fms-technology.com/fileadmin/import/steering_frame-basic_product/140903.1.stp",
+      "source_page": "https://www.fms-technology.com/en/productfinder/detail/steering-frame/BKS030",
+      "description": "Manufacturer CAD: BKS030 1800.1200.150 web-steering frame assembly; Mechanical Desktop 2009 AP203 export",
+      "bytes": 2504120,
+      "sha256": "605d715368ed86d656e82231fbb5c06ebf63ff1ca66d77a74de83eaf431be6a0"
+    },
+    {
+      "file": "corpus/r2r-supported-actuator.stp",
+      "source": "https://r2r.tech/sites/default/files/2026-01/LHS-020-0400-TG.stp",
+      "source_page": "https://r2r.tech/products/actuators/lhs",
+      "description": "Manufacturer CAD: supported web-guide actuator, not a complete roll-to-roll line",
+      "bytes": 7722546,
+      "sha256": "eed4516d0ac2792ea71c3f1f0cbcde96d89f38bc83e45d47bdcdb4cedac31de3"
+    },
+    {
+      "file": "corpus/radial-engine.step",
+      "source": "https://raw.githubusercontent.com/SivakumarThirumurugan/Radial-Engine/e7ef4673a68cfda8bdc55961d82e9dd1401c672a/Radial%20Engine.STEP",
+      "bytes": 13389913,
+      "sha256": "50e2d7946e1ebed4848549798cdaefddb5c3e8fb7f4f625c06358f4a8c0aebc0"
+    },
+    {
+      "file": "corpus/theo-jansen.step",
+      "source": "https://raw.githubusercontent.com/adityasinghmech007/Theo-Jansen-Mechanism-Robot/d907589cf9d89a613b841e8256ecb0a72bc89e81/Theo%20Jansen%20Mechanism%20Custom%20Step.STEP",
+      "bytes": 1257247,
+      "sha256": "bba4691c860960348bb1991f5fa87d0405e707b04b6599f59d1420b06fa16718"
+    },
     {
       "file": "corpus/voron-bambu.step",
       "source": "https://raw.githubusercontent.com/VoronDesign/Voron-0/a53fc87562fd630c846af38d7de850c894dc3d85/CAD/Hotend%20Mounts/Standard/Hotend_Mount_Bambu_X1C.step"

@@ -1,0 +1,16 @@
+ISO-10303-21;
+HEADER;
+FILE_DESCRIPTION(('ViewDefinition [CoordinationView, SpaceBoundary2ndLevelAddOnView, QuantityTakeOffAddOnView]','Option [Filter: ]'),'2;1');
+FILE_NAME('S:\\[IFC]\\[COMPLETE-BUILDINGS]\\xyz.ifc','2011-01-17T09:42:14',('Architect'),('Building Designer Office'),'PreProc - EDM 5.0','ArchiCAD 14.00 Release 1. Windows Build Number of the Ifc 2x3 interface: 3427','The authorising person');
+FILE_SCHEMA(('IFC2X3'));
+ENDSEC;
+
+DATA;
+#8= IFCORGANIZATION('','Nicht definiert','',$,$);
+#10= IFCORGANIZATION('GS','Graphisoft','Graphisoft',$,$);
+#5= IFCAPPLICATION(#10,'14.0','ArchiCAD 14.0','ArchiCAD');
+#6= IFCPERSON('','Nicht definiert','',$,$,$,$,$);
+
+ENDSEC;
+
+END-ISO-10303-21;

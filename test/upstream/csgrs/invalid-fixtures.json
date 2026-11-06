@@ -1,0 +1,102 @@
+[
+  {
+    "file": "invalid-leading-comma.step",
+    "expected_error": "grammar",
+    "sha256": "9ee7d8b08c9238366c4ce86726f98ca45f6fd9a8650b56c9bf275c4b742af6de"
+  },
+  {
+    "file": "invalid-trailing-comma.step",
+    "expected_error": "grammar",
+    "sha256": "739c3ae0f5553c3cd6bbdac1abf8bec22e949298814b6f37426df947379e4a83"
+  },
+  {
+    "file": "invalid-empty-typed.step",
+    "expected_error": "grammar",
+    "sha256": "8d7c3d6f6b97da4510b64782fd6d7eedec1d05b4958dae9b2baa09109f1255b6"
+  },
+  {
+    "file": "invalid-multiple-typed.step",
+    "expected_error": "grammar",
+    "sha256": "76b516453a8b8067a8eb5bc1414bfb9c555452d030176b8e8b3de2c93ab48c51"
+  },
+  {
+    "file": "invalid-missing-comma.step",
+    "expected_error": "grammar",
+    "sha256": "35fcf399dfd7e7465221b987dcf1a0f3b8ab2ef8f535f678b617c0a30fa2da0a"
+  },
+  {
+    "file": "invalid-complex-comma.step",
+    "expected_error": "grammar",
+    "sha256": "67727011cd6ff06ec954ce6a26fbc55883ea17135c056c0688f8d8fe2d99355a"
+  },
+  {
+    "file": "invalid-empty-complex.step",
+    "expected_error": "grammar",
+    "sha256": "c771bb3bb7aa922be995d1200fc8920936558aa32393a559daa86a1c45064f8f"
+  },
+  {
+    "file": "invalid-leading-dot-real.step",
+    "expected_error": "grammar",
+    "sha256": "02063460247d870c00a16c68cfb4205dbcfbfaecd7a8638c203aa57451535968"
+  },
+  {
+    "file": "invalid-missing-decimal-point.step",
+    "expected_error": "grammar",
+    "sha256": "faedebb13bbb38217a4ed7977d02df68eba95b15e868c287ba632717790a5713"
+  },
+  {
+    "file": "invalid-missing-exponent.step",
+    "expected_error": "grammar",
+    "sha256": "4aab966dae96ad9ae92488ff44918f672a547d64c8e6d7b42b360668af9a6e5b"
+  },
+  {
+    "file": "invalid-sign-only.step",
+    "expected_error": "grammar",
+    "sha256": "167d7126849a1fc7597a13d35f67f78e5786d7ac611bd955c64b12749608927b"
+  },
+  {
+    "file": "invalid-unterminated-string.step",
+    "expected_error": "lexical",
+    "sha256": "f40619ba9a81e6cbddfd01c71cc92e4b80970e574192a52ea8828f92dbd63b4f"
+  },
+  {
+    "file": "invalid-binary-tag.step",
+    "expected_error": "grammar",
+    "sha256": "09672cba2ff6ef004b891fee6339c564b19c401fa9eee00af52cfb3671db44b6"
+  },
+  {
+    "file": "invalid-empty-padded-binary.step",
+    "expected_error": "grammar",
+    "sha256": "537d516f4f14a4db36c2f774bfb7f3f31f76679d808133cd594ac11770e4fda6"
+  },
+  {
+    "file": "invalid-unterminated-enumeration.step",
+    "expected_error": "grammar",
+    "sha256": "2d29f5fbc1eb421776b5d868d28772e1128ed1e3218b3fd80cac103567c6d2dc"
+  },
+  {
+    "file": "invalid-hyphenated-record.step",
+    "expected_error": "grammar",
+    "sha256": "50ed99f95f609e5c6d8963fdd4c6d5a821a11399543684b01e80a99b9caf463e"
+  },
+  {
+    "file": "invalid-hyphenated-end-record.step",
+    "expected_error": "grammar",
+    "sha256": "028e9093f6d0fcde96fd889af85b33e4397b4650cde3bb84dee1b6cb00c50b5a"
+  },
+  {
+    "file": "invalid-hyphenated-type.step",
+    "expected_error": "grammar",
+    "sha256": "49560042c628188e923bcd9b94638221cc41125dbf08857772c83a8c2d3f75c4"
+  },
+  {
+    "file": "invalid-hyphenated-end-type.step",
+    "expected_error": "grammar",
+    "sha256": "155942fd8c796d1602195714eac16af4bb8b549f853afa8f8f65671572858f84"
+  },
+  {
+    "file": "invalid-unterminated-comment.step",
+    "expected_error": "lexical",
+    "sha256": "19c0b8f38e628593865a4e0c619980202d736ed7050d9c25721362e2602e32c6"
+  }
+]

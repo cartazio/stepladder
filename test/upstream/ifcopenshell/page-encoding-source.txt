@@ -1,0 +1,7 @@
+Author: Carter Schonwald
+Unmodified upstream regression:
+https://github.com/IfcOpenShell/step-file-parser/blob/9400d243d880dace57490949d74ab1932ce99a09/fixtures/pass_page_encoding.ifc
+
+The quote immediately following the S page directive is its payload, not the
+end of the string. Its default ISO 8859-1 decoding is U+00A7, making the
+IFCPERSON label abc§def. The original scanner incorrectly ended the token.

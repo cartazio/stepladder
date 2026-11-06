@@ -1,0 +1,8 @@
+Author: Carter Schonwald
+Unmodified upstream regression, not a valid CAD model.
+https://github.com/IfcOpenShell/step-file-parser/blob/9400d243d880dace57490949d74ab1932ce99a09/fixtures/fail_multiple_duplicate_ids.ifc
+
+Contains two occurrences each of #18 and #19, with different records.
+The second #18 references missing #17. Parsing preserves all occurrences;
+unique indexing rejects the duplicates and reference validation reports both
+duplicate IDs plus the missing #18 -> #17 edge.
