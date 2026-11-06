@@ -12,16 +12,14 @@ import qualified Data.Vector.Unboxed as U
 import Foreign.StablePtr (newStablePtr, freeStablePtr, deRefStablePtr)
 import GHC.Clock (getMonotonicTimeNSec)
 import GHC.Stats
-import Stepladder.Geometry (Point3, pattern Point3)
+import Stepladder.Geometry (Point3(..))
+import Linear.Affine (Point(..))
+import Linear.V3 (V3(..))
 import System.Environment (getArgs)
 import System.Exit (die)
 import System.Mem (performMajorGC)
 import Text.Printf (printf)
 import Text.Read (readMaybe)
-
--- Comparator only: the same three binary64 coordinates in a monomorphic
--- constructor. No production representation is changed by this experiment.
-data FlatPoint = FlatPoint {-# UNPACK #-} !Double {-# UNPACK #-} !Double {-# UNPACK #-} !Double
 
 main :: IO ()
 main = do
@@ -35,27 +33,31 @@ main = do
       expected = n*(n-1)/2 - n/4
   putStrLn "Synthetic distinct coordinates; storage/build comparison, not STEP parsing."
   printf "points: %d; flat coordinate payload: %d bytes\n" count (24*count)
-  measure "boxed linear points" expected (foldSmall pointSum)
+  measure "boxed stepladder points" expected (foldSmall pointSum)
     (evaluate (buildSmall count point))
-  measure "boxed unpacked points" expected (foldSmall flatSum)
-    (evaluate (buildSmall count flatPoint))
-  measure "storable linear points" expected (S.foldl' (\a p -> a + pointSum p) 0)
+  measure "boxed linear points" expected (foldSmall linearSum)
+    (evaluate (buildSmall count linearPoint))
+  measure "storable stepladder points" expected (S.foldl' (\a p -> a + pointSum p) 0)
     (evaluate (S.generate count point))
-  measure "unboxed linear points" expected (U.foldl' (\a p -> a + pointSum p) 0)
+  measure "unboxed stepladder points" expected (U.foldl' (\a p -> a + pointSum p) 0)
     (evaluate (U.generate count point))
+  measure "storable linear points" expected (S.foldl' (\a p -> a + linearSum p) 0)
+    (evaluate (S.generate count linearPoint))
+  measure "unboxed linear points" expected (U.foldl' (\a p -> a + linearSum p) 0)
+    (evaluate (U.generate count linearPoint))
   measure "primitive doubles" expected sumCoordinates (evaluate (coordinates count))
 
 point :: Int -> Point3
 point i = let x = fromIntegral i in Point3 x (x+0.25) (-x-0.5)
 
-flatPoint :: Int -> FlatPoint
-flatPoint i = let x = fromIntegral i in FlatPoint x (x+0.25) (-x-0.5)
+linearPoint :: Int -> Point V3 Double
+linearPoint i = let x = fromIntegral i in P (V3 x (x+0.25) (-x-0.5))
 
 pointSum :: Point3 -> Double
 pointSum (Point3 x y z) = x+y+z
 
-flatSum :: FlatPoint -> Double
-flatSum (FlatPoint x y z) = x+y+z
+linearSum :: Point V3 Double -> Double
+linearSum (P (V3 x y z)) = x+y+z
 
 buildSmall :: Int -> (Int -> a) -> SmallArray a
 buildSmall count make = runST $ do

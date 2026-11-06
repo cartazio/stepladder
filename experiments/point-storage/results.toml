@@ -61,3 +61,78 @@ million_additional_live_bytes = 24001040
 three_million_seconds = 0.021302
 three_million_allocated_bytes = 72001144
 three_million_additional_live_bytes = 72001040
+
+[direct_fields]
+date = "2026-11-06"
+measurement = "Same build/checksum and retained-root protocol as above. Production Point3 now has three direct UNPACK Double fields. linear remains only in the comparison executable. Three sequential process runs at one million, one at three million; fixed order as listed below."
+layout = "Storable interleaves coordinates; Unboxed uses three flat Double arrays through IsoUnbox. The extra Unboxed array headers are constant overhead, not per-point allocation."
+
+[[direct_fields.layout_result]]
+name = "boxed stepladder"
+retained_bytes_per_point = 40
+million_seconds = [0.048956, 0.04777, 0.048505]
+million_allocated_bytes = 40001160
+million_additional_live_bytes = 40001064
+three_million_seconds = 0.276293
+three_million_allocated_bytes = 120001160
+three_million_additional_live_bytes = 120001064
+
+[[direct_fields.layout_result]]
+name = "boxed linear"
+retained_bytes_per_point = 88
+million_seconds = [0.146848, 0.142337, 0.143462]
+million_allocated_bytes = 88001144
+million_additional_live_bytes = 88001072
+three_million_seconds = 0.746731
+three_million_allocated_bytes = 264001144
+three_million_additional_live_bytes = 264001072
+
+[[direct_fields.layout_result]]
+name = "storable stepladder"
+retained_bytes_per_point = 24
+million_seconds = [0.007004, 0.007111, 0.007117]
+million_allocated_bytes = 24001176
+million_additional_live_bytes = 24001104
+three_million_seconds = 0.021482
+three_million_allocated_bytes = 72001176
+three_million_additional_live_bytes = 72001104
+
+[[direct_fields.layout_result]]
+name = "unboxed stepladder"
+retained_bytes_per_point = 24
+million_seconds = [0.007011, 0.0074, 0.006875]
+million_allocated_bytes = 24001296
+million_additional_live_bytes = 24001224
+three_million_seconds = 0.02055
+three_million_allocated_bytes = 72001296
+three_million_additional_live_bytes = 72001224
+
+[[direct_fields.layout_result]]
+name = "storable linear"
+retained_bytes_per_point = 24
+million_seconds = [0.006924, 0.007363, 0.007646]
+million_allocated_bytes = 24001176
+million_additional_live_bytes = 24001104
+three_million_seconds = 0.020142
+three_million_allocated_bytes = 72001176
+three_million_additional_live_bytes = 72001104
+
+[[direct_fields.layout_result]]
+name = "unboxed linear"
+retained_bytes_per_point = 24
+million_seconds = [0.007049, 0.007015, 0.007362]
+million_allocated_bytes = 24001184
+million_additional_live_bytes = 24001112
+three_million_seconds = 0.02045
+three_million_allocated_bytes = 72001184
+three_million_additional_live_bytes = 72001112
+
+[[direct_fields.layout_result]]
+name = "primitive doubles"
+retained_bytes_per_point = 24
+million_seconds = [0.008943, 0.007089, 0.007013]
+million_allocated_bytes = 24001144
+million_additional_live_bytes = 24001040
+three_million_seconds = 0.021311
+three_million_allocated_bytes = 72001144
+three_million_additional_live_bytes = 72001040
