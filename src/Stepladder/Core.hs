@@ -5,6 +5,7 @@ module Stepladder.Core
   , share, expand, coreStats, payloadClasses, encodeCore
   , CoreRecord, CoreValue, CoreValues, RecordForm(..), ValueView(..)
   , foldCoreRecords, foldCoreRecordsM, coreRecordName, coreRecordForm, coreRecordValues
+  , coreRecordHasName
   , coreValuesLength, coreValueAt, viewCoreValue
   ) where
 

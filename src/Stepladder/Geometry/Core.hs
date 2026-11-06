@@ -4,10 +4,9 @@
 module Stepladder.Geometry.Core
   ( CoordinateError(..), decodePoint1, decodePoint2, decodePoint3 ) where
 
-import qualified Data.Text.Encoding as Text
 import Stepladder.Core
 import Stepladder.Geometry
-import Stepladder.Numeric (RealError, decodeReal, isFiniteReal)
+import Stepladder.Numeric (RealError, decodeRealText, isFiniteReal)
 
 -- | Component indices are zero-based. Numeric range failures are explicit:
 -- a finite STEP number may lie outside the binary64 representation.
@@ -50,7 +49,7 @@ component :: CoreValues -> Int -> Either CoordinateError Double
 component fields index = case coreValueAt fields index of
   Just value -> case viewCoreValue value of
     IntegerView number -> finite (fromInteger number)
-    RealView spelling -> case decodeReal (Text.encodeUtf8 spelling) of
+    RealView spelling -> case decodeRealText spelling of
       Left failure -> Left (MalformedCoordinateReal index failure)
       Right number -> finite number
     _ -> Left (ExpectedCoordinateNumber index)

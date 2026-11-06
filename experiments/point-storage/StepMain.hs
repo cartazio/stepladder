@@ -31,11 +31,15 @@ main = do
   enabled <- getRTSStatsEnabled
   unless enabled (die "Use +RTS -T")
   args <- getArgs
-  path <- case args of [path] -> pure path; _ -> die "step-point-storage FILE.step +RTS -T"
+  (stages, path) <- case args of
+    [path] -> pure (False, path)
+    ["--stages", path] -> pure (True, path)
+    _ -> die "step-point-storage [--stages] FILE.step +RTS -T"
   core <- measure "read + build Core" $ do
     source <- B.readFile path
     parsed <- either (die . show) pure (readCoreBytes source)
     evaluate (force parsed)
+  if stages then runStages core else pure ()
   points@(Points one two three) <- measure "count + decode coordinate arrays" (extract core)
   printf "point counts by dimension: %d %d %d; coordinate payload: %d bytes\n"
     (S.length one) (S.length two) (S.length three)
@@ -44,17 +48,63 @@ main = do
   putStrLn "Every selected coordinate agrees bit-for-bit with Data.Text.Read.rational."
   putStrLn "Projection only: arrays retain each explicit CARTESIAN_POINT binding, not topology or entity IDs."
 
+-- Each diagnostic phase traverses the same already-loaded Core independently.
+-- These are allocation deltas for nested workloads, not additive partitions.
+runStages :: Core -> IO ()
+runStages core = do
+  measure "records only" (evaluate (foldCoreRecords (\n _ _ -> n+1) (0 :: Int) core)) >>= print
+  measure "select + dimensions" (evaluate (countPoints core)) >>= print
+  measure "select + inspect numeric spellings" (evaluate (inspectSpellings core)) >>= print
+  measure "select + decode checksum" (evaluate (coordinateChecksum core)) >>= print
+
+inspectSpellings :: Core -> Int
+inspectSpellings core = foldCoreRecords inspect 0 core
+  where
+    inspect total _ record = case selected record of
+      Nothing -> total
+      Just value -> case viewCoreValue value of
+        AggregateView fields ->
+          let go !i !n
+                | i == coreValuesLength fields = n
+                | otherwise = case coreValueAt fields i of
+                    Just child -> case viewCoreValue child of
+                      RealView spelling -> go (i+1) (n + T.length spelling)
+                      IntegerView _ -> go (i+1) n
+                      _ -> error "coordinate is not numeric"
+                    Nothing -> error "coordinate index out of bounds"
+          in go 0 total
+        _ -> error "coordinate aggregate missing"
+{-# NOINLINE inspectSpellings #-}
+
+coordinateChecksum :: Core -> Double
+coordinateChecksum core = foldCoreRecords checksum 0 core
+  where
+    checksum total _ record = case selected record of
+      Nothing -> total
+      Just value -> total + case dimension value of
+        1 -> case decodePoint1 value of
+          Right (Point1 x) -> x
+          Left failure -> error (show failure)
+        2 -> case decodePoint2 value of
+          Right (Point2 x y) -> x+y
+          Left failure -> error (show failure)
+        _ -> case decodePoint3 value of
+          Right (Point3 x y z) -> x+y+z
+          Left failure -> error (show failure)
+{-# NOINLINE coordinateChecksum #-}
+
 -- AP242 cartesian_point declares coordinates; representation_item contributes
 -- the inherited name. The benchmark deliberately selects this entity type,
 -- rather than claiming to be a schema-driven semantic loader.
 selected :: CoreRecord -> Maybe CoreValue
 selected record
-  | coreRecordName record /= "CARTESIAN_POINT" = Nothing
+  | not (coreRecordHasName "CARTESIAN_POINT" record) = Nothing
   | coreValuesLength fields /= expected = error "CARTESIAN_POINT attribute layout mismatch"
   | otherwise = coreValueAt fields (expected-1)
   where
     fields = coreRecordValues record
     expected = case coreRecordForm record of SimpleRecord -> 2; ComplexComponent -> 1
+{-# INLINE selected #-}
 
 dimension :: CoreValue -> Int
 dimension value = case viewCoreValue value of

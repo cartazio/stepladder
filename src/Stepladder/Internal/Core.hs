@@ -17,6 +17,7 @@ module Stepladder.Internal.Core
   , encodeCore
   , CoreRecord, CoreValue, CoreValues, RecordForm(..), ValueView(..)
   , foldCoreRecords, foldCoreRecordsM, coreRecordName, coreRecordForm, coreRecordValues
+  , coreRecordHasName
   , coreValuesLength, coreValueAt, viewCoreValue
   ) where
 
@@ -140,6 +141,18 @@ foldCoreRecordsM visit initial core@(Core _ _ records payloads _ sections) =
 
 coreRecordName :: CoreRecord -> Text
 coreRecordName (CoreRecord core _ (SharedRecord name _)) = coreName core name
+
+-- | Exact stored-name equality without allocating Text for inline symbols.
+-- Partially applying the predicate prepares the short query's packed bytes.
+-- This deliberately performs no schema-level case folding.
+coreRecordHasName :: Text -> CoreRecord -> Bool
+coreRecordHasName expected = case packShortText expected of
+  Just (tag, payload) ->
+    \(CoreRecord _ _ (SharedRecord actual _)) -> actual == Symbol tag payload
+  Nothing ->
+    \(CoreRecord (Core names _ _ _ _ _) _ (SharedRecord (Symbol tag payload) _)) ->
+      tag == 9 && indexSmallArray names (fromIntegral payload) == expected
+{-# INLINE coreRecordHasName #-}
 
 coreRecordForm :: CoreRecord -> RecordForm
 coreRecordForm (CoreRecord _ form _) = form

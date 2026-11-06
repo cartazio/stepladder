@@ -97,6 +97,59 @@ extract_seconds_baseline_then_inline = [1.029811, 0.996396]
 extract_allocated_bytes_baseline_then_inline = [2606430856, 2169306008]
 extract_additional_live_bytes = 69638240
 
+[coordinate_allocation]
+date = "2026-11-06"
+command = "cabal run step-point-storage --offline -- --stages FILE.step +RTS -T"
+stages = ["records only", "select + dimensions", "inspect numeric spellings", "decode checksum", "count + decode arrays"]
+method = "Independent sequential workloads over one loaded Core, each GC-delimited. Stages overlap in work and must not be added together. Array output verified bit-for-bit outside timing."
+code_inspection = "GHC -O2 -ddump-simpl showed partially applied diagnostic folds retaining generic callback calls. Explicit Core arguments specialize them. This affected two new diagnostic helpers, not the existing extraction loop."
+changes = "Inline selector; compare record names against stored packed symbols; decode Text directly through the same byte-reader grammar/rounding implementation as ByteString."
+timing_limit = "One run per intermediate variant, variable machine timing. Allocation is the primary comparison."
+
+[[coordinate_allocation.run]]
+variant = "voron_pointfree_diagnostic"
+seconds = [0.007656, 0.048722, 0.977962, 1.142147, 0.377715]
+allocated_bytes = [1112, 156473864, 902100576, 1397048080, 960120208]
+
+[[coordinate_allocation.run]]
+variant = "voron_saturated_diagnostic"
+seconds = [0.007024, 0.051915, 0.116749, 0.332271, 0.417312]
+allocated_bytes = [1112, 156473864, 192052248, 686999752, 960120208]
+
+[[coordinate_allocation.run]]
+variant = "voron_inline_selector"
+seconds = [0.006299, 0.074666, 0.121162, 0.37316, 0.462734]
+allocated_bytes = [1112, 148372096, 183950592, 678898096, 943916904]
+
+[[coordinate_allocation.run]]
+variant = "voron_packed_name_comparison"
+seconds = [0.006026, 0.069332, 0.112902, 0.321299, 0.418361]
+allocated_bytes = [1112, 117522256, 153100752, 648048256, 948946216]
+
+[[coordinate_allocation.run]]
+variant = "voron_direct_text_reader"
+seconds = [0.006506, 0.07919, 0.117306, 0.274179, 0.378768]
+allocated_bytes = [1112, 117522256, 153100752, 304541488, 593542984]
+
+[[coordinate_allocation.run]]
+variant = "scania_direct_text_reader"
+seconds = [0.012596, 0.108536, 0.244577, 0.599766, 0.763322]
+allocated_bytes = [1112, 124732176, 141789104, 431600616, 997639048]
+
+[[coordinate_allocation.run]]
+variant = "voron_buffer_class_strict_scaling"
+seconds = [0.006313, 0.071666, 0.111185, 0.265992, 0.365400]
+allocated_bytes = [1112, 117522256, 153100752, 196864816, 485866312]
+extract_additional_live_bytes = 26920208
+load_seconds = 11.880994
+
+[[coordinate_allocation.run]]
+variant = "scania_buffer_class_strict_scaling"
+seconds = [0.006776, 0.113811, 0.242192, 0.570580, 0.753075]
+allocated_bytes = [1112, 124732176, 141789104, 153069288, 719107720]
+extract_additional_live_bytes = 69633872
+load_seconds = 27.529212
+
 [direct_fields]
 date = "2026-11-06"
 measurement = "Same build/checksum and retained-root protocol as above. Production Point3 now has three direct UNPACK Double fields. linear remains only in the comparison executable. Three sequential process runs at one million, one at three million; fixed order as listed below."

@@ -5,6 +5,7 @@ import Control.Monad (unless)
 import Data.Foldable (toList)
 import Data.Int (Int64)
 import Data.List.NonEmpty (NonEmpty(..))
+import qualified Data.Text as Text
 import Stepladder.Core
 import Stepladder.Types
 
@@ -33,6 +34,14 @@ checkViews = do
   unless (reverse monadic == expected) (fail "monadic Core traversal changed order")
   let stopped = foldCoreRecordsM (\n _ _ -> if n == (2 :: Int) then Left n else Right (n+1)) 0 core
   unless (stopped == Left 2) (fail "monadic Core traversal ignored early failure")
+  let names = ["", "A", "a", "12345678", "123456789", "😀😀", "😀😀x", "éééé", "LONG_RECORD_NAME"]
+      nameDocument = StepFile [] (DataSection Nothing
+        [Entity (EntityId 1) (Record name [] :| []) | name <- names] :| [])
+      slicedNames = map (Text.drop 1 . ("x" <>)) names
+  nameCore <- either (fail . show) pure (share nameDocument)
+  foldCoreRecordsM (\() _ record ->
+    unless (all (\query -> coreRecordHasName query record == (query == coreRecordName record))
+      (names ++ slicedNames)) (fail "packed name predicate disagrees with Text equality")) () nameCore
   -- Retain a view independently of traversal. Its owner is intrinsic, not a
   -- caller-supplied table, so inspecting another Core cannot redirect handles.
   other <- either (fail . show) pure (share (StepFile [] (DataSection Nothing [] :| [])))

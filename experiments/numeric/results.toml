@@ -22,6 +22,8 @@ direct_rational_seconds = 0.407575
 direct_rational_allocated_bytes = 813093040
 inlined_seconds = 0.372960
 inlined_allocated_bytes = 600917216
+shared_buffer_strict_scaling_seconds = 0.374229
+shared_buffer_strict_scaling_allocated_bytes = 523326960
 
 [[corpus]]
 file = "Scania-Engine-V8-XT-Turbo.step"
@@ -37,3 +39,15 @@ direct_rational_seconds = 0.641981
 direct_rational_allocated_bytes = 995145352
 inlined_seconds = 0.537947
 inlined_allocated_bytes = 549065416
+shared_buffer_strict_scaling_seconds = 0.538983
+shared_buffer_strict_scaling_allocated_bytes = 364526072
+
+[reader_refactor]
+date = "2026-11-06"
+accepted = "Private RealBuffer class, INLINE parser and indexing methods, direct bufferByte calls inside scanner loops, strict scaleSmall/scaleExact arguments. Text reads its UTF-8 array without making a ByteString. No explicit SPECIALIZE pragmas."
+verification = "Both real corpora independently bit-checked. Numeric laws exercise both buffer types and sliced Text across binary64 bit patterns, halfway cases, extreme exponents and malformed inputs."
+inspection = "Generated Core contained boxed scaling arguments at scanner exit; strict scaling arguments reduced allocation below the original ByteString-only implementation."
+trial_scope = "Each experimental variant below used Voron, one run, with the same numeric-probe workload and bit verification."
+variants = ["byte-reader closure, checked ByteString index", "byte-reader closure, unchecked ByteString index", "buffer class, byte-reader alias, explicit SPECIALIZE", "buffer class, direct indexing, explicit SPECIALIZE", "same with SPECIALIZE INLINE", "buffer class, direct indexing, no SPECIALIZE", "accepted: additionally strict scaling arguments"]
+seconds = [0.389474, 0.586784, 0.424758, 0.380632, 0.383215, 0.399599, 0.374229]
+allocated_bytes = [695602704, 966058640, 1123123208, 813093040, 813093040, 695602704, 523326960]

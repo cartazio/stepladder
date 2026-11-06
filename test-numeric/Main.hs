@@ -33,7 +33,8 @@ main = do
   forM_ [("", 0), ("+", 1), (".1", 0), ("1", 1), ("1E2", 1), ("1.e2", 2),
          ("1.E", 3), ("1.E+", 4), ("1.E-", 4), ("1.E+2x", 5), ("1. ", 2),
          (" 1.", 0), ("1..", 2), ("NaN", 0), ("Infinity", 0)] $ \(token, offset) ->
-    unless (decodeReal token == Left (RealError offset))
+    unless (decodeReal token == Left (RealError offset)
+         && decodeRealText (Text.drop 2 ("😀x" <> Text.decodeUtf8 token)) == Left (RealError offset))
       (fail ("incorrect lexical error: " ++ show (token, decodeReal token)))
   forM_ ["-0.", "-000.000", "-0.E9999999999999999999999", "-1.E-999999999999999999"]
     (checkDecoded (bit 63))
@@ -59,7 +60,11 @@ main = do
       forM_ [coefficient, negate coefficient] $ \signed -> do
         let oracle = read (show signed ++ ".0E" ++ show power) :: Double
         checkDecoded (castDoubleToWord64 oracle) (decimal signed power)
-  putStrLn "binary64 STEP codec: bit roundtrips, exact halfway rounding, grammar, exponent extremes and small buffers passed"
+  forM_ [("😀1.", 0), ("1.😀", 2), ("1.E😀", 3)] $ \(token, offset) ->
+    unless (decodeRealText token == Left (RealError offset)
+      && decodeReal (Text.encodeUtf8 token) == Left (RealError offset))
+      (fail "Text numeric error offset is not a byte offset")
+  putStrLn "binary64 STEP codec: ByteString/Text bits, sliced Text, halfway rounding, grammar, exponent extremes and small buffers passed"
 
 decimal :: Integer -> Int -> Bytes.ByteString
 decimal coefficient power = Bytes.pack (show coefficient ++ ".E" ++ show power)
@@ -68,9 +73,13 @@ powerOf :: Integer -> Int -> Integer
 powerOf = (^)
 
 checkDecoded :: Word64 -> Bytes.ByteString -> IO ()
-checkDecoded bits token = case decodeReal token of
-  Right value | castDoubleToWord64 value == bits -> pure ()
-  result -> fail ("decimal decode changed bits: " ++ show (bits, token, result))
+checkDecoded bits token = do
+  let text = Text.decodeUtf8 token
+      slice = Text.take (Text.length text) (Text.drop 2 ("😀x" <> text <> "suffix"))
+  forM_ [decodeReal token, decodeRealText text, decodeRealText slice] $ \result ->
+    case result of
+      Right value | castDoubleToWord64 value == bits -> pure ()
+      _ -> fail ("decimal decode changed bits: " ++ show (bits, token, result))
 
 check :: Int -> Word64 -> IO ()
 check bufferSize bits
