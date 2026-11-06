@@ -380,8 +380,11 @@ encodeCore (Core names values records payloads headers sections) =
             | otherwise = EncodingInternal.runBuilderWith (element i) (go (i+1)) buffer
       in go 0
     text = Encoding.byteString . Text.encodeUtf8
+    -- Reuse encoded bytes per interned name, not executable builder closures.
+    -- This save-local cache scales with the name table, not entity occurrences.
+    encodedNames = fmap Text.encodeUtf8 names
     name (Symbol tag payload)
-      | tag == 9 = text (indexSmallArray names (fromIntegral payload))
+      | tag == 9 = Encoding.byteString (indexSmallArray encodedNames (fromIntegral payload))
       | otherwise = short tag payload
     short count payload = indexed (fromIntegral count) $ \i ->
       Encoding.word8 (fromIntegral (shiftR (fromIntegral payload :: Word64) (8*i)))
