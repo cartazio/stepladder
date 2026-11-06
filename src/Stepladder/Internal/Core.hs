@@ -15,6 +15,9 @@ module Stepladder.Internal.Core
   , Build, Builder, emptyBuild, assembleCore
   , internValue, internName, internAggregate, internTyped, internRecordIds, internEntityIds
   , encodeCore
+  , CoreRecord, CoreValue, CoreValues, RecordForm(..), ValueView(..)
+  , foldCoreRecords, coreRecordName, coreRecordForm, coreRecordValues
+  , coreValuesLength, coreValueAt, viewCoreValue
   ) where
 
 import Control.Monad.Trans.State.Strict (StateT, get, put, runStateT)
@@ -83,6 +86,98 @@ data Section = Section !(Maybe ValueIds) !(SmallArray Binding)
 data Core = Core
   !(SmallArray Text) !(SmallArray SharedValue) !(SmallArray SharedRecord)
   !(SmallArray (NonEmpty RecordId)) !(PrimArray Int64) !(NonEmpty Section)
+
+-- | Simple records include inherited explicit attributes. Complex components
+-- contain the attributes supplied for that component. These are different
+-- parameter layouts even when their entity type names agree.
+data RecordForm = SimpleRecord | ComplexComponent deriving (Eq, Show)
+
+-- | Read-only views keep their owning document alive. No public table index can
+-- be combined with another Core. Holding a view therefore retains its Core.
+data CoreRecord = CoreRecord !Core !RecordForm !SharedRecord
+data CoreValue = CoreValue !Core !ValueId
+data CoreValues = CoreValues !Core !ValueIds
+
+-- | One layer of a value. Aggregate children and typed arguments remain views;
+-- inspecting a value never recursively expands its descendants. REAL spelling
+-- is preserved here; schema-directed numeric decoding is a separate operation.
+data ValueView
+  = IntegerView !Integer | RealView !Text | StringView !Text
+  | EnumerationView !Text | BinaryView !Text | ReferenceView !Surface.EntityId
+  | AggregateView !CoreValues | TypedView !Text !CoreValue
+  | OmittedView | DerivedView
+
+-- | Strict left fold over data records in exchange order (headers excluded).
+-- Each binding is visited independently, including equal shared payloads.
+-- Complex entities invoke the callback once for each component in source order.
+foldCoreRecords :: (a -> Surface.EntityId -> CoreRecord -> a) -> a -> Core -> a
+foldCoreRecords visit initial core@(Core _ _ records payloads _ sections) =
+  foldl' section initial sections
+  where
+    record form entityId acc (RecordId identifier) =
+      visit acc entityId (CoreRecord core form (indexSmallArray records (fromIntegral identifier)))
+    section acc (Section _ bindings) = loop 0 acc
+      where
+        loop i result
+          | i == sizeofSmallArray bindings = result
+          | otherwise = case indexSmallArray bindings i of
+              Binding entityId payload ->
+                let next | payload < 0 = record SimpleRecord entityId result (RecordId (complement payload))
+                         | otherwise = foldl' (record ComplexComponent entityId) result
+                             (indexSmallArray payloads (fromIntegral payload))
+                in next `seq` loop (i+1) next
+{-# INLINE foldCoreRecords #-}
+
+coreRecordName :: CoreRecord -> Text
+coreRecordName (CoreRecord core _ (SharedRecord name _)) = coreName core name
+
+coreRecordForm :: CoreRecord -> RecordForm
+coreRecordForm (CoreRecord _ form _) = form
+
+coreRecordValues :: CoreRecord -> CoreValues
+coreRecordValues (CoreRecord core _ (SharedRecord _ fields)) = CoreValues core fields
+
+coreValuesLength :: CoreValues -> Int
+coreValuesLength (CoreValues _ (ValueIds packed)) = sizeofByteArray packed `quot` 9
+{-# INLINE coreValuesLength #-}
+
+-- | Zero-based access. Both negative and past-end indices return Nothing.
+coreValueAt :: CoreValues -> Int -> Maybe CoreValue
+coreValueAt fields@(CoreValues core (ValueIds packed)) i
+  | i < 0 || i >= count = Nothing
+  | otherwise = Just (CoreValue core
+      (ValueId (indexByteArray packed (8*count+i)) (indexByteArray packed i)))
+  where count = coreValuesLength fields
+{-# INLINE coreValueAt #-}
+
+coreName :: Core -> Symbol -> Text
+coreName (Core names _ _ _ _ _) (Symbol tag payload)
+  | tag == 9 = indexSmallArray names (fromIntegral payload)
+  | otherwise = unpackShortText tag payload
+
+viewCoreValue :: CoreValue -> ValueView
+viewCoreValue (CoreValue core@(Core _ values _ _ _ _) (ValueId tag payload)) = case tag of
+  1 -> IntegerView (toInteger payload)
+  2 -> ReferenceView (Surface.EntityId (toInteger payload))
+  3 -> EnumerationView (coreName core (Symbol 9 payload))
+  4 -> OmittedView
+  5 -> DerivedView
+  6 -> AggregateView (CoreValues core emptyValueIds)
+  _ | tag >= 64 -> EnumerationView (unpackShortText (tag-64) payload)
+    | tag >= 48 -> BinaryView (unpackShortText (tag-48) payload)
+    | tag >= 32 -> StringView (unpackShortText (tag-32) payload)
+    | tag >= 16 -> RealView (unpackShortText (tag-16) payload)
+    | otherwise -> case indexSmallArray values (fromIntegral payload) of
+        SharedInteger number -> IntegerView number
+        SharedReal spelling -> RealView spelling
+        SharedString text -> StringView text
+        SharedBinary bits -> BinaryView bits
+        SharedReference entityId -> ReferenceView entityId
+        SharedAggregate children -> AggregateView (CoreValues core children)
+        SharedTyped name child -> TypedView (coreName core name) (CoreValue core child)
+
+emptyValueIds :: ValueIds
+emptyValueIds = ValueIds (runST (newByteArray 0 >>= unsafeFreezeByteArray))
 
 -- Force each canonical table entry once, without expanding shared payloads.
 instance NFData Core where

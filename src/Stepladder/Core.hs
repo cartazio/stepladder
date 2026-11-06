@@ -2,6 +2,10 @@
 module Stepladder.Core
   ( Core, CoreBuilder, CoreStats (..), CapacityError (..)
   , beginCore, appendEntities, beginSection, freezeCore
-  , share, expand, coreStats, payloadClasses, encodeCore ) where
+  , share, expand, coreStats, payloadClasses, encodeCore
+  , CoreRecord, CoreValue, CoreValues, RecordForm(..), ValueView(..)
+  , foldCoreRecords, coreRecordName, coreRecordForm, coreRecordValues
+  , coreValuesLength, coreValueAt, viewCoreValue
+  ) where
 
 import Stepladder.Internal.Core

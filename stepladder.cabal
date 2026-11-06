@@ -24,7 +24,8 @@ library
   hs-source-dirs: src
   exposed-modules: Stepladder, Stepladder.Types, Stepladder.Graph, Stepladder.Codec,
                    Stepladder.Core, Stepladder.Reader, Stepladder.Numeric,
-                   Stepladder.Geometry, Stepladder.Express.Lexer, Stepladder.Express.Type,
+                   Stepladder.Geometry, Stepladder.Geometry.Core,
+                   Stepladder.Express.Lexer, Stepladder.Express.Type,
                    Stepladder.Express.Syntax, Stepladder.Express.Entity
   other-modules: Stepladder.Internal.Arena, Stepladder.Internal.Scanner,
                  Stepladder.Internal.Interpret, Stepladder.Internal.Pool,
@@ -82,7 +83,7 @@ test-suite core-laws
   type: exitcode-stdio-1.0
   hs-source-dirs: test-core
   main-is: Main.hs
-  other-modules: Differential
+  other-modules: Differential, ViewLaws
   build-depends: stepladder, bytestring, deepseq, directory, filepath
 
 executable stepladder-core-measure

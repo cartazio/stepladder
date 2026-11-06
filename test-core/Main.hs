@@ -23,6 +23,7 @@ import System.Directory (listDirectory)
 import System.FilePath ((</>), takeExtension)
 import System.IO (hSetBuffering, stdout, BufferMode (LineBuffering))
 import Differential (checkExamples)
+import ViewLaws (checkViews)
 
 main :: IO ()
 main = do
@@ -38,6 +39,7 @@ main = do
 
 checkLaws :: IO ()
 checkLaws = do
+  checkViews
   checkExamples
   let samePayload = Record "CARTESIAN_POINT" [StringValue "", Aggregate [RealValue "0.", RealValue "0.", RealValue "0."]] :| []
       document = StepFile [] (DataSection Nothing

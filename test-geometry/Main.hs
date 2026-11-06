@@ -7,6 +7,7 @@ import Data.Bits (bit)
 import Data.ByteString.Builder (Builder, toLazyByteString)
 import qualified Data.ByteString.Lazy as B
 import Data.Word (Word64)
+import Data.List.NonEmpty (NonEmpty(..))
 import qualified Data.Vector.Storable as S
 import qualified Data.Vector.Unboxed as U
 import qualified Data.Vector.Unboxed.Mutable as UM
@@ -15,12 +16,15 @@ import Foreign.Storable (Storable(..))
 import GHC.Float (castDoubleToWord64, castWord64ToDouble)
 import Stepladder.Codec (parseStepValue)
 import Stepladder.Geometry
+import qualified Stepladder.Geometry.Core as Coordinates
+import qualified Stepladder.Core as Core
 import Stepladder.Numeric (decodeReal)
-import Stepladder.Types (Value(..))
+import Stepladder.Types (Value(..), StepFile(..), DataSection(..), Entity(..), EntityId(..), Record(..))
 import qualified Data.Text.Encoding as T
 
 main :: IO ()
 main = do
+  checkCoreCoordinates
   let bits = [0, bit 63, 1, 0x0010000000000000, 0x3ff0000000000000, 0x7fefffffffffffff]
       values = map castWord64ToDouble bits
   storage 8 (map Point1 values) (\(Point1 x) -> [castDoubleToWord64 x])
@@ -89,3 +93,41 @@ encoded expected builder =
   where
     real (RealValue spelling) = either (fail . show) pure (decodeReal (T.encodeUtf8 spelling))
     real value = fail ("coordinate builder emitted non-real: " ++ show value)
+
+checkCoreCoordinates :: IO ()
+checkCoreCoordinates = do
+  one <- coordinateValue (Aggregate [RealValue "-0."])
+  case Coordinates.decodePoint1 one of
+    Right (Point1 x) | castDoubleToWord64 x == bit 63 -> pure ()
+    result -> fail ("Core coordinate negative zero: " ++ show result)
+  two <- coordinateValue (Aggregate [IntegerValue 2, RealValue "3.5"])
+  unless (Coordinates.decodePoint2 two == Right (Point2 2 3.5))
+    (fail "Core two-coordinate decoding failed")
+  three <- coordinateValue (Aggregate [RealValue "1.25", IntegerValue (-2), RealValue "5.E-324"])
+  case Coordinates.decodePoint3 three of
+    Right (Point3 x y z) | x == 1.25 && y == -2 && castDoubleToWord64 z == 1 -> pure ()
+    result -> fail ("Core three-coordinate decoding: " ++ show result)
+  unless (Coordinates.decodePoint3 two == Left (Coordinates.CoordinateDimension 3 2))
+    (fail "Core coordinate dimension mismatch accepted")
+  forM_ [(StringValue "", Coordinates.ExpectedCoordinateAggregate)
+        ,(Aggregate [], Coordinates.CoordinateDimension 1 0)
+        ,(Aggregate [Omitted], Coordinates.ExpectedCoordinateNumber 0)
+        ,(Aggregate [RealValue "1.E999"], Coordinates.CoordinateOutOfRange 0)
+        ,(Aggregate [IntegerValue (10^(400 :: Int))], Coordinates.CoordinateOutOfRange 0)] $
+    \(source, expected) -> do
+      value <- coordinateValue source
+      unless (Coordinates.decodePoint1 value == Left expected)
+        (fail "Core coordinate malformed input accepted")
+  malformed <- coordinateValue (Aggregate [RealValue "oops"])
+  case Coordinates.decodePoint1 malformed of
+    Left (Coordinates.MalformedCoordinateReal 0 _) -> pure ()
+    result -> fail ("Core malformed real accepted: " ++ show result)
+
+coordinateValue :: Value -> IO Core.CoreValue
+coordinateValue source = do
+  let document = StepFile [] (DataSection Nothing
+        [Entity (EntityId 1) (Record "COORDINATE_TEST" [source] :| [])] :| [])
+  core <- either (fail . show) pure (Core.share document)
+  case Core.foldCoreRecords (\_ _ record -> Core.coreValueAt (Core.coreRecordValues record) 0) Nothing core of
+    Just value -> pure value
+    Nothing -> fail "missing test coordinate aggregate"
