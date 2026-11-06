@@ -5,7 +5,7 @@
 -- Keywords remain name tokens: name resolution is case-insensitive, while
 -- source spelling and literal contents are preserved exactly.
 module Stepladder.Express.Lexer
-  ( Tokens, TokenKind(..), LexError(..), lexExpress, tokenCount, tokenAt
+  ( Tokens, TokenKind(..), LexError(..), lexExpress, tokenCount, tokenAt, sourceLength
   ) where
 
 import Control.Monad (void)
@@ -33,6 +33,9 @@ data LexError
 -- owned once, and slices returned by tokenAt share it. Offsets are physical
 -- byte offsets, including comments and CRLFs, for subsequent diagnostics.
 data Tokens = Tokens !B.ByteString !(PrimArray Int)
+
+sourceLength :: Tokens -> Int
+sourceLength (Tokens source _) = B.length source
 
 tokenCount :: Tokens -> Int
 tokenCount (Tokens _ spans) = sizeofPrimArray spans `quot` 3

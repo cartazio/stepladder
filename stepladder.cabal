@@ -24,7 +24,7 @@ library
   hs-source-dirs: src
   exposed-modules: Stepladder, Stepladder.Types, Stepladder.Graph, Stepladder.Codec,
                    Stepladder.Core, Stepladder.Reader, Stepladder.Numeric,
-                   Stepladder.Geometry, Stepladder.Express.Lexer
+                   Stepladder.Geometry, Stepladder.Express.Lexer, Stepladder.Express.Type
   other-modules: Stepladder.Internal.Arena, Stepladder.Internal.Scanner,
                  Stepladder.Internal.Interpret, Stepladder.Internal.Pool,
                  Stepladder.Internal.CodePage, Stepladder.Internal.Core,
@@ -46,7 +46,8 @@ test-suite express-laws
   type: exitcode-stdio-1.0
   hs-source-dirs: test-express
   main-is: Main.hs
-  build-depends: stepladder, bytestring
+  other-modules: TypeLaws
+  build-depends: stepladder, bytestring, primitive >=0.9 && <0.10
 
 test-suite examples
   import: settings

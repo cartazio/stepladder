@@ -5,6 +5,7 @@ module Main (main) where
 import Control.Monad (unless, forM_)
 import qualified Data.ByteString.Char8 as B
 import Stepladder.Express.Lexer
+import TypeLaws (checkTypes)
 
 main :: IO ()
 main = do
@@ -50,6 +51,7 @@ main = do
           checkTrivia (B.take (offset-previousEnd) (B.drop previousEnd source))
           spans (i+1) (offset+B.length spelling)
   spans 0 0
+  checkTypes schema
   putStrLn ("EXPRESS lexer: literal/comment/operator checks and complete AP242 spans passed; "
     ++ show (tokenCount schema) ++ " tokens")
 
