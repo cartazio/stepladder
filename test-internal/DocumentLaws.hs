@@ -16,6 +16,10 @@ import qualified Stepladder.Internal.Structure as S
 
 checkDocument :: IO ()
 checkDocument = do
+  forM_ [(B.empty,0,1), ("x",-1,1), ("x",1,1), ("x",0,0), ("x",0,2)] $ \(buffer,start,count) ->
+    case runIdentity (D.step (\() _ -> error "invalid document span emitted an event") () D.initial 7 buffer start count) of
+      Left (D.FramingError 7 "invalid token span") -> pure ()
+      _ -> fail "invalid document span did not return a framing error"
   forM_ ["0", "00000000000000000000001", "999999999999999999",
          "1000000000000000000", "18446744073709551615",
          "18446744073709551616", "1234567890123456789012345678901234567890"] $ \label -> do

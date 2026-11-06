@@ -1,4 +1,5 @@
 {-# LANGUAGE OverloadedStrings #-}
+{-# LANGUAGE BangPatterns #-}
 -- Author: Carter Schonwald
 -- Part 21 document framing over committed lexical spans. Scalar spelling and
 -- schema checking are consumer responsibilities. This covers the same section
@@ -46,7 +47,7 @@ stepWith :: Monad m
          => (Error -> m r) -> (Document -> a -> m r)
          -> (a -> Event -> m a) -> a -> Document
          -> Int -> B.ByteString -> Int -> Int -> m r
-stepWith failure success consume acc state offset buffer start count
+stepWith failure success consume !acc state offset buffer start count
   | start < 0 || count <= 0 || start > B.length buffer - count = bad "invalid token span"
   | otherwise = case state of
       Magic -> special "ISO-10303-21" Header
@@ -93,8 +94,8 @@ stepWith failure success consume acc state offset buffer start count
         S.stepWith (failure . ParameterError)
           (\next updated -> if S.complete next then do
               ended <- consume updated EndRecord
-              success (case kind of ComplexRecord -> ComplexMore; _ -> RecordSemi kind) ended
-            else success (RecordParameters kind next) updated)
+              continue (case kind of ComplexRecord -> ComplexMore; _ -> RecordSemi kind) ended
+            else continue (RecordParameters kind next) updated)
           (\a event -> consume a (Parameter event)) acc arguments offset buffer start count
       RecordSemi kind
         | token == ";" -> case kind of
@@ -106,12 +107,16 @@ stepWith failure success consume acc state offset buffer start count
         | otherwise -> dataSection
       Done -> bad "trailing input after STEP document"
   where
-    token = B.take count (B.drop start buffer)
-    accept next = success next acc
+    -- Do not allocate an updateable slice thunk at every token. ByteString's
+    -- total slice operations are safe even when the span guard rejects input.
+    !token = B.take count (B.drop start buffer)
+    -- Publish evaluated state and accumulator, not a suspended transition.
+    continue !next !updated = success next updated
+    accept next = continue next acc
     bad message = failure (FramingError offset message)
-    emit event next = do
+    emit event !next = do
       updated <- consume acc event
-      success next updated
+      continue next updated
     special name next
       | token == name = accept (SpecialSemi (offset+count) next)
       | otherwise = bad "unexpected section delimiter"
@@ -123,7 +128,7 @@ stepWith failure success consume acc state offset buffer start count
       | otherwise = bad "expected record name"
     parameters arguments resume next =
       S.stepWith (failure . ParameterError)
-        (\updated output -> success (if S.complete updated then next else resume updated) output)
+        (\updated output -> continue (if S.complete updated then next else resume updated) output)
         (\a event -> consume a (Parameter event)) acc arguments offset buffer start count
     digit c = c >= 48 && c <= 57
 {-# INLINE stepWith #-}

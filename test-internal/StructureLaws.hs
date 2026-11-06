@@ -11,6 +11,10 @@ import Stepladder.Internal.Structure
 
 checkStructure :: IO ()
 checkStructure = do
+  forM_ [(B.empty,0,1), ("x",-1,1), ("x",1,1), ("x",0,0), ("x",0,2)] $ \(buffer,start,count) ->
+    case runIdentity (step (\() _ -> error "invalid span emitted an event") () initial 7 buffer start count) of
+      Left (StructureError 7 "invalid token span") -> pure ()
+      _ -> fail "invalid span did not return a structural error"
   let aggregate = AggregateAt Root 0
       typed = TypedAt aggregate 1 "LENGTH_MEASURE"
       expected = [OpenAggregate Root 0, atom aggregate 0 "1.",

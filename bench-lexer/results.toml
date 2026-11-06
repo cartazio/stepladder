@@ -9,6 +9,116 @@
 chunk_bytes = 65536
 verification_chunk_bytes = 65521
 
+[strict_document_fix]
+date = "2026-11-06"
+change = "Force the token slice; force outgoing document state and accumulator at the continuation boundary; force emit's next state before invoking the consumer. Retains the guarded-Strict structural worker."
+ticky_report = "dist-ticky-stream/strict-document.ticky"
+updatable_thunks = 9790
+single_entry_thunks = 2
+thunk_allocated_bytes = 657088
+ticky_allocated_bytes = 6152271936
+before_updatable_thunks = 61814483
+before_thunk_allocated_bytes = 3226677472
+verification = "internal-laws and geometry-laws pass, including invalid-span error-path regressions for both machines. Document counts match prior real-file runs."
+
+[[strict_document_fix.run]]
+file = "Voron_2.4r2_Assembly.step"
+seconds = 2.420330
+allocated_bytes = 6152271728
+phase_max_live_bytes = 10968
+rts_max_residency_bytes = 42912
+entities = 3645173
+atoms = 15977209
+
+[[strict_document_fix.run]]
+file = "Scania-Engine-V8-XT-Turbo.step"
+seconds = 3.110163
+allocated_bytes = 8098714936
+phase_max_live_bytes = 10968
+rts_max_residency_bytes = 42912
+entities = 3858475
+atoms = 20962250
+
+[thunk_profile]
+date = "2026-11-06"
+input = "Voron_2.4r2_Assembly.step"
+mode = "document: count entities and structural atoms, retain no model"
+variant = "Strict Structure module with guarded strict byte worker; uncommitted experiment"
+ticky_build = "cabal build stepladder-lexer-measure --offline -O2 --builddir=dist-ticky-stream --ghc-options=\"-ticky -ticky-allocd -ticky-dyn-thunk -ddump-stg-final -ddump-to-file\""
+ticky_rts = "+RTS -T -rstrict.ticky"
+ticky_allocated_bytes = 10031839800
+updatable_thunks = 61814483
+single_entry_thunks = 2
+thunk_allocated_bytes = 3226677472
+constructor_allocated_bytes = 6132571688
+function_allocated_bytes = 1828544
+token_thunk_site = "token_sKMY in Main's inlined DocumentStream.stepWith"
+token_thunk_allocated_bytes = 3048758832
+token_thunk_entries = 18290914
+token_thunk_allocated_count = 54442122
+token_thunk_size_bytes = 56
+token_thunk_meaning = "Deferred B.take count (B.drop start buffer): generated updateable closure captures five fields, builds a ByteString descriptor on entry. Captures the source ForeignPtr, address, size and span bounds. Not a deferred numeric count or aggregate builder."
+record_open_thunk_allocated_bytes = 88118544
+record_open_thunk_entries = 3671606
+record_semi_thunk_allocated_bytes = 88135128
+record_semi_thunk_entries = 3672297
+coverage = "Local executable modules instrumented; dependencies are not rebuilt with ticky. Global tracked closure allocation and named-site coverage differ, so do not equate named-site totals with the full RTS allocation. Ticky uses debug RTS; elapsed time is not a speed benchmark."
+heap_build = "cabal build stepladder-lexer-measure --offline -O2 --builddir=dist-profile-stream --enable-profiling --profiling-detail=late"
+heap_type_rts = "+RTS -T -hT -i0.001 -postrict-types"
+heap_complete_samples = 321
+heap_peak_sampled_bytes = 183952
+heap_peak_sampled_thunk_bytes = 232
+retainer_rts = "+RTS -T -hr -i0.001 -L100 -postrict-retainers"
+retainer_complete_samples = 314
+retainer_peak_sampled_bytes = 183928
+retainer_peak_system_bytes = 101240
+retainer_peak_mask3_bytes = 65640
+retainer_peak_handle_bytes = 8488
+retainer_peak_handle_system_bytes = 8248
+interpretation = "Heavy short-lived thunk churn is directly observed. No growing deferred-aggregation chain is evidenced by these samples in the current strict counting stream. Low surviving thunk bytes do not negate cumulative thunk allocation. Retainer sets are predominantly SYSTEM and IO handle/bracket roots; they do not establish exact ownership of every token closure. This is not a measurement of the pre-Strict version or complete semantic CAD loading."
+artifacts = "Ignored dist-ticky-stream/strict.ticky, dist-ticky-stream/build/**/Main.debug.dump-stg-final, dist-profile-stream/strict-types.hp, dist-profile-stream/strict-retainers.{hp,prof}."
+
+# Interactive Strict experiment, 2026-11-06. Same current source except the
+# Structure module change; native GHC 9.14.1 -O2, document mode, Voron input.
+[[strict_structure]]
+variant = "current_baseline"
+seconds = 2.598124
+allocated_bytes = 12728276992
+phase_max_live_bytes = 90424
+rts_max_residency_bytes = 90424
+rts_residency_samples = 7
+rts_total_memory_mib = 8
+
+[[strict_structure]]
+variant = "blanket_Strict_invalid_span_regression"
+seconds = 2.424204
+allocated_bytes = 10031839592
+phase_max_live_bytes = 10968
+rts_max_residency_bytes = 42912
+rts_residency_samples = 3
+assessment = "Not valid to retain as-is: Strict evaluates the byte lookup before the span guard. Added invalid-span test failed with ByteString.index on empty input."
+
+[[strict_structure]]
+variant = "Strict_with_lazy_byte_lookup"
+seconds = 2.688678
+allocated_bytes = 12346667264
+phase_max_live_bytes = 90424
+rts_max_residency_bytes = 90424
+rts_residency_samples = 6
+assessment = "Bounds tests pass but most of the allocation improvement disappears."
+
+[[strict_structure]]
+variant = "Strict_with_guarded_strict_byte_worker"
+seconds = 2.382577
+allocated_bytes = 10031839592
+phase_max_live_bytes = 10968
+rts_max_residency_bytes = 42912
+rts_residency_samples = 3
+rts_total_memory_mib = 7
+entities = 3645173
+atoms = 15977209
+assessment = "Internal laws including new invalid-span cases pass. A separate inlined worker receives the strict byte only after bounds validation. Same allocation improvement as blanket Strict without the error-path regression. Single-run timings; residency is GC-sampled, not an exact peak or process footprint. No proof of a growing space leak or attribution to a particular closure kind."
+
 [[voron]]
 variant = "initial_owned_tokens"
 seconds = 4.786559

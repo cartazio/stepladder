@@ -1,4 +1,5 @@
 {-# LANGUAGE BangPatterns #-}
+{-# LANGUAGE Strict #-}
 -- Author: Carter Schonwald
 -- Incremental parameter structure after a record's opening parenthesis.
 -- The document driver owns entity/record framing. Scalar interpretation belongs
@@ -9,6 +10,7 @@ module Stepladder.Internal.Structure
   ) where
 
 import qualified Data.ByteString as B
+import Data.Word (Word8)
 
 -- | Shared prefixes. Siblings use the same Path and distinct argument indices;
 -- a path node is allocated only when entering an aggregate or typed parameter.
@@ -62,7 +64,15 @@ stepWith :: Monad m
 stepWith failure success consume !acc structure offset buffer start count
   | start < 0 || count <= 0 || start > B.length buffer - count =
       failure (StructureError offset "invalid token span")
-  | otherwise = case structure of
+  | otherwise = stepValid failure success consume acc structure offset buffer start count (B.index buffer start)
+{-# INLINE stepWith #-}
+
+-- The entry point checks the span before this strict byte argument is evaluated.
+stepValid :: Monad m
+          => (StructureError -> m r) -> (Structure -> a -> m r)
+          -> (a -> Event -> m a) -> a -> Structure
+          -> Int -> B.ByteString -> Int -> Int -> Word8 -> m r
+stepValid failure success consume acc structure offset buffer start count byte = case structure of
       Complete -> bad "token after closed record arguments"
       TypedOpening frame@(Frame path index _ _) name
         | singleton 40 -> do
@@ -81,7 +91,6 @@ stepWith failure success consume !acc structure offset buffer start count
           | otherwise -> value path index expected parent
         NextValue -> value path index expected parent
   where
-    byte = B.index buffer start
     singleton wanted = count == 1 && byte == wanted
     bad message = failure (StructureError offset message)
     value path index expected parent
@@ -114,4 +123,4 @@ stepWith failure success consume !acc structure offset buffer start count
     upper c = c >= 65 && c <= 90 || c == 95
     digit c = c >= 48 && c <= 57
     nameByte c = upper c || digit c
-{-# INLINE stepWith #-}
+{-# INLINE stepValid #-}

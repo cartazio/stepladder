@@ -71,6 +71,22 @@ verification = "After timing, load reference Core and compare every selected coo
 retained = "Coordinate arrays only; the library callback also supplies source identity, but this benchmark discards it."
 limitation = "Temporary allocation remains excessive; speed and retained-array size do not establish allocation target completion."
 
+[[streaming_projection.experiment]]
+name = "strict_structure_and_document_transitions"
+file = "Voron_2.4r2_Assembly.step"
+seconds = 2.325697
+allocated_bytes = 7813589688
+additional_live_bytes = 26929208
+verification = "All 1,121,632 points agree bit-for-bit with the independent Core-based numeric oracle."
+
+[[streaming_projection.experiment]]
+name = "strict_structure_and_document_transitions"
+file = "Scania-Engine-V8-XT-Turbo.step"
+seconds = 3.483796
+allocated_bytes = 12111235448
+additional_live_bytes = 69642872
+verification = "All 2,901,368 points agree bit-for-bit with the independent Core-based numeric oracle."
+
 [streaming_projection.profile]
 date = "2026-11-06"
 source_commit = "cc6156a"
