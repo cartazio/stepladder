@@ -10,6 +10,8 @@ import GHC.Clock (getMonotonicTimeNSec)
 import GHC.Stats
 import qualified Stepladder.Internal.Incremental as I
 import qualified Stepladder.Internal.Scanner as S
+import qualified Stepladder.Internal.DocumentStream as D
+import qualified Stepladder.Internal.Structure as Structure
 import System.Environment (getArgs)
 import System.Exit (die)
 import System.IO (Handle, IOMode (ReadMode), withBinaryFile)
@@ -30,6 +32,10 @@ main = do
           stream count (Counts 0 0) handle size
         "drain" -> measure $ withBinaryFile path ReadMode $ \handle -> drain handle size 0
         "logical" -> measure $ withBinaryFile path ReadMode $ \handle -> logicalBytes handle size 0
+        "document" -> measure $ withBinaryFile path ReadMode $ \handle -> do
+          (document, counts) <- stream documentToken (D.initial, Counts 0 0) handle size
+          either (die . show) pure (D.finish 0 document)
+          pure counts
         "tape" -> measure $ do
           source <- B.readFile path
           tape <- either (die . show) pure (S.scan source)
@@ -37,9 +43,20 @@ main = do
         _ -> usage
     _ -> usage
   where
-    usage = die "Usage: stepladder-lexer-measure (verify|stream|drain|logical|tape) FILE CHUNK_BYTES +RTS -T -s"
+    usage = die "Usage: stepladder-lexer-measure (verify|stream|document|drain|logical|tape) FILE CHUNK_BYTES +RTS -T -s"
     count (Counts tokens bytes) _ _ _ length' =
       pure $! Counts (tokens+1) (bytes + length')
+
+documentToken :: (D.Document, Counts) -> Int -> B.ByteString -> Int -> Int -> IO (D.Document, Counts)
+documentToken (document, counts) offset buffer start count = do
+  result <- D.step event counts document offset buffer start count
+  either (die . show) pure result
+  where
+    event (Counts entities atoms) item = pure $! case item of
+      D.BeginEntity _ -> Counts (entities+1) atoms
+      D.Parameter (Structure.Atom {}) -> Counts entities (atoms+1)
+      _ -> Counts entities atoms
+{-# INLINE documentToken #-}
 
 measure :: Show a => IO a -> IO ()
 measure action = do

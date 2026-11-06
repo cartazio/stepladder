@@ -147,3 +147,40 @@ variant = "span_consumer_single_buffer_filter"
 seconds = 2.208384
 allocated_bytes = 1246676896
 max_live_bytes = 10968
+
+# Whole-document framing + argument structure, counting entities and atoms.
+# Scalar spellings are not decoded/validated; no semantic model is retained.
+# These are not lexical-only or complete CAD load measurements.
+[[document_voron]]
+variant = "generic_document_consumer"
+seconds = 7.326747
+allocated_bytes = 38078986512
+max_live_bytes = 90776
+entities = 3645173
+atoms = 15977209
+
+[[document_scania]]
+variant = "generic_document_consumer"
+seconds = 9.151432
+allocated_bytes = 48964315472
+max_live_bytes = 90904
+entities = 3858475
+atoms = 20962250
+
+[[document_voron]]
+variant = "specialized_document_consumer"
+seconds = 3.068440
+allocated_bytes = 15174282208
+max_live_bytes = 90560
+entities = 3645173
+atoms = 15977209
+assessment = "Functional streaming baseline, excessive temporary allocation remains."
+
+[[document_scania]]
+variant = "specialized_document_consumer"
+seconds = 3.737114
+allocated_bytes = 19434027736
+max_live_bytes = 90712
+entities = 3858475
+atoms = 20962250
+assessment = "Functional streaming baseline, excessive temporary allocation remains."
