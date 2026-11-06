@@ -7,6 +7,7 @@ import qualified Data.ByteString.Char8 as B
 import Stepladder.Express.Lexer
 import TypeLaws (checkTypes)
 import EntityLaws (checkEntities)
+import SchemaLaws (checkSchema)
 
 main :: IO ()
 main = do
@@ -54,6 +55,7 @@ main = do
   spans 0 0
   checkTypes schema
   checkEntities schema
+  checkSchema schema
   putStrLn ("EXPRESS lexer: literal/comment/operator checks and complete AP242 spans passed; "
     ++ show (tokenCount schema) ++ " tokens")
 

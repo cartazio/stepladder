@@ -1,4 +1,5 @@
 {-# LANGUAGE OverloadedStrings #-}
+{-# LANGUAGE DeriveTraversable #-}
 -- | Structural EXPRESS type expressions. This is not a whole-schema parser:
 -- inheritance, declarations, WHERE rules and name resolution are separate.
 -- Bounds retain expression structure; function calls are not guessed constants.
@@ -15,18 +16,18 @@ import qualified Stepladder.Express.Lexer as L
 import Stepladder.Express.Syntax
 import Stepladder.Internal.Express.Parser
 
-data TypeExpr
-  = NamedType !TypeName
+data TypeExpr reference
+  = NamedType !reference
   | BooleanType | LogicalType | IntegerType | NumberType
   | RealType !(Maybe BoundExpr)
   | StringType !(Maybe Width) | BinaryType !(Maybe Width)
-  | ArrayType !Bounds !Presence !Uniqueness !TypeExpr
-  | ListType !(Maybe Bounds) !Uniqueness !TypeExpr
-  | SetType !(Maybe Bounds) !TypeExpr
-  | BagType !(Maybe Bounds) !TypeExpr
+  | ArrayType !Bounds !Presence !Uniqueness !(TypeExpr reference)
+  | ListType !(Maybe Bounds) !Uniqueness !(TypeExpr reference)
+  | SetType !(Maybe Bounds) !(TypeExpr reference)
+  | BagType !(Maybe Bounds) !(TypeExpr reference)
   | EnumerationType !(SmallArray TypeName)
-  | SelectType !(SmallArray TypeName)
-  deriving (Eq, Show)
+  | SelectType !(SmallArray reference)
+  deriving (Eq, Show, Functor, Foldable, Traversable)
 
 data Presence = Required | Optional deriving (Eq, Show)
 data Uniqueness = Repeated | Unique deriving (Eq, Show)
@@ -46,10 +47,10 @@ data BoundExpr
 -- index. The containing grammar must check its delimiter. Numeric bounds
 -- currently support integers, names, calls and arithmetic; unsupported syntax
 -- fails rather than being retained as an unparsed text field.
-parseTypeAt :: L.Tokens -> Int -> Either ParseError (TypeExpr, Int)
+parseTypeAt :: L.Tokens -> Int -> Either ParseError (TypeExpr TypeName, Int)
 parseTypeAt = runParserAt typeExpr
 
-typeExpr :: Parser TypeExpr
+typeExpr :: Parser (TypeExpr TypeName)
 typeExpr = do
   next <- spelling
   case next of

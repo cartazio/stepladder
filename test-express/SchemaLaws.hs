@@ -1,0 +1,96 @@
+{-# LANGUAGE OverloadedStrings #-}
+module SchemaLaws (checkSchema) where
+
+import Control.Monad (unless)
+import Data.Foldable (toList)
+import Data.Primitive.SmallArray (smallArrayFromList)
+import qualified Stepladder.Express.Lexer as L
+import Stepladder.Express.Type
+import Stepladder.Express.Entity
+import Stepladder.Express.Schema
+
+checkSchema :: L.Tokens -> IO ()
+checkSchema tokens = do
+  declarations <- collect 0 []
+  schema <- either (fail . show) pure (bindSchema declarations)
+  unless (schemaSize schema == 2935) (fail "AP242 declaration environment is incomplete")
+  point <- entity schema (TypeName "cartesian_point")
+  case toList (entityExplicitAttributes point) of
+    [Attribute (DeclaredAttribute (TypeName "COORDINATES")) Required
+      (ListType _ Repeated (NamedType measure))] -> do
+        unless (declarationName measure == TypeName "LENGTH_MEASURE")
+          (fail "coordinate measure bound to wrong declaration")
+        case declarationBody measure of
+          DefinedType (RealType Nothing) -> pure ()
+          result -> fail ("coordinate measure is not REAL: " ++ show result)
+    result -> fail ("point coordinate domain structure differs: " ++ show result)
+  placement <- entity schema (TypeName "axis2_placement_3d")
+  unless (map declarationName (toList (entitySupertypes placement)) == [TypeName "PLACEMENT"])
+    (fail "3D placement parent not resolved")
+  unless (all optionalDirection (toList (entityExplicitAttributes placement))
+    && length (toList (entityExplicitAttributes placement)) == 2)
+    (fail "3D placement directions not resolved")
+  representation <- entity schema (TypeName "representation")
+  case toList (entityExplicitAttributes representation) of
+    [_, Attribute _ Required (SetType _ (NamedType item)), Attribute _ Required (NamedType context)] ->
+      unless (declarationName item == TypeName "REPRESENTATION_ITEM"
+        && declarationName context == TypeName "REPRESENTATION_CONTEXT")
+        (fail "representation item/context bindings differ")
+    result -> fail ("representation fields differ: " ++ show result)
+  occurrence <- entity schema (TypeName "next_assembly_usage_occurrence")
+  unless (map declarationName (toList (entitySupertypes occurrence)) == [TypeName "ASSEMBLY_COMPONENT_USAGE"])
+    (fail "assembly occurrence parent not bound")
+  small <- either (fail . show) pure (bindSchema
+    [(TypeName "alias", DefinedType (NamedType (TypeName "Measure")))
+    ,(TypeName "measure", DefinedType (RealType Nothing))
+    ,(TypeName "recursive", DefinedType (SelectType (smallArrayFromList [TypeName "recursive"])))])
+  alias <- lookupRequired small (TypeName "ALIAS")
+  terminal <- either (fail . show) pure (resolveAlias alias)
+  unless (declarationName terminal == TypeName "MEASURE") (fail "alias did not resolve")
+  recursive <- lookupRequired small (TypeName "RECURSIVE")
+  terminalSelect <- either (fail . show) pure (resolveAlias recursive)
+  unless (declarationName terminalSelect == TypeName "RECURSIVE") (fail "SELECT was unfolded as alias")
+  cyclic <- either (fail . show) pure (bindSchema
+    [(TypeName "A", DefinedType (NamedType (TypeName "B")))
+    ,(TypeName "B", DefinedType (NamedType (TypeName "A")))])
+  start <- lookupRequired cyclic (TypeName "A")
+  case resolveAlias start of
+    Left (AliasCycle [TypeName "A",TypeName "B",TypeName "A"]) -> pure ()
+    result -> fail ("alias cycle not diagnosed: " ++ show result)
+  rejected (DuplicateDeclaration (TypeName "A"))
+    [(TypeName "a",DefinedType IntegerType),(TypeName "A",DefinedType IntegerType)]
+  rejected (UnknownDeclaration (TypeName "A") (TypeName "MISSING"))
+    [(TypeName "A",DefinedType (NamedType (TypeName "missing")))]
+  let child = EntityLayout (TypeName "CHILD") Concrete Nothing
+        (smallArrayFromList [TypeName "NUMBER"]) (smallArrayFromList [])
+  rejected (ExpectedEntityDeclaration (TypeName "CHILD") (TypeName "NUMBER"))
+    [(TypeName "CHILD",EntityType child),(TypeName "NUMBER",DefinedType IntegerType)]
+  putStrLn "EXPRESS binding: all 2935 AP242 declarations; coordinates, placements, representations, occurrences, aliases and errors passed"
+  where
+    optionalDirection (Attribute _ Optional (NamedType target)) = declarationName target == TypeName "DIRECTION"
+    optionalDirection _ = False
+    collect i reversed = case L.tokenAt tokens i of
+      Nothing -> pure (reverse reversed)
+      Just (L.Name,_, "TYPE") -> case (L.tokenAt tokens (i+1),L.tokenAt tokens (i+2)) of
+        (Just (L.Name,_,name),Just (L.Symbol,_,"=")) -> do
+          (body,end) <- either (fail . show) pure (parseTypeAt tokens (i+3))
+          collect (end+1) ((TypeName name,DefinedType body):reversed)
+        _ -> fail "invalid AP242 type header"
+      Just (L.Name,_, "ENTITY") -> do
+        (body,end) <- either (fail . show) pure (parseEntityLayoutAt tokens i)
+        collect end ((entityTypeName body,EntityType body):reversed)
+      Just _ -> collect (i+1) reversed
+    rejected expected definitions = case bindSchema definitions of
+      Left actual | actual == expected -> pure ()
+      Left actual -> fail ("wrong binding diagnostic: " ++ show actual)
+      Right _ -> fail ("missing binding diagnostic: " ++ show expected)
+
+lookupRequired :: Schema -> TypeName -> IO Declaration
+lookupRequired schema name = maybe (fail ("missing declaration " ++ show name)) pure (lookupDeclaration name schema)
+
+entity :: Schema -> TypeName -> IO (EntityLayout Declaration)
+entity schema name = do
+  declaration <- lookupRequired schema name
+  case declarationBody declaration of
+    EntityType layout -> pure layout
+    _ -> fail ("expected entity " ++ show name)

@@ -67,7 +67,7 @@ checkTypes schema = do
         result -> fail ("invalid fixture TYPE header: " ++ show result)
       Just _ -> collect (i+1) definitions
 
-definition :: Map.Map B.ByteString TypeExpr -> B.ByteString -> TypeExpr -> IO ()
+definition :: Map.Map B.ByteString (TypeExpr TypeName) -> B.ByteString -> TypeExpr TypeName -> IO ()
 definition definitions name expected =
   unless (Map.lookup name definitions == Just expected)
     (fail ("schema type meaning differs: " ++ show (name,Map.lookup name definitions,expected)))
@@ -75,7 +75,7 @@ definition definitions name expected =
 lexed :: B.ByteString -> IO L.Tokens
 lexed = either (fail . show) pure . L.lexExpress
 
-parsed :: B.ByteString -> TypeExpr -> IO ()
+parsed :: B.ByteString -> TypeExpr TypeName -> IO ()
 parsed source expected = do
   tape <- lexed source
   result <- either (fail . show) pure (parseTypeAt tape 0)

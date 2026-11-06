@@ -72,7 +72,7 @@ checkEntities schema = do
         collect end (Map.insert key layout entities)
       Just _ -> collect (i+1) entities
 
-lookupEntity :: Map.Map TypeName EntityLayout -> B.ByteString -> IO EntityLayout
+lookupEntity :: Map.Map TypeName (EntityLayout TypeName) -> B.ByteString -> IO (EntityLayout TypeName)
 lookupEntity entities label = maybe (fail ("missing entity: " ++ show label)) pure (Map.lookup (TypeName label) entities)
 
 lexed :: B.ByteString -> IO L.Tokens

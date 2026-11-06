@@ -1,4 +1,5 @@
 {-# LANGUAGE OverloadedStrings #-}
+{-# LANGUAGE DeriveTraversable #-}
 -- | The declared layout of an EXPRESS entity. This parser stops before
 -- DERIVE/INVERSE/UNIQUE/WHERE or END_ENTITY; it does not validate those sections
 -- or flatten inheritance. Its returned cursor makes that boundary explicit.
@@ -13,36 +14,36 @@ import Stepladder.Express.Type
 import Stepladder.Internal.Express.Parser
 
 data Instantiation = Concrete | Abstract deriving (Eq, Show)
-data SubtypeConstraint
-  = SubtypeName !TypeName
-  | OneOf !(SmallArray SubtypeConstraint)
-  | AllOf !SubtypeConstraint !SubtypeConstraint
-  | AndOr !SubtypeConstraint !SubtypeConstraint
-  deriving (Eq, Show)
+data SubtypeConstraint reference
+  = SubtypeName !reference
+  | OneOf !(SmallArray (SubtypeConstraint reference))
+  | AllOf !(SubtypeConstraint reference) !(SubtypeConstraint reference)
+  | AndOr !(SubtypeConstraint reference) !(SubtypeConstraint reference)
+  deriving (Eq, Show, Functor, Foldable, Traversable)
 
-data AttributeName
+data AttributeName reference
   = DeclaredAttribute !TypeName
-  | RedeclaredAttribute !TypeName !TypeName !(Maybe TypeName)
-  deriving (Eq, Show)
+  | RedeclaredAttribute !reference !TypeName !(Maybe TypeName)
+  deriving (Eq, Show, Functor, Foldable, Traversable)
 
-data Attribute = Attribute
-  { attributeName :: !AttributeName
+data Attribute reference = Attribute
+  { attributeName :: !(AttributeName reference)
   , attributePresence :: !Presence
-  , attributeType :: !TypeExpr
-  } deriving (Eq, Show)
+  , attributeType :: !(TypeExpr reference)
+  } deriving (Eq, Show, Functor, Foldable, Traversable)
 
-data EntityLayout = EntityLayout
+data EntityLayout reference = EntityLayout
   { entityTypeName :: !TypeName
   , entityInstantiation :: !Instantiation
-  , entitySubtypeConstraint :: !(Maybe SubtypeConstraint)
-  , entitySupertypes :: !(SmallArray TypeName)
-  , entityExplicitAttributes :: !(SmallArray Attribute)
-  } deriving (Eq, Show)
+  , entitySubtypeConstraint :: !(Maybe (SubtypeConstraint reference))
+  , entitySupertypes :: !(SmallArray reference)
+  , entityExplicitAttributes :: !(SmallArray (Attribute reference))
+  } deriving (Eq, Show, Functor, Foldable, Traversable)
 
-parseEntityLayoutAt :: L.Tokens -> Int -> Either ParseError (EntityLayout, Int)
+parseEntityLayoutAt :: L.Tokens -> Int -> Either ParseError (EntityLayout TypeName, Int)
 parseEntityLayoutAt = runParserAt entityLayout
 
-entityLayout :: Parser EntityLayout
+entityLayout :: Parser (EntityLayout TypeName)
 entityLayout = do
   expect "ENTITY"
   label <- name
@@ -60,7 +61,7 @@ entityLayout = do
   attributes <- explicitAttributes []
   pure (EntityLayout label (if abstract then Abstract else Concrete) constraint parents attributes)
 
-explicitAttributes :: [Attribute] -> Parser (SmallArray Attribute)
+explicitAttributes :: [Attribute TypeName] -> Parser (SmallArray (Attribute TypeName))
 explicitAttributes reversed = do
   next <- spelling
   if next `elem` ["DERIVE","INVERSE","UNIQUE","WHERE","END_ENTITY"]
@@ -74,7 +75,7 @@ explicitAttributes reversed = do
       let presence = if optional then Optional else Required
       explicitAttributes (foldl' (\acc label -> Attribute label presence valueType : acc) reversed names)
 
-attributeNames :: Parser [AttributeName]
+attributeNames :: Parser [AttributeName TypeName]
 attributeNames = attributeNameParser >>= more . (:[])
   where
     more reversed = do
@@ -82,7 +83,7 @@ attributeNames = attributeNameParser >>= more . (:[])
       if comma then attributeNameParser >>= \label -> more (label:reversed)
         else pure (reverse reversed)
 
-attributeNameParser :: Parser AttributeName
+attributeNameParser :: Parser (AttributeName TypeName)
 attributeNameParser = do
   self <- accept "SELF"
   if self then do
@@ -95,7 +96,7 @@ attributeNameParser = do
     pure (RedeclaredAttribute parent original replacement)
     else DeclaredAttribute <$> name
 
-subtypeExpression :: Int -> Parser SubtypeConstraint
+subtypeExpression :: Int -> Parser (SubtypeConstraint TypeName)
 subtypeExpression minimumPrecedence = factor >>= more
   where
     more left = do
