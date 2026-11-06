@@ -5,12 +5,26 @@ module DocumentLaws (checkDocument) where
 import Control.Monad (foldM, forM_, unless)
 import qualified Data.ByteString as B
 import Data.Functor.Identity (runIdentity)
+import qualified Data.List.NonEmpty as NE
+import qualified Data.Text.Encoding as Text
+import Stepladder.Codec (parseStep, parseStepValue)
+import Stepladder.Types
 import qualified Stepladder.Internal.DocumentStream as D
 import qualified Stepladder.Internal.Incremental as I
 import qualified Stepladder.Internal.Structure as S
 
 checkDocument :: IO ()
 checkDocument = do
+  forM_ ["test/upstream/stepcode/comments.p21", "test/upstream/stepcode/lazy_index.stp",
+         "test/upstream/ifcopenshell/encoding.ifc", "test/corpus/boxy.stp"] $ \path -> do
+    source <- B.readFile path
+    decoded <- either (fail . show) pure (Text.decodeUtf8' source)
+    reference <- either (fail . show) pure (parseStep path decoded)
+    forM_ [17,4096] $ \size -> do
+      events <- either fail pure (parseChunks (chunksOf size source))
+      observed <- either fail pure (traverse observation events)
+      unless (observed == observations reference) $
+        fail ("document differential: " ++ path ++ ", chunk bytes " ++ show size)
   let source = "ISO-10303-21;HEADER;FILE_SCHEMA(('EXAMPLE'));ENDSEC;DATA;#1=A((1.,2.),$);#2=(B()C(#1));ENDSEC;DATA('second');#3=D(*);ENDSEC;END-ISO-10303-21;"
   expected <- either fail pure (parseChunks [source])
   let records = [(kind,name) | D.BeginRecord kind name <- expected]
@@ -57,3 +71,48 @@ parseChunks chunks = do
     normalize (D.Parameter (S.Atom path index buffer start count)) =
       D.Parameter (S.Atom path index (B.copy (B.take count (B.drop start buffer))) 0 count)
     normalize other = other
+
+-- Scalars are decoded independently through the existing Parsec codec. The
+-- remaining events expose ALL argument paths, arities, identities, record
+-- boundaries and section boundaries for comparison with its full AST.
+data Observation = Syntax !D.Event | Scalar !S.Path !Int !Value deriving (Eq, Show)
+
+observation :: D.Event -> Either String Observation
+observation (D.Parameter (S.Atom path index buffer start count)) = do
+  spelling <- either (Left . show) Right (Text.decodeUtf8' (B.take count (B.drop start buffer)))
+  value <- either (Left . show) Right (parseStepValue "stream atom" spelling)
+  pure (Scalar path index value)
+observation event = Right (syntax event)
+
+syntax :: D.Event -> Observation
+syntax (D.BeginRecord D.ComplexRecord name) = Syntax (D.BeginRecord D.SimpleRecord name)
+syntax event = Syntax event
+
+observations :: StepFile -> [Observation]
+observations (StepFile headers sections) =
+  concatMap (record D.HeaderRecord) headers ++ concatMap section (NE.toList sections) ++ [syntax D.EndDocument]
+  where
+    record kind (Record name values) = syntax (D.BeginRecord kind (Text.encodeUtf8 name))
+      : arguments values ++ [syntax D.EndRecord]
+    arguments values = concat [valueAt S.Root index value | (index,value) <- zip [0..] values]
+      ++ [syntax (D.Parameter (S.EndArguments (length values)))]
+    section (DataSection parameters entities) = [syntax D.BeginData]
+      ++ maybe [] (\values -> syntax D.BeginDataParameters : arguments values) parameters
+      ++ concatMap entity entities ++ [syntax D.EndData]
+    entity (Entity (EntityId identifier) records) = syntax (D.BeginEntity identifier)
+      : concatMap (record D.SimpleRecord) (NE.toList records) ++ [syntax D.EndEntity]
+    valueAt path index value = case value of
+      Aggregate children -> syntax (D.Parameter (S.OpenAggregate path index))
+        : concat [valueAt (S.AggregateAt path index) childIndex child | (childIndex,child) <- zip [0..] children]
+        ++ [syntax (D.Parameter (S.CloseAggregate path index (length children)))]
+      Typed name child ->
+        let spelling = Text.encodeUtf8 name
+        in [syntax (D.Parameter (S.OpenTyped path index spelling))]
+           ++ valueAt (S.TypedAt path index spelling) 0 child
+           ++ [syntax (D.Parameter (S.CloseTyped path index))]
+      _ -> [Scalar path index value]
+
+chunksOf :: Int -> B.ByteString -> [B.ByteString]
+chunksOf size bytes
+  | B.null bytes = []
+  | otherwise = let (chunk, rest) = B.splitAt size bytes in chunk : chunksOf size rest
