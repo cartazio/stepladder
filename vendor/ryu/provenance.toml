@@ -1,0 +1,14 @@
+author = "Carter Schonwald"
+upstream = "https://github.com/haskell/bytestring"
+tag = "0.12.2.0"
+upstream_author = "Lawrence Wu"
+license = "LICENSE"
+algorithm = "Ryu binary64-to-decimal conversion"
+files = ["Data/ByteString/Builder/RealFloat/D2S.hs", "Data/ByteString/Builder/RealFloat/Internal.hs", "Data/ByteString/Builder/RealFloat/TableGenerator.hs"]
+adaptations = [
+  "Double.hs retains D2S conversion and its existing formatter callback d2s'; removes upstream rendering entry points; selects PURE_HASKELL lookup tables.",
+  "Arithmetic.hs extracts numeric helpers, NonNumbersAndZero and rounding logic from Internal.hs; omits rendering, pointer access and foreign table dependencies.",
+  "The two binary64 power-table bit counts (125) are retained from TableGenerator.hs.",
+  "Stepladder.Numeric consumes sign/significand/exponent directly and emits STEP's decimal point and uppercase E. No emitted-byte rewriting.",
+  "Upstream acceptBounds=False behavior is retained; bit roundtrip is promised, globally shortest spelling is not."
+]
