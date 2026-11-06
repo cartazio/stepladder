@@ -23,7 +23,7 @@ import Stepladder.Reader
 import System.Environment (getArgs)
 import System.Exit (die)
 import System.Mem (performMajorGC)
-import System.IO (IOMode(ReadMode), withBinaryFile)
+import System.IO (IOMode(ReadMode), withBinaryFile, hFlush, stdout)
 import Text.Printf (printf)
 
 data Counts = Counts !Int !Int !Int deriving (Eq, Show)
@@ -62,6 +62,7 @@ runStream path = do
     (S.length one) (S.length two) (S.length three)
     (8*S.length one + 16*S.length two + 24*S.length three)
   putStrLn "Loading reference Core for verification outside the streaming measurement."
+  hFlush stdout
   source <- B.readFile path
   core <- either (die . show) pure (readCoreBytes source)
   verify core points

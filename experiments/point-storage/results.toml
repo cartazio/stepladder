@@ -89,6 +89,30 @@ seconds = 4.808720
 allocated_bytes = 34297274152
 additional_live_bytes = 69674752
 
+[[streaming_projection.experiment]]
+name = "inline_direct_consumer"
+file = "Voron_2.4r2_Assembly.step"
+seconds = 3.091775
+allocated_bytes = 20536811864
+additional_live_bytes = 26929208
+verified = true
+
+[[streaming_projection.experiment]]
+name = "inline_consumer_and_structural_continuations"
+file = "Voron_2.4r2_Assembly.step"
+seconds = 3.081322
+allocated_bytes = 19908662432
+additional_live_bytes = 26929208
+verified = true
+
+[[streaming_projection.experiment]]
+name = "inline_consumer_and_structural_continuations"
+file = "Scania-Engine-V8-XT-Turbo.step"
+seconds = 4.817306
+allocated_bytes = 28268791280
+additional_live_bytes = 69642872
+verified = true
+
 [step_coordinates]
 date = "2026-11-06"
 command = "cabal run step-point-storage --offline -- FILE.step +RTS -T"

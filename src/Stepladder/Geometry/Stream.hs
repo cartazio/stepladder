@@ -54,10 +54,11 @@ foldCartesianPoints consume initial handle = runExceptT $
         result <- I.feedSpansM token state lexer bytes
         (next, updated) <- except (mapLeft PointLexicalError result)
         loop next updated
-    token (document, selection, output) offset buffer start count = do
-      result <- D.step event (selection, output) document offset buffer start count
-      (next, (updated, value)) <- except (mapLeft PointStructureError result)
-      pure (next, updated, value)
+    token (document, selection, output) offset buffer start count =
+      D.stepWith (throwE . PointStructureError)
+        (\next (updated, value) -> pure (next, updated, value))
+        event (selection, output) document offset buffer start count
+    {-# INLINE token #-}
     event (state@(PointState identity selection), output) item = case item of
       D.BeginEntity label -> pure (PointState (EntityId label) Ignore, output)
       D.BeginRecord kind name
@@ -96,6 +97,8 @@ foldCartesianPoints consume initial handle = runExceptT $
             _ -> invalid identity "unexpected Cartesian-point parameter structure"
           pure (PointState identity next, output)
       _ -> pure (state, output)
+    {-# INLINE event #-}
+{-# INLINE foldCartesianPoints #-}
 
 invalid :: EntityId -> String -> ExceptT PointReadError IO a
 invalid identity = throwE . InvalidCartesianPoint identity

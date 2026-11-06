@@ -4,7 +4,7 @@
 -- schema checking are consumer responsibilities. This covers the same section
 -- forms as Reader; it does not add Edition 3 anchors, references or signatures.
 module Stepladder.Internal.DocumentStream
-  ( Document, initial, step, finish, Event(..), RecordKind(..), Error(..) ) where
+  ( Document, initial, step, stepWith, finish, Event(..), RecordKind(..), Error(..) ) where
 
 import qualified Data.ByteString as B
 import qualified Stepladder.Internal.Structure as S
@@ -38,7 +38,14 @@ step :: Monad m
      => (a -> Event -> m a) -> a -> Document
      -> Int -> B.ByteString -> Int -> Int
      -> m (Either Error (Document, a))
-step consume acc state offset buffer start count
+step = stepWith (pure . Left) (\state acc -> pure (Right (state, acc)))
+{-# INLINE step #-}
+
+stepWith :: Monad m
+         => (Error -> m r) -> (Document -> a -> m r)
+         -> (a -> Event -> m a) -> a -> Document
+         -> Int -> B.ByteString -> Int -> Int -> m r
+stepWith failure success consume acc state offset buffer start count
   | start < 0 || count <= 0 || start > B.length buffer - count = bad "invalid token span"
   | otherwise = case state of
       Magic -> special "ISO-10303-21" Header
@@ -81,15 +88,13 @@ step consume acc state offset buffer start count
       RecordOpen kind
         | token == "(" -> accept (RecordParameters kind S.initial)
         | otherwise -> bad "expected record opening parenthesis"
-      RecordParameters kind arguments -> do
-        result <- S.step (\a event -> consume a (Parameter event)) acc arguments offset buffer start count
-        case result of
-          Left err -> pure (Left (ParameterError err))
-          Right (next, updated)
-            | S.complete next -> do
-                ended <- consume updated EndRecord
-                pure (Right (case kind of ComplexRecord -> ComplexMore; _ -> RecordSemi kind, ended))
-            | otherwise -> pure (Right (RecordParameters kind next, updated))
+      RecordParameters kind arguments ->
+        S.stepWith (failure . ParameterError)
+          (\next updated -> if S.complete next then do
+              ended <- consume updated EndRecord
+              success (case kind of ComplexRecord -> ComplexMore; _ -> RecordSemi kind) ended
+            else success (RecordParameters kind next) updated)
+          (\a event -> consume a (Parameter event)) acc arguments offset buffer start count
       RecordSemi kind
         | token == ";" -> case kind of
             HeaderRecord -> accept Headers
@@ -101,11 +106,11 @@ step consume acc state offset buffer start count
       Done -> bad "trailing input after STEP document"
   where
     token = B.take count (B.drop start buffer)
-    accept next = pure (Right (next, acc))
-    bad message = pure (Left (FramingError offset message))
+    accept next = success next acc
+    bad message = failure (FramingError offset message)
     emit event next = do
       updated <- consume acc event
-      pure (Right (next, updated))
+      success next updated
     special name next
       | token == name = accept (SpecialSemi (offset+count) next)
       | otherwise = bad "unexpected section delimiter"
@@ -115,13 +120,12 @@ step consume acc state offset buffer start count
     record kind
       | validName token = emit (BeginRecord kind (B.copy token)) (RecordOpen kind)
       | otherwise = bad "expected record name"
-    parameters arguments resume next = do
-      result <- S.step (\a event -> consume a (Parameter event)) acc arguments offset buffer start count
-      pure $ case result of
-        Left err -> Left (ParameterError err)
-        Right (updated, output) -> Right (if S.complete updated then next else resume updated, output)
+    parameters arguments resume next =
+      S.stepWith (failure . ParameterError)
+        (\updated output -> success (if S.complete updated then next else resume updated) output)
+        (\a event -> consume a (Parameter event)) acc arguments offset buffer start count
     digit c = c >= 48 && c <= 57
-{-# INLINE step #-}
+{-# INLINE stepWith #-}
 
 validName :: B.ByteString -> Bool
 validName spelling = case B.uncons body of
