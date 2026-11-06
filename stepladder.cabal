@@ -21,7 +21,8 @@ library
   import: settings
   hs-source-dirs: src
   exposed-modules: Stepladder, Stepladder.Types, Stepladder.Graph, Stepladder.Codec,
-                   Stepladder.Core, Stepladder.Reader, Stepladder.Numeric
+                   Stepladder.Core, Stepladder.Reader, Stepladder.Numeric,
+                   Stepladder.Geometry
   other-modules: Stepladder.Internal.Arena, Stepladder.Internal.Scanner,
                  Stepladder.Internal.Interpret, Stepladder.Internal.Pool,
                  Stepladder.Internal.CodePage, Stepladder.Internal.Core,
@@ -29,7 +30,14 @@ library
                  Stepladder.Internal.Decimal
   build-depends: parsec >=3.1 && <3.2, primitive >=0.9 && <0.10,
                  transformers >=0.6 && <0.7, bytestring >=0.12 && <0.13,
-                 monad-ste ==0.1.0.0, deepseq
+                 monad-ste ==0.1.0.0, deepseq, linear >=1.23 && <1.24
+
+test-suite geometry-laws
+  import: settings
+  type: exitcode-stdio-1.0
+  hs-source-dirs: test-geometry
+  main-is: Main.hs
+  build-depends: stepladder, bytestring, vector >=0.13 && <0.14
 
 test-suite examples
   import: settings
