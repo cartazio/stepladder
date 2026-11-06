@@ -4,6 +4,7 @@ module Main (main) where
 import Control.Monad (forM_, unless)
 import Data.Bits ((.|.), shiftL, bit)
 import Data.Word (Word64)
+import qualified Data.ByteString.Char8 as Bytes
 import qualified Data.ByteString.Builder.Extra as Builder
 import qualified Data.ByteString.Lazy as Lazy
 import qualified Data.Text as Text
@@ -29,7 +30,47 @@ main = do
   forM_ [1..32] $ \size ->
     forM_ [0, bit 63, 1, bit 63+1, 0x7fefffffffffffff, 0xffefffffffffffff] (check size)
   unless (all (not . isFiniteReal) [0/0, 1/0, -1/0]) (fail "nonfinite classification failed")
-  putStrLn "binary64 STEP encoding: exponent/mantissa boundaries, 100000 bit patterns, and small buffers passed"
+  forM_ [("", 0), ("+", 1), (".1", 0), ("1", 1), ("1E2", 1), ("1.e2", 2),
+         ("1.E", 3), ("1.E+", 4), ("1.E-", 4), ("1.E+2x", 5), ("1. ", 2),
+         (" 1.", 0), ("1..", 2), ("NaN", 0), ("Infinity", 0)] $ \(token, offset) ->
+    unless (decodeReal token == Left (RealError offset))
+      (fail ("incorrect lexical error: " ++ show (token, decodeReal token)))
+  forM_ ["-0.", "-000.000", "-0.E9999999999999999999999", "-1.E-999999999999999999"]
+    (checkDecoded (bit 63))
+  forM_ ["0.E99999999999999999999", "1.E-999999999999999999", "+0."] (checkDecoded 0)
+  checkDecoded 0x7ff0000000000000 "1.E9999999999999999999"
+  checkDecoded 0xfff0000000000000 "-1.E9999999999999999999"
+  checkDecoded 0x3ff0000000000000 ("1" <> Bytes.replicate 2000 '0' <> ".E-2000")
+  checkDecoded 0x3ff0000000000000 ("0." <> Bytes.replicate 2000 '0' <> "1E2001")
+  -- Exact midpoints, just below, and just above. These specify expected bits
+  -- without asking a decimal parser or floating-point arithmetic for the answer.
+  let halfway coefficient power below tie above = do
+        checkDecoded below (decimal (coefficient-1) power)
+        checkDecoded tie (decimal coefficient power)
+        checkDecoded above (decimal (coefficient+1) power)
+  halfway ((bit 53+1) * powerOf 5 53) (-53) 0x3ff0000000000000 0x3ff0000000000000 0x3ff0000000000001
+  halfway ((bit 53+3) * powerOf 5 53) (-53) 0x3ff0000000000001 0x3ff0000000000002 0x3ff0000000000002
+  halfway (powerOf 5 1075) (-1075) 0 0 1
+  halfway (3 * powerOf 5 1075) (-1075) 1 2 2
+  -- Word promotion, exact-power fast-path edges, overflow and underflow.
+  forM_ [0,1,9007199254740991,9007199254740992,9007199254740993,
+         18446744073709551615,18446744073709551616,powerOf 10 40+1] $ \coefficient ->
+    forM_ [-350,-324,-323,-23,-22,-1,0,1,22,23,308,309] $ \power ->
+      forM_ [coefficient, negate coefficient] $ \signed -> do
+        let oracle = read (show signed ++ ".0E" ++ show power) :: Double
+        checkDecoded (castDoubleToWord64 oracle) (decimal signed power)
+  putStrLn "binary64 STEP codec: bit roundtrips, exact halfway rounding, grammar, exponent extremes and small buffers passed"
+
+decimal :: Integer -> Int -> Bytes.ByteString
+decimal coefficient power = Bytes.pack (show coefficient ++ ".E" ++ show power)
+
+powerOf :: Integer -> Int -> Integer
+powerOf = (^)
+
+checkDecoded :: Word64 -> Bytes.ByteString -> IO ()
+checkDecoded bits token = case decodeReal token of
+  Right value | castDoubleToWord64 value == bits -> pure ()
+  result -> fail ("decimal decode changed bits: " ++ show (bits, token, result))
 
 check :: Int -> Word64 -> IO ()
 check bufferSize bits
@@ -40,6 +81,7 @@ check bufferSize bits
           spelling = Text.decodeUtf8 bytes
           readable = Text.replace ".E" ".0E" spelling
           haskell = if Text.isSuffixOf "." readable then readable <> "0" else readable
+      checkDecoded bits bytes
       case parseStepValue "numeric encoding" spelling of
         Right (RealValue _) -> pure ()
         result -> fail ("not a STEP REAL: " ++ show (bits, spelling, result))

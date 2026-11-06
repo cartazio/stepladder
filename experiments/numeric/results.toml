@@ -1,0 +1,35 @@
+author = "Carter Schonwald"
+date = "2026-11-06"
+ghc = "9.14.1"
+optimization = 2
+platform = "native Windows x86_64"
+scope = "Decode every REAL token from a prebuilt token tape into a PrimArray Double. Reading, scanning, selection, eligibility classification and independent bit verification are outside timing/allocation. Boundary GC excluded from time; allocation sampled after GC. No geometry or full semantic model construction."
+verification = "Every REAL compared bit-for-bit with Data.Text.Read.rational; separate numeric-laws cover halfway rounding and lexical errors."
+command = "cabal run numeric-probe --offline -- ../../test/large/FILE.step +RTS -T"
+trials_per_variant = 1
+
+[[corpus]]
+file = "Voron_2.4r2_Assembly.step"
+source_bytes = 241522213
+source_sha256 = "06b372e40217caa1a7d1f516cb74887247f809e41e1e389f740f290e98441b55"
+reals = 5383617
+token_bytes = 70867068
+fast_eligible = 4863402
+packed_payload_bytes = 43068936
+ratio_seconds = 0.495476
+ratio_allocated_bytes = 840792272
+direct_rational_seconds = 0.407575
+direct_rational_allocated_bytes = 813093040
+
+[[corpus]]
+file = "Scania-Engine-V8-XT-Turbo.step"
+source_bytes = 374345560
+source_sha256 = "3b02d0b151aa393db2a9c741b243ca34b05b973619cbe638f9a1d00cffede818"
+reals = 11667006
+token_bytes = 169442614
+fast_eligible = 11555057
+packed_payload_bytes = 93336048
+ratio_seconds = 0.661067
+ratio_allocated_bytes = 1000913960
+direct_rational_seconds = 0.641981
+direct_rational_allocated_bytes = 995145352

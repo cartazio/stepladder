@@ -1,5 +1,5 @@
 {-# LANGUAGE OverloadedStrings #-}
--- | Binary64 formatting for semantic numeric fields. Encoding and checking
+-- | Binary64 reading and formatting for semantic numeric fields. Encoding and checking
 -- are separate: finite inputs produce STEP REAL literals; nonfinite inputs
 -- retain their diagnostic NaN/Infinity spelling, which STEP cannot represent.
 module Stepladder.Numeric (encodeReal, decodeReal, RealError(..), isFiniteReal) where

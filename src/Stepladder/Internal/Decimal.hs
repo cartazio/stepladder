@@ -5,8 +5,8 @@ module Stepladder.Internal.Decimal (decodeReal, RealError(..)) where
 
 import qualified Data.ByteString as B
 import Data.Primitive.PrimArray (PrimArray, primArrayFromList, indexPrimArray)
-import Data.Ratio ((%))
 import Data.Word (Word8, Word64)
+import GHC.Float (rationalToDouble)
 
 -- | Offset of the first unexpected byte, or the input length for a missing
 -- byte. No source buffer is retained by an error.
@@ -93,7 +93,7 @@ scaleExact coefficient count power
   | order > 309 = 1/0
   | order < -323 = 0
   | power >= 0 = fromInteger (coefficient * 10 ^ power)
-  | otherwise = fromRational (coefficient % (10 ^ negate power))
+  | otherwise = rationalToDouble coefficient (10 ^ negate power)
   where order = toInteger count + toInteger power
 
 powers :: PrimArray Double
