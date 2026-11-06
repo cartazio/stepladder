@@ -26,6 +26,7 @@ import Data.Int (Int64)
 import Data.Word (Word8, Word64)
 import Data.Bits ((.|.), shiftL, shiftR, complement)
 import qualified Data.ByteString.Builder as Encoding
+import qualified Data.ByteString.Builder.Internal as EncodingInternal
 import qualified Data.Text as TextValue
 import Data.Char (ord, toUpper)
 import Numeric (showHex)
@@ -368,9 +369,14 @@ encodeCore (Core names values records payloads headers sections) =
   <> indexed (sizeofPrimArray headers) (\i -> record (indexPrimArray headers i) <> ";\n")
   <> "ENDSEC;\n" <> foldMap section sections <> "END-ISO-10303-21;\n"
   where
-    indexed count element = go 0
-      where go i | i == count = mempty
-                 | otherwise = element i <> go (i+1)
+    -- foldMap element [0 .. count-1], with the loop inside the build step.
+    -- Pass the buffer onward instead of allocating a deferred Builder for
+    -- each remaining suffix. runBuilderWith preserves refill continuations.
+    indexed count element = EncodingInternal.builder $ \done ->
+      let go i buffer
+            | i == count = done buffer
+            | otherwise = EncodingInternal.runBuilderWith (element i) (go (i+1)) buffer
+      in go 0
     text = Encoding.byteString . Text.encodeUtf8
     name (Symbol tag payload)
       | tag == 9 = text (indexSmallArray names (fromIntegral payload))
