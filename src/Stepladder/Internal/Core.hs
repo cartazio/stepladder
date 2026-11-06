@@ -16,7 +16,7 @@ module Stepladder.Internal.Core
   , internValue, internName, internAggregate, internTyped, internRecordIds, internEntityIds
   , encodeCore
   , CoreRecord, CoreValue, CoreValues, RecordForm(..), ValueView(..)
-  , foldCoreRecords, coreRecordName, coreRecordForm, coreRecordValues
+  , foldCoreRecords, foldCoreRecordsM, coreRecordName, coreRecordForm, coreRecordValues
   , coreValuesLength, coreValueAt, viewCoreValue
   ) where
 
@@ -25,6 +25,7 @@ import Control.Monad.Trans.Class (lift)
 import Control.DeepSeq (NFData (..))
 import Control.Monad.ST (runST)
 import Data.Foldable (toList)
+import Data.Functor.Identity (Identity(..))
 import Data.Int (Int64)
 import Data.Word (Word8, Word64)
 import Data.Bits ((.|.), shiftL, shiftR, complement)
@@ -111,22 +112,31 @@ data ValueView
 -- Each binding is visited independently, including equal shared payloads.
 -- Complex entities invoke the callback once for each component in source order.
 foldCoreRecords :: (a -> Surface.EntityId -> CoreRecord -> a) -> a -> Core -> a
-foldCoreRecords visit initial core@(Core _ _ records payloads _ sections) =
-  foldl' section initial sections
+foldCoreRecords visit initial core =
+  runIdentity (foldCoreRecordsM (\acc identifier record -> Identity (visit acc identifier record)) initial core)
+{-# INLINE foldCoreRecords #-}
+
+-- | Monadic strict fold in the same order as 'foldCoreRecords'. Executes each
+-- callback before proceeding, suitable for filling mutable packed arrays.
+foldCoreRecordsM :: Monad m => (a -> Surface.EntityId -> CoreRecord -> m a) -> a -> Core -> m a
+foldCoreRecordsM visit initial core@(Core _ _ records payloads _ sections) =
+  foldM section initial sections
   where
     record form entityId acc (RecordId identifier) =
-      visit acc entityId (CoreRecord core form (indexSmallArray records (fromIntegral identifier)))
+      do next <- visit acc entityId (CoreRecord core form (indexSmallArray records (fromIntegral identifier)))
+         next `seq` pure next
     section acc (Section _ bindings) = loop 0 acc
       where
         loop i result
-          | i == sizeofSmallArray bindings = result
+          | i == sizeofSmallArray bindings = pure result
           | otherwise = case indexSmallArray bindings i of
-              Binding entityId payload ->
-                let next | payload < 0 = record SimpleRecord entityId result (RecordId (complement payload))
-                         | otherwise = foldl' (record ComplexComponent entityId) result
-                             (indexSmallArray payloads (fromIntegral payload))
-                in next `seq` loop (i+1) next
-{-# INLINE foldCoreRecords #-}
+              Binding entityId payload -> do
+                next <- if payload < 0
+                  then record SimpleRecord entityId result (RecordId (complement payload))
+                  else foldM (record ComplexComponent entityId) result
+                    (indexSmallArray payloads (fromIntegral payload))
+                loop (i+1) next
+{-# INLINE foldCoreRecordsM #-}
 
 coreRecordName :: CoreRecord -> Text
 coreRecordName (CoreRecord core _ (SharedRecord name _)) = coreName core name
@@ -175,6 +185,7 @@ viewCoreValue (CoreValue core@(Core _ values _ _ _ _) (ValueId tag payload)) = c
         SharedReference entityId -> ReferenceView entityId
         SharedAggregate children -> AggregateView (CoreValues core children)
         SharedTyped name child -> TypedView (coreName core name) (CoreValue core child)
+{-# INLINE viewCoreValue #-}
 
 emptyValueIds :: ValueIds
 emptyValueIds = ValueIds (runST (newByteArray 0 >>= unsafeFreezeByteArray))

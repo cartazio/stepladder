@@ -23,16 +23,19 @@ decodePoint1 :: CoreValue -> Either CoordinateError Point1
 decodePoint1 value = do
   fields <- coordinates 1 value
   Point1 <$> component fields 0
+{-# INLINE decodePoint1 #-}
 
 decodePoint2 :: CoreValue -> Either CoordinateError Point2
 decodePoint2 value = do
   fields <- coordinates 2 value
   Point2 <$> component fields 0 <*> component fields 1
+{-# INLINE decodePoint2 #-}
 
 decodePoint3 :: CoreValue -> Either CoordinateError Point3
 decodePoint3 value = do
   fields <- coordinates 3 value
   Point3 <$> component fields 0 <*> component fields 1 <*> component fields 2
+{-# INLINE decodePoint3 #-}
 
 coordinates :: Int -> CoreValue -> Either CoordinateError CoreValues
 coordinates expected value = case viewCoreValue value of

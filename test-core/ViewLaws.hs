@@ -29,6 +29,10 @@ checkViews = do
   let actual = reverse (foldCoreRecords collect [] core)
       expected = concatMap sectionRecords (toList (dataSections document))
   unless (actual == expected) (fail "Core views changed binding order, record form or value meaning")
+  monadic <- foldCoreRecordsM (\acc identifier record -> pure (collect acc identifier record)) [] core
+  unless (reverse monadic == expected) (fail "monadic Core traversal changed order")
+  let stopped = foldCoreRecordsM (\n _ _ -> if n == (2 :: Int) then Left n else Right (n+1)) 0 core
+  unless (stopped == Left 2) (fail "monadic Core traversal ignored early failure")
   -- Retain a view independently of traversal. Its owner is intrinsic, not a
   -- caller-supplied table, so inspecting another Core cannot redirect handles.
   other <- either (fail . show) pure (share (StepFile [] (DataSection Nothing [] :| [])))
