@@ -1,4 +1,5 @@
 {-# LANGUAGE CPP #-}
+{-# LANGUAGE OverloadedStrings #-}
 #include "MachDeps.h"
 #if WORD_SIZE_IN_BITS != 64
 #error stepladder requires a 64-bit host
@@ -13,6 +14,7 @@ module Stepladder.Internal.Core
   , share, expand, coreStats, payloadClasses
   , Build, Builder, emptyBuild, assembleCore
   , internValue, internName, internAggregate, internTyped, internRecordIds, internEntityIds
+  , encodeCoreUnchecked
   ) where
 
 import Control.Monad.Trans.State.Strict (StateT, get, put, runStateT)
@@ -24,6 +26,10 @@ import Data.Int (Int64)
 import Data.Word (Word8, Word64)
 import Data.Bits ((.|.), shiftL, shiftR, complement)
 import qualified Data.ByteString as Bytes
+import qualified Data.ByteString.Builder as Encoding
+import qualified Data.Text as TextValue
+import Data.Char (ord, toUpper)
+import Numeric (showHex)
 import qualified Data.Text.Encoding as Text
 import qualified Data.Text.Internal as TextInternal
 import qualified Data.Text.Array as TextArray
@@ -338,6 +344,70 @@ coreStats :: Core -> CoreStats
 coreStats (Core names values records payloads _ sections) = CoreStats
   (sizeofSmallArray names) (sizeofSmallArray values) (sizeofSmallArray records)
   (sizeofSmallArray payloads) (sum [sizeofSmallArray bindings | Section _ bindings <- toList sections])
+
+-- | Experimental encoding fold over packed storage. This is deliberately
+-- internal: Core can also be built from unchecked public surface constructors.
+-- It assumes syntactically representable values; it does not validate schemas
+-- or references. The benchmark checks its output against the checked writer.
+-- Builders are consumed incrementally; no expanded document or token list is
+-- constructed, and each explicit entity binding is emitted independently.
+encodeCoreUnchecked :: Core -> Encoding.Builder
+encodeCoreUnchecked (Core names values records payloads headers sections) =
+  "ISO-10303-21;\nHEADER;\n"
+  <> indexed (sizeofPrimArray headers) (\i -> record (indexPrimArray headers i) <> ";\n")
+  <> "ENDSEC;\n" <> foldMap section sections <> "END-ISO-10303-21;\n"
+  where
+    indexed count element = go 0
+      where go i | i == count = mempty
+                 | otherwise = element i <> go (i+1)
+    text = Encoding.byteString . Text.encodeUtf8
+    name (Symbol tag payload)
+      | tag == 9 = text (indexSmallArray names (fromIntegral payload))
+      | otherwise = short tag payload
+    short count payload = indexed (fromIntegral count) $ \i ->
+      Encoding.word8 (fromIntegral (shiftR (fromIntegral payload :: Word64) (8*i)))
+    quoted string = "'" <> TextValue.foldr (\c rest -> escape c <> rest) mempty string <> "'"
+    escape '\'' = "''"
+    escape '\\' = "\\\\"
+    escape c | ord c >= 32 && ord c <= 126 = Encoding.char8 c
+             | otherwise = "\\X4\\" <> Encoding.string8 (replicate (8-length digits) '0' ++ digits) <> "\\X0\\"
+      where digits = map toUpper (showHex (ord c) "")
+    reference (Surface.EntityId identifier) = "#" <> Encoding.integerDec identifier
+    parameters (ValueIds packed) = "(" <> indexed count element <> ")"
+      where
+        count = sizeofByteArray packed `quot` 9
+        element i = (if i == 0 then mempty else ",") <>
+          value (ValueId (indexByteArray packed (8*count+i)) (indexByteArray packed i))
+    value (ValueId tag payload) = case tag of
+      1 -> Encoding.int64Dec payload
+      2 -> "#" <> Encoding.int64Dec payload
+      3 -> "." <> name (Symbol 9 payload) <> "."
+      4 -> "$"
+      5 -> "*"
+      6 -> "()"
+      _ | tag >= 64 -> "." <> short (tag-64) payload <> "."
+        | tag >= 48 -> "\"" <> short (tag-48) payload <> "\""
+        | tag >= 32 -> quoted (unpackShortText (tag-32) payload)
+        | tag >= 16 -> short (tag-16) payload
+        | otherwise -> shared (indexSmallArray values (fromIntegral payload))
+    shared item = case item of
+      SharedInteger number -> Encoding.integerDec number
+      SharedReal spelling -> text spelling
+      SharedString string -> quoted string
+      SharedBinary bits -> "\"" <> text bits <> "\""
+      SharedReference identifier -> reference identifier
+      SharedAggregate children -> parameters children
+      SharedTyped label child -> name label <> "(" <> value child <> ")"
+    record identifier = case indexSmallArray records (fromIntegral identifier) of
+      SharedRecord label children -> name label <> parameters children
+    binding (Binding identifier payload) = reference identifier <> "=" <> body <> ";\n"
+      where
+        body | payload < 0 = record (complement payload)
+             | otherwise = "(" <> components (indexSmallArray payloads (fromIntegral payload)) <> ")"
+        components (RecordId first NonEmpty.:| rest) = record first <>
+          foldMap (\(RecordId component) -> " " <> record component) rest
+    section (Section arguments bindings) = "DATA" <> maybe mempty parameters arguments
+      <> ";\n" <> indexed (sizeofSmallArray bindings) (binding . indexSmallArray bindings) <> "ENDSEC;\n"
 
 -- | Equivalence classes of equal payloads, not merged entity identities.
 payloadClasses :: Core -> [[Surface.EntityId]]
