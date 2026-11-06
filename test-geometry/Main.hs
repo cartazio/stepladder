@@ -21,9 +21,11 @@ import qualified Stepladder.Core as Core
 import Stepladder.Numeric (decodeReal)
 import Stepladder.Types (Value(..), StepFile(..), DataSection(..), Entity(..), EntityId(..), Record(..))
 import qualified Data.Text.Encoding as T
+import StreamLaws (checkStream)
 
 main :: IO ()
 main = do
+  checkStream
   checkCoreCoordinates
   let bits = [0, bit 63, 1, 0x0010000000000000, 0x3ff0000000000000, 0x7fefffffffffffff]
       values = map castWord64ToDouble bits

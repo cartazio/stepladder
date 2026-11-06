@@ -62,6 +62,33 @@ three_million_seconds = 0.021302
 three_million_allocated_bytes = 72001144
 three_million_additional_live_bytes = 72001040
 
+[streaming_projection]
+description = "Direct Cartesian-point fold into growable Storable vectors, compacted once at completion. No Core is built in the measured region."
+compiler = "GHC 9.14.1 -O2, native Windows"
+trials = 1
+scope = "File reading, lexical and structural traversal, binary64 coordinate decoding, vector growth and final compaction. Not complete CAD model loading."
+verification = "After timing, load reference Core and compare every selected coordinate bit-for-bit with Data.Text.Read.rational; both files passed."
+retained = "Coordinate arrays only; the library callback also supplies source identity, but this benchmark discards it."
+limitation = "Temporary allocation remains excessive; speed and retained-array size do not establish allocation target completion."
+
+[[streaming_projection.file]]
+name = "Voron_2.4r2_Assembly.step"
+input_bytes = 241522213
+points_3d = 1121632
+payload_bytes = 26919168
+seconds = 3.363428
+allocated_bytes = 24572187624
+additional_live_bytes = 26961088
+
+[[streaming_projection.file]]
+name = "Scania-Engine-V8-XT-Turbo.step"
+input_bytes = 374345560
+points_3d = 2901368
+payload_bytes = 69632832
+seconds = 4.808720
+allocated_bytes = 34297274152
+additional_live_bytes = 69674752
+
 [step_coordinates]
 date = "2026-11-06"
 command = "cabal run step-point-storage --offline -- FILE.step +RTS -T"

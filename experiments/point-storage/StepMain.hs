@@ -11,16 +11,19 @@ import qualified Data.Text.Read as T
 import qualified Data.Vector.Storable as S
 import qualified Data.Vector.Storable.Mutable as M
 import Foreign.StablePtr
+import Foreign.Storable (Storable)
 import GHC.Clock (getMonotonicTimeNSec)
 import GHC.Float (castDoubleToWord64)
 import GHC.Stats
 import Stepladder.Core
 import Stepladder.Geometry
 import Stepladder.Geometry.Core
+import qualified Stepladder.Geometry.Stream as Stream
 import Stepladder.Reader
 import System.Environment (getArgs)
 import System.Exit (die)
 import System.Mem (performMajorGC)
+import System.IO (IOMode(ReadMode), withBinaryFile)
 import Text.Printf (printf)
 
 data Counts = Counts !Int !Int !Int deriving (Eq, Show)
@@ -31,10 +34,14 @@ main = do
   enabled <- getRTSStatsEnabled
   unless enabled (die "Use +RTS -T")
   args <- getArgs
-  (stages, path) <- case args of
-    [path] -> pure (False, path)
-    ["--stages", path] -> pure (True, path)
-    _ -> die "step-point-storage [--stages] FILE.step +RTS -T"
+  case args of
+    [path] -> runCore False path
+    ["--stages", path] -> runCore True path
+    ["--stream", path] -> runStream path
+    _ -> die "step-point-storage [--stages|--stream] FILE.step +RTS -T"
+
+runCore :: Bool -> FilePath -> IO ()
+runCore stages path = do
   core <- measure "read + build Core" $ do
     source <- B.readFile path
     parsed <- either (die . show) pure (readCoreBytes source)
@@ -47,6 +54,49 @@ main = do
   verify core points
   putStrLn "Every selected coordinate agrees bit-for-bit with Data.Text.Read.rational."
   putStrLn "Projection only: arrays retain each explicit CARTESIAN_POINT binding, not topology or entity IDs."
+
+runStream :: FilePath -> IO ()
+runStream path = do
+  points@(Points one two three) <- measure "stream + decode coordinate arrays" (extractStream path)
+  printf "point counts by dimension: %d %d %d; coordinate payload: %d bytes\n"
+    (S.length one) (S.length two) (S.length three)
+    (8*S.length one + 16*S.length two + 24*S.length three)
+  putStrLn "Loading reference Core for verification outside the streaming measurement."
+  source <- B.readFile path
+  core <- either (die . show) pure (readCoreBytes source)
+  verify core points
+  putStrLn "Every streamed coordinate agrees bit-for-bit with the Core-based independent numeric oracle."
+  putStrLn "Projection only: output arrays do not retain entity IDs or other CAD entities."
+
+extractStream :: FilePath -> IO Points
+extractStream path = do
+  one <- M.new 256
+  two <- M.new 256
+  three <- M.new 256
+  result <- withBinaryFile path ReadMode $ Stream.foldCartesianPoints append
+    (Counts 0 0 0, one, two, three)
+  (Counts a b c, first, second, third) <- either (die . show) pure result
+  -- Compact once at the end; do not retain the growth buffers' spare capacity.
+  Points <$> S.freeze (M.slice 0 a first)
+         <*> S.freeze (M.slice 0 b second)
+         <*> S.freeze (M.slice 0 c third)
+  where
+    append (Counts a b c, one, two, three) _ coordinates = case coordinates of
+      Stream.Coordinates1 point -> do
+        grown <- appendAt one a point
+        pure (Counts (a+1) b c, grown, two, three)
+      Stream.Coordinates2 point -> do
+        grown <- appendAt two b point
+        pure (Counts a (b+1) c, one, grown, three)
+      Stream.Coordinates3 point -> do
+        grown <- appendAt three c point
+        pure (Counts a b (c+1), one, two, grown)
+
+appendAt :: Storable a => M.IOVector a -> Int -> a -> IO (M.IOVector a)
+appendAt vector index value = do
+  grown <- if index == M.length vector then M.grow vector (M.length vector) else pure vector
+  M.write grown index value
+  pure grown
 
 -- Each diagnostic phase traverses the same already-loaded Core independently.
 -- These are allocation deltas for nested workloads, not additive partitions.
