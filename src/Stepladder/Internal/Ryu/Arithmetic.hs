@@ -351,8 +351,9 @@ multipleOfPowerOf5 :: Mantissa a => a -> Int -> Bool
 multipleOfPowerOf5 value (I# p) = isTrue# (pow5_factor (raw value) 0# >=# p)
 
 -- | Returns @True@ if value is divisible by @2^p@
-multipleOfPowerOf2 :: Mantissa a => a -> Int -> Bool
-multipleOfPowerOf2 value p = (value .&. mask p) == 0
+-- for @0 <= p < finiteBitSize value@, the range used by the formatter.
+multipleOfPowerOf2 :: FiniteBits a => a -> Int -> Bool
+multipleOfPowerOf2 value p = countTrailingZeros value >= p
 
 -- | Wrapper for polymorphic handling of 32- and 64-bit floats
 class (FiniteBits a, Integral a) => Mantissa a where

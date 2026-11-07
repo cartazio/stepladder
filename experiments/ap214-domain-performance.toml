@@ -767,6 +767,9 @@ second_fractal_load_after = 0.06039891666666666
 second_fractal_alloc_before = 217979584
 second_fractal_alloc_after = 231707872
 decision = "Reject both; restore original runtime. Removing Either at the selected scalar boundary did not reduce total allocation; both higher-order boundaries allocate more and load slower. Exact replacement closure attribution not yet established. Do not repeat on source-shape intuition alone."
+
+# These measurements belong to await_function_field, not scalar_cps_rejected.
+[await_function_field.measurements]
 radial_baseline_load_seconds = 0.3820118833333333
 radial_baseline_save_seconds = 0.20601990000000003
 radial_baseline_load_allocated_bytes = 1175150528
@@ -783,3 +786,30 @@ fractal_candidate_load_seconds = 0.058824999999999995
 fractal_candidate_save_seconds = 0.03540398333333333
 fractal_candidate_load_allocated_bytes = 217979584
 fractal_candidate_save_allocated_bytes = 85980296
+
+[save_trailing_zero_check]
+source_base = "c27bf13 (runtime 064f2f6)"
+change = "multipleOfPowerOf2 uses countTrailingZeros value >= p with FiniteBits constraint instead of constructing and applying a polymorphic mask under Mantissa. Only production call is Word64 with p in 1..61; zero also agrees in this range."
+method = "Native Windows GHC9.14.1 O2. Complete file read -> evented typed AP214 source-ID Map, followed by separately timed Builder disk write through file close. One warmup per executable then six alternating pairs per file. Cached inputs; no durability flush."
+verification = "numeric-laws and ap214-laws pass. All28 complete executions preserve entity counts, strategy and output SHA256; each canonical reread/rewrite check passes."
+mechanism = "Isolated O2 STG multipleOfPowerOf2 calls dictionary countTrailingZeros then unboxes Int results and compares >=#. No intermediate mask arithmetic in helper. Does not establish exact machine instruction at production callsite or a closure census."
+stg = "dist-event-construction/ctz-inspect/src/Stepladder/Internal/Ryu/Arithmetic.dump-stg-final"
+results = ["ap214-trailing-zeros-radial.json", "ap214-trailing-zeros-fractal.json"]
+decision = "Keep: mean save time improves on both models, with deterministic save allocation reductions of 65108736 and 13625536 bytes. Individual timing samples vary; no load speed improvement claimed."
+limits = "Save allocations exclude loading and canonical verification. Whole-phase deltas are not equivalent to old cost-centre attribution; no fresh peak or retainer measurements. Greater-than-100MB full semantic load remains unresolved."
+radial_baseline_load_seconds = 0.3755401166666667
+radial_baseline_save_seconds = 0.20552894999999996
+radial_baseline_load_allocated_bytes = 1151772416
+radial_baseline_save_allocated_bytes = 404823864
+radial_candidate_load_seconds = 0.37174313333333336
+radial_candidate_save_seconds = 0.17619379999999998
+radial_candidate_load_allocated_bytes = 1151768600
+radial_candidate_save_allocated_bytes = 339715128
+fractal_baseline_load_seconds = 0.058661700000000004
+fractal_baseline_save_seconds = 0.03446688333333333
+fractal_baseline_load_allocated_bytes = 217975832
+fractal_baseline_save_allocated_bytes = 85980424
+fractal_candidate_load_seconds = 0.05846780000000001
+fractal_candidate_save_seconds = 0.028801383333333333
+fractal_candidate_load_allocated_bytes = 217975832
+fractal_candidate_save_allocated_bytes = 72354888
