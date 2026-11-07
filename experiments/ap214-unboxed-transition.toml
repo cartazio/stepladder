@@ -1,0 +1,27 @@
+# Author: Carter Schonwald
+baseline = "0fb87ad (runtime01eb463)"
+decision = "Reject: unboxed transitions reduce allocation relative to boxed experiment but still regress production full load."
+patch = "unboxed-transition-rejected.patch"
+change = "Replace concrete Transition datatype wrappers with unboxed sum/tuple aliases behind named strict bidirectional pattern synonyms; preserve parser branches and effect sequencing."
+strategy = "Strict file read -> evented complete typed AP214/source-ID map; separate same-model Builder disk save through file close."
+method = "Native Windows GHC9.14.1 O2; warmup pair plus six alternating measured pairs per input; all28 canonical/hash/count verified."
+tests = "Candidate internal-laws/AP214-laws PASS; checked reverse restores production and nativeO2 baseline rebuild exit0."
+limits = "Fractal AP242-declared file uses supported common AP214 layouts; no peak-memory or save speedup claim. Boxed/unboxed candidate comparisons use separate experiments, not paired candidate-to-candidate timings."
+
+[inspection]
+directory = "dist-event-construction/unboxed-transition-inspect/src/Stepladder/Internal"
+result = "Isolated nativeO2 DocumentStream dependency inspection exit0. Transition result now has unboxed sum representation; named patterns preserve readable branch cases."
+allocation_reduction_from_boxed_radial_fractal = [77287584,16551736]
+interpretation = "Wrapping was a measurable allocation cost but insufficient to explain production regression. Do not continue local representation changes without attributing the remaining cost."
+
+[radial]
+results = "ap214-unboxed-transition-radial.json"
+load_seconds_baseline_candidate = [0.35095618333333334,0.3994179666666667]
+load_bytes_baseline_candidate = [1015290032,1413765672]
+save_seconds_baseline_candidate = [0.11699011666666667,0.11583015]
+
+[fractal]
+results = "ap214-unboxed-transition-fractal.json"
+load_seconds_baseline_candidate = [0.05584008333333333,0.06483481666666667]
+load_bytes_baseline_candidate = [185173328,270527344]
+save_seconds_baseline_candidate = [0.0181216,0.017675816666666667]
