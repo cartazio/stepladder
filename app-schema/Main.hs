@@ -8,7 +8,7 @@ import Data.Ord (Down(..))
 import System.Environment (getArgs)
 import Stepladder.Express.Lexer (lexExpress)
 import Stepladder.Express.Extract (SchemaLayout(..), extractLayout)
-import Stepladder.Express.Haskell (generateTypes, generateDecoders, generateEventDecoders, generateEncoders, SchemaModules(..), generateDispatch)
+import Stepladder.Express.Haskell (generateTypes, generateDecoders, generateEventDecoders, generateEncoders, generateExternalEncoders, SchemaModules(..), generateDispatch)
 import Stepladder.Express.Schema
 import Stepladder.Express.Entity (entityExplicitAttributes)
 
@@ -18,6 +18,10 @@ main :: IO ()
 main = do
   arguments <- getArgs
   case arguments of
+    ["external-encoders", source, target, moduleName, typesModule, writerModule] -> do
+      layout <- loadLayout source
+      output <- either fail pure (generateExternalEncoders moduleName typesModule writerModule layout)
+      writeFile target output
     ["dispatch", source, target, moduleName, typesModule, tokenModule, eventModule, writerModule] -> do
       layout <- loadLayout source
       output <- either fail pure (generateDispatch moduleName
@@ -66,7 +70,7 @@ main = do
       layout <- either (fail . show) pure (extractLayout tokens)
       output <- either fail pure (generateTypes moduleName layout)
       writeFile target output
-    _ -> fail "usage: stepladder-schema input.exp output.hs Module.Name | decoders|event-decoders|encoders input.exp output.hs Module.Name Types.Module | dispatch input.exp output.hs Module.Name Types.Module Token.Module Event.Module Writer.Module | compare-layouts source.exp target.exp"
+    _ -> fail "usage: stepladder-schema input.exp output.hs Module.Name | decoders|event-decoders|encoders input.exp output.hs Module.Name Types.Module | external-encoders input.exp output.hs Module.Name Types.Module Writer.Module | dispatch input.exp output.hs Module.Name Types.Module Token.Module Event.Module Writer.Module | compare-layouts source.exp target.exp"
   where
     loadLayout path = do
       bytes <- B.readFile path

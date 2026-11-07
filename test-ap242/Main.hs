@@ -19,6 +19,7 @@ import Foreign.Storable (peek, poke, sizeOf)
 import qualified Stepladder.AP242 as Model
 import qualified Stepladder.AP242.Decode as Read
 import qualified Stepladder.AP242.Encode as Write
+import qualified Stepladder.AP242.External as External
 import qualified Stepladder.AP242.Events as Events
 import qualified Stepladder.AP242.Dispatch as Dispatch
 import qualified Stepladder.Model.EventDecoder as Event
@@ -152,6 +153,15 @@ main = do
   -- KINEMATIC_PAIR redeclares only ITEM_DEFINED_TRANSFORMATION.NAME as DERIVE.
   -- The inherited representation-item NAME remains supplied.
   pair <- roundTripped Read.decodeKinematicPair Write.encodeKinematicPair "('pair',*,$,#1,#2,#3)"
+  unless (Lazy.toStrict (Builder.toLazyByteString (External.encodeKinematicPair pair)) ==
+      "(GEOMETRIC_REPRESENTATION_ITEM()ITEM_DEFINED_TRANSFORMATION(*,$,#1,#2)KINEMATIC_PAIR(#3)REPRESENTATION_ITEM('pair'))")
+    (fail "external writer moved derived marker, reference or inherited name")
+  externalPoint <- either (fail . show) pure (Event.decodeArgumentChunks Events.decodeCartesianPoint
+    ["('point',(1.25))"])
+  let savedExternalPoint = Lazy.toStrict (Builder.toLazyByteString (External.encodeCartesianPoint externalPoint))
+  unless (savedExternalPoint ==
+      "(CARTESIAN_POINT((125.E-2))GEOMETRIC_REPRESENTATION_ITEM()POINT()REPRESENTATION_ITEM('point'))")
+    (fail ("external point writer lost field permutation or empty ancestors: " ++ show savedExternalPoint))
   unless (pair.name == Model.Label "pair" && pair.joint == Ref 3)
     (fail "derived redeclaration shifted constructor parameters")
   ranged <- roundTripped Read.decodeLowOrderKinematicPairWithRange Write.encodeLowOrderKinematicPairWithRange
@@ -161,6 +171,12 @@ main = do
       ranged.lowerLimitActualRotationX == Just (Model.PlaneAngleMeasure 0) &&
       ranged.upperLimitActualTranslationZ == Just (Model.LengthMeasure 11))
     (fail "static parent grouping changed wire order or range fields")
+  let externalRange = E.symbol "(GEOMETRIC_REPRESENTATION_ITEM()ITEM_DEFINED_TRANSFORMATION(*,$,#1,#2)KINEMATIC_PAIR(#3)LOW_ORDER_KINEMATIC_PAIR(.T.,.F.,.T.,.F.,.T.,.F.)LOW_ORDER_KINEMATIC_PAIR_WITH_RANGE("
+        <> E.real 0 <> foldMap (\number -> E.symbol "," <> E.real number) [1..11]
+        <> E.symbol ")REPRESENTATION_ITEM('ranged'))"
+  unless (Builder.toLazyByteString (External.encodeLowOrderKinematicPairWithRange ranged) ==
+          Builder.toLazyByteString externalRange)
+    (fail "external writer lost fields stored in the grouped parent record")
   case D.decodeBytes Read.decodeKinematicPair "('pair','wrong',$,#1,#2,#3)" of
     Left _ -> pure ()
     Right _ -> fail "supplied value accepted in a computed parameter position"

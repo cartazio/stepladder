@@ -6,6 +6,7 @@ import Control.Monad (unless, forM_)
 import qualified GeneratedNaming as Names
 import qualified GeneratedNamingDecode as Read
 import qualified GeneratedNamingEncode as Write
+import qualified GeneratedNamingExternal as External
 import qualified GeneratedNamingEvents as Events
 import qualified GeneratedNamingDispatch as Dispatch
 import qualified Stepladder.Model.EventDecoder as Event
@@ -28,6 +29,9 @@ main = do
   let exact = Names.WholeAlias (Names.WholeValue 9007199254740993)
       integerSource = "(9007199254740993.0)"
   directInteger <- either (fail . show) pure (decodeBytes Read.decodeIntegerChild integerSource)
+  unless (L.toStrict (B.toLazyByteString (External.encodeIntegerChild directInteger)) ==
+      "(INTEGER_CHILD()NUMERIC_PARENT(9007199254740993))")
+    (fail "external writer lost inherited numeric narrowing or empty child component")
   unless (directInteger.value == exact) (fail "aliased NUMBER narrowing lost exact integer")
   forM_ [0 .. Bytes.length integerSource] $ \split -> do
     streamedInteger <- either (fail . show) pure (Event.decodeArgumentChunks Events.decodeIntegerChild
