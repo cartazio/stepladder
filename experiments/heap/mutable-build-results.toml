@@ -1,0 +1,52 @@
+# Author: Carter Schonwald
+implementation_commit = "0759f4c"
+change = "Four typed mutable table roots held through a run; Build snapshots only at direct-load, streaming-chunk or public-batch boundaries. structs Slot embeds live tables in stream construction."
+compiler = "Native Windows GHC9.14.1; nonprofiled -O2 for timings"
+stream_pipeline = "64KiB reads -> specialized lexer with Int# cursor -> structural events -> fully forced generic Core"
+direct_pipeline = "Whole-file bytes -> token tape -> recursive direct interpretation -> fully forced generic Core"
+method = "Alternating fresh processes, warm/uncontrolled cache, default RTS, no own competing build/test/profile jobs during timing. Retention GC excluded; allocation includes small harness overhead."
+verification = "core-laws corpus passes for both default structs and separate-construction-fields control; full Voron and Scania direct/stream encoded content, identities, order and sharing agree"
+logs = ["dist-reader-comparison/mutable-build-tests.log", "dist-reader-comparison/mutable-build-cells-tests.log", "dist-reader-comparison/mutable-build-Voron-check.log", "dist-reader-comparison/mutable-build-Scania-check.log"]
+baseline_binary = "dist-reader-comparison/structs-baseline.exe"
+baseline_sha256 = "28D57F031F4301B61375F29F65A5C819CC9171B62BA827987DFA5D63A4D457EF"
+
+[profile]
+baseline = "dist-ticky-full-specialized-unboxed/ticky-20261107T0213496170394Z"
+candidate = "dist-ticky-full-specialized-unboxed/ticky-20261107T0220129017603Z"
+finding = "528873160 named Build allocation bytes disappear. Snapshot Build constructors remain at boundaries in STG; zero named counter is not a claim of zero snapshot allocation. Total load allocation falls528460448 bytes."
+
+[stream_voron]
+artifacts = "dist-reader-comparison/builds-20261107T0222056741410Z"
+baseline_seconds = [5.995156, 5.720045, 5.663037]
+candidate_seconds = [5.931770, 5.903428, 5.931924]
+baseline_allocated = 9178465936
+candidate_allocated = 8650005488
+retained_both = 1221282568
+
+[stream_scania]
+artifacts = "dist-reader-comparison/builds-20261107T0223206093288Z"
+baseline_seconds = [10.491025, 10.811296, 10.519611]
+candidate_seconds = [10.567289, 10.298888, 10.293747]
+baseline_allocated = 13150266184
+candidate_allocated = 12296934880
+retained_both = 1953216800
+
+[direct_voron]
+artifacts = "dist-reader-comparison/builds-20261107T0224539589934Z"
+trials = 1
+baseline_seconds = 5.632259
+candidate_seconds = 5.522266
+baseline_allocated = 9276775352
+candidate_allocated = 8356761120
+
+[direct_scania]
+artifacts = "dist-reader-comparison/builds-20261107T0225144073146Z"
+trials = 1
+baseline_seconds = 10.692288
+candidate_seconds = 10.405662
+baseline_allocated = 14770478912
+candidate_allocated = 13282206376
+
+[interpretation]
+timing = "Streaming ranges overlap; direct runs are single checks, not distributions. Allocation improvement verified, no robust speedup claim."
+next = "Carter prioritizes semantic schema-directed domain representations for retention, rather than further generic-Core tuning. Existing point projection is partial and is not the full semantic loader. Rust implementation comparisons also requested."
