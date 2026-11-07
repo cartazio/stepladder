@@ -1,19 +1,22 @@
 -- Author: Carter Schonwald
 module Main (main) where
 
+import Control.Monad (forM_)
 import qualified Data.ByteString as B
 import Data.Foldable (toList)
-import Data.List (sortOn)
+import Data.List (sortOn, inits, partition, nub, transpose)
 import Data.List.NonEmpty (NonEmpty(..))
 import qualified Data.ByteString.Char8 as C
 import Data.Ord (Down(..))
+import qualified Data.Map.Strict as Map
 import System.Environment (getArgs)
 import Stepladder.Express.Lexer (lexExpress)
 import Stepladder.Express.Extract (SchemaLayout(..), extractLayout)
 import Stepladder.Express.Haskell (generateTypes, generateDecoders, generateEventDecoders, generateEncoders, generateExternalEncoders, generateExternalDecoders, generateComposite, SchemaModules(..), generateDispatch)
 import Stepladder.Express.Type (TypeName(..))
 import Stepladder.Express.Schema
-import Stepladder.Express.Entity (entityExplicitAttributes)
+import Stepladder.Express.Entity (entityExplicitAttributes, attributePresence, attributeType)
+import Stepladder.Express.Layout (ExternalComponent(..), externalComponents)
 
 data LayoutMatch = Matching | Changed | Missing deriving (Eq, Show)
 
@@ -21,6 +24,20 @@ main :: IO ()
 main = do
   arguments <- getArgs
   case arguments of
+    ["external-prefixes", source] -> do
+      layout <- loadLayout source
+      schema <- bindLayout layout
+      paths <- traverse (externalPath schema)
+        [name | (name, EntityType _) <- toList (schemaLayoutDeclarations layout)]
+      let prefixes = Map.fromListWith (++) (concat paths)
+          conflicts = [(prefix, alternatives) | (prefix, choices) <- Map.toAscList prefixes,
+                        let alternatives = groupFields choices, length alternatives > 1]
+      putStrLn "Named-entity external prefixes only; differing signatures do not establish decoding incompatibility."
+      putStrLn ("entities=" ++ show (length paths) ++ " prefixes=" ++ show (Map.size prefixes) ++
+        " differing=" ++ show (length conflicts))
+      forM_ conflicts $ \(prefix, alternatives) -> do
+        let differing = filter ((> 1) . length) (map nub (transpose (map snd alternatives)))
+        print (prefix, [(take 2 names, length names) | (names, _) <- alternatives], differing)
     "composite" : source : target : moduleName : typesModule : eventsModule : writerModule : first : rest -> do
       layout <- loadLayout source
       output <- either fail pure (generateComposite moduleName typesModule eventsModule writerModule
@@ -90,6 +107,7 @@ main = do
       , "  composite input.exp output.hs Module.Name Types.Module Events.Module Writer.Module Leaf..."
       , "  dispatch input.exp output.hs Module.Name Types.Module Token.Module Event.Module Writer.Module"
       , "  compare-layouts source.exp target.exp"
+      , "  external-prefixes input.exp"
       ]
   where
     loadLayout path = do
@@ -97,6 +115,18 @@ main = do
       tokens <- either (fail . show) pure (lexExpress bytes)
       either (fail . show) pure (extractLayout tokens)
     bindLayout = either (fail . show) pure . bindSchema . toList . schemaLayoutDeclarations
+    externalPath schema name = do
+      declaration <- maybe (fail "missing external entity") pure (lookupDeclaration name schema)
+      records <- either fail pure (externalComponents declaration)
+      let names = [declarationName owner | ExternalComponent owner _ <- records]
+          fields (ExternalComponent _ slots) =
+            [(slotOriginalName slot, attributePresence (slotAttribute slot),
+              fmap declarationName (attributeType (slotAttribute slot)), slotMode slot) | (_,slot) <- slots]
+      pure [(prefix, [(name, fields record)]) | (prefix, record) <- zip (drop 1 (inits names)) records]
+    groupFields [] = []
+    groupFields ((name, fields):rest) =
+      let (same, different) = partition ((== fields) . snd) rest
+      in (name : map fst same, fields) : groupFields different
     signature declaration = do
       slots <- either (fail . show) (pure . toList) (entityParameterSlots declaration)
       pure [(declarationName (slotOrigin slot), slotOriginalName slot,
