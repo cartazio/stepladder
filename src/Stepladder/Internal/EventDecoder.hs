@@ -35,20 +35,29 @@ data Progress s a
   = Await !(S.Event -> STE DecodeError s (Progress s a))
   | Done !a
 
+-- A forwarded event stays local until the first consuming operation. Threading
+-- this state through CPS avoids rebuilding a suspended decoder's continuation.
+data Input = Consumed | Pending !S.Event
+
 newtype Decoder s a = Decoder
-  (forall r. (a -> STE DecodeError s (Progress s r)) -> STE DecodeError s (Progress s r))
+  (forall r. (a -> Input -> STE DecodeError s (Progress s r))
+    -> Input -> STE DecodeError s (Progress s r))
 
 deriving via (WrappedMonad (Decoder s)) instance Functor (Decoder s)
 instance Applicative (Decoder s) where
-  pure !value = Decoder $ \next -> next value
+  pure !value = Decoder $ \next !input -> next value input
   Decoder function <*> Decoder argument = Decoder $ \next ->
-    function $ \ !f -> argument $ \ !value -> let !result = f value in next result
+    function $ \ !f -> argument $ \ !value !input ->
+      let !result = f value in next result input
 instance Monad (Decoder s) where
   Decoder action >>= following = Decoder $ \next -> action $ \ !value ->
     case following value of Decoder rest -> rest next
 
 start :: Decoder s a -> STE DecodeError s (Progress s a)
-start (Decoder action) = action (pure . Done)
+start (Decoder action) = action complete Consumed
+  where
+    complete !value Consumed = pure (Done value)
+    complete _ (Pending _) = throwSTE (Expected "consumed input before completion")
 
 feed :: Progress s a -> S.Event -> STE DecodeError s (Progress s a)
 feed (Await consume) event = consume event
@@ -59,25 +68,22 @@ finish (Done value) = pure value
 finish (Await _) = throwSTE (Expected "remaining fields or closing event")
 
 effect :: STE DecodeError s a -> Decoder s a
-effect action = Decoder $ \next -> action >>= \ !value -> next value
+effect action = Decoder $ \next !input -> action >>= \ !value -> next value input
 
 -- Dispatch consumes the event itself, or forwards that same event exactly once
 -- to the selected decoder. This is committed lookahead, never backtracking.
 dispatch :: (S.Event -> Decoder s a) -> Decoder s a
-dispatch choose = Decoder $ \next -> pure $ Await $ \event ->
-  case choose event of Decoder selected -> selected next
+dispatch choose = Decoder $ \next !input ->
+  let consume event = case choose event of Decoder selected -> selected next Consumed
+  in case input of
+    Pending event -> consume event
+    Consumed -> pure (Await consume)
 
 forward :: S.Event -> Decoder s a -> Decoder s a
-forward event decoder = Decoder $ \next -> do
-  ready <- start decoder
-  case ready of
-    Await consume -> consume event >>= resume next
-    Done _ -> throwSTE (Expected "event-consuming element decoder")
-
-resume :: (a -> STE DecodeError s (Progress s r)) -> Progress s a
-       -> STE DecodeError s (Progress s r)
-resume next (Done value) = next value
-resume next (Await consume) = pure (Await (\event -> consume event >>= resume next))
+forward event (Decoder action) = Decoder $ \next !input ->
+  action (\ !value remaining -> case remaining of
+    Consumed -> next value input
+    Pending _ -> throwSTE (Expected "event-consuming element decoder")) (Pending event)
 
 failure :: String -> Decoder s a
 failure = effect . throwSTE . Expected

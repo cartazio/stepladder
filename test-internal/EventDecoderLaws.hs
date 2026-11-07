@@ -127,4 +127,16 @@ checkEventDecoder = do
     case readRecords (E.arguments 1 (E.array (pure ()))) [document body] of
       Left _ -> pure ()
       Right _ -> fail "non-consuming aggregate decoder accepted input"
+  let pending = E.arguments 2 $ (,)
+        <$> E.optional (pure () >> E.real)
+        <*> E.optional (pure () >> E.real)
+      pendingBytes = document "#1=SAMPLE(1.,2.);#2=SAMPLE($,3.);"
+  forM_ [0 .. B.length pendingBytes] $ \split ->
+    unless (readRecords pending [B.take split pendingBytes, B.empty, B.drop split pendingBytes]
+      == Right [(Just 1, Just 2), (Nothing, Just 3)])
+      (fail "forwarding through a non-consuming prefix lost or repeated an event")
+  case readRecords (E.arguments 2 $ (,)
+      <$> E.optional (pure ()) <*> E.integer64) [document "#1=SAMPLE(1,2);"] of
+    Left _ -> pure ()
+    Right _ -> fail "following field consumed an event left by a non-consuming optional decoder"
   putStrLn "Evented typed construction: all byte splits, empty chunks, packed fields and malformed records passed"

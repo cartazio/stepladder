@@ -688,3 +688,26 @@ evented_fractal_candidate_load_seconds = 0.08231376666666666
 evented_fractal_candidate_save_seconds = 0.04317026666666667
 evented_fractal_candidate_load_allocated_bytes = 224880120
 evented_fractal_candidate_save_allocated_bytes = 85981128
+
+[pending_input_cps]
+source_base = "12ee0b9 (runtime cfd4c47)"
+change = "Private Input=Consumed|Pending Event threaded through strict CPS Decoder. dispatch consumes pending input directly or suspends; forward checks consumption at completion. Removes detached start/recursive resume adapter while preserving public APIs and typed construction."
+method = "Native unprofiled O2 full strict file read -> evented typed AP214 -> source-ID Map; separate unchanged Builder disk save through close. Warmup each then six alternating pairs per real file."
+verification = "Native O2 internal-laws/AP214-laws pass. Added allsplit optional forwarding through pure prefix and non-consuming optional rejection before following field. Existing nested aggregates, empty chunks, source references and malformed records pass. All28 full runs canonical/hash/strategy/count verified."
+decision = "Keep: radial mean load3.68percent faster, fractal1.28percent faster; allocation12,157,144/1,857,832 bytes lower. No INLINE. No save or peak-memory improvement claimed; no fresh exact closure allocation attribution."
+radial_baseline_load_seconds = 0.39529886666666664
+radial_baseline_save_seconds = 0.20535001666666666
+radial_baseline_load_allocated_bytes = 1187307704
+radial_baseline_save_allocated_bytes = 404823800
+radial_candidate_load_seconds = 0.3807651
+radial_candidate_save_seconds = 0.2021636166666667
+radial_candidate_load_allocated_bytes = 1175150560
+radial_candidate_save_allocated_bytes = 404823864
+fractal_baseline_load_seconds = 0.06072553333333333
+fractal_baseline_save_seconds = 0.035279116666666666
+fractal_baseline_load_allocated_bytes = 224883912
+fractal_baseline_save_allocated_bytes = 85980360
+fractal_candidate_load_seconds = 0.059946016666666664
+fractal_candidate_save_seconds = 0.035113149999999996
+fractal_candidate_load_allocated_bytes = 223026080
+fractal_candidate_save_allocated_bytes = 85980424
