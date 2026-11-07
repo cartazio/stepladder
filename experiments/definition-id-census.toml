@@ -1,0 +1,34 @@
+# Author: Carter Schonwald
+baseline = "4935343"
+tool = "tools/step_component_census.py --identities"
+results = "definition-id-census.json"
+scope = "Offline lexical census of DATA definition IDs; references, quoted strings, binary literals and comments do not count as definitions. Not semantic validation or a Haskell reader benchmark."
+validation = "Ruff and Pyright pass before execution; self-tests pass. Unique plus repeated counts equal simple plus complex counts for each input. Existing signatures and missing-parameter results agree exactly with nested-missing-census.json for the same input hashes."
+tests = "Simple/complex records, references versus definitions, opaque strings/comments, leading-zero equal IDs, repeats across DATA sections, IDs exceeding Int64, default operation without identity tracking."
+finding = "No repeated definition IDs and no IDs outside Int64 in any of the four inputs. Each unique count equals maximum minus minimum plus one, proving dense ranges for these files only."
+implication = "Duplicate-definition loss remains a general importer representation gap, but is not exercised by these files. Missing required attributes remain the confirmed large typed-import boundary; no successful large full-domain load is claimed."
+memory = "Optional identity tracking stores a set proportional to the number of unique IDs; repeat examples are bounded at 20. No change to library loading or storage."
+
+[radial]
+bytes = 13389913
+unique = 146543
+minimum = 1
+maximum = 146543
+
+[fractal]
+bytes = 1845084
+unique = 31006
+minimum = 10
+maximum = 31015
+
+[voron]
+bytes = 241522213
+unique = 3645173
+minimum = 10
+maximum = 3645182
+
+[scania]
+bytes = 374345560
+unique = 3858475
+minimum = 10
+maximum = 3858484

@@ -23,7 +23,7 @@ TOKENS = re.compile(
 )
 
 
-def census(source: bytes | mmap.mmap) -> dict[str, object]:
+def census(source: bytes | mmap.mmap, *, identities: bool = False) -> dict[str, object]:
     """Count signatures; deliberately do not interpret or validate parameters."""
     simple: Counter[str] = Counter()
     complex_counts: Counter[tuple[str, ...]] = Counter()
@@ -38,6 +38,9 @@ def census(source: bytes | mmap.mmap) -> dict[str, object]:
     identity = 0
     depth = 0
     names: list[str] = []
+    defined: set[int] = set()
+    repeated = 0
+    repeated_examples: list[dict[str, int]] = []
     for match in TOKENS.finditer(source):
         token = match.group()
         if token.startswith((b"'", b'"', b"/*")):
@@ -57,6 +60,13 @@ def census(source: bytes | mmap.mmap) -> dict[str, object]:
         elif state == "equals":
             if token != b"=":
                 raise ValueError(f"expected assignment at byte {match.start()}")
+            if identities:
+                if identity in defined:
+                    repeated += 1
+                    if len(repeated_examples) < 20:
+                        repeated_examples.append({"id": identity, "assignment_byte": match.start()})
+                else:
+                    defined.add(identity)
             state = "body"
         elif state == "body":
             if token == b"(":
@@ -111,7 +121,7 @@ def census(source: bytes | mmap.mmap) -> dict[str, object]:
             state = "entity"
     if state != "outside":
         raise ValueError(f"unfinished DATA framing: {state}")
-    return {
+    result: dict[str, object] = {
         "simple_instances": sum(simple.values()),
         "complex_instances": sum(complex_counts.values()),
         "simple_types": dict(sorted(simple.items())),
@@ -131,6 +141,17 @@ def census(source: bytes | mmap.mmap) -> dict[str, object]:
             for (mapping, record_name, index, nesting), count in sorted(nested_missing.items())
         ],
     }
+    if identities:
+        result["definition_ids"] = {
+            "unique": len(defined),
+            "repeated_definitions": repeated,
+            "minimum": min(defined, default=None),
+            "maximum": max(defined, default=None),
+            "outside_int64": sum(identity > 2**63 - 1 for identity in defined),
+            "repeat_examples": repeated_examples,
+            "examples_limit": 20,
+        }
+    return result
 
 
 def self_test() -> None:
@@ -145,6 +166,20 @@ ENDSEC;DATA;
     assert result["complex_signatures"] == [
         {"components": ["A", "B"], "count": 2, "example_id": 1}
     ]
+    definition_source = (
+        b"DATA;#1=A(#1,#2,'#9=A();');#2=(B()C());"
+        b"/* #8=A(); */#01=A();ENDSEC;DATA;#2=A();"
+        b"#9223372036854775808=A();ENDSEC;")
+    definitions = census(definition_source, identities=True)
+    assert definitions["definition_ids"] == {
+        "unique": 3, "repeated_definitions": 2, "minimum": 1,
+        "maximum": 9223372036854775808, "outside_int64": 1,
+        "repeat_examples": [
+            {"id": 1, "assignment_byte": definition_source.index(b"#01=") + 3},
+            {"id": 2, "assignment_byte": definition_source.index(b"#2=A") + 2}],
+        "examples_limit": 20,
+    }
+    assert "definition_ids" not in result
     missing = census(b"DATA;#1=A($,'$,',($,$),$);#2=(B($)C(1,$));ENDSEC;")
     assert missing["missing_record_attributes"] == [
         {"mapping": "external", "record": "B", "argument_zero_based": 0, "count": 1, "example_id": 2},
@@ -174,6 +209,8 @@ def main() -> None:
     parser.add_argument("inputs", type=Path, nargs="*")
     parser.add_argument("--output", type=Path)
     parser.add_argument("--self-test", action="store_true")
+    parser.add_argument("--identities", action="store_true",
+                        help="Count unique/repeated definition IDs; uses memory proportional to IDs")
     options = parser.parse_args()
     if options.self_test:
         self_test()
@@ -183,7 +220,7 @@ def main() -> None:
             report: dict[str, object] = {
                 "path": str(path), "bytes": len(source), "sha256": hashlib.sha256(source).hexdigest()
             }
-            report.update(census(source))
+            report.update(census(source, identities=options.identities))
             reports.append(report)
     output = json.dumps({"scope": "lexical census, not semantic validation", "files": reports}, indent=2) + "\n"
     if options.output:
