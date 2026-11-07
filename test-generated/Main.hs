@@ -20,6 +20,15 @@ import Stepladder.Model.Types (Ref(..))
 
 main :: IO ()
 main = do
+  let fieldDecoder = Event.arguments 1 (Event.derivedOr Nothing (Just <$> Event.reference))
+  forM_ [("(*)", Nothing), ("(#42)", Just (Ref 42 :: Ref Names.Vector))] $ \(source, expected) ->
+    forM_ [0 .. Bytes.length source] $ \split ->
+      unless (Event.decodeArgumentChunks fieldDecoder
+          [Bytes.take split source, Bytes.empty, Bytes.drop split source] == Right expected)
+        (fail "pending attribute confused a derived marker and a supplied reference")
+  case Event.decodeArgumentChunks fieldDecoder ["($)"] of
+    Left _ -> pure ()
+    Right _ -> fail "pending required attribute accepted an absent value"
   let fromName = Dispatch.withEntity "INTEGER_CHILD" (Left "unknown entity") $ \tag -> do
         value <- either (Left . show) Right
           (Event.decodeArgumentChunks (Dispatch.eventDecoder tag) ["(9007199254740993.0)"])

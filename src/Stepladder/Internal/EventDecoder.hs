@@ -4,7 +4,7 @@
 -- owns only unfinished typed construction; it does not buffer tokens or values.
 module Stepladder.Internal.EventDecoder
   ( Decoder, Progress, DecodeError(..), start, feed, finish
-  , atom, text, real, integer64, integralNumber, reference, optional, packedArray, array, arguments
+  , atom, text, real, integer64, integralNumber, reference, optional, derivedOr, packedArray, array, arguments
   , symbol, enumeration, select, boolean, logical, number, binary, real1To3
   ) where
 
@@ -125,6 +125,14 @@ optional :: Decoder s a -> Decoder s (Maybe a)
 optional present = dispatch $ \event -> case event of
   S.Atom _ _ buffer offset count | count == 1 && B.index buffer offset == 36 -> pure Nothing
   _ -> Just <$> forward event present
+
+-- | Retain a derived marker until a later component determines the effective
+-- attribute declaration. The caller chooses the result representation. '$'
+-- remains the supplied decoder's responsibility; it is distinct from '*'.
+derivedOr :: a -> Decoder s a -> Decoder s a
+derivedOr !derived supplied = dispatch $ \event -> case event of
+  S.Atom _ _ buffer offset count | count == 1 && B.index buffer offset == 42 -> pure derived
+  _ -> forward event supplied
 
 -- | Construct a bounded numeric aggregate directly into its caller's fields.
 -- The continuations choose the domain representation; no array or list is built.

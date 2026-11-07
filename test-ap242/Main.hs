@@ -5,7 +5,7 @@
 -- Author: Carter Schonwald
 module Main (main) where
 
-import Control.Monad (unless, forM_)
+import Control.Monad (unless, forM_, join)
 import qualified Data.ByteString as Bytes
 import qualified Data.ByteString.Short as Short
 import qualified Data.ByteString.Builder as Builder
@@ -41,12 +41,15 @@ data ComplexEntity
   | LengthUnit !LengthUnit.Composite
   | PlainContext !Model.GeometricRepresentationContext
   | ParameterContext !Model.GeometricRepresentationContextWithParameter
+  | SiUnit !Model.SiUnit
+  | TimeUnit !Model.TimeUnit
 
 complexDecoder :: Records.Records s ComplexEntity
 complexDecoder = Records.select $ \name -> case name of
   "BOUNDED_CURVE" -> Just (RationalCurve <$> RationalCurve.decode)
   "LENGTH_UNIT" -> Just (LengthUnit <$> LengthUnit.decode)
   "GEOMETRIC_REPRESENTATION_CONTEXT" -> Just contextDecoder
+  "NAMED_UNIT" -> Just namedUnitDecoder
   _ -> Nothing
 
 encodeComplex :: ComplexEntity -> E.Builder
@@ -56,6 +59,18 @@ encodeComplex (PlainContext value) =
   External.encodeGeometricRepresentationContext value
 encodeComplex (ParameterContext value) =
   External.encodeGeometricRepresentationContextWithParameter value
+encodeComplex (SiUnit value) = External.encodeSiUnit value
+encodeComplex (TimeUnit value) = External.encodeTimeUnit value
+
+-- The marker selects a typed continuation; no pending-field wrapper is needed.
+namedUnitDecoder :: Records.Records s ComplexEntity
+namedUnitDecoder = join $ Records.record "NAMED_UNIT" $ Event.arguments 1 $
+  Event.derivedOr siUnit (timeUnit <$> Event.reference)
+  where
+    siUnit = Records.record "SI_UNIT" $ Event.arguments 2
+      (SiUnit <$> (Model.SiUnit <$> Event.optional Events.decodeSiPrefix <*> Events.decodeSiUnitName))
+    timeUnit reference = Records.record "TIME_UNIT" $ Event.arguments 0
+      (pure (TimeUnit (Model.TimeUnit reference)))
 
 -- The dimension is constructed before the later component selects the leaf.
 contextDecoder :: Records.Records s ComplexEntity
@@ -77,6 +92,17 @@ contextDecoder = do
 
 main :: IO ()
 main = do
+  forM_ ["(NAMED_UNIT(*)SI_UNIT($,.SECOND.))", "(NAMED_UNIT(#42)TIME_UNIT())"] $ \source ->
+    forM_ [0 .. Bytes.length source] $ \split -> do
+      value <- either (fail . show) pure (Records.decodeComplexChunks complexDecoder
+        [Bytes.take split source, Bytes.empty, Bytes.drop split source])
+      unless (Lazy.toStrict (Builder.toLazyByteString (encodeComplex value)) == source)
+        (fail "late unit dispatch lost supplied versus derived dimensions")
+  forM_ ["(NAMED_UNIT(#42)SI_UNIT($,.SECOND.))", "(NAMED_UNIT(*)TIME_UNIT())",
+         "(NAMED_UNIT($)TIME_UNIT())"] $ \source ->
+    case Records.decodeComplexChunks complexDecoder [source] of
+      Left _ -> pure ()
+      Right _ -> fail "late unit dispatch accepted the wrong dimensions mode"
   -- Source record #10 from test/corpus/fractal-vise.step (line endings normalized).
   -- Source SHA256: 931e8a197c29df305aa9eaba1612ede7da225d6ed14b989f4423f9125d26ca14.
   -- Its name is empty and its numeric fields contain no semicolons; strip only this fixture's
