@@ -17,6 +17,7 @@ module Stepladder.Internal.Core
   , beginCore, appendEntities, beginSection, freezeCore
   , share, expand, coreStats, payloadClasses
   , Build, Builder, runBuilderWith, emptyBuild, assembleCore
+  , MutableBuild, thawBuild, snapshotBuild, runMutableBuilderWith
   , Symbol, ValueId, RecordId, Binding
   , storeValue, storeScalar, coreScalarCases, storeName, storeAggregate, storeTyped, storeRecordIds, storeEntityIds, storeEntityLabel
   , encodeCore
@@ -28,6 +29,7 @@ module Stepladder.Internal.Core
 
 import Control.Monad.STE (STE, handleSTE, throwSTE)
 import Stepladder.Internal.CPSState (StateC(..), runStateC)
+import qualified Data.Struct as Struct
 import Stepladder.Internal.Diagnostic (LoadFailure(..))
 import Control.DeepSeq (NFData (..))
 import Control.Monad.ST (runST)
@@ -236,11 +238,51 @@ data CoreStats = CoreStats
   } deriving (Eq, Show)
 
 data Build = Build !(Table.Table Text) !(Table.Table StoredValue) !(Table.Table StoredRecord) !(Table.Table (NonEmpty RecordId))
-type Builder s = StateC Build (STE LoadFailure s)
+-- A run owns four mutable roots; snapshots retain the persistent tables.
+-- Updating one table never reconstructs the aggregate Build during the run.
+newtype MutableBuild s = MutableBuild (Struct.Object s)
+instance Struct.Struct MutableBuild
+
+namesField :: Struct.Field MutableBuild (Table.Table Text)
+namesField = Struct.field 0
+{-# INLINE namesField #-}
+valuesField :: Struct.Field MutableBuild (Table.Table StoredValue)
+valuesField = Struct.field 1
+{-# INLINE valuesField #-}
+recordsField :: Struct.Field MutableBuild (Table.Table StoredRecord)
+recordsField = Struct.field 2
+{-# INLINE recordsField #-}
+payloadsField :: Struct.Field MutableBuild (Table.Table (NonEmpty RecordId))
+payloadsField = Struct.field 3
+{-# INLINE payloadsField #-}
+
+thawBuild :: Build -> STE LoadFailure s (MutableBuild s)
+thawBuild (Build names values records payloads) = do
+  live <- Struct.alloc 4
+  Struct.setField namesField live names
+  Struct.setField valuesField live values
+  Struct.setField recordsField live records
+  Struct.setField payloadsField live payloads
+  pure live
+
+snapshotBuild :: MutableBuild s -> STE LoadFailure s Build
+snapshotBuild live = Build <$> Struct.getField namesField live
+  <*> Struct.getField valuesField live <*> Struct.getField recordsField live
+  <*> Struct.getField payloadsField live
+
+type Builder s = StateC (MutableBuild s) (STE LoadFailure s)
+
+runMutableBuilderWith :: Builder s a -> MutableBuild s -> (a -> STE LoadFailure s r) -> STE LoadFailure s r
+runMutableBuilderWith action live success =
+  runStateC action live $ \ !value _ -> success value
+{-# INLINE runMutableBuilderWith #-}
 
 runBuilderWith :: Builder s a -> Build -> (a -> Build -> STE LoadFailure s r) -> STE LoadFailure s r
-runBuilderWith action initial success =
-  runStateC action initial $ \ !value !final -> success value final
+runBuilderWith action initial success = do
+  live <- thawBuild initial
+  runMutableBuilderWith action live $ \value -> do
+    final <- snapshotBuild live
+    success value final
 {-# INLINE runBuilderWith #-}
 
 runBuilder :: (forall s. Builder s a) -> Build -> Either LoadFailure (a, Build)
@@ -296,13 +338,12 @@ freezeTables (Build names values records payloads) headers sections =
        (Table.freeze payloads) headers sections
 
 storeName :: Text -> Builder s Symbol
-storeName name = StateC $ \state@(Build names values records payloads) success ->
+storeName name = StateC $ \live success ->
   -- Dispatch inside the active continuation: returning a builder action from
   -- the packer lets a deferred Symbol retain the decoded text across that boundary.
   packShortTextWith
-    (Table.appendWith name names (throwSTE (StorageFailure TableCapacityExceeded)) $ \identifier updated ->
-      success (Symbol 9 identifier) (Build updated values records payloads))
-    (\ !lengthTag !payload -> success (Symbol lengthTag payload) state) name
+    (runStateC (Symbol 9 <$> appendTable namesField name) live success)
+    (\ !lengthTag !payload -> success (Symbol lengthTag payload) live) name
 {-# INLINE storeName #-}
 
 packShortText :: Text -> Maybe (Word8, Int64)
@@ -407,10 +448,16 @@ fitsInt64 :: Integer -> Bool
 fitsInt64 number = number >= toInteger (minBound :: Int64) && number <= toInteger (maxBound :: Int64)
 
 storeLargeValue :: StoredValue -> Builder s ValueId
-storeLargeValue key = StateC $ \(Build names values records payloads) success ->
-  Table.appendWith key values (throwSTE (StorageFailure TableCapacityExceeded)) $ \identifier updated ->
-    success (ValueId 0 identifier) (Build names updated records payloads)
+storeLargeValue key = ValueId 0 <$> appendTable valuesField key
 {-# INLINE storeLargeValue #-}
+
+appendTable :: Struct.Field MutableBuild (Table.Table a) -> a -> Builder s Int64
+appendTable field value = StateC $ \live success -> do
+  previous <- Struct.getField field live
+  Table.appendWith value previous (throwSTE (StorageFailure TableCapacityExceeded)) $ \identifier !updated -> do
+    Struct.setField field live updated
+    success identifier live
+{-# INLINE appendTable #-}
 
 storeRecord :: Surface.Record -> Builder s RecordId
 storeRecord (Surface.Record name parameters) = do
@@ -419,10 +466,8 @@ storeRecord (Surface.Record name parameters) = do
   storeRecordIds symbol identifiers
 
 storeRecordIds :: Symbol -> [ValueId] -> Builder s RecordId
-storeRecordIds symbol parameters = StateC $ \(Build names values records payloads) success ->
-  let record = StoredRecord symbol (valueIds parameters)
-  in Table.appendWith record records (throwSTE (StorageFailure TableCapacityExceeded)) $ \identifier updated ->
-    success (RecordId identifier) (Build names values updated payloads)
+storeRecordIds symbol parameters =
+  RecordId <$> appendTable recordsField (StoredRecord symbol (valueIds parameters))
 {-# INLINE storeRecordIds #-}
 
 storeEntity :: Surface.Entity -> Builder s Binding
@@ -438,9 +483,7 @@ storeEntityLabel :: Label -> NonEmpty RecordId -> Builder s Binding
 storeEntityLabel label componentIds =
   case componentIds of
     RecordId identifier NonEmpty.:| [] -> pure (binding (complement identifier))
-    _ -> StateC $ \(Build names values records payloads) success ->
-      Table.appendWith componentIds payloads (throwSTE (StorageFailure TableCapacityExceeded)) $ \identifier updated ->
-        success (binding identifier) (Build names values records updated)
+    _ -> binding <$> appendTable payloadsField componentIds
   where
     binding payload = case label of
       SmallLabel identifier -> SmallBinding identifier payload

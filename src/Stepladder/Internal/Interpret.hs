@@ -12,7 +12,6 @@ import qualified Data.ByteString as B
 import qualified Data.ByteString.Char8 as C
 import Data.List.NonEmpty (NonEmpty (..))
 import qualified Data.List.NonEmpty as NonEmpty
-import Data.Primitive.MutVar
 import Data.Primitive.PrimArray
 import qualified Data.Text as T
 import qualified Data.Text.Encoding as TE
@@ -55,7 +54,7 @@ interpret tape = handleSTE id $ do
 
 interpretCore :: TokenTape -> Either Failure Core.Core
 interpretCore tape = handleSTE id $ do
-  tables <- newMutVar Core.emptyBuild
+  tables <- Core.thawBuild Core.emptyBuild
   (headers, sections) <- interpretWith Algebra
     { nameValue = lowerBuilder tables . Core.storeName
     , scalarValue = lowerBuilder tables . Core.storeScalar
@@ -64,14 +63,11 @@ interpretCore tape = handleSTE id $ do
     , recordValue = \symbol parameters -> lowerBuilder tables (Core.storeRecordIds symbol parameters)
     , entityValue = \identifier records -> lowerBuilder tables (Core.storeEntityIds identifier records)
     } tape
-  finalTables <- readMutVar tables
+  finalTables <- Core.snapshotBuild tables
   pure (Core.assembleCore finalTables headers sections)
 
-lowerBuilder :: MutVar s Core.Build -> Core.Builder s a -> STE Failure s a
-lowerBuilder tables action = do
-  previous <- readMutVar tables
-  Core.runBuilderWith action previous $ \result updated ->
-    writeMutVar tables updated >> pure result
+lowerBuilder :: Core.MutableBuild s -> Core.Builder s a -> STE Failure s a
+lowerBuilder tables action = Core.runMutableBuilderWith action tables pure
 {-# INLINE lowerBuilder #-}
 
 interpretWith :: forall s label value record entity. Algebra s label value record entity -> TokenTape

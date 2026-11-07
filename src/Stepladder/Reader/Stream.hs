@@ -36,8 +36,7 @@ data Parent = Arguments | Aggregate ![C.ValueId] !Parent
 data Target = NoTarget | SectionParameters | Record !D.RecordKind !C.Symbol
 -- The same field types describe immutable snapshots and mutable slot offsets.
 data Construction f = Construction
-  { tables :: !(f C.Build)
-  , headers :: !(f [C.RecordId])
+  { headers :: !(f [C.RecordId])
   , sections :: !(f [(Maybe [C.ValueId], [C.Binding])])
   , parameters :: !(f (Maybe [C.ValueId]))
   , bindings :: !(f [C.Binding])
@@ -52,7 +51,7 @@ traverseConstruction :: Applicative m
                      => (forall a. f a -> m (g a))
                      -> Construction f -> m (Construction g)
 traverseConstruction field source = Construction
-  <$> field (tables source) <*> field (headers source) <*> field (sections source)
+  <$> field (headers source) <*> field (sections source)
   <*> field (parameters source) <*> field (bindings source) <*> field (identity source)
   <*> field (records source) <*> field (target source) <*> field (children source)
   <*> field (parent source)
@@ -63,20 +62,25 @@ traverseConstruction field source = Construction
 type Select a = forall f. Construction f -> f a
 
 #ifdef SEPARATE_CONSTRUCTION_FIELDS
-newtype Live s = Live (Construction (MutVar s))
+data Live s = Live !(C.MutableBuild s) !(Construction (MutVar s))
 
-thawConstruction :: Construction Identity -> STE StreamError s (Live s)
-thawConstruction = fmap Live . traverseConstruction (newMutVar . runIdentity)
+thawConstruction :: C.Build -> Construction Identity -> STE StreamError s (Live s)
+thawConstruction tables source = Live <$> C.thawBuild tables
+  <*> traverseConstruction (newMutVar . runIdentity) source
+
+liveTables :: Live s -> STE StreamError s (C.MutableBuild s)
+liveTables (Live tables _) = pure tables
+{-# INLINE liveTables #-}
 
 snapshotConstruction :: Live s -> STE StreamError s (Construction Identity)
-snapshotConstruction (Live fields) = traverseConstruction (fmap Identity . readMutVar) fields
+snapshotConstruction (Live _ fields) = traverseConstruction (fmap Identity . readMutVar) fields
 
 readField :: Select a -> Live s -> STE StreamError s a
-readField select (Live fields) = readMutVar (select fields)
+readField select (Live _ fields) = readMutVar (select fields)
 {-# INLINE readField #-}
 
 write :: Select a -> Live s -> a -> STE StreamError s ()
-write select (Live fields) !value = writeMutVar (select fields) value
+write select (Live _ fields) !value = writeMutVar (select fields) value
 {-# INLINE write #-}
 #else
 -- structs owns the mutable heap representation. This module owns the private
@@ -84,18 +88,28 @@ write select (Live fields) !value = writeMutVar (select fields) value
 newtype Live s = Live (Struct.Object s)
 instance Struct.Struct Live
 
+-- Nested mutable object: store its payload directly, without a lifted wrapper.
+tablesSlot :: Struct.Slot Live C.MutableBuild
+tablesSlot = Struct.slot 0
+{-# INLINE tablesSlot #-}
+
+liveTables :: Live s -> STE StreamError s (C.MutableBuild s)
+liveTables = Struct.get tablesSlot
+{-# INLINE liveTables #-}
+
 layout :: Construction (Struct.Field Live)
-layout = Construction (Struct.field 0) (Struct.field 1) (Struct.field 2)
+layout = Construction (Struct.field 1) (Struct.field 2)
                       (Struct.field 3) (Struct.field 4) (Struct.field 5)
                       (Struct.field 6) (Struct.field 7) (Struct.field 8) (Struct.field 9)
 {-# INLINE layout #-}
 
-thawConstruction :: Construction Identity -> STE StreamError s (Live s)
-thawConstruction source = do
+thawConstruction :: C.Build -> Construction Identity -> STE StreamError s (Live s)
+thawConstruction tables source = do
   -- All slots contain valid GC pointers even during initialization. Nothing
   -- reads the payload until every slot has received its correctly typed value.
   live <- Struct.alloc 10
-  write tables live (runIdentity (tables source))
+  mutableTables <- C.thawBuild tables
+  Struct.set tablesSlot live mutableTables
   write headers live (runIdentity (headers source))
   write sections live (runIdentity (sections source))
   write parameters live (runIdentity (parameters source))
@@ -125,11 +139,11 @@ modify :: Select a -> Live s -> (a -> a) -> STE StreamError s ()
 modify select live update = readField select live >>= write select live . update
 {-# INLINE modify #-}
 
-data Reader = Reader !I.Lexer !D.Document !(Construction Identity)
+data Reader = Reader !I.Lexer !D.Document !C.Build !(Construction Identity)
 
 initial :: Reader
-initial = Reader I.initial D.initial
-  (Construction (pure C.emptyBuild) (pure []) (pure []) (pure Nothing) (pure [])
+initial = Reader I.initial D.initial C.emptyBuild
+  (Construction (pure []) (pure []) (pure Nothing) (pure [])
     (pure (SmallLabel 0)) (pure []) (pure NoTarget) (pure []) (pure Arguments))
 
 -- | Empty chunks are harmless; only exhausting the input signals EOF.
@@ -158,21 +172,22 @@ readCoreFrom nextChunk = loop initial
 
 feed :: Reader -> B.ByteString -> STE StreamError s Reader
 feed reader chunk | B.null chunk = pure reader
-feed (Reader lexer document construction) chunk = do
-  live <- thawConstruction construction
+feed (Reader lexer document tables construction) chunk = do
+  live <- thawConstruction tables construction
   result <- I.feedSpansM (token live) document lexer chunk
   (next, framing) <- either (throwSTE . LexicalFailure) pure result
   built <- snapshotConstruction live
-  pure (Reader next framing built)
+  updatedTables <- liveTables live >>= C.snapshotBuild
+  pure (Reader next framing updatedTables built)
 
 finish :: Reader -> STE StreamError s C.Core
-finish (Reader lexer document construction) = do
-  live <- thawConstruction construction
+finish (Reader lexer document tables construction) = do
+  live <- thawConstruction tables construction
   result <- I.finishSpansM (token live) document lexer
   framing <- either (throwSTE . LexicalFailure) pure result
   either (throwSTE . StructureFailure) pure (D.finish 0 framing)
   completedSections <- readField sections live
-  completedTables <- readField tables live
+  completedTables <- liveTables live >>= C.snapshotBuild
   completedHeaders <- readField headers live
   case N.nonEmpty (reverse completedSections) of
     Nothing -> throwSTE (ValueFailure "missing DATA section")
@@ -185,15 +200,12 @@ token construction document offset buffer start count =
     (\() -> event construction) () document offset buffer start count
 {-# INLINE token #-}
 
--- Keep table construction and its consumer in one continuation. Returning a
--- pair here materializes an intermediate state before the consumer updates it.
+-- Run against the chunk's live table roots. Only feed/finish snapshot Build.
 build :: C.Builder s a -> Live s
       -> (a -> STE StreamError s r) -> STE StreamError s r
 build action state success = do
-  previous <- readField tables state
-  C.runBuilderWith action previous $ \value updated -> do
-    write tables state updated
-    success value
+  tables <- liveTables state
+  C.runMutableBuilderWith action tables success
 {-# INLINE build #-}
 
 -- Specialize the builder and its final consumer together at each scalar case.
