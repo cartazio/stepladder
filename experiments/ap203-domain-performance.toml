@@ -48,3 +48,33 @@ error = 'InvalidScalar "expected STRING"'
 isolated_id = 26790
 record = '#26790=TRIMMED_CURVE($,#28543,(#44936),(#44937),.T.,.CARTESIAN.);'
 finding = "Supplies absent name, whereas pinned AP203 representation_item.name is required label. Diagnostic isolation only, no fallback or invented empty string."
+
+[allocation_profile]
+build = "cabal build stepladder-ap203-measure -O2 --enable-profiling --profiling-detail=late --library-profiling-detail=late --builddir=dist-domain-profile"
+source = "c0d752e plus explicit load_phase/save_phase/verification_phase SCC labels; no reader/writer changes"
+input = "test/corpus/fms-web-steering-frame.stp"
+raw_detailed = "dist-domain-profile/fms-detailed.prof"
+raw_heap_directory = "dist-domain-profile/fms-profiles"
+phase_results = "experiments/ap203-fms-allocation.json"
+verification = "All four profiling modes plus detailed -P run exited 0 and canonical reread/write compared equal. Read-PhaseAllocation.ps1 sums individual tree bytes and checks exact agreement with the report total of 1429608088 bytes."
+load_bytes = 601963624
+save_bytes = 110182112
+verification_bytes = 715815592
+load_structure_step_bytes = 156192640
+load_lexer_bind_bytes = 154163184
+load_document_step_bytes = 74090176
+load_map_insert_worker_bytes = 42085520
+save_dquotRem10_bytes = 20142384
+save_d2s_worker_bytes = 11129208
+type_heap_peak_bytes = 11920296
+type_heap_samples = 100
+type_heap_peak_arrays_bytes = 4235784
+type_heap_peak_map_bytes = 2330832
+type_heap_peak_text_bytes = 1595840
+type_heap_peak_entity_bytes = 1140240
+type_heap_peak_int64_bytes = 860176
+source_heap_peak_bytes = 11951328
+retainer_heap_peak_bytes = 11660024
+retainer_heap_peak_system_bytes = 11633824
+interpretation = "Load is dominated by structural/document event transport and polymorphic sequencing, not aggregate buffer growth. Bind allocation is under Incremental.drive; the generic Base source span does not identify the concrete dictionary. Core inspection still needed. Save has a substantial Ryu arithmetic allocation site; dquotRem10 source uses a lazy quotient binding inside a returned pair, but its precise allocated closures remain unverified."
+limits = "Profile allocation excludes profiler overhead but differs from nonprofiling optimization. Heap modes cover load, save and verification together; global sampled peaks are not isolated output retention. Retainer SYSTEM attribution does not locate a specific retaining closure. Windows time report had only 53 ticks despite about .48s measured load+save; do not use its function timing percentages as reliable wall attribution."

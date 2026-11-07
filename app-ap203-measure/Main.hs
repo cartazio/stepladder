@@ -54,14 +54,15 @@ main = do
       exists <- doesPathExist output
       unless (not exists) (fail "measurement output must be a new file")
       putStrLn "strategy=file-read/evented-typed-AP203/source-ID-map; save=Builder/file-close"
-      model <- measure "load" (load input)
+      model <- measure "load" ({-# SCC "load_phase" #-} load input)
       putStrLn ("entities=" ++ show (Map.size (snd model)))
-      measure "save" $ withBinaryFile output WriteMode $ \handle ->
-        Builder.hPutBuilder handle (Model.encode model)
+      measure "save" ({-# SCC "save_phase" #-} withBinaryFile output WriteMode $ \handle ->
+        Builder.hPutBuilder handle (Model.encode model))
       -- No disk durability flush is requested. Save includes handle close.
-      restored <- load output
-      actual <- Lazy.readFile output
-      unless (Builder.toLazyByteString (Model.encode restored) == actual)
-        (fail "saved model failed canonical reread/write comparison")
+      ({-# SCC "verification_phase" #-} do
+        restored <- load output
+        actual <- Lazy.readFile output
+        unless (Builder.toLazyByteString (Model.encode restored) == actual)
+          (fail "saved model failed canonical reread/write comparison"))
       putStrLn "verification=canonical-reread-write-equal"
     _ -> fail "usage: stepladder-ap203-measure INPUT NEW_OUTPUT +RTS -T"
