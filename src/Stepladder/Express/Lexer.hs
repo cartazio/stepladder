@@ -49,7 +49,6 @@ tokenAt tape@(Tokens source spans) index
     slot = 3*index
     start = indexPrimArray spans (slot+1)
     end = indexPrimArray spans (slot+2)
-{-# INLINE tokenAt #-}
 
 lexExpress :: B.ByteString -> Either LexError Tokens
 lexExpress source = Tokens source <$> Arena.build (\arena -> go arena 0)

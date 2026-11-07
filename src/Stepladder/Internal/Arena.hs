@@ -22,7 +22,6 @@ type Arena s = Buffer s Int
 -- Snapshots taken inside it remain independent copies.
 build :: Prim a => (forall s. Buffer s a -> STE e s ()) -> Either e (PrimArray a)
 build populate = fst <$> buildWith populate
-{-# INLINE build #-}
 
 -- | Return a parser cursor or other immutable result along with the packed
 -- output. Neither mutable storage nor its state token can escape the callback.
@@ -35,7 +34,6 @@ buildWith populate = handleSTE id $ do
   shrinkMutablePrimArray buffer used
   frozen <- unsafeFreezePrimArray buffer
   pure (frozen, result)
-{-# INLINE buildWith #-}
 
 new :: Prim a => STE e s (Buffer s a)
 new = do
@@ -44,7 +42,6 @@ new = do
   writePrimArray used 0 0
   ref <- newMutVar a
   pure (Buffer ref used)
-{-# INLINE new #-}
 
 append :: Prim a => Buffer s a -> a -> STE e s Int
 append (Buffer ref counter) !value = do
@@ -62,7 +59,6 @@ append (Buffer ref counter) !value = do
   writePrimArray a used value
   writePrimArray counter 0 (used + 1)
   pure used
-{-# INLINE append #-}
 
 snapshot :: Prim a => Buffer s a -> STE e s (PrimArray a)
 snapshot (Buffer ref counter) = do

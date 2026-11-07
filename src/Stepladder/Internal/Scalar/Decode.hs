@@ -67,4 +67,3 @@ decodeScalarWith failure cases token = case B.uncons token of
       in not (B.null whole) && case B.uncons rest of
         Just (46, fraction) -> exponentOK (B.dropWhile digit fraction)
         _ -> False
-{-# INLINE decodeScalarWith #-}

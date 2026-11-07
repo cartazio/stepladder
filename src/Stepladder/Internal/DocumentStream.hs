@@ -48,7 +48,6 @@ step :: Monad m
      -> Int -> B.ByteString -> Int -> Int
      -> m (Either Error (Document, a))
 step = stepWith (pure . Left) (\state acc -> pure (Right (state, acc)))
-{-# INLINE step #-}
 
 stepWith :: Monad m
          => (Error -> m r) -> (Document -> a -> m r)
@@ -137,7 +136,6 @@ stepWith failure success consume !acc state offset buffer start count
       S.stepWith (failure . ParameterError)
         (\updated output -> continue (if S.complete updated then next else resume updated) output)
         (\a event -> consume a (Parameter event)) acc arguments offset buffer start count
-{-# INLINE stepWith #-}
 
 validName :: B.ByteString -> Bool
 validName spelling = case B.uncons body of

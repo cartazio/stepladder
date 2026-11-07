@@ -55,7 +55,6 @@ traverseConstruction field source = Construction
   <*> field (parameters source) <*> field (bindings source) <*> field (identity source)
   <*> field (records source) <*> field (target source) <*> field (children source)
   <*> field (parent source)
-{-# INLINE traverseConstruction #-}
 
 -- A selector works for any interpretation of the field types. Storage changes
 -- below do not duplicate the event consumer or its snapshot semantics.
@@ -70,18 +69,15 @@ thawConstruction tables source = Live <$> C.thawBuild tables
 
 liveTables :: Live s -> STE StreamError s (C.MutableBuild s)
 liveTables (Live tables _) = pure tables
-{-# INLINE liveTables #-}
 
 snapshotConstruction :: Live s -> STE StreamError s (Construction Identity)
 snapshotConstruction (Live _ fields) = traverseConstruction (fmap Identity . readMutVar) fields
 
 readField :: Select a -> Live s -> STE StreamError s a
 readField select (Live _ fields) = readMutVar (select fields)
-{-# INLINE readField #-}
 
 write :: Select a -> Live s -> a -> STE StreamError s ()
 write select (Live _ fields) !value = writeMutVar (select fields) value
-{-# INLINE write #-}
 #else
 -- structs owns the mutable heap representation. This module owns the private
 -- field layout and initializes every field before publishing a live builder.
@@ -91,17 +87,14 @@ instance Struct.Struct Live
 -- Nested mutable object: store its payload directly, without a lifted wrapper.
 tablesSlot :: Struct.Slot Live C.MutableBuild
 tablesSlot = Struct.slot 0
-{-# INLINE tablesSlot #-}
 
 liveTables :: Live s -> STE StreamError s (C.MutableBuild s)
 liveTables = Struct.get tablesSlot
-{-# INLINE liveTables #-}
 
 layout :: Construction (Struct.Field Live)
 layout = Construction (Struct.field 1) (Struct.field 2)
                       (Struct.field 3) (Struct.field 4) (Struct.field 5)
                       (Struct.field 6) (Struct.field 7) (Struct.field 8) (Struct.field 9)
-{-# INLINE layout #-}
 
 thawConstruction :: C.Build -> Construction Identity -> STE StreamError s (Live s)
 thawConstruction tables source = do
@@ -126,18 +119,15 @@ snapshotConstruction live = traverseConstruction (fmap Identity . (`Struct.getFi
 
 readField :: Select a -> Live s -> STE StreamError s a
 readField select = Struct.getField (select layout)
-{-# INLINE readField #-}
 
 -- Store evaluated roots, never suspended updates retaining old state. Lists and
 -- occurrence tables remain persistent and can be shared by chunk snapshots.
 write :: Select a -> Live s -> a -> STE StreamError s ()
 write select live !value = Struct.setField (select layout) live value
-{-# INLINE write #-}
 #endif
 
 modify :: Select a -> Live s -> (a -> a) -> STE StreamError s ()
 modify select live update = readField select live >>= write select live . update
-{-# INLINE modify #-}
 
 data Reader = Reader !I.Lexer !D.Document !C.Build !(Construction Identity)
 
@@ -198,7 +188,6 @@ token :: Live s -> D.Document -> Int -> B.ByteString -> Int -> Int
 token construction document offset buffer start count =
   D.stepWith (throwSTE . StructureFailure) (\ !next () -> pure next)
     (\() -> event construction) () document offset buffer start count
-{-# INLINE token #-}
 
 -- Run against the chunk's live table roots. Only feed/finish snapshot Build.
 build :: C.Builder s a -> Live s
@@ -206,7 +195,6 @@ build :: C.Builder s a -> Live s
 build action state success = do
   tables <- liveTables state
   C.runMutableBuilderWith action tables success
-{-# INLINE build #-}
 
 -- Specialize the builder and its final consumer together at each scalar case.
 -- An anonymous consumer shared by fmap can survive as a function taking an
@@ -214,17 +202,14 @@ build action state success = do
 appendScalar :: Live s -> C.Builder s C.ValueId -> STE StreamError s ()
 appendScalar state action =
   build action state $ \value -> modify children state (value :)
-{-# INLINE appendScalar #-}
 
 name :: B.ByteString -> Live s
      -> (C.Symbol -> STE StreamError s r) -> STE StreamError s r
 name spelling state success = build (C.storeName (T.decodeLatin1 spelling)) state success
-{-# INLINE name #-}
 
 positive :: Label -> Bool
 positive (SmallLabel n) = n > 0
 positive (LargeLabel n) = n > 0
-{-# INLINE positive #-}
 
 event :: Live s -> D.Event -> STE StreamError s ()
 event state item = case item of
@@ -300,4 +285,3 @@ event state item = case item of
     ascend siblings enclosing value = do
       write children state (value : siblings)
       write parent state enclosing
-{-# INLINE event #-}

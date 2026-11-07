@@ -20,16 +20,12 @@ newtype RealError = RealError { realErrorOffset :: Int }
 -- environment. Overflow yields infinity and underflow can yield signed zero;
 -- finite representability is a separate check, not a lexical failure.
 decodeReal :: B.ByteString -> Either RealError Double
--- Expose the result to packed-array consumers; measured allocation reductions
--- on both large CAD fixtures are recorded in experiments/numeric/results.toml.
-{-# INLINE decodeReal #-}
 decodeReal source = decodeBuffer source
 
 -- | Parse UTF-8 Text in place. Error positions are byte offsets, matching
 -- 'decodeReal', including when an invalid token contains non-ASCII characters.
 decodeRealText :: Text.Text -> Either RealError Double
 decodeRealText source = decodeBuffer source
-{-# INLINE decodeRealText #-}
 
 -- Static buffer selection keeps indexing in the recursive scanner workers;
 -- callers do not pass a byte-reading closure through the digit loops.
@@ -40,14 +36,10 @@ class RealBuffer buffer where
 instance RealBuffer B.ByteString where
   bufferSize = B.length
   bufferByte = B.index
-  {-# INLINE bufferSize #-}
-  {-# INLINE bufferByte #-}
 
 instance RealBuffer Text.Text where
   bufferSize (Text.Text _ _ size) = size
   bufferByte (Text.Text bytes offset _) i = TextArray.unsafeIndex bytes (offset+i)
-  {-# INLINE bufferSize #-}
-  {-# INLINE bufferByte #-}
 
 -- All accesses are guarded by token bounds below.
 decodeBuffer :: RealBuffer buffer => buffer -> Either RealError Double
@@ -107,7 +99,6 @@ decodeBuffer source = do
       | otherwise = large (offset + 1) (coefficient * 10 + digit)
           (count + 1) point end power
       where digit = toInteger (bufferByte source offset - 48)
-{-# INLINE decodeBuffer #-}
 
 isDigit :: Word8 -> Bool
 isDigit byte = byte >= 48 && byte <= 57

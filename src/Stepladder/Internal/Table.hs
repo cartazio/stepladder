@@ -20,7 +20,6 @@ appendWith :: a -> Table a -> r -> (Int64 -> Table a -> r) -> r
 appendWith !value (Table next entries) exhausted success
   | next == maxBound = exhausted
   | otherwise = success next (Table (next + 1) (RAL.cons value entries))
-{-# INLINE appendWith #-}
 
 freeze :: Table a -> SmallArray a
 freeze (Table count entries) = runST $ do

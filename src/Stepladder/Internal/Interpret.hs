@@ -68,7 +68,6 @@ interpretCore tape = handleSTE id $ do
 
 lowerBuilder :: Core.MutableBuild s -> Core.Builder s a -> STE Failure s a
 lowerBuilder tables action = Core.runMutableBuilderWith action tables pure
-{-# INLINE lowerBuilder #-}
 
 interpretWith :: forall s label value record entity. Algebra s label value record entity -> TokenTape
   -> STE Failure s ([record], NonEmpty (Maybe [value], [entity]))
@@ -210,4 +209,3 @@ interpretWith algebra tape = do
     components cursor = do
       token <- peek cursor
       if token == ")" then step cursor >> pure [] else (:) <$> record cursor <*> components cursor
-{-# INLINE interpretWith #-}

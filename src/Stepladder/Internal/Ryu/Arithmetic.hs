@@ -16,47 +16,38 @@ import GHC.Word (Word32(..), Word64(..))
 -- e.g
 --
 -- > showHex (mask 12) [] = "fff"
-{-# INLINABLE mask #-}
 mask :: (Bits a, Integral a) => Int -> a
 mask = flip (-) 1 . unsafeShiftL 1
 
 -- | Convert boolean false to 0 and true to 1
-{-# INLINABLE boolToWord32 #-}
 boolToWord32 :: Bool -> Word32
 boolToWord32 = fromIntegral . fromEnum
 
 -- | Convert boolean false to 0 and true to 1
-{-# INLINABLE boolToWord64 #-}
 boolToWord64 :: Bool -> Word64
 boolToWord64 = fromIntegral . fromEnum
 
 -- | Monomorphic conversion for @Int32 -> Int@
-{-# INLINABLE int32ToInt #-}
 int32ToInt :: Int32 -> Int
 int32ToInt = fromIntegral
 
 -- | Monomorphic conversion for @Int -> Int32@
-{-# INLINABLE intToInt32 #-}
 intToInt32 :: Int -> Int32
 intToInt32 = fromIntegral
 
 -- | Monomorphic conversion for @Word32 -> Int@
-{-# INLINABLE word32ToInt #-}
 word32ToInt :: Word32 -> Int
 word32ToInt = fromIntegral
 
 -- | Monomorphic conversion for @Word64 -> Int@
-{-# INLINABLE word64ToInt #-}
 word64ToInt :: Word64 -> Int
 word64ToInt = fromIntegral
 
 -- | Monomorphic conversion for @Word32 -> Word64@
-{-# INLINABLE word32ToWord64 #-}
 word32ToWord64 :: Word32 -> Word64
 word32ToWord64 = fromIntegral
 
 -- | Monomorphic conversion for @Word64 -> Word32@
-{-# INLINABLE word64ToWord32 #-}
 word64ToWord32 :: Word64 -> Word32
 word64ToWord32 = fromIntegral
 
@@ -390,13 +381,10 @@ instance Mantissa Word32 where
   decimalLength = decimalLength9
   boolToWord = boolToWord32
 
-  {-# INLINE quotRem10 #-}
   quotRem10 = fquotRem10
 
-  {-# INLINE quot10 #-}
   quot10 = fquot10
 
-  {-# INLINE quot100 #-}
   quot100 = fquot100
 
   quotRem100 w =
@@ -416,13 +404,10 @@ instance Mantissa Word64 where
   decimalLength = decimalLength17
   boolToWord = boolToWord64
 
-  {-# INLINE quotRem10 #-}
   quotRem10 = dquotRem10
 
-  {-# INLINE quot10 #-}
   quot10 = dquot10
 
-  {-# INLINE quot100 #-}
   quot100 = dquot100
 
   quotRem100 w =
@@ -528,7 +513,6 @@ trimNoTrailing !(BoundsState u v w ld _ _) =
 -- | Returns the correctly rounded decimal representation mantissa based on if
 -- we need to round up (next decimal place >= 5) or if we are outside the
 -- bounds
-{-# INLINE closestCorrectlyRounded #-}
 closestCorrectlyRounded :: Mantissa a => Bool -> BoundsState a -> a
 closestCorrectlyRounded acceptBound s = vv s + boolToWord roundUp
   where

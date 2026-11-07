@@ -96,7 +96,6 @@ pattern Binding identifier payload <- (bindingView -> (identifier, payload))
 bindingView :: Binding -> (Surface.EntityId, Int64)
 bindingView (SmallBinding identifier payload) = (Surface.EntityId (toInteger identifier), payload)
 bindingView (LargeBinding identifier payload) = (Surface.EntityId identifier, payload)
-{-# INLINE bindingView #-}
 data Section = Section !(Maybe ValueIds) !(SmallArray Binding)
 data Core = Core
   !(SmallArray Text) !(SmallArray StoredValue) !(SmallArray StoredRecord)
@@ -128,7 +127,6 @@ data ValueView
 foldCoreRecords :: (a -> Surface.EntityId -> CoreRecord -> a) -> a -> Core -> a
 foldCoreRecords visit initial core =
   runIdentity (foldCoreRecordsM (\acc identifier record -> Identity (visit acc identifier record)) initial core)
-{-# INLINE foldCoreRecords #-}
 
 -- | Monadic strict fold in the same order as 'foldCoreRecords'. Executes each
 -- callback before proceeding, suitable for filling mutable packed arrays.
@@ -150,7 +148,6 @@ foldCoreRecordsM visit initial core@(Core _ _ records payloads _ sections) =
                   else foldM (record ComplexComponent entityId) result
                     (indexSmallArray payloads (fromIntegral payload))
                 loop (i+1) next
-{-# INLINE foldCoreRecordsM #-}
 
 coreRecordName :: CoreRecord -> Text
 coreRecordName (CoreRecord core _ (StoredRecord name _)) = coreName core name
@@ -165,7 +162,6 @@ coreRecordHasName expected = case packShortText expected of
   Nothing ->
     \(CoreRecord (Core names _ _ _ _ _) _ (StoredRecord (Symbol tag payload) _)) ->
       tag == 9 && indexSmallArray names (fromIntegral payload) == expected
-{-# INLINE coreRecordHasName #-}
 
 coreRecordForm :: CoreRecord -> RecordForm
 coreRecordForm (CoreRecord _ form _) = form
@@ -175,7 +171,6 @@ coreRecordValues (CoreRecord core _ (StoredRecord _ fields)) = CoreValues core f
 
 coreValuesLength :: CoreValues -> Int
 coreValuesLength (CoreValues _ (ValueIds packed)) = sizeofByteArray packed `quot` 9
-{-# INLINE coreValuesLength #-}
 
 -- | Zero-based access. Both negative and past-end indices return Nothing.
 coreValueAt :: CoreValues -> Int -> Maybe CoreValue
@@ -184,7 +179,6 @@ coreValueAt fields@(CoreValues core (ValueIds packed)) i
   | otherwise = Just (CoreValue core
       (ValueId (indexByteArray packed (8*count+i)) (indexByteArray packed i)))
   where count = coreValuesLength fields
-{-# INLINE coreValueAt #-}
 
 coreName :: Core -> Symbol -> Text
 coreName (Core names _ _ _ _ _) (Symbol tag payload)
@@ -211,7 +205,6 @@ viewCoreValue (CoreValue core@(Core _ values _ _ _ _) (ValueId tag payload)) = c
         SharedReference entityId -> ReferenceView entityId
         SharedAggregate children -> AggregateView (CoreValues core children)
         SharedTyped name child -> TypedView (coreName core name) (CoreValue core child)
-{-# INLINE viewCoreValue #-}
 
 emptyValueIds :: ValueIds
 emptyValueIds = ValueIds (runST (newByteArray 0 >>= unsafeFreezeByteArray))
@@ -245,16 +238,12 @@ instance Struct.Struct MutableBuild
 
 namesField :: Struct.Field MutableBuild (Table.Table Text)
 namesField = Struct.field 0
-{-# INLINE namesField #-}
 valuesField :: Struct.Field MutableBuild (Table.Table StoredValue)
 valuesField = Struct.field 1
-{-# INLINE valuesField #-}
 recordsField :: Struct.Field MutableBuild (Table.Table StoredRecord)
 recordsField = Struct.field 2
-{-# INLINE recordsField #-}
 payloadsField :: Struct.Field MutableBuild (Table.Table (NonEmpty RecordId))
 payloadsField = Struct.field 3
-{-# INLINE payloadsField #-}
 
 thawBuild :: Build -> STE LoadFailure s (MutableBuild s)
 thawBuild (Build names values records payloads) = do
@@ -275,7 +264,6 @@ type Builder s = StateC (MutableBuild s) (STE LoadFailure s)
 runMutableBuilderWith :: Builder s a -> MutableBuild s -> (a -> STE LoadFailure s r) -> STE LoadFailure s r
 runMutableBuilderWith action live success =
   runStateC action live $ \ !value _ -> success value
-{-# INLINE runMutableBuilderWith #-}
 
 runBuilderWith :: Builder s a -> Build -> (a -> Build -> STE LoadFailure s r) -> STE LoadFailure s r
 runBuilderWith action initial success = do
@@ -283,7 +271,6 @@ runBuilderWith action initial success = do
   runMutableBuilderWith action live $ \value -> do
     final <- snapshotBuild live
     success value final
-{-# INLINE runBuilderWith #-}
 
 runBuilder :: (forall s. Builder s a) -> Build -> Either LoadFailure (a, Build)
 runBuilder action initial = handleSTE id (runBuilderWith action initial (\value final -> pure (value, final)))
@@ -308,7 +295,6 @@ appendEntities batch (CoreBuilder tables headers sections parameters reversedBin
   (updatedBindings, updatedTables) <- runBuilder
     (foldM (\bindings entity -> (:bindings) <$> storeEntity entity) reversedBindings batch) tables
   pure (CoreBuilder updatedTables headers sections parameters updatedBindings)
-{-# INLINE appendEntities #-}
 
 beginSection :: Maybe [Surface.Value] -> CoreBuilder -> Either LoadFailure CoreBuilder
 beginSection parameters (CoreBuilder tables headers reversedSections previousParameters reversedBindings) = do
@@ -344,11 +330,9 @@ storeName name = StateC $ \live success ->
   packShortTextWith
     (runStateC (Symbol 9 <$> appendTable namesField name) live success)
     (\ !lengthTag !payload -> success (Symbol lengthTag payload) live) name
-{-# INLINE storeName #-}
 
 packShortText :: Text -> Maybe (Word8, Int64)
 packShortText = packShortTextWith Nothing (\tag payload -> Just (tag, payload))
-{-# INLINE packShortText #-}
 
 packShortTextWith :: r -> (Word8 -> Int64 -> r) -> Text -> r
 packShortTextWith long short (TextInternal.Text bytes offset byteCount)
@@ -364,7 +348,6 @@ packShortTextWith long short (TextInternal.Text bytes offset byteCount)
       | index == byteCount = payload
       | otherwise = pack (index + 1)
           (payload .|. unsafeShiftL (fromIntegral (TextArray.unsafeIndex bytes (offset + index))) (8 * index))
-{-# INLINE packShortTextWith #-}
 
 unpackShortText :: Word8 -> Int64 -> Text
 unpackShortText 0 _ = TextValue.empty
@@ -388,7 +371,6 @@ storeTextValue :: Word8 -> (Text -> StoredValue) -> Text -> Builder s ValueId
 storeTextValue baseTag makeKey text = packShortTextWith
   (storeLargeValue (makeKey text))
   (\lengthTag payload -> pure (ValueId (baseTag + lengthTag) payload)) text
-{-# INLINE storeTextValue #-}
 
 storeValue :: Surface.Value -> Builder s ValueId
 storeValue value = case value of
@@ -410,7 +392,6 @@ storeValue value = case value of
 -- and end. Inline scalar dispatch into their success continuation.
 storeScalar :: Scalar.Scalar -> Builder s ValueId
 storeScalar = Scalar.eliminateScalar coreScalarCases
-{-# INLINE storeScalar #-}
 
 coreScalarCases :: Scalar.ScalarCases (Builder s ValueId)
 coreScalarCases = Scalar.ScalarCases
@@ -431,25 +412,21 @@ coreScalarCases = Scalar.ScalarCases
   , Scalar.omittedCase = pure (ValueId 4 0)
   , Scalar.derivedCase = pure (ValueId 5 0)
   }
-{-# INLINE coreScalarCases #-}
 
 -- These operations consume document-local child handles. The AST adapter above
 -- supplies them recursively; a parser can supply them as children finish.
 storeAggregate :: [ValueId] -> Builder s ValueId
 storeAggregate [] = pure (ValueId 6 0)
 storeAggregate children = storeLargeValue (SharedAggregate (valueIds children))
-{-# INLINE storeAggregate #-}
 
 storeTyped :: Symbol -> ValueId -> Builder s ValueId
 storeTyped symbol parameter = storeLargeValue (SharedTyped symbol parameter)
-{-# INLINE storeTyped #-}
 
 fitsInt64 :: Integer -> Bool
 fitsInt64 number = number >= toInteger (minBound :: Int64) && number <= toInteger (maxBound :: Int64)
 
 storeLargeValue :: StoredValue -> Builder s ValueId
 storeLargeValue key = ValueId 0 <$> appendTable valuesField key
-{-# INLINE storeLargeValue #-}
 
 appendTable :: Struct.Field MutableBuild (Table.Table a) -> a -> Builder s Int64
 appendTable field value = StateC $ \live success -> do
@@ -457,7 +434,6 @@ appendTable field value = StateC $ \live success -> do
   Table.appendWith value previous (throwSTE (StorageFailure TableCapacityExceeded)) $ \identifier !updated -> do
     Struct.setField field live updated
     success identifier live
-{-# INLINE appendTable #-}
 
 storeRecord :: Surface.Record -> Builder s RecordId
 storeRecord (Surface.Record name parameters) = do
@@ -468,7 +444,6 @@ storeRecord (Surface.Record name parameters) = do
 storeRecordIds :: Symbol -> [ValueId] -> Builder s RecordId
 storeRecordIds symbol parameters =
   RecordId <$> appendTable recordsField (StoredRecord symbol (valueIds parameters))
-{-# INLINE storeRecordIds #-}
 
 storeEntity :: Surface.Entity -> Builder s Binding
 storeEntity (Surface.Entity entityId components) = do
@@ -477,7 +452,6 @@ storeEntity (Surface.Entity entityId components) = do
 
 storeEntityIds :: Surface.EntityId -> NonEmpty RecordId -> Builder s Binding
 storeEntityIds (Surface.EntityId entityId) = storeEntityLabel (fromIntegerLabel entityId)
-{-# INLINE storeEntityIds #-}
 
 storeEntityLabel :: Label -> NonEmpty RecordId -> Builder s Binding
 storeEntityLabel label componentIds =
@@ -488,7 +462,6 @@ storeEntityLabel label componentIds =
     binding payload = case label of
       SmallLabel identifier -> SmallBinding identifier payload
       LargeLabel identifier -> LargeBinding identifier payload
-{-# INLINE storeEntityLabel #-}
 
 valueIds :: [ValueId] -> ValueIds
 valueIds values = ValueIds $ runST $ do

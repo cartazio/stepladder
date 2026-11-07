@@ -53,7 +53,6 @@ step :: Monad m
      -> Int -> B.ByteString -> Int -> Int
      -> m (Either StructureError (Structure, a))
 step = stepWith (pure . Left) (\state acc -> pure (Right (state, acc)))
-{-# INLINE step #-}
 
 -- | Continuation form avoids allocating an intermediate result at each token
 -- when composing this machine with document framing and semantic consumers.
@@ -65,7 +64,6 @@ stepWith failure success consume !acc structure offset buffer start count
   | start < 0 || count <= 0 || start > B.length buffer - count =
       failure (StructureError offset "invalid token span")
   | otherwise = stepValid failure success consume acc structure offset buffer start count (B.index buffer start)
-{-# INLINE stepWith #-}
 
 -- The entry point checks the span before this strict byte argument is evaluated.
 stepValid :: Monad m
@@ -123,4 +121,3 @@ stepValid failure success consume acc structure offset buffer start count byte =
     upper c = c >= 65 && c <= 90 || c == 95
     digit c = c >= 48 && c <= 57
     nameByte c = upper c || digit c
-{-# INLINE stepValid #-}

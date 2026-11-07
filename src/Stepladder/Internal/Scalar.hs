@@ -50,12 +50,10 @@ instance Functor ScalarCases where
     , omittedCase = consume (omittedCase cases)
     , derivedCase = consume (derivedCase cases)
     }
-  {-# INLINE fmap #-}
 
 scalarCases :: ScalarCases Scalar
 scalarCases = ScalarCases IntegerValue Integer64 RealValue StringValue BinaryValue
   Reference64 (Reference . EntityId) Enumeration Omitted Derived
-{-# INLINE scalarCases #-}
 
 eliminateScalar :: ScalarCases r -> Scalar -> r
 eliminateScalar cases scalar = case scalar of
@@ -69,7 +67,6 @@ eliminateScalar cases scalar = case scalar of
   Enumeration text -> enumerationCase cases text
   Omitted -> omittedCase cases
   Derived -> derivedCase cases
-{-# INLINE eliminateScalar #-}
 
 -- The recursive AST is an optional consumer of scalar decoding.
 toValue :: Scalar -> Surface.Value
@@ -84,4 +81,3 @@ toValue scalar = case scalar of
   Enumeration name -> Surface.Enumeration name
   Omitted -> Surface.Omitted
   Derived -> Surface.Derived
-{-# INLINE toValue #-}

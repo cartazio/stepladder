@@ -39,7 +39,6 @@ feedM :: Monad m
       -> m (Either ScanError (Lexer, a))
 feedM consume = feedSpansM (\acc offset buffer start length' ->
   consume acc (Token offset (B.take length' (B.drop start buffer))))
-{-# INLINE feedM #-}
 
 -- | Deliver logical offset, buffer, start and length. The buffer belongs to
 -- this immutable chunk; retain a copy only when retaining a token spelling.
@@ -49,21 +48,18 @@ feedSpansM :: Monad m
 feedSpansM consume accumulator lexer bytes
   | B.null bytes = pure (Right (lexer, accumulator))
   | otherwise = drive False consume accumulator lexer (logicalChunk bytes)
-{-# INLINE feedSpansM #-}
 
 -- EOF is an operation, never an interpretation of an empty feed.
 finishM :: Monad m
         => (a -> Token -> m a) -> a -> Lexer -> m (Either ScanError a)
 finishM consume = finishSpansM (\acc offset buffer start length' ->
   consume acc (Token offset (B.take length' (B.drop start buffer))))
-{-# INLINE finishM #-}
 
 finishSpansM :: Monad m
              => (a -> Int -> B.ByteString -> Int -> Int -> m a)
              -> a -> Lexer -> m (Either ScanError a)
 finishSpansM consume accumulator lexer =
   fmap (fmap snd) (drive True consume accumulator lexer B.empty)
-{-# INLINE finishSpansM #-}
 
 -- | Remove physical controls with one output allocation. The returned slice
 -- keeps unused capacity in this bounded input chunk rather than copying it
@@ -168,7 +164,6 @@ drive eof consume accumulator (Lexer mode base fragments pending) chunk =
          then suspend (suspended start) pieces begin end acc
          else emit start pieces begin end acc
 #ifdef SPECIALIZE_BYTE_SCANS
-    {-# INLINE scanRun #-}
 #endif
     -- Scan a run in a tight pure loop; carry the monadic consumer and token
     -- assembly state only at token/chunk boundaries, never at every byte.
@@ -194,7 +189,6 @@ drive eof consume accumulator (Lexer mode base fragments pending) chunk =
               in if predicate currentByte then go (cursor+1) else cursor
 #endif
 #ifdef SPECIALIZE_BYTE_SCANS
-    {-# INLINE advance #-}
 #endif
     escapeWidth cursor
       | cursor+1 < size && byte (cursor+1) == 92 = 2
@@ -205,7 +199,6 @@ drive eof consume accumulator (Lexer mode base fragments pending) chunk =
       | cursor+2 < size && byte (cursor+2) == 92 && byte (cursor+1) `elem` [78,70,88] = 3
       | otherwise = 1
 
-{-# INLINE drive #-}
 
 captures :: Mode -> Bool
 captures Between = False

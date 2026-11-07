@@ -842,7 +842,6 @@ breakdown f =
    in (sign, mantissa, expo)
 
 -- | Dispatches to `d2d` or `d2dSmallInt` and applies the given formatters
-{-# INLINE d2s' #-}
 d2s' :: (Bool -> Word64 -> Int32 -> a) -> (NonNumbersAndZero -> a) -> Double -> a
 d2s' formatter specialFormatter d =
   let (sign, mantissa, expo) = breakdown d

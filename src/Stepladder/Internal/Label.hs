@@ -18,7 +18,6 @@ fromIntegerLabel n
 labelInteger :: Label -> Integer
 labelInteger (SmallLabel n) = toInteger n
 labelInteger (LargeLabel n) = n
-{-# INLINE labelInteger #-}
 
 -- Complete, nonempty unsigned decimal token. Check and accumulate in one pass;
 -- promote only when the next digit would overflow, including leading-zero input.
@@ -27,7 +26,6 @@ decimalLabel = decimalLabelWith Nothing Just
 
 decimalLabelWith :: r -> (Label -> r) -> B.ByteString -> r
 decimalLabelWith failure success = decimalLabelCases failure (success . SmallLabel) (success . LargeLabel)
-{-# INLINE decimalLabelWith #-}
 
 decimalLabelCases :: r -> (Int64 -> r) -> (Integer -> r) -> B.ByteString -> r
 decimalLabelCases failure smallLabel largeLabel bytes
@@ -57,4 +55,3 @@ decimalLabelCases failure smallLabel largeLabel bytes
       | otherwise = let b = B.unsafeIndex bytes i in
           if b < 48 || b > 57 then failure
           else large (i+1) (n*10+fromIntegral (b-48))
-{-# INLINE decimalLabelCases #-}
