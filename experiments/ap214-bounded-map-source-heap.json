@@ -1,0 +1,56 @@
+{
+  "File": "dist-domain-profile/radial-bounded-map-profiles/source/profile.hp",
+  "Samples": 313,
+  "PeakLiveBytes": 43526736,
+  "PeakSampleSeconds": 0.859375,
+  "LeadingBandsAtPeak": [
+    {
+      "Band": "(2023)$wlogicalChunk/$wfeedSpansWith#/unsafeIOToSTE/foldExchangeWithRecords/readChunks/load/load_phase...",
+      "Bytes": 13389952
+    },
+    {
+      "Band": "(2912)balanceR_/$w$sgo13/merge/readChunks2/$wpoly_parameter/$wstepC/$wstepParametersC/token/$wdrive/$w...",
+      "Bytes": 5934576
+    },
+    {
+      "Band": "(2191)readChunks2/$wpoly_parameter/$wstepC/$wstepParametersC/token/$wdrive/$wfeedSpansWith#/unsafeIOTo...",
+      "Bytes": 3495824
+    },
+    {
+      "Band": "(2067)$wpoly_parameter/$wstepC/$wstepParametersC/token/$wdrive/$wfeedSpansWith#/unsafeIOToSTE/foldExch...",
+      "Bytes": 2265120
+    },
+    {
+      "Band": "(2186)$wsnapshotPrim/decodeCartesianPoint3/packedArray1/atom1/decodeCartesianPoint2/arguments1/eventDe...",
+      "Bytes": 2000760
+    },
+    {
+      "Band": "(2143)decodeStringWith/text2/atom1/decodeCartesianPoint2/arguments1/eventDecoder1/withEntity/$wdecimal...",
+      "Bytes": 1600640
+    },
+    {
+      "Band": "(2153)decodeCartesianPoint3/packedArray1/atom1/decodeCartesianPoint2/arguments1/eventDecoder1/withEnti...",
+      "Bytes": 1200664
+    },
+    {
+      "Band": "(2145)$wdecodeLatin1/decodeStringWith/text2/atom1/decodeCartesianPoint2/arguments1/eventDecoder1/withE...",
+      "Bytes": 1200480
+    },
+    {
+      "Band": "(2286)$wsnapshotPrim/packedArray1/atom1/decodeDirection2/arguments1/eventDecoder1/withEntity/$wdecimal...",
+      "Bytes": 837840
+    },
+    {
+      "Band": "(2242)decodeStringWith/text2/atom1/decodeDirection2/arguments1/eventDecoder1/withEntity/$wdecimalLabel...",
+      "Bytes": 670272
+    },
+    {
+      "Band": "(2205)decodeStringWith/text2/atom1/decodeOrientedEdge2/arguments1/eventDecoder1/withEntity/$wdecimalLa...",
+      "Bytes": 617248
+    },
+    {
+      "Band": "(2203)atom1/decodeOrientedEdge2/arguments1/eventDecoder1/withEntity/$wdecimalLabelCases/$wpoly_paramet...",
+      "Bytes": 617248
+    }
+  ]
+}

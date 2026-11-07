@@ -1232,3 +1232,31 @@ fractal_baseline_load_seconds = 0.055412866666666664
 fractal_candidate_load_seconds = 0.056171
 fractal_baseline_allocated_bytes = 193519808
 fractal_candidate_allocated_bytes = 193519808
+
+[bounded_map_profile_refresh]
+date = "2026-11-07"
+source_commit = "956afdb"
+runtime_source = "69d0005"
+build_command = "cabal build exe:stepladder-ap214-measure --builddir=dist-domain-profile -O2 --enable-profiling --profiling-detail=late --library-profiling-detail=late"
+raw_directory = "dist-domain-profile/radial-bounded-map-profiles"
+executable_sha256 = "E284D522F1844129754A68FA83A90C823143B6B4DCC774DA8D0B51C50A8CE1F1"
+input_sha256 = "50E2D7946E1EBED4848549798CDAEFDDB5C3E8FB7F4F625C06358F4A8C0AEBC0"
+output_sha256 = "078CDB4161DCAC70ED69647974599E4D561DE48D982A3A31401B88FD49D42859"
+strategy = "Strict file read -> evented full typed AP214/source-ID map using bounded map batches; separate Builder disk save, then untimed verification reload/reencode"
+artifacts = ["ap214-bounded-map-allocation.json", "ap214-bounded-map-type-heap.json", "ap214-bounded-map-source-heap.json", "ap214-bounded-map-retainer-heap.json"]
+verification = "Four modes-P/-hy/-hc/-hr exit0 canonical reread/write and expected output hash. Allocation parser checks entire individual-byte tree against report total, not inherited percentages."
+total_profiled_allocated_bytes = 2806759768
+load_profiled_allocated_bytes = 1107002600
+save_profiled_allocated_bytes = 341679280
+verification_profiled_allocated_bytes = 1355344896
+outside_phases_allocated_bytes = 2732992
+load_leaders = "Structure.stepC180075240; Document.stepParametersC127219952; EventDecoder.atom119658416; Dispatch.withEntity101362928; Stream.parameter67660280; packedArray58753208; model map worker52788960"
+save_leaders = "Ryu.d2s54462688; trimNoTrailing41464584; dquotRem1034100640; Model.f31116392; Numeric.decimal26056712"
+type_peak_bytes = 43234344
+source_peak_bytes = 43526736
+retainer_peak_bytes = 43476336
+type_peak_leaders = "ARR_WORDS20645296;Map7035264;Text4656256;Entity3453504;Int642586864;CartesianPoint1189248"
+retainer_peak_leaders = "unsafeIOToSTE29928944;SYSTEM13521064"
+time_ticks = 139
+limitations = "Profiled allocation differs from normal O2 counters; late cost centres may charge continuation work to callers, so withEntity is not name-lookup-only cost. Heap peaks sampled across entire process including verification; not exact RSS or model-only residency. Broad STE/system retainers are not proof of a leak.139whole-process ticks insufficient for precise timing attribution."
+next_target = "Structural/event transport remains largest measured allocation area; inspect concrete constructor/continuation allocations before changing composition. Copyloop experiments did not pay; no reason to repeat them."

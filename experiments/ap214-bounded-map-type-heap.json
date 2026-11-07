@@ -1,0 +1,56 @@
+{
+  "File": "dist-domain-profile/radial-bounded-map-profiles/type/profile.hp",
+  "Samples": 361,
+  "PeakLiveBytes": 43234344,
+  "PeakSampleSeconds": 0.875,
+  "LeadingBandsAtPeak": [
+    {
+      "Band": "ARR_WORDS",
+      "Bytes": 20645296
+    },
+    {
+      "Band": "Map",
+      "Bytes": 7035264
+    },
+    {
+      "Band": "Text",
+      "Bytes": 4656256
+    },
+    {
+      "Band": "Entity",
+      "Bytes": 3453504
+    },
+    {
+      "Band": "Int64",
+      "Bytes": 2586864
+    },
+    {
+      "Band": "CartesianPoint",
+      "Bytes": 1189248
+    },
+    {
+      "Band": "OrientedEdge",
+      "Bytes": 611072
+    },
+    {
+      "Band": "Direction",
+      "Bytes": 497856
+    },
+    {
+      "Band": "EdgeCurve",
+      "Bytes": 458544
+    },
+    {
+      "Band": "Axis2Placement3D",
+      "Bytes": 335400
+    },
+    {
+      "Band": "Maybe",
+      "Bytes": 287488
+    },
+    {
+      "Band": "Circle",
+      "Bytes": 153472
+    }
+  ]
+}
