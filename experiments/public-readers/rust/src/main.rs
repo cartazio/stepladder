@@ -1,5 +1,5 @@
 // Author: Carter Schonwald
-// Eager whole-file owned AST construction. No geometry transfer or parallel API.
+// Eager generic or semantic construction. No tessellation or parallel API.
 use std::{env, error::Error, fs, hint::black_box, time::Instant};
 
 fn main() -> Result<(), Box<dyn Error>> {
@@ -77,6 +77,13 @@ fn main() -> Result<(), Box<dyn Error>> {
                 accounting.normalized.len(),
                 accounting.parse_warnings.len()
             );
+            let mut reasons = std::collections::BTreeMap::new();
+            for (_, reason) in &accounting.normalized {
+                *reasons.entry(*reason).or_insert(0usize) += 1;
+            }
+            for (reason, count) in reasons {
+                println!("normalized_count={count} reason={reason:?}");
+            }
             black_box(model);
         }
         "foxtrot" => {

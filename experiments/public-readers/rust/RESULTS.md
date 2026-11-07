@@ -43,3 +43,10 @@ Next: repeat semantic runs, inspect normalization and failed entities, measure
 process memory consistently, and inspect construction mechanisms that account
 for the difference. Haskell semantic construction remains unfinished; its
 approximately 5.9 / 10.3 second results build generic Core instead.
+
+Three semantic repeats completed in `rust-20261107T0236137737755Z`, with no
+compilation overlapping. Step-io seconds: Voron 4.3443233, 4.5893473, 4.4058468;
+Scania 5.2976994, 5.3208967, 5.2705863. Foxtrot seconds: Voron 1.7113716,
+1.7304131, 1.7092494; Scania 2.1327478, 2.1681037, 2.1628181.
+All step-io normalizations on both files were `missing required text set to empty`.
+All runs repeated the same kept/drop/failure counts. Still no memory measurement.
