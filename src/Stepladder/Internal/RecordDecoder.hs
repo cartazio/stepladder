@@ -100,8 +100,8 @@ data Construction s a where
   Between :: !(Step s a) -> Construction s a
   RecordOpening :: !(E.Decoder s field)
                 -> !(field -> STE E.DecodeError s (Step s a)) -> Construction s a
-  Reading :: !S.Structure -> !(E.Progress s field)
-          -> !(field -> STE E.DecodeError s (Step s a)) -> Construction s a
+  Reading :: !S.Structure -> (S.Event -> STE E.DecodeError s (Construction s a)) -> Construction s a
+  RecordDone :: STE E.DecodeError s (Step s a) -> Construction s a
   Closed :: !a -> Construction s a
 
 -- | Decode one parenthesized external component sequence for a known type.
@@ -132,18 +132,21 @@ decodeComplexChunks decoder chunks = handleSTE id $ do
       Between ready -> beginRecord ready
       First ready -> beginRecord ready
       RecordOpening arguments next
-        | singleton 40 -> do
-            progress <- E.start arguments
-            pure (Reading S.initial progress next)
+        | singleton 40 -> E.run arguments (pure . Reading S.initial)
+              (\ !value -> pure (RecordDone (next value)))
         | otherwise -> bad "component argument opening parenthesis"
-      Reading structure progress next -> S.stepWith (throwSTE . E.Expected . show)
-        (\ !following !updated -> if S.complete following then do
-            !value <- E.finish updated
-            Between <$> next value
-          else pure (Reading following updated next)) E.feed progress structure offset bytes begin count
+      Reading structure resume -> S.stepWith (throwSTE . E.Expected . show)
+        (\ !following !updated -> case (S.complete following, updated) of
+          (True, RecordDone complete) -> Between <$> complete
+          (False, Reading _ resumeNext) -> pure (Reading following resumeNext)
+          _ -> bad "decoder completion at component closure")
+        consume (Reading structure resume) structure offset bytes begin count
+      RecordDone _ -> bad "component closure"
       Closed _ -> bad "end of external component input"
       where
         beginRecord ready = matchRecord (B.take count (B.drop begin bytes)) ready $ \arguments next ->
           pure (RecordOpening arguments next)
         singleton byte = count == 1 && B.index bytes begin == byte
         bad = throwSTE . E.Expected
+    consume (Reading _ resume) event = resume event
+    consume _ _ = throwSTE (E.Expected "end of decoded component")

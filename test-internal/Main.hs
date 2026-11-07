@@ -21,7 +21,6 @@ import IncrementalLaws (checkIncremental)
 import StructureLaws (checkStructure)
 import DocumentLaws (checkDocument)
 import ScalarLaws (checkScalar)
-import EventDecoderLaws (checkEventDecoder)
 import ReadIOLaws (checkReadIO)
 
 main :: IO ()
@@ -56,7 +55,6 @@ main = do
          "1", ".1", "1.E", "1.e2", "1.0x", "1.0E+", "+.0"] $ \source ->
     unless (decodeIntegralReal source == Nothing)
       (fail ("non-integral, overflowing or malformed decimal accepted: " ++ show source))
-  checkEventDecoder
   forM_ ["", "(1.,2.,3.)", "ABC A #1 $ * = ; < >", "/* comment */ ( 'x' .T. )", "\r\n(\t)\n"] $ \source -> do
     tape <- either (fail . show) pure (Scanner.scan source)
     forM_ (minBound : maxBound : [-1 .. Scanner.tokenCount tape]) $ \index ->

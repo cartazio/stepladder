@@ -3,7 +3,7 @@
 -- Schema-selected construction from committed structure events. A suspension
 -- owns only unfinished typed construction; it does not buffer tokens or values.
 module Stepladder.Internal.EventDecoder
-  ( Decoder, Progress, DecodeError(..), start, feed, finish
+  ( Decoder, DecodeError(..), run
   , atom, text, textValue, real, integer64, integralNumber, reference, optional, derivedOr, packedArray, array, arguments
   , symbol, enumeration, select, boolean, logical, number, binary, real1To3
   ) where
@@ -31,61 +31,53 @@ import qualified Stepladder.Model.Types as Model
 data DecodeError = Expected !String | InvalidScalar !String
   deriving (Eq, Show)
 
--- dispatch supplies a function closure. A strict function field makes GHC
--- defer Await construction in an updateable thunk; keep this field lazy.
-data Progress s a
-  = Await (S.Event -> STE DecodeError s (Progress s a))
-  | Done !a
-
 -- A forwarded event stays local until the first consuming operation. Threading
 -- this state through CPS avoids rebuilding a suspended decoder's continuation.
 data Input = Consumed | Pending !S.Event
 
 newtype Decoder s a = Decoder
-  (forall r. (a -> Input -> STE DecodeError s (Progress s r))
-    -> Input -> STE DecodeError s (Progress s r))
+  (forall r. (a -> Input -> STE DecodeError s r)
+    -> ((S.Event -> STE DecodeError s r) -> STE DecodeError s r)
+    -> Input -> STE DecodeError s r)
 
 deriving via (WrappedMonad (Decoder s)) instance Functor (Decoder s)
 instance Applicative (Decoder s) where
-  pure !value = Decoder $ \next !input -> next value input
-  Decoder function <*> Decoder argument = Decoder $ \next ->
-    function $ \ !f -> argument $ \ !value !input ->
-      let !result = f value in next result input
+  pure !value = Decoder $ \next _ !input -> next value input
+  Decoder function <*> Decoder argument = Decoder $ \next waiting ->
+    function (\ !f -> argument (\ !value !input ->
+      let !result = f value in next result input) waiting) waiting
 instance Monad (Decoder s) where
-  Decoder action >>= following = Decoder $ \next -> action $ \ !value ->
-    case following value of Decoder rest -> rest next
+  Decoder action >>= following = Decoder $ \next waiting ->
+    action (\ !value -> case following value of
+      Decoder rest -> rest next waiting) waiting
 
-start :: Decoder s a -> STE DecodeError s (Progress s a)
-start (Decoder action) = action complete Consumed
+-- | The caller handles suspension and completion in its own result type.
+-- Bind composes completion; suspension retains that composed continuation.
+run :: Decoder s a
+    -> ((S.Event -> STE DecodeError s r) -> STE DecodeError s r)
+    -> (a -> STE DecodeError s r) -> STE DecodeError s r
+run (Decoder action) waiting completed = action complete waiting Consumed
   where
-    complete !value Consumed = pure (Done value)
+    complete !value Consumed = completed value
     complete _ (Pending _) = throwSTE (Expected "consumed input before completion")
 
-feed :: Progress s a -> S.Event -> STE DecodeError s (Progress s a)
-feed (Await consume) event = consume event
-feed (Done _) _ = throwSTE (Expected "end of decoded value")
-
-finish :: Progress s a -> STE DecodeError s a
-finish (Done value) = pure value
-finish (Await _) = throwSTE (Expected "remaining fields or closing event")
-
 effect :: STE DecodeError s a -> Decoder s a
-effect action = Decoder $ \next !input -> action >>= \ !value -> next value input
+effect action = Decoder $ \next _ !input -> action >>= \ !value -> next value input
 
 -- Dispatch consumes the event itself, or forwards that same event exactly once
 -- to the selected decoder. This is committed lookahead, never backtracking.
 dispatch :: (S.Event -> Decoder s a) -> Decoder s a
-dispatch choose = Decoder $ \next !input ->
-  let consume event = case choose event of Decoder selected -> selected next Consumed
+dispatch choose = Decoder $ \next waiting !input ->
+  let consume event = case choose event of Decoder selected -> selected next waiting Consumed
   in case input of
     Pending event -> consume event
-    Consumed -> pure (Await consume)
+    Consumed -> waiting consume
 
 forward :: S.Event -> Decoder s a -> Decoder s a
-forward event (Decoder action) = Decoder $ \next !input ->
+forward event (Decoder action) = Decoder $ \next waiting !input ->
   action (\ !value remaining -> case remaining of
     Consumed -> next value input
-    Pending _ -> throwSTE (Expected "event-consuming element decoder")) (Pending event)
+    Pending _ -> throwSTE (Expected "event-consuming element decoder")) waiting (Pending event)
 
 failure :: String -> Decoder s a
 failure = effect . throwSTE . Expected
@@ -155,9 +147,9 @@ real1To3 :: (Double -> a) -> (Double -> Double -> a)
          -> (Double -> Double -> Double -> a) -> Decoder s a
 real1To3 one two three = dispatch $ \opening -> case opening of
   S.OpenAggregate path index -> do
-    let next count done more = dispatch $ \event -> case event of
+    let next count completed more = dispatch $ \event -> case event of
           S.CloseAggregate parent position supplied
-            | parent == path && position == index && supplied == count -> pure done
+            | parent == path && position == index && supplied == count -> pure completed
             | otherwise -> failure "matching numeric aggregate closure"
           _ -> more event
     x <- real

@@ -15,13 +15,13 @@ import Stepladder.Internal.EventDecoder
 import qualified Stepladder.Internal.Structure as S
 import qualified Stepladder.Internal.Incremental as I
 
-data Construction s a = Opening !(Progress s a)
-                      | Reading !S.Structure !(Progress s a)
+data Construction s a = Opening !(Construction s a)
+                      | Reading !S.Structure (S.Event -> STE DecodeError s (Construction s a))
                       | Complete !a
 
 decodeArgumentChunks :: forall a. (forall s. Decoder s a) -> [B.ByteString] -> Either DecodeError a
 decodeArgumentChunks decoder chunks = handleSTE id $ do
-  ready <- start decoder
+  ready <- run decoder (pure . Reading S.initial) (pure . Complete)
   (lexer, state) <- foldM chunk (I.initial, Opening ready) chunks
   ended <- I.finishSpansM token state lexer >>= either (throwSTE . Expected . show) pure
   case ended of
@@ -34,9 +34,14 @@ decodeArgumentChunks decoder chunks = handleSTE id $ do
     token :: Construction s a -> Int -> B.ByteString -> Int -> Int -> STE DecodeError s (Construction s a)
     token state offset bytes begin count = case state of
       Opening ready
-        | count == 1 && B.index bytes begin == 40 -> pure (Reading S.initial ready)
+        | count == 1 && B.index bytes begin == 40 -> pure ready
         | otherwise -> throwSTE (Expected "argument opening parenthesis")
-      Reading structure ready -> S.stepWith (throwSTE . Expected . show)
-        (\next updated -> if S.complete next then Complete <$> finish updated
-          else pure (Reading next updated)) feed ready structure offset bytes begin count
+      Reading structure resume -> S.stepWith (throwSTE . Expected . show)
+        (\next updated -> case (S.complete next, updated) of
+          (True, Complete value) -> pure (Complete value)
+          (False, Reading _ following) -> pure (Reading next following)
+          _ -> throwSTE (Expected "decoder completion at argument closure"))
+        consume (Reading structure resume) structure offset bytes begin count
       Complete _ -> throwSTE (Expected "end of argument input")
+    consume (Reading _ resume) event = resume event
+    consume _ _ = throwSTE (Expected "end of decoded value")

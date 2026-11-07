@@ -30,13 +30,11 @@ data HeaderState
 
 data Construction s tag c where
   Outside :: Construction s tag c
-  Header :: !(E.Progress s a) -> !(a -> HeaderState) -> Construction s tag c
   Awaiting :: {-# UNPACK #-} !Int64 -> Construction s tag c
-  Reading :: {-# UNPACK #-} !Int64 -> !(tag a) -> !(E.Progress s a) -> Construction s tag c
+  Reading :: (S.Event -> STE E.DecodeError s ()) -> Construction s tag c
+  RecordDone :: STE E.DecodeError s () -> Construction s tag c
   Ready :: {-# UNPACK #-} !Int64 -> !(tag a) -> !a -> Construction s tag c
   Between :: {-# UNPACK #-} !Int64 -> !(R.Step s c) -> Construction s tag c
-  Component :: {-# UNPACK #-} !Int64 -> !(E.Progress s field)
-            -> !(field -> STE E.DecodeError s (R.Step s c)) -> Construction s tag c
 
 -- Private roots share the decoder's STE lifetime. No snapshots or mutable
 -- construction state escape; completed entities still go through the fold.
@@ -142,17 +140,8 @@ foldExchangeWithRecords lookupEntity decode records consume consumeComplex initi
     parameter :: MutVar s (Construction s tag c) -> ParameterConsumer s
     parameter root () item continue = do
       construction <- readMutVar root
-      let keep !next = writeMutVar root next >> continue ()
       case construction of
-        Reading identity tag progress -> do
-          next <- E.feed progress item
-          keep (Reading identity tag next)
-        Header progress complete -> do
-          next <- E.feed progress item
-          keep (Header next complete)
-        Component identity progress next -> do
-          updated <- E.feed progress item
-          keep (Component identity updated next)
+        Reading resume -> resume item >> continue ()
         _ -> throwSTE (E.Expected "active constructor before parameter")
 
     event :: forall s r. Build s tag c b -> () -> D.Event
@@ -194,26 +183,14 @@ foldExchangeWithRecords lookupEntity decode records consume consumeComplex initi
             (firstEntity, firstPoint, _) <- readMutVar traceRoot
             writeMutVar traceRoot (firstEntity, firstPoint, name)
 #endif
-            progress <- {-# SCC "start_typed_decoder" #-} E.start (decode tag)
-            {-# SCC "publish_typed_decoder" #-}
-              let !next = Reading identity tag progress
-              in writeMutVar constructionRoot next
+            {-# SCC "start_typed_decoder" #-}
+              begin (decode tag) (\ !value -> writeMutVar constructionRoot (Ready identity tag value))
             {-# SCC "resume_after_entity_start" #-} continue ()
           _ -> bad "entity identity before record"
         D.Parameter itemParameter -> parameter constructionRoot () itemParameter continue
         D.EndRecord -> case construction of
-          Reading identity tag progress -> do
-            !value <- E.finish progress
-            keep (Ready identity tag value)
-          Header progress complete -> do
-            value <- E.finish progress
-            let !metadata = complete value
-            writeMutVar headerRoot metadata
-            keep Outside
-          Component identity progress next -> do
-            !value <- E.finish progress
-            following <- next value
-            keep (Between identity following)
+          RecordDone complete -> complete >> continue ()
+          Reading _ -> bad "remaining fields or closing event"
           _ -> bad "active constructor before record end"
         D.EndEntity -> case construction of
           Ready identity tag value -> do
@@ -246,10 +223,19 @@ foldExchangeWithRecords lookupEntity decode records consume consumeComplex initi
 #endif
         bad = throwSTE . E.Expected
         keep !next = writeMutVar constructionRoot next >> continue ()
+        begin :: E.Decoder s a -> (a -> STE E.DecodeError s ()) -> STE E.DecodeError s ()
+        begin decoder complete = E.run decoder
+          (\resume -> writeMutVar constructionRoot (Reading resume))
+          (\ !value -> writeMutVar constructionRoot (RecordDone (complete value)))
         beginComponent identity name pending = R.matchRecord name pending $ \arguments next -> do
-          progress <- E.start arguments
-          keep (Component identity progress next)
+          begin arguments $ \ !value -> do
+            following <- next value
+            writeMutVar constructionRoot (Between identity following)
+          continue ()
         beginHeader :: E.Decoder s a -> (a -> HeaderState) -> STE E.DecodeError s r
         beginHeader decoder complete = do
-          progress <- E.start decoder
-          keep (Header progress complete)
+          begin decoder $ \ !value -> do
+            let !metadata = complete value
+            writeMutVar headerRoot metadata
+            writeMutVar constructionRoot Outside
+          continue ()

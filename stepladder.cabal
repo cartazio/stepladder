@@ -320,7 +320,7 @@ test-suite internal-laws
   type: exitcode-stdio-1.0
   hs-source-dirs: test-internal, src
   main-is: Main.hs
-  other-modules: IncrementalLaws, StructureLaws, DocumentLaws, ScalarLaws, EventDecoderLaws, ReadIOLaws,
+  other-modules: IncrementalLaws, StructureLaws, DocumentLaws, ScalarLaws, ReadIOLaws,
                  Stepladder.Internal.ReadIO,
                  Stepladder.Internal.NumericAggregate, Stepladder.Internal.Decimal,
                  Stepladder.Internal.TypedDecoder, Stepladder.Internal.EventDecoder, Stepladder.Internal.Binary,

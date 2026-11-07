@@ -191,16 +191,24 @@ main = do
   forM_ [source <> "junk", B.drop 1 source, B.take (B.length source - 1) source,
          header <> "DATA;#0=CARTESIAN_POINT('',(1.,2.,3.));" <> ending,
          header <> "DATA;#1=UNKNOWN_ENTITY();" <> ending,
-         header <> "DATA;ENDSEC ;END-ISO-10303-21;"] $ \invalid ->
+         header <> "DATA;#1=CARTESIAN_POINT('missing');" <> ending,
+         header <> "DATA;#1=CARTESIAN_POINT('',(1.,2.,3.),4.);" <> ending,
+         header <> "DATA;ENDSEC ;END-ISO-10303-21;"] $ \invalid -> do
     case Model.readBytesDirect invalid of
       Left _ -> pure ()
       Right _ -> fail "direct reader accepted malformed exchange framing"
+    case load [invalid] of
+      Left _ -> pure ()
+      Right _ -> fail "evented reader accepted malformed exchange or entity"
   forM_ ["()", "(LENGTH_UNIT()LENGTH_UNIT())", "(SI_UNIT($,.METRE.)NAMED_UNIT(*))",
           "(UNKNOWN_COMPONENT())", "(LENGTH_UNIT(1))", "(SI_UNIT($))"] $ \invalid -> do
     let malformed = header <> "DATA;#1=" <> invalid <> ";ENDSEC;END-ISO-10303-21;"
     case Model.readBytesDirect malformed of
       Left _ -> pure ()
       Right _ -> fail "direct reader accepted malformed complex entity"
+    case load [malformed] of
+      Left _ -> pure ()
+      Right _ -> fail "evented reader accepted malformed complex entity"
 #endif
   forM_ [0 .. B.length source] $ \split -> do
     model@(_, entities) <- either fail pure (load [B.take split source, B.empty, B.drop split source])
