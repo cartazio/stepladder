@@ -199,3 +199,32 @@ stg = "stream-mutable-roots.dump-stg-final shows three newMutVar# roots and dire
 decision = "Keep: radial load allocation reduced by51265968 bytes (3.15percent); fractal by11083136 bytes. Sequential timing samples are modestly lower, not a randomized speedup estimate. Retained heap essentially unchanged."
 limitations = "Still reads all three roots on each event and writes construction on unchanged events. Full large models and direct-reader comparison remain unfinished. Live bytes are whole RTS post-GC, not exact model-only size or process peak."
 recovery = "Earlier candidate outputs existed but stdout was lost across compaction; timings above are new executions, not inferred from saved files. No live benchmark/build process remained. Isolated STG invocation initially failed because PowerShell split unquoted GHC arguments; quoted invocation passed."
+
+[scoped_roots_profile]
+source = "f054447"
+compiler = "Native GHC9.14.1 O2, profiling-detail=late and library-profiling-detail=late"
+strategy = "Whole file read -> incremental events -> typed AP214 simple records and external components -> source-ID map; separate Builder disk save"
+raw_directory = "dist-domain-profile/radial-scoped-roots-profiles"
+phase_allocations = "ap214-scoped-roots-allocation.json"
+executable_sha256 = "4c8cb82f4d0665c1e5008f0424e7cf5d3a6de162910a25df2a9abab0b2dad3e6"
+all_four_modes_canonical_verified = true
+total_allocated_bytes_excluding_profiler_overhead = 4123493832
+load_allocated_bytes = 1590352096
+save_allocated_bytes = 486220640
+verification_allocated_bytes = 2044207752
+allocation_tree_sum_checked = true
+timing_ticks = 170
+timing_limitation = "Only170 samples; instrumented timing is not the unprofiled speed measurement."
+type_peak_bytes = 43278912
+type_samples = 410
+source_peak_bytes = 43412720
+source_samples = 404
+retainer_peak_bytes = 43564464
+retainer_samples = 375
+heap_scope = "Whole run including verification; sampled live heap, not process peakRSS or model-only retention."
+type_leaders = "ARR_WORDS20656528, Map7048224, Text4663264, Entity3458712, Int642590880 bytes at sampled peak"
+source_leader = "logicalChunk under load_phase13389952 bytes, retaining normalized input during load"
+retainer_leaders = "set262 unsafeIOToSTE30017352 bytes; SYSTEM13520880 bytes. Labels do not identify unique source-level roots or establish a leak."
+load_attribution = "matchRecord1 charges444305304 bytes at6206 entries, with145670 ordinary eventDecoder entries underneath. withEntity now charges4839568 bytes. Structure186151232, Document200920592, forwardParameter62349520, map worker144247216, atom86648224. Continuation attribution is not local allocation-site attribution."
+stg_evidence = "Unprofiled record-current.dump-stg-final matchRecord1 compares names then invokes accept; SelectRecord allocates Just name then recurses. It does not locally explain444MB. A separate profiled standalone inspection failed because cabal exec selected nonprofiling dependencies; full Cabal profiling build and all4 actual runs succeeded."
+next_evidence = "Need closure-site allocation accounting for consumer continuations, rather than optimizing based on the largest late cost-centre label. Save decimal/text encoding remains independently attributable work."
