@@ -1,0 +1,18 @@
+[package]
+name = "step-reader-probe"
+version = "0.1.0"
+edition = "2024"
+publish = false
+authors = ["Carter Schonwald"]
+
+[workspace]
+
+[dependencies]
+step-p21 = "=0.1.1"
+openbim-step = "=0.11.4"
+stepperoni = "=0.1.0"
+step-io = "=0.3.0"
+foxtrot-step = { package = "step", git = "https://github.com/Formlabs/foxtrot.git", rev = "69fb37688892246e670fc08eb60b7d3a92d70d3f" }
+
+[profile.release]
+debug = 1
