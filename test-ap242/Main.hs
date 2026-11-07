@@ -23,6 +23,7 @@ import qualified Stepladder.AP242.External as External
 import qualified Stepladder.AP242.Events as Events
 import qualified Stepladder.AP242.Dispatch as Dispatch
 import qualified Stepladder.Model.EventDecoder as Event
+import qualified Stepladder.Model.RecordDecoder as Records
 import qualified Stepladder.Model.Stream as Stream
 import qualified Stepladder.Model.Header as H
 import qualified Stepladder.Model.Encoder as E
@@ -34,6 +35,24 @@ data Stored where
 
 main :: IO ()
 main = do
+  let pointComponents = "(CARTESIAN_POINT((1.25,-2.,3.5))/* boundary */GEOMETRIC_REPRESENTATION_ITEM()POINT()REPRESENTATION_ITEM('point'))"
+      savePoint = Lazy.toStrict . Builder.toLazyByteString . External.encodeCartesianPoint
+  forM_ [0 .. Bytes.length pointComponents] $ \split -> do
+    point <- either (fail . show) pure (Records.decodeComplexChunks externalPointDecoder
+      [Bytes.take split pointComponents, Bytes.empty, Bytes.drop split pointComponents])
+    unless (point.name == Model.Label "point" &&
+            primArrayToList point.coordinates == map Model.LengthMeasure [1.25,-2,3.5])
+      (fail "external record continuation changed concrete point fields")
+    restored <- either (fail . show) pure (Records.decodeComplexChunks externalPointDecoder
+      (map Bytes.singleton (Bytes.unpack (savePoint point))))
+    unless (savePoint restored == savePoint point) (fail "external event roundtrip changed point")
+  forM_ ["()", "(CARTESIAN_POINT((1.)))", "(POINT()CARTESIAN_POINT((1.)))",
+         "(CARTESIAN_POINT((1.))GEOMETRIC_REPRESENTATION_ITEM(2)POINT()REPRESENTATION_ITEM('p'))",
+         "(CARTESIAN_POINT((1.))GEOMETRIC_REPRESENTATION_ITEM()POINT()REPRESENTATION_ITEM('p')POINT())",
+         pointComponents <> ";", Bytes.init pointComponents] $ \invalid ->
+    case Records.decodeComplexChunks externalPointDecoder [invalid] of
+      Left _ -> pure ()
+      Right _ -> fail "external reader accepted missing, reordered, surplus or malformed components"
   let description = "FILE_DESCRIPTION(('assembly','second'),'2;1');"
       fileName = "FILE_NAME('part.step','2026-11-07T12:00:00',('Carter'),('lab'),'stepladder','CAD','');"
       schema = "FILE_SCHEMA(('AP242 { 1 0 10303 442 }'));"
@@ -153,6 +172,13 @@ main = do
   -- KINEMATIC_PAIR redeclares only ITEM_DEFINED_TRANSFORMATION.NAME as DERIVE.
   -- The inherited representation-item NAME remains supplied.
   pair <- roundTripped Read.decodeKinematicPair Write.encodeKinematicPair "('pair',*,$,#1,#2,#3)"
+  let pairBytes = Lazy.toStrict (Builder.toLazyByteString (External.encodeKinematicPair pair))
+  forM_ [0 .. Bytes.length pairBytes] $ \split -> do
+    rebuilt <- either (fail . show) pure (Records.decodeComplexChunks externalPairDecoder
+      [Bytes.take split pairBytes, Bytes.empty, Bytes.drop split pairBytes])
+    unless (Builder.toLazyByteString (Write.encodeKinematicPair rebuilt) ==
+            Builder.toLazyByteString (Write.encodeKinematicPair pair))
+      (fail "external event constructor changed derived or inherited kinematic fields")
   unless (Lazy.toStrict (Builder.toLazyByteString (External.encodeKinematicPair pair)) ==
       "(GEOMETRIC_REPRESENTATION_ITEM()ITEM_DEFINED_TRANSFORMATION(*,$,#1,#2)KINEMATIC_PAIR(#3)REPRESENTATION_ITEM('pair'))")
     (fail "external writer moved derived marker, reference or inherited name")
@@ -223,6 +249,24 @@ main = do
 
 -- Exercise typed construction and saving through both readers. Splits include
 -- numeric tokens, references, escaped text, aggregate boundaries and '*' slots.
+externalPointDecoder :: Records.Records s Model.CartesianPoint
+externalPointDecoder = do
+  coordinates <- Records.record "CARTESIAN_POINT" (Event.arguments 1 (Event.packedArray Events.decodeLengthMeasure))
+  Records.record "GEOMETRIC_REPRESENTATION_ITEM" (Event.arguments 0 (pure ()))
+  Records.record "POINT" (Event.arguments 0 (pure ()))
+  name <- Records.record "REPRESENTATION_ITEM" (Event.arguments 1 Events.decodeLabel)
+  pure (Model.CartesianPoint name coordinates)
+
+externalPairDecoder :: Records.Records s Model.KinematicPair
+externalPairDecoder = do
+  Records.record "GEOMETRIC_REPRESENTATION_ITEM" (Event.arguments 0 (pure ()))
+  (description, first, second) <- Records.record "ITEM_DEFINED_TRANSFORMATION" $ Event.arguments 4 $ do
+    Event.symbol "*"
+    (,,) <$> Event.optional Events.decodeText <*> Events.decodeRigidPlacement <*> Events.decodeRigidPlacement
+  joint <- Records.record "KINEMATIC_PAIR" (Event.arguments 1 Event.reference)
+  name <- Records.record "REPRESENTATION_ITEM" (Event.arguments 1 Events.decodeLabel)
+  pure (Model.KinematicPair name description first second joint)
+
 checkEventRoundTrip :: D.Decoder a -> (forall s. Event.Decoder s a)
                    -> (a -> Builder.Builder) -> Bytes.ByteString -> IO ()
 checkEventRoundTrip direct streamed encode source = do
