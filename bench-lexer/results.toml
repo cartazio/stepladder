@@ -21,6 +21,22 @@ before_updatable_thunks = 61814483
 before_thunk_allocated_bytes = 3226677472
 verification = "internal-laws and geometry-laws pass, including invalid-span error-path regressions for both machines. Document counts match prior real-file runs."
 
+[strict_document_fix.constructor_bytes]
+source = "Named constructor sites in dist-ticky-stream/strict-document.ticky; grouped by constructor, counting Alloc'd bytes. Specific to counting consumer, not point-loader attribution."
+tuple_pair = 1307199936
+active_reading = 1299770600
+record_parameters = 868066152
+right_result = 812700992
+benchmark_counts = 470937168
+boxed_int = 375329888
+saved_frame = 84017240
+aggregate_parent = 33564960
+aggregate_path = 50347440
+typed_parent = 41936
+typed_path = 83872
+all_named_constructors = 5478475112
+interpretation = "Active state/result packaging dominates saved nesting frames and shared paths. Earlier wrapper/UNPACK/ContT comparisons predate strictness corrections; they do not establish a current performance ordering. No current packed mutable-stack comparison has been run."
+
 [[strict_document_fix.run]]
 file = "Voron_2.4r2_Assembly.step"
 seconds = 2.420330

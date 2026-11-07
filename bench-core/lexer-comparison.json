@@ -1,0 +1,490 @@
+[
+  {
+    "Input": "Scania-Engine-V8-XT-Turbo.step",
+    "Backend": "generic-boxed",
+    "Trials": 3,
+    "ExpectedTrials": 3,
+    "TrialsComplete": true,
+    "PredicateDispatch": "No explicit INLINE on scanRun or advance",
+    "LoopCursor": "Strict Int loop in source; GHC may unbox it",
+    "InputBytes": [
+      374345560
+    ],
+    "ReadStrategy": "Chunked input with incremental lexing and structural events",
+    "ConstructionStrategy": "Consume events with an aggregate/record construction stack; intern completed values and records into Core",
+    "Result": "Fully forced generic STEP Core, including entity bindings and sharing tables; no schema-specialized CAD construction or rendering",
+    "TimedWork": "Read input, parse, intern, construct and force complete Core; excludes final retention GC and separate equivalence check",
+    "AllocationScope": "Load plus small harness overhead and final retention GC; excludes separate equivalence check",
+    "MedianSeconds": 33.103574,
+    "MinSeconds": 33.021051,
+    "MaxSeconds": 33.116847,
+    "AllocatedBytes": [
+      43806703864
+    ],
+    "RetainedBytes": [
+      1012729896
+    ],
+    "SampledPeakHeapBytes": [
+      2171652592
+    ],
+    "IndividualTrials": [
+      {
+        "Input": "Scania-Engine-V8-XT-Turbo.step",
+        "Backend": "generic-boxed",
+        "Trial": 1,
+        "InputBytes": 374345560,
+        "Seconds": 33.116847,
+        "AllocatedBytes": 43806703864,
+        "RetainedBytes": 1012729896,
+        "SampledPeakHeapBytes": 2171652592
+      },
+      {
+        "Input": "Scania-Engine-V8-XT-Turbo.step",
+        "Backend": "generic-boxed",
+        "Trial": 2,
+        "InputBytes": 374345560,
+        "Seconds": 33.021051,
+        "AllocatedBytes": 43806703864,
+        "RetainedBytes": 1012729896,
+        "SampledPeakHeapBytes": 2171652592
+      },
+      {
+        "Input": "Scania-Engine-V8-XT-Turbo.step",
+        "Backend": "generic-boxed",
+        "Trial": 3,
+        "InputBytes": 374345560,
+        "Seconds": 33.103574,
+        "AllocatedBytes": 43806703864,
+        "RetainedBytes": 1012729896,
+        "SampledPeakHeapBytes": 2171652592
+      }
+    ]
+  },
+  {
+    "Input": "Scania-Engine-V8-XT-Turbo.step",
+    "Backend": "generic-unboxed",
+    "Trials": 3,
+    "ExpectedTrials": 3,
+    "TrialsComplete": true,
+    "PredicateDispatch": "No explicit INLINE on scanRun or advance",
+    "LoopCursor": "Explicit Int# loop in source",
+    "InputBytes": [
+      374345560
+    ],
+    "ReadStrategy": "Chunked input with incremental lexing and structural events",
+    "ConstructionStrategy": "Consume events with an aggregate/record construction stack; intern completed values and records into Core",
+    "Result": "Fully forced generic STEP Core, including entity bindings and sharing tables; no schema-specialized CAD construction or rendering",
+    "TimedWork": "Read input, parse, intern, construct and force complete Core; excludes final retention GC and separate equivalence check",
+    "AllocationScope": "Load plus small harness overhead and final retention GC; excludes separate equivalence check",
+    "MedianSeconds": 31.237625,
+    "MinSeconds": 31.150705,
+    "MaxSeconds": 31.264547,
+    "AllocatedBytes": [
+      38430599160
+    ],
+    "RetainedBytes": [
+      1012729896
+    ],
+    "SampledPeakHeapBytes": [
+      1993253856
+    ],
+    "IndividualTrials": [
+      {
+        "Input": "Scania-Engine-V8-XT-Turbo.step",
+        "Backend": "generic-unboxed",
+        "Trial": 1,
+        "InputBytes": 374345560,
+        "Seconds": 31.237625,
+        "AllocatedBytes": 38430599160,
+        "RetainedBytes": 1012729896,
+        "SampledPeakHeapBytes": 1993253856
+      },
+      {
+        "Input": "Scania-Engine-V8-XT-Turbo.step",
+        "Backend": "generic-unboxed",
+        "Trial": 2,
+        "InputBytes": 374345560,
+        "Seconds": 31.264547,
+        "AllocatedBytes": 38430599160,
+        "RetainedBytes": 1012729896,
+        "SampledPeakHeapBytes": 1993253856
+      },
+      {
+        "Input": "Scania-Engine-V8-XT-Turbo.step",
+        "Backend": "generic-unboxed",
+        "Trial": 3,
+        "InputBytes": 374345560,
+        "Seconds": 31.150705,
+        "AllocatedBytes": 38430599160,
+        "RetainedBytes": 1012729896,
+        "SampledPeakHeapBytes": 1993253856
+      }
+    ]
+  },
+  {
+    "Input": "Scania-Engine-V8-XT-Turbo.step",
+    "Backend": "specialized-boxed",
+    "Trials": 3,
+    "ExpectedTrials": 3,
+    "TrialsComplete": true,
+    "PredicateDispatch": "INLINE requested for scanRun and advance",
+    "LoopCursor": "Strict Int loop in source; GHC may unbox it",
+    "InputBytes": [
+      374345560
+    ],
+    "ReadStrategy": "Chunked input with incremental lexing and structural events",
+    "ConstructionStrategy": "Consume events with an aggregate/record construction stack; intern completed values and records into Core",
+    "Result": "Fully forced generic STEP Core, including entity bindings and sharing tables; no schema-specialized CAD construction or rendering",
+    "TimedWork": "Read input, parse, intern, construct and force complete Core; excludes final retention GC and separate equivalence check",
+    "AllocationScope": "Load plus small harness overhead and final retention GC; excludes separate equivalence check",
+    "MedianSeconds": 30.959281,
+    "MinSeconds": 30.83065,
+    "MaxSeconds": 31.53868,
+    "AllocatedBytes": [
+      38453704832
+    ],
+    "RetainedBytes": [
+      1012729896
+    ],
+    "SampledPeakHeapBytes": [
+      1964648112
+    ],
+    "IndividualTrials": [
+      {
+        "Input": "Scania-Engine-V8-XT-Turbo.step",
+        "Backend": "specialized-boxed",
+        "Trial": 1,
+        "InputBytes": 374345560,
+        "Seconds": 30.83065,
+        "AllocatedBytes": 38453704832,
+        "RetainedBytes": 1012729896,
+        "SampledPeakHeapBytes": 1964648112
+      },
+      {
+        "Input": "Scania-Engine-V8-XT-Turbo.step",
+        "Backend": "specialized-boxed",
+        "Trial": 2,
+        "InputBytes": 374345560,
+        "Seconds": 31.53868,
+        "AllocatedBytes": 38453704832,
+        "RetainedBytes": 1012729896,
+        "SampledPeakHeapBytes": 1964648112
+      },
+      {
+        "Input": "Scania-Engine-V8-XT-Turbo.step",
+        "Backend": "specialized-boxed",
+        "Trial": 3,
+        "InputBytes": 374345560,
+        "Seconds": 30.959281,
+        "AllocatedBytes": 38453704832,
+        "RetainedBytes": 1012729896,
+        "SampledPeakHeapBytes": 1964648112
+      }
+    ]
+  },
+  {
+    "Input": "Scania-Engine-V8-XT-Turbo.step",
+    "Backend": "specialized-unboxed",
+    "Trials": 3,
+    "ExpectedTrials": 3,
+    "TrialsComplete": true,
+    "PredicateDispatch": "INLINE requested for scanRun and advance",
+    "LoopCursor": "Explicit Int# loop in source",
+    "InputBytes": [
+      374345560
+    ],
+    "ReadStrategy": "Chunked input with incremental lexing and structural events",
+    "ConstructionStrategy": "Consume events with an aggregate/record construction stack; intern completed values and records into Core",
+    "Result": "Fully forced generic STEP Core, including entity bindings and sharing tables; no schema-specialized CAD construction or rendering",
+    "TimedWork": "Read input, parse, intern, construct and force complete Core; excludes final retention GC and separate equivalence check",
+    "AllocationScope": "Load plus small harness overhead and final retention GC; excludes separate equivalence check",
+    "MedianSeconds": 31.926014,
+    "MinSeconds": 31.423304,
+    "MaxSeconds": 31.972042,
+    "AllocatedBytes": [
+      38044613760
+    ],
+    "RetainedBytes": [
+      1012729896
+    ],
+    "SampledPeakHeapBytes": [
+      2064449920
+    ],
+    "IndividualTrials": [
+      {
+        "Input": "Scania-Engine-V8-XT-Turbo.step",
+        "Backend": "specialized-unboxed",
+        "Trial": 1,
+        "InputBytes": 374345560,
+        "Seconds": 31.926014,
+        "AllocatedBytes": 38044613760,
+        "RetainedBytes": 1012729896,
+        "SampledPeakHeapBytes": 2064449920
+      },
+      {
+        "Input": "Scania-Engine-V8-XT-Turbo.step",
+        "Backend": "specialized-unboxed",
+        "Trial": 2,
+        "InputBytes": 374345560,
+        "Seconds": 31.972042,
+        "AllocatedBytes": 38044613760,
+        "RetainedBytes": 1012729896,
+        "SampledPeakHeapBytes": 2064449920
+      },
+      {
+        "Input": "Scania-Engine-V8-XT-Turbo.step",
+        "Backend": "specialized-unboxed",
+        "Trial": 3,
+        "InputBytes": 374345560,
+        "Seconds": 31.423304,
+        "AllocatedBytes": 38044613760,
+        "RetainedBytes": 1012729896,
+        "SampledPeakHeapBytes": 2064449920
+      }
+    ]
+  },
+  {
+    "Input": "Voron_2.4r2_Assembly.step",
+    "Backend": "generic-boxed",
+    "Trials": 3,
+    "ExpectedTrials": 3,
+    "TrialsComplete": true,
+    "PredicateDispatch": "No explicit INLINE on scanRun or advance",
+    "LoopCursor": "Strict Int loop in source; GHC may unbox it",
+    "InputBytes": [
+      241522213
+    ],
+    "ReadStrategy": "Chunked input with incremental lexing and structural events",
+    "ConstructionStrategy": "Consume events with an aggregate/record construction stack; intern completed values and records into Core",
+    "Result": "Fully forced generic STEP Core, including entity bindings and sharing tables; no schema-specialized CAD construction or rendering",
+    "TimedWork": "Read input, parse, intern, construct and force complete Core; excludes final retention GC and separate equivalence check",
+    "AllocationScope": "Load plus small harness overhead and final retention GC; excludes separate equivalence check",
+    "MedianSeconds": 15.378576,
+    "MinSeconds": 15.28248,
+    "MaxSeconds": 15.538341,
+    "AllocatedBytes": [
+      27302198016
+    ],
+    "RetainedBytes": [
+      574898512
+    ],
+    "SampledPeakHeapBytes": [
+      1228582864
+    ],
+    "IndividualTrials": [
+      {
+        "Input": "Voron_2.4r2_Assembly.step",
+        "Backend": "generic-boxed",
+        "Trial": 1,
+        "InputBytes": 241522213,
+        "Seconds": 15.378576,
+        "AllocatedBytes": 27302198016,
+        "RetainedBytes": 574898512,
+        "SampledPeakHeapBytes": 1228582864
+      },
+      {
+        "Input": "Voron_2.4r2_Assembly.step",
+        "Backend": "generic-boxed",
+        "Trial": 2,
+        "InputBytes": 241522213,
+        "Seconds": 15.538341,
+        "AllocatedBytes": 27302198016,
+        "RetainedBytes": 574898512,
+        "SampledPeakHeapBytes": 1228582864
+      },
+      {
+        "Input": "Voron_2.4r2_Assembly.step",
+        "Backend": "generic-boxed",
+        "Trial": 3,
+        "InputBytes": 241522213,
+        "Seconds": 15.28248,
+        "AllocatedBytes": 27302198016,
+        "RetainedBytes": 574898512,
+        "SampledPeakHeapBytes": 1228582864
+      }
+    ]
+  },
+  {
+    "Input": "Voron_2.4r2_Assembly.step",
+    "Backend": "generic-unboxed",
+    "Trials": 3,
+    "ExpectedTrials": 3,
+    "TrialsComplete": true,
+    "PredicateDispatch": "No explicit INLINE on scanRun or advance",
+    "LoopCursor": "Explicit Int# loop in source",
+    "InputBytes": [
+      241522213
+    ],
+    "ReadStrategy": "Chunked input with incremental lexing and structural events",
+    "ConstructionStrategy": "Consume events with an aggregate/record construction stack; intern completed values and records into Core",
+    "Result": "Fully forced generic STEP Core, including entity bindings and sharing tables; no schema-specialized CAD construction or rendering",
+    "TimedWork": "Read input, parse, intern, construct and force complete Core; excludes final retention GC and separate equivalence check",
+    "AllocationScope": "Load plus small harness overhead and final retention GC; excludes separate equivalence check",
+    "MedianSeconds": 14.37396,
+    "MinSeconds": 14.293438,
+    "MaxSeconds": 14.531142,
+    "AllocatedBytes": [
+      23649656816
+    ],
+    "RetainedBytes": [
+      574907224
+    ],
+    "SampledPeakHeapBytes": [
+      1231200032
+    ],
+    "IndividualTrials": [
+      {
+        "Input": "Voron_2.4r2_Assembly.step",
+        "Backend": "generic-unboxed",
+        "Trial": 1,
+        "InputBytes": 241522213,
+        "Seconds": 14.293438,
+        "AllocatedBytes": 23649656816,
+        "RetainedBytes": 574907224,
+        "SampledPeakHeapBytes": 1231200032
+      },
+      {
+        "Input": "Voron_2.4r2_Assembly.step",
+        "Backend": "generic-unboxed",
+        "Trial": 2,
+        "InputBytes": 241522213,
+        "Seconds": 14.531142,
+        "AllocatedBytes": 23649656816,
+        "RetainedBytes": 574907224,
+        "SampledPeakHeapBytes": 1231200032
+      },
+      {
+        "Input": "Voron_2.4r2_Assembly.step",
+        "Backend": "generic-unboxed",
+        "Trial": 3,
+        "InputBytes": 241522213,
+        "Seconds": 14.37396,
+        "AllocatedBytes": 23649656816,
+        "RetainedBytes": 574907224,
+        "SampledPeakHeapBytes": 1231200032
+      }
+    ]
+  },
+  {
+    "Input": "Voron_2.4r2_Assembly.step",
+    "Backend": "specialized-boxed",
+    "Trials": 3,
+    "ExpectedTrials": 3,
+    "TrialsComplete": true,
+    "PredicateDispatch": "INLINE requested for scanRun and advance",
+    "LoopCursor": "Strict Int loop in source; GHC may unbox it",
+    "InputBytes": [
+      241522213
+    ],
+    "ReadStrategy": "Chunked input with incremental lexing and structural events",
+    "ConstructionStrategy": "Consume events with an aggregate/record construction stack; intern completed values and records into Core",
+    "Result": "Fully forced generic STEP Core, including entity bindings and sharing tables; no schema-specialized CAD construction or rendering",
+    "TimedWork": "Read input, parse, intern, construct and force complete Core; excludes final retention GC and separate equivalence check",
+    "AllocationScope": "Load plus small harness overhead and final retention GC; excludes separate equivalence check",
+    "MedianSeconds": 14.442205,
+    "MinSeconds": 14.222242,
+    "MaxSeconds": 14.450576,
+    "AllocatedBytes": [
+      23801467160
+    ],
+    "RetainedBytes": [
+      574907224
+    ],
+    "SampledPeakHeapBytes": [
+      1214949632
+    ],
+    "IndividualTrials": [
+      {
+        "Input": "Voron_2.4r2_Assembly.step",
+        "Backend": "specialized-boxed",
+        "Trial": 1,
+        "InputBytes": 241522213,
+        "Seconds": 14.450576,
+        "AllocatedBytes": 23801467160,
+        "RetainedBytes": 574907224,
+        "SampledPeakHeapBytes": 1214949632
+      },
+      {
+        "Input": "Voron_2.4r2_Assembly.step",
+        "Backend": "specialized-boxed",
+        "Trial": 2,
+        "InputBytes": 241522213,
+        "Seconds": 14.222242,
+        "AllocatedBytes": 23801467160,
+        "RetainedBytes": 574907224,
+        "SampledPeakHeapBytes": 1214949632
+      },
+      {
+        "Input": "Voron_2.4r2_Assembly.step",
+        "Backend": "specialized-boxed",
+        "Trial": 3,
+        "InputBytes": 241522213,
+        "Seconds": 14.442205,
+        "AllocatedBytes": 23801467160,
+        "RetainedBytes": 574907224,
+        "SampledPeakHeapBytes": 1214949632
+      }
+    ]
+  },
+  {
+    "Input": "Voron_2.4r2_Assembly.step",
+    "Backend": "specialized-unboxed",
+    "Trials": 3,
+    "ExpectedTrials": 3,
+    "TrialsComplete": true,
+    "PredicateDispatch": "INLINE requested for scanRun and advance",
+    "LoopCursor": "Explicit Int# loop in source",
+    "InputBytes": [
+      241522213
+    ],
+    "ReadStrategy": "Chunked input with incremental lexing and structural events",
+    "ConstructionStrategy": "Consume events with an aggregate/record construction stack; intern completed values and records into Core",
+    "Result": "Fully forced generic STEP Core, including entity bindings and sharing tables; no schema-specialized CAD construction or rendering",
+    "TimedWork": "Read input, parse, intern, construct and force complete Core; excludes final retention GC and separate equivalence check",
+    "AllocationScope": "Load plus small harness overhead and final retention GC; excludes separate equivalence check",
+    "MedianSeconds": 14.152952,
+    "MinSeconds": 14.115411,
+    "MaxSeconds": 14.37276,
+    "AllocatedBytes": [
+      23467446584
+    ],
+    "RetainedBytes": [
+      574907224
+    ],
+    "SampledPeakHeapBytes": [
+      1240485840
+    ],
+    "IndividualTrials": [
+      {
+        "Input": "Voron_2.4r2_Assembly.step",
+        "Backend": "specialized-unboxed",
+        "Trial": 1,
+        "InputBytes": 241522213,
+        "Seconds": 14.37276,
+        "AllocatedBytes": 23467446584,
+        "RetainedBytes": 574907224,
+        "SampledPeakHeapBytes": 1240485840
+      },
+      {
+        "Input": "Voron_2.4r2_Assembly.step",
+        "Backend": "specialized-unboxed",
+        "Trial": 2,
+        "InputBytes": 241522213,
+        "Seconds": 14.115411,
+        "AllocatedBytes": 23467446584,
+        "RetainedBytes": 574907224,
+        "SampledPeakHeapBytes": 1240485840
+      },
+      {
+        "Input": "Voron_2.4r2_Assembly.step",
+        "Backend": "specialized-unboxed",
+        "Trial": 3,
+        "InputBytes": 241522213,
+        "Seconds": 14.152952,
+        "AllocatedBytes": 23467446584,
+        "RetainedBytes": 574907224,
+        "SampledPeakHeapBytes": 1240485840
+      }
+    ]
+  }
+]
