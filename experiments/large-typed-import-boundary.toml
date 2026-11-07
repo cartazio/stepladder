@@ -1,0 +1,36 @@
+# Author: Carter Schonwald
+runtime = "85ffccc (production runtime d361222)"
+status = "Incomplete: current full typed loader fails on both greater-than-100MB inputs. No successful load/save timing claimed."
+strategy = "Native O2 strict file read -> evented full typed AP214 source-ID map."
+evidence = "Re-executed current stepladder-ap214-measure on both files; each exited1 before model completion. SHA256 of both current files matches nested-missing-census.json."
+schema = "test/upstream/express/ap214e3.exp"
+schema_method = "Existing stepladder-schema attributes command bound effective internal slots for all six record kinds with recorded absences. External representation_relationship has no supertype, so its local slots coincide; external si_unit slot0 is its introduced optional prefix, not inherited dimensions."
+census = "nested-missing-census.json"
+scope = "Classifies recorded dollar parameters only, not full schema validity, references, geometry, or all future import failures."
+design_pending = "Complete packed entity types plus generated typed partial entities for incomplete records, versus making absence explicit in every domain entity. Interactive question pending; neither implemented."
+acceptance = "Preserve source identities, supplied typed values and missing markers; full load and canonical save/reread without substituting defaults, skipping entities, or claiming schema validity. Validation remains separate."
+
+[voron]
+path = "test/large/Voron_2.4r2_Assembly.step"
+bytes = 241522213
+entities = 3645173
+failure = "InvalidScalar: expected STRING at Root argument0, token buffer byte84259"
+missing_required_name_occurrences = 4653
+item_defined_transformation_name = 1551
+representation_relationship_name_external = 1551
+product_definition_shape_name_inherited_from_property_definition = 1551
+
+[scania]
+path = "test/large/Scania-Engine-V8-XT-Turbo.step"
+bytes = 374345560
+entities = 3858475
+failure = "InvalidScalar: expected STRING at Root argument0, token buffer byte108516"
+missing_required_name_occurrences = 2178
+item_defined_transformation_name = 726
+representation_relationship_name_external = 726
+product_definition_shape_name_inherited_from_property_definition = 726
+
+[other_absences]
+optional = ["item_defined_transformation.description", "representation_relationship.description", "product.description", "product_definition_formation.description", "property_definition.description", "si_unit.prefix"]
+geometry_counterexample = "mycnc-import.toml records two missing required edge_curve.edge_geometry references; this is not exclusively a missing-name problem."
+nesting = "Existing full census found no nested dollar parameters in Voron or Scania. This does not limit what a general importer must represent."
