@@ -1,0 +1,31 @@
+# Author: Carter Schonwald
+baseline = "806132a"
+change = "Force the private FloatingDecimal result before invoking the formatter. Numeric algorithm and output spelling unchanged; no INLINE."
+decision = "Retain: fewer allocations and faster mean saves on both real files in initial and repeated comparisons."
+strategy = "Native Windows GHC 9.14.1 nonprofiling O2; strict file read -> evented complete typed AP214/source-ID map; separate same-model Builder disk save through close. Fractal AP242 input uses supported common AP214 layouts."
+method = "Six alternating pairs then an independent twelve-pair repeat per file, each with warmups. All 80 full executions canonical reread/write, output hash and entity count verified."
+validation = "numeric-laws including 100000 binary64 cases, AP203 laws, AP214 laws and AP242 model laws pass."
+mechanism = "Baseline ordinary STG has one suspended FloatingDecimal calculation and two selector thunks at the formatter boundary. Candidate uses a let-no-escape join taking Word64# and Int32#, then boxes arguments for the formatter. Not an allocation-free callback."
+baseline_stg = "dist-event-construction/decimal-primitive-inspect/src/Stepladder/Internal/Ryu/Double.dump-stg-final"
+candidate_stg = "dist-event-construction/strict-decimal-result-inspect/src/Stepladder/Internal/Ryu/Double.dump-stg-final"
+inspection_command = "cabal exec --builddir=dist-event-construction -- ghc --make -no-link -isrc src/Stepladder/Internal/Ryu/Double.hs -O2 -XGHC2024 -fforce-recomp -ddump-stg-final -ddump-to-file -outputdir dist-event-construction/strict-decimal-result-inspect"
+inspection_note = "Two isolated -c attempts failed to resolve the hidden arithmetic module; compiling the local dependency chain succeeded."
+limits = "Timing still varies between runs; no branch-counter or peak-memory claim. The previous profiling executable predates this change."
+
+[initial]
+radial_results = "ap214-strict-decimal-result-radial.json"
+fractal_results = "ap214-strict-decimal-result-fractal.json"
+radial_save_seconds = [0.1166405, 0.11171628333333333]
+fractal_save_seconds = [0.017849816666666667, 0.016934533333333335]
+radial_save_bytes = [212788392, 182436296]
+fractal_save_bytes = [43556728, 37377272]
+
+[repeat]
+radial_results = "ap214-strict-decimal-result-repeat-radial.json"
+fractal_results = "ap214-strict-decimal-result-repeat-fractal.json"
+radial_save_seconds = [0.11646899166666666, 0.11042209166666667]
+fractal_save_seconds = [0.018168091666666667, 0.017134241666666668]
+radial_save_bytes = [212788856, 182436760]
+fractal_save_bytes = [43557192, 37377736]
+radial_load_seconds = [0.3414365583333333, 0.340263675]
+fractal_load_seconds = [0.05371540833333333, 0.0534637]

@@ -850,6 +850,8 @@ d2s' formatter specialFormatter d =
                   { negative=sign
                   , exponent_all_one=expo > 0
                   , mantissa_non_zero=mantissa > 0 }
+         -- Complete digit selection before the formatter callback, avoiding
+         -- a suspended result and separate mantissa/exponent selector thunks.
          else let v = unifySmallTrailing <$> d2dSmallInt mantissa expo
-                  FloatingDecimal m e = fromMaybe (d2d mantissa expo) v
+                  !(FloatingDecimal m e) = fromMaybe (d2d mantissa expo) v
                in formatter sign m e
