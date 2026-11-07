@@ -166,8 +166,11 @@ foldExchangeWithRecords lookupEntity decode records consume consumeComplex initi
           _ -> bad "component boundary before external record"
         D.BeginRecord D.SimpleRecord name -> case construction of
           Awaiting identity -> lookupEntity name (bad ("unknown entity " ++ show name)) $ \tag -> do
-            progress <- E.start (decode tag)
-            keep (Reading identity tag progress)
+            progress <- {-# SCC "start_typed_decoder" #-} E.start (decode tag)
+            {-# SCC "publish_typed_decoder" #-}
+              let !next = Reading identity tag progress
+              in writeMutVar constructionRoot next
+            {-# SCC "resume_after_entity_start" #-} continue ()
           _ -> bad "entity identity before record"
         D.Parameter itemParameter -> parameter constructionRoot () itemParameter continue
         D.EndRecord -> case construction of

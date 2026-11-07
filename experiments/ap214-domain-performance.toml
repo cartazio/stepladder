@@ -1640,3 +1640,26 @@ lookup_accounting = "Main load stack reports exactly16 bytes per successful look
 main_withEntity_stack_bytes = 97322896
 interpretation = "Do not label all101362928 bytes attributed across withEntity stacks as map/name-lookup allocation. Inspect executed callback and cost-centre propagation next; the lookup worker accounts for only2331712 bytes on the main load stack."
 runtime_change = "None; no lookup-table replacement justified by this attribution."
+
+[entity_callback_profile]
+date = "2026-11-07"
+baseline_source = "1b6b279"
+change = "Explicit SCC labels distinguish decoder startup, strict Reading-state publication, and invoking the parser continuation. Preserve the previous strict keep boundary."
+strategy = "Strict whole-file read -> evented full typed AP214/source-ID map; separate Builder/file-close save; radial-engine real CAD file"
+method = "Native O2 late profiling with -P. This diagnoses attribution, not an unprofiled speed comparison."
+artifacts = ["ap214-entity-callback-strict-allocation.json", "ap214-entity-callback-allocation.json"]
+superseded = "ap214-entity-callback-allocation.json is the initial diagnostic that replaced strict keep with a plain write. Corrected source restores strict state publication; final evidence is strict-allocation.json."
+raw_profile = "dist-domain-profile/entity-callback-profile/strict-profile.prof"
+executable_sha256 = "c18ebdcd769244e35b705bb43bf83f9fb65e9affd4978f64083e44b4adb0b601"
+output_sha256 = "078cdb4161dcac70ed69647974599e4d561de48d982a3a31401b88fd49d42859"
+verification = "Canonical reread/write passed; output hash matches established radial baseline; AP214 laws PASS. Allocation extractor checks individual tree sum against report total."
+load_allocated_bytes = 1058837880
+save_allocated_bytes = 239296824
+verification_allocated_bytes = 1213849304
+resume_all_load_stacks_bytes = 92036064
+main_withEntity_stack_bytes = 4663440
+main_resume_stack_bytes = 87996032
+main_publish_stack_bytes = 10492704
+main_start_stack_bytes = 5760440
+interpretation = "Explicit resume label receives the bulk of allocation formerly attributed to withEntity. This is execution after decoder startup under CPS continuation, not rebuilding the name map. Site labels do not yet identify the concrete objects allocated by resumed code."
+inspection = "Ordinary Model.Stream --make inspection completed in model-callback-inspect. Profiled Dispatch inspection completed earlier. Standalone Dispatch Cmm process36620 explicitly cancelled after STG inspection; Cmm output is partial and not completion evidence."
