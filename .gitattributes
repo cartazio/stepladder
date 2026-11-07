@@ -1,0 +1,2 @@
+# Keep archived experiments directly applicable with git apply on Windows.
+*.patch text eol=lf
