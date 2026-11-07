@@ -4,6 +4,7 @@ module Main (main) where
 import Control.Monad (forM_, unless)
 import Data.Bits ((.|.), shiftL, bit)
 import Data.Word (Word64)
+import Data.Ratio ((%))
 import qualified Data.ByteString.Char8 as Bytes
 import qualified Data.ByteString.Builder.Extra as Builder
 import qualified Data.ByteString.Lazy as Lazy
@@ -68,6 +69,18 @@ main = do
       forM_ [coefficient, negate coefficient] $ \signed -> do
         let oracle = read (show signed ++ ".0E" ++ show power) :: Double
         checkDecoded (castDoubleToWord64 oracle) (decimal signed power)
+  -- Above 2^53, test exactly representable significands and their immediate
+  -- neighbours at every Word64 binade, against exact rational conversion.
+  forM_ [53..63] $ \width ->
+    forM_ [-1,0,1,2,3,7,31] $ \multiple ->
+      forM_ [-1,0,1] $ \delta -> do
+        let coefficient = bit width + multiple * bit (width - 52) + delta :: Integer
+        forM_ [-22..22] $ \power ->
+          forM_ [coefficient, negate coefficient] $ \signed -> do
+            let exact = if power < 0 then signed % powerOf 10 (negate power)
+                        else (signed * powerOf 10 power) % 1
+                oracle = fromRational exact :: Double
+            checkDecoded (castDoubleToWord64 oracle) (decimal signed power)
   forM_ [("😀1.", 0), ("1.😀", 2), ("1.E😀", 3)] $ \(token, offset) ->
     unless (decodeRealText token == Left (RealError offset)
       && decodeReal (Text.encodeUtf8 token) == Left (RealError offset))

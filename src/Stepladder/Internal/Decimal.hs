@@ -4,6 +4,7 @@
 module Stepladder.Internal.Decimal (decodeReal, decodeRealText, decodeIntegralReal, RealError(..)) where
 
 import qualified Data.ByteString as B
+import Data.Bits (countLeadingZeros, countTrailingZeros)
 import qualified Data.Text.Internal as Text
 import qualified Data.Text.Array as TextArray
 import Data.Primitive.PrimArray (PrimArray, primArrayFromList, indexPrimArray)
@@ -156,11 +157,15 @@ isDigit byte = byte >= 48 && byte <= 57
 
 -- Clinger's fast path: both operands are exact, so there is one rounding.
 -- In particular, do not replace division by multiplication by a reciprocal.
+-- A nonzero Word64 is exact when its significant bit span is at most 53:
+-- 64 - leadingZeros - trailingZeros <= 53. This includes values above 2^53.
 -- The scanner already forces these arguments. Keep that strictness at the
 -- scaling boundary so its worker does not require boxed count/power arguments.
 scaleSmall :: Word64 -> Int -> Int -> Double
 scaleSmall !coefficient !count !power
-  | coefficient <= 9007199254740992 && power >= -22 && power <= 22 =
+  | power >= -22 && power <= 22
+  , coefficient <= 9007199254740992
+      || countLeadingZeros coefficient + countTrailingZeros coefficient >= 11 =
       if power < 0 then fromIntegral coefficient / indexPrimArray powers (-power)
       else fromIntegral coefficient * indexPrimArray powers power
   | otherwise = scaleExact (toInteger coefficient) count power

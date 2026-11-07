@@ -1351,3 +1351,27 @@ fractal_baseline_allocated_bytes = 190784632
 fractal_candidate_allocated_bytes = 193521944
 fractal_baseline_save_seconds = 0.02870903333333333
 fractal_candidate_save_seconds = 0.0290699
+
+[exact_word_significand]
+date = "2026-11-07"
+baseline_source = "d2fa4d3"
+artifacts = ["ap214-exact-word-radial.json", "ap214-exact-word-fractal.json"]
+change = "Extend exact-operand decimal fast path to Word64 coefficients above 2^53 whose significant bit span is at most 53. Keep decimal powers within -22..22."
+argument = "For nonzero Word64, significant bit span = 64 - countLeadingZeros - countTrailingZeros. Span<=53 makes integer-to-binary64 exact. Powers 10^0..10^22 are exact, so multiply/divide rounds once; fallback unchanged."
+strategy = "Strict file read -> evented full typed AP214/source-ID map; separately measured Builder save through file close"
+method = "Native Windows O2; six alternating pairs after warmup per corpus; all 28 complete executions canonical/hash/count verified."
+verification = "numeric-laws and ap214-laws PASS. Added exact-rational bit comparisons around representable coefficients and neighbours in binades 53..63, every power -22..22 and both signs, through ByteString/Text/sliced Text. Existing 100000 binary64 cases, midpoint/subnormal/overflow cases also pass."
+decision = "Keep. Radial load time and allocation improve; fractal allocation unchanged and timing gain smaller. Save results mixed, no save improvement claimed."
+inspection_directory = "dist-event-construction/exact-word-inspect/src/Stepladder/Internal"
+radial_baseline_load_seconds = 0.36114471666666664
+radial_candidate_load_seconds = 0.34739495
+radial_baseline_allocated_bytes = 1062436120
+radial_candidate_allocated_bytes = 1041464600
+radial_baseline_save_seconds = 0.17731568333333336
+radial_candidate_save_seconds = 0.18001905
+fractal_baseline_load_seconds = 0.05550525
+fractal_candidate_load_seconds = 0.05486795
+fractal_baseline_allocated_bytes = 190784632
+fractal_candidate_allocated_bytes = 190784632
+fractal_baseline_save_seconds = 0.03010575
+fractal_candidate_save_seconds = 0.0299335
