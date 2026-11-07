@@ -1,0 +1,65 @@
+diff --git a/src/Stepladder/Internal/EventDecoder.hs b/src/Stepladder/Internal/EventDecoder.hs
+index 93c2cb4..266c6be 100644
+--- a/src/Stepladder/Internal/EventDecoder.hs
++++ b/src/Stepladder/Internal/EventDecoder.hs
+@@ -75,11 +75,13 @@ effect action = Decoder $ \next !input -> action >>= \ !value -> next value inpu
+ -- Dispatch consumes the event itself, or forwards that same event exactly once
+ -- to the selected decoder. This is committed lookahead, never backtracking.
+ dispatch :: (S.Event -> Decoder s a) -> Decoder s a
+-dispatch choose = Decoder $ \next !input ->
+-  let consume event = case choose event of Decoder selected -> selected next Consumed
+-  in case input of
+-    Pending event -> consume event
+-    Consumed -> pure (Await consume)
++dispatch choose = Decoder $ \next -> await $ \event ->
++  case choose event of Decoder selected -> selected next Consumed
++
++await :: (S.Event -> STE DecodeError s (Progress s a)) -> Input
++      -> STE DecodeError s (Progress s a)
++await consume (Pending event) = consume event
++await consume Consumed = pure (Await consume)
+ 
+ forward :: S.Event -> Decoder s a -> Decoder s a
+ forward event (Decoder action) = Decoder $ \next !input ->
+@@ -91,20 +93,25 @@ failure :: String -> Decoder s a
+ failure = effect . throwSTE . Expected
+ 
+ atom :: String -> (B.ByteString -> Either String a) -> Decoder s a
+-atom expected decode = dispatch $ \event -> case event of
++atom expected decode = atomWith expected $ \invalid success spelling ->
++  either invalid success (decode spelling)
++
++atomWith :: String -> (forall r. (String -> r) -> (a -> r) -> B.ByteString -> r)
++         -> Decoder s a
++atomWith expected decode = Decoder $ \next -> await $ \event -> case event of
+   S.Atom path index buffer offset count ->
+-    either (\message -> effect $ throwSTE $ InvalidScalar $
++    decode (\message -> throwSTE $ InvalidScalar $
+       message ++ " at " ++ show path ++ " argument " ++ show index
+         ++ " (token buffer byte " ++ show offset ++ ")")
+-      pure (decode (B.take count (B.drop offset buffer)))
+-  _ -> failure expected
++      (\ !value -> next value Consumed) (B.take count (B.drop offset buffer))
++  _ -> throwSTE (Expected expected)
+ 
+ reject :: r -> ScalarCases r
+ reject no = ScalarCases (const no) (const no) (const no) (const no)
+   (const no) (const no) (const no) (const no) no no
+ 
+ text :: Decoder s Text
+-text = atom "STRING" $ decodeStringWith Left Right
++text = atomWith "STRING" decodeStringWith
+ 
+ integer64 :: Decoder s Int64
+ integer64 = atom "INTEGER within Int64" $ decodeScalarWith Left
+@@ -118,8 +125,8 @@ integralNumber = atom "integral NUMBER within Int64" $ \spelling ->
+     ((reject (Left "expected INTEGER within Int64")) { integer64Case = Right }) spelling
+ 
+ reference :: Decoder s (Ref entity)
+-reference = atom "entity reference within Int64" $
+-  decodeReference64With (Left "expected entity reference within Int64") (Right . Ref)
++reference = atomWith "entity reference within Int64" $ \invalid success ->
++  decodeReference64With (invalid "expected entity reference within Int64") (success . Ref)
+ 
+ binary :: Decoder s Model.Binary
+ binary = atom "BINARY" $ decodeScalarWith Left
