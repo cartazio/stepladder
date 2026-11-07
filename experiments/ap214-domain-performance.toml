@@ -1731,3 +1731,34 @@ validation = "All 28 full executions canonical reread/write equal with matching 
 confounded_results = ["ap214-map-writer-confounded.json", "ap214-map-writer-mixed-libraries.json"]
 build_recovery = "Initial accidental O1 build replaced shared package registrations. Subsequent O2 executable linked O1 core and ralist, raising load allocation from 1.02 to 1.53 GB. Those runs are excluded. Re-register both O2 components with act-as-setup register --inplace; verify opt/build paths; force schema and executable builds through act-as-setup build. Restored load allocation before collecting final matched O2 results. Cabal outer cache alone did not repair registrations."
 limitations = "Warm-cache observations on two models; save includes GC and file close, not durable flush. Missing required attributes still prevent large-file typed import."
+
+[ap203_writer_continuation_validation]
+change = "Apply the same Map.foldrWithKey/Builder continuation construction to AP203.Model.encode."
+build = "Native GHC 9.14.1 O2; ap203-laws passed."
+scope = "Full typed AP203 read, encode, reread, re-encode equality. Real-file probes ran concurrently for correctness only; no performance claim."
+command = "ap203-laws.exe test/corpus/<file>"
+ap242_gap = "Generated AP242 codecs and selected composite tests exist, but no AP242.Model whole-file store/writer module exists. No AP242 whole-model claim from this change."
+
+[[ap203_writer_continuation_validation.files]]
+path = "test/corpus/fms-web-steering-frame.stp"
+sha256 = "605d715368ed86d656e82231fbb5c06ebf63ff1ca66d77a74de83eaf431be6a0"
+result = "roundtrip passed"
+entities = 48423
+
+[[ap203_writer_continuation_validation.files]]
+path = "test/corpus/theo-jansen.step"
+sha256 = "bba4691c860960348bb1991f5fa87d0405e707b04b6599f59d1420b06fa16718"
+result = "roundtrip passed"
+entities = 17323
+
+[[ap203_writer_continuation_validation.files]]
+path = "test/corpus/moon-buggy.stp"
+sha256 = "2afaaf50cd7ec15e36367be0a1e41730e7af5440ed974b62a0a21cf6346289dd"
+result = "roundtrip passed"
+entities = 4933
+
+[[ap203_writer_continuation_validation.files]]
+path = "test/corpus/r2r-supported-actuator.stp"
+sha256 = "eed4516d0ac2792ea71c3f1f0cbcde96d89f38bc83e45d47bdcdb4cedac31de3"
+result = "load failed before writer; not counted as a successful roundtrip"
+failure = "TRIMMED_CURVE #26790 has dollar for required name. Source line37015; decoder expected STRING at Root argument0, logical buffer byte1856307. --diagnose independently isolated same entity."
