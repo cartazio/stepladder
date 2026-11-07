@@ -1,0 +1,7 @@
+# Author: Carter Schonwald
+status = "Rejected API direction; compile-only witness, not an implementation"
+claim = "A rank-2 STE-to-IO operation can be captured together with a local MutVar in a returned IO action. Its signature alone does not enforce a dynamic lifetime."
+validation = "GHC 9.14.1 -fno-code -Wall accepted ScopeEscape.hs. No runner implementation was executed."
+command = "ghc -package-env - -package-db C:/cabal/store/ghc-9.14.1-bd8b/package.db -hide-all-packages -package base -package-id monad-ste-0.1.0.0-fe48a1854535fc75f421766e0f1a1c972d60f71b -package-id primitive-0.9.1.0-e41573935aaf528cf2a17dbece3a50245a50778b -fno-code -Wall experiments/ste-runner-scope/ScopeEscape.hs"
+failed_attempts = "cabal exec inherited duplicate package exposures; adding hide-all-packages there did not remove the ambiguity. Plain ghc lacked the Cabal store package database. Explicit database plus disabled package environment succeeded."
+direction = "Carter proposed an IO-capable monad with a distinguished private abort instead; no lifted scoped-runner API adopted."

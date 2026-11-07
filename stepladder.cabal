@@ -71,7 +71,7 @@ library
                  Stepladder.Internal.Decimal, Stepladder.Internal.Incremental,
                  Stepladder.Internal.Structure, Stepladder.Internal.DocumentStream, Stepladder.Internal.Label,
                  Stepladder.Internal.Scalar, Stepladder.Internal.Scalar.Decode, Stepladder.Internal.CPSState,
-                 Stepladder.Internal.Diagnostic
+                 Stepladder.Internal.Diagnostic, Stepladder.Internal.ReadIO
   build-depends: parsec >=3.1 && <3.2, primitive >=0.9 && <0.10,
                  transformers >=0.6 && <0.7, bytestring >=0.12 && <0.13,
                  monad-ste ==0.1.0.0, deepseq, vector >=0.13 && <0.14, ralist ==0.4.1.0,
@@ -320,7 +320,8 @@ test-suite internal-laws
   type: exitcode-stdio-1.0
   hs-source-dirs: test-internal, src
   main-is: Main.hs
-  other-modules: IncrementalLaws, StructureLaws, DocumentLaws, ScalarLaws, EventDecoderLaws,
+  other-modules: IncrementalLaws, StructureLaws, DocumentLaws, ScalarLaws, EventDecoderLaws, ReadIOLaws,
+                 Stepladder.Internal.ReadIO,
                  Stepladder.Internal.NumericAggregate, Stepladder.Internal.Decimal,
                  Stepladder.Internal.TypedDecoder, Stepladder.Internal.EventDecoder, Stepladder.Internal.Binary,
                  Stepladder.Model.Types,

@@ -22,9 +22,11 @@ import StructureLaws (checkStructure)
 import DocumentLaws (checkDocument)
 import ScalarLaws (checkScalar)
 import EventDecoderLaws (checkEventDecoder)
+import ReadIOLaws (checkReadIO)
 
 main :: IO ()
 main = do
+  checkReadIO
   forM_ [0..65] $ \prefix -> do
     let result = handleSTE id $ do
           buffer <- Arena.new
