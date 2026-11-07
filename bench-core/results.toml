@@ -506,3 +506,42 @@ retained_bytes_both = 1221282568
 compiler_evidence = "Candidate Stream STG contains no predicate identifier or W8#! constructor; baseline has indirect predicate call with boxed Word8."
 verification = "Internal/Core laws PASS; complete Voron direct/stream encoding and CoreStats equality PASS"
 scope = "Three alternating fresh-process trials, warm uncontrolled cache. No profiler, build or correctness process overlapped timing. Named Word8 allocation is only part of the overall allocation reduction; no claim that byte boxing accounts for all 3.5GB."
+
+[mutable_construction_fields]
+source_commit = "42da206"
+artifacts = "dist-reader-comparison/builds-20261107T0117419199640Z"
+compiler_capture = "dist-mutable-fields"
+input = "Voron_2.4r2_Assembly.step"
+input_bytes = 241522213
+strategy = "Both: 64 KiB reads -> specialized lexical spans -> structural events -> CPS generic Core construction -> packed tables -> force. Candidate mutates ten typed construction slots within each chunk, publishes immutable roots at chunk boundaries, and carries Document alone between token callbacks."
+compiler = "Native Windows GHC9.14.1 -O2 non-profiled"
+baseline_seconds = [7.142795, 7.159108, 6.931892]
+candidate_seconds = [7.046592, 6.787096, 7.029832]
+baseline_gc_seconds = [3.695630, 3.698499, 3.627764]
+candidate_gc_seconds = [3.976781, 3.877764, 3.978712]
+baseline_gc_copied_bytes = 5736332632
+candidate_gc_copied_bytes = 6105304000
+baseline_allocated_bytes = 15187647624
+candidate_allocated_bytes = 12285124144
+retained_bytes_both = 1221282568
+compiler_evidence = "Inspected scalar STG uses primitive readMutVar#/writeMutVar#; Cmm includes dirty_MUT_VAR barriers. ScalarCases/coreScalarCases/decodeScalarWith references absent from optimized Stream Core. Build/table/list/value allocations still visible."
+verification = "Internal/Core corpus laws pass; final differential checks include every split of a nested multi-section document and no input request after abort. Full Voron direct/stream encoded content and CoreStats equality pass."
+scope = "Three alternating fresh-process trials, warm uncontrolled cache; no builds/profiles/tests overlapped timing. Allocation falls 2.903GB (19.1%); median time falls 1.6% with overlapping ranges, not a demonstrated large speedup. Retained model unchanged; generic Core, not typed CAD or first paint."
+
+[mutable_construction_fields_profile]
+artifacts = "dist-ticky-full-specialized/ticky-20261107T0119406252950Z"
+instrumentation = "GHC9.14.1 -O2 -ticky -ticky-allocd -ticky-dyn-thunk; byte predicate specialization on, explicit Int# cursor off"
+strategy = "Same full Voron streaming generic Core load as mutable_construction_fields"
+allocated_bytes = 12285891064
+named_constructor_bytes = 9702529960
+named_function_bytes = 31814960
+named_thunk_bytes = 56109200
+named_pair_bytes = 88728
+named_int_box_bytes = 3091385760
+largest_cursor_box_sites = [1525737776, 1047605168]
+structure_reading_bytes = 1299770600
+record_parameters_bytes = 868066152
+core_build_bytes = 524608240
+table_bytes = 314764944
+evidence = "Construction absent from named constructor-family allocation rows. Pair allocation is chunk-scale; primitive mutations seen in non-profiled STG/Cmm. Largest residual I# sites are $sbetween_$wfeed_sat_s2B9o and s2Ba2 in Stream.debug.dump-stg-final."
+scope = "Named coverage is incomplete. Profile allocation differs slightly from non-profiled result; no instrumented timing claim. Earlier generic-scanner profile is not an isolated mutable-field comparison because scanner flags also differ."
