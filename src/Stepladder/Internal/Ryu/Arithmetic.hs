@@ -1,7 +1,8 @@
 {-# LANGUAGE CPP, MagicHash, UnboxedTuples, RecordWildCards #-}
 -- Copyright (c) Lawrence Wu 2021. BSD-3-Clause; see vendor/ryu/LICENSE.
 -- Arithmetic extracted from bytestring-0.12.2.0 RealFloat.Internal.
--- Rendering and pointer/table access are omitted; numerical code is unchanged.
+-- Rendering and pointer/table access are omitted; arithmetic results are unchanged.
+-- Quotient/remainder results are forced where noted to avoid temporary thunks.
 module Stepladder.Internal.Ryu.Arithmetic where
 
 import Data.Bits (Bits(..), FiniteBits(..))
@@ -218,8 +219,9 @@ dquotRem10000 w =
 -- | Returns @(w / 10, w % 10)@
 dquotRem10 :: Word64 -> (Word64, Word64)
 dquotRem10 w =
-  let w' = dquot10 w
-   in (w', w - w' * 10)
+  let !quotient = dquot10 w
+      !remainder = w - quotient * 10
+   in (quotient, remainder)
 
 -- | Returns @w / 5@
 dquot5 :: Word64 -> Word64

@@ -78,3 +78,20 @@ retainer_heap_peak_bytes = 11660024
 retainer_heap_peak_system_bytes = 11633824
 interpretation = "Load is dominated by structural/document event transport and polymorphic sequencing, not aggregate buffer growth. Bind allocation is under Incremental.drive; the generic Base source span does not identify the concrete dictionary. Core inspection still needed. Save has a substantial Ryu arithmetic allocation site; dquotRem10 source uses a lazy quotient binding inside a returned pair, but its precise allocated closures remain unverified."
 limits = "Profile allocation excludes profiler overhead but differs from nonprofiling optimization. Heap modes cover load, save and verification together; global sampled peaks are not isolated output retention. Retainer SYSTEM attribution does not locate a specific retaining closure. Windows time report had only 53 ticks despite about .48s measured load+save; do not use its function timing percentages as reliable wall attribution."
+
+[strict_ryu_quotient_remainder]
+change = "Force quotient and remainder in dquotRem10 before returning the pair; no inlining pragma."
+mechanism = "GHC9.14.1 -O2 final STG before: two updateable closures capturing input and quotient. After: arithmetic evaluated with case, followed by two boxed Word64 values and pair; neither updateable closure remains."
+inspect_command = "ghc -O2 -XGHC2024 -c src/Stepladder/Internal/Ryu/Arithmetic.hs -ddump-simpl -ddump-stg-final -ddump-to-file -ddump-file-prefix=dist-event-construction/ryu-strict -odir dist-event-construction/inspect -hidir dist-event-construction/inspect"
+before_stg = "dist-event-construction/ryu-before.dump-stg-final"
+after_stg = "dist-event-construction/ryu-strict.dump-stg-final"
+input = "test/corpus/fms-web-steering-frame.stp"
+strategy = "Same complete file-read/evented typed AP203 model construction and separate Builder disk save as baseline. Native nonprofiling O2."
+load_seconds = [0.1425936, 0.1424112, 0.1457458]
+save_seconds = [0.0492361, 0.0443869, 0.0534299]
+load_allocated_bytes = [597020784, 597020784, 597020784]
+save_allocated_bytes = [100968888, 100968888, 100968888]
+save_allocation_reduction_bytes = 8712792
+output_sha256 = "8531eb1e02fd7346d93487fc55b3251cd75ea56c3bbda3a1d5f2061092ffe50c"
+verification = "All three full-file runs exited0 and canonical roundtrips passed; all output SHA256 hashes equal baseline. Native O2 numeric-laws and ap203-laws pass. Numeric suite covers 100000 generated bit patterns, all finite exponent patterns with selected mantissas/signs, boundary rounding and tiny output buffers."
+conclusion = "7.9 percent less save allocation; unchanged load allocation. Timing ranges overlap baseline; no demonstrated speedup. Largest reader event-transport costs still unresolved."
