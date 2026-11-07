@@ -1,0 +1,56 @@
+{
+  "File": "dist-domain-profile/radial-direct-profiles/retainer/profile.hp",
+  "Samples": 394,
+  "PeakLiveBytes": 112643448,
+  "PeakSampleSeconds": 1.1875,
+  "LeadingBandsAtPeak": [
+    {
+      "Band": "(2)SYSTEM",
+      "Bytes": 112616256
+    },
+    {
+      "Band": "(70)$wmkHandleMVar",
+      "Bytes": 25344
+    },
+    {
+      "Band": "(293)$wlvl",
+      "Bytes": 496
+    },
+    {
+      "Band": "(265)SYSTEM,CAF",
+      "Bytes": 232
+    },
+    {
+      "Band": "(291)lvl18",
+      "Bytes": 216
+    },
+    {
+      "Band": "(297)runMainIO1,SYSTEM",
+      "Bytes": 200
+    },
+    {
+      "Band": "(292)text2",
+      "Bytes": 160
+    },
+    {
+      "Band": "(94)$wmkHandleMVar,mkGlobal",
+      "Bytes": 120
+    },
+    {
+      "Band": "MANY",
+      "Bytes": 112
+    },
+    {
+      "Band": "(315)stdout",
+      "Bytes": 64
+    },
+    {
+      "Band": "(182)SYSTEM,CAF,CAF",
+      "Bytes": 56
+    },
+    {
+      "Band": "(296)$wnew",
+      "Bytes": 48
+    }
+  ]
+}

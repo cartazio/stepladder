@@ -1,0 +1,12 @@
+{
+  "Strategy": "file-read/evented-typed-AP214/source-ID-map; save=Builder/file-close",
+  "ExecutableSHA256": "760A8F0018E49937D26742E30344B049327B6E7BF8D447400D723AF26ABC14A0",
+  "InputSHA256": "50E2D7946E1EBED4848549798CDAEFDDB5C3E8FB7F4F625C06358F4A8C0AEBC0",
+  "OutputSHA256": "078CDB4161DCAC70ED69647974599E4D561DE48D982A3A31401B88FD49D42859",
+  "ObservedPeakWorkingSetBytes": 97554432,
+  "ObservedPeakPagedBytes": 91934720,
+  "Observations": 79,
+  "Scope": "Entire process including load, save, verification reload/encode; polling OS lifetime high-water counters. Lower bound if a new high occurs after the last successful query. Not phase-specific, model-only, or virtual-address reservation.",
+  "Timing": "Do not use timings from this monitored run as the ordinary performance comparison.",
+  "CounterDocumentation": "https://learn.microsoft.com/en-us/dotnet/api/system.diagnostics.process.peakworkingset64"
+}

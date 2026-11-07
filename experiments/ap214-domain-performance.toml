@@ -418,3 +418,28 @@ fractal_direct_mean_save_seconds = 0.037529216666666664
 verification = "O2 ap214-laws/internal-laws pass. Direct/evented fixtures agree including derived and supplied fields, packed spline arrays, multiple DATA sections; malformed framing/components rejected. All28 measured/warmup executions pass canonical reread/write and matching saved hashes/entity counts."
 interpretation = "Direct full loading is18.6percent faster on radial and19.1percent on fractal. Allocation rises2.74percent on radial and falls2.76percent on fractal. Shared writer unchanged; no save speedup claim. Retain both readers; this does not evaluate progressive IO or first paint."
 limitations = "Post-GC live bytes are whole RTS heap, not peak storage. No greater-than100MB successful typed load yet; required missing fields remain unresolved. External mapping retains typed component contributions, not assembled leaf views. Duplicate IDs overwrite; reference/WHERE validation not performed."
+
+[direct_reader_memory_profile]
+runtime_source = "6b3c4ca"
+workload = "Radial engine full typed AP214 load, separate Builder save, verification reload and reencode"
+direct_process_result = "ap214-direct-radial-process-memory.json"
+evented_process_result = "ap214-evented-radial-process-memory.json"
+direct_observed_peak_working_set_bytes = 160792576
+evented_observed_peak_working_set_bytes = 97554432
+process_scope = "Unprofiled binaries, OS lifetime high-water counters polled while alive. Whole process including verification; lower bound if peak rises after final query. Concurrent profiling compilation; monitored timing not used."
+profile_directory = "dist-domain-profile/radial-direct-profiles"
+profile_executable_sha256 = "694c22d851645d6fe6cb4d2b3f5f37deda3ae3ba0a84ce58d0a33d4e090264fe"
+profile_modes = "time-P, type-hy, source-hc, retainer-hr; native O2 profiling-detail=late; all four canonical/hash checks pass"
+time_ticks = 163
+whole_process_profile_allocated_bytes = 3408252960
+whole_process_append_cost_centre_bytes = 578055552
+type_sample_peak_bytes = 127204224
+type_samples = 368
+source_sample_peak_bytes = 127204272
+source_samples = 380
+scanner_append_live_at_source_peak = 100663392
+original_input_live_at_source_peak = 13389952
+normalized_input_live_at_source_peak = 13087888
+retainer_sample_peak_bytes = 112643448
+retainer_samples = 394
+interpretation = "Source peak occurs during load scanner growth, before model construction dominates. Append live payload matches64MiB plus32MiB with96B headers, consistent with old/new doubling buffers coexisting. Retainer peak mostly SYSTEM and does not isolate a unique source root. Timing samples sparse; append cost centre is attribution, not proof that all bytes are backing arrays."

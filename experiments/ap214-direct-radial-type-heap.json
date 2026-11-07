@@ -1,0 +1,56 @@
+{
+  "File": "dist-domain-profile/radial-direct-profiles/type/profile.hp",
+  "Samples": 368,
+  "PeakLiveBytes": 127204224,
+  "PeakSampleSeconds": 0.28125,
+  "LeadingBandsAtPeak": [
+    {
+      "Band": "ARR_WORDS",
+      "Bytes": 127165792
+    },
+    {
+      "Band": "STACK",
+      "Bytes": 32752
+    },
+    {
+      "Band": "List",
+      "Bytes": 2712
+    },
+    {
+      "Band": "Word64",
+      "Bytes": 336
+    },
+    {
+      "Band": "Int64",
+      "Bytes": 304
+    },
+    {
+      "Band": "RTSStats",
+      "Bytes": 232
+    },
+    {
+      "Band": "Buffer",
+      "Bytes": 192
+    },
+    {
+      "Band": "MUT_VAR_CLEAN",
+      "Bytes": 176
+    },
+    {
+      "Band": "TSO",
+      "Bytes": 152
+    },
+    {
+      "Band": "GCDetails",
+      "Bytes": 144
+    },
+    {
+      "Band": "Handle__",
+      "Bytes": 144
+    },
+    {
+      "Band": "WEAK",
+      "Bytes": 96
+    }
+  ]
+}
