@@ -7,14 +7,18 @@
 module Stepladder.Internal.TypedDecoder
   ( Decoder, DecodeError(..), runDecoderAt, symbol, text, real, realArray
   , integer64, reference64, optional
+  , packedArray, array
   ) where
 
 import Control.Monad.STE
 import qualified Data.ByteString as B
 import Data.Int (Int64)
 import Data.Primitive.PrimArray (PrimArray)
+import Data.Primitive.SmallArray
+import Data.Primitive.Types (Prim)
 import Data.Text (Text)
 import qualified Stepladder.Internal.CPSState as C
+import qualified Stepladder.Internal.Arena as A
 import Stepladder.Internal.Decimal (decodeReal)
 import Stepladder.Internal.NumericAggregate
 import Stepladder.Internal.Scalar (ScalarCases(..))
@@ -103,6 +107,71 @@ realArray = Decoder $ C.StateC $ \(Cursor tape index) success ->
     Left failure -> throwSTE (NumericAggregate failure)
     Right (!values, !end) -> success values (Cursor tape end)
 {-# INLINE realArray #-}
+
+-- | A homogeneous aggregate stored without per-element boxes. The element
+-- decoder is selected once by the enclosing field's type.
+packedArray :: Prim a => Decoder a -> Decoder (PrimArray a)
+packedArray (Decoder element) = Decoder $ C.StateC $ \cursor success ->
+  case A.buildWith (\buffer ->
+      let consume value = A.append buffer value >> pure ()
+      in aggregateInto element consume cursor pure) of
+    Left failure -> throwSTE failure
+    Right (!values, !next) -> success values next
+{-# INLINE packedArray #-}
+
+-- | Boxed outer storage for variable-sized elements, such as packed rows of a
+-- control-point grid. Numeric/reference elements should use 'packedArray'.
+-- Filled slots are copied once at publication; no mutable alias escapes.
+array :: Decoder a -> Decoder (SmallArray a)
+array (Decoder element) = Decoder $ C.StateC $ \cursor success -> do
+  -- The mutable root and length are scoped to this one aggregate. A small-array
+  -- cell holds the root so appending does not rebuild a boxed accumulator.
+  initial <- newSmallArray 8 (error "array: uninitialized element")
+  root <- newSmallArray 1 initial
+  -- Keep the active length in the recursive worker rather than mutating a
+  -- boxed Int. The root changes only when the backing storage grows.
+  let finish used next = do
+        buffer <- readSmallArray root 0
+        values <- freezeSmallArray buffer 0 used
+        success values next
+      grow !used value continuation = do
+        buffer <- readSmallArray root 0
+        capacity <- getSizeofSmallMutableArray buffer
+        target <- if used < capacity then pure buffer else do
+          expanded <- newSmallArray (capacity*2) (error "array: uninitialized element")
+          copySmallMutableArray expanded 0 buffer 0 used
+          writeSmallArray root 0 expanded
+          pure expanded
+        writeSmallArray target used value
+        continuation (used+1)
+  aggregateFold element grow 0 cursor finish
+{-# INLINE array #-}
+
+aggregateInto :: C.StateC Cursor (STE DecodeError s) a
+              -> (a -> STE DecodeError s ()) -> Cursor
+              -> (Cursor -> STE DecodeError s r) -> STE DecodeError s r
+aggregateInto element consume cursor success =
+  aggregateFold element (\() value next -> consume value >> next ()) () cursor (\() -> success)
+{-# INLINE aggregateInto #-}
+
+-- The fold owns delimiters; the selected decoder owns exactly one value.
+-- Continuation-based accumulation lets the builder choose its storage without
+-- manufacturing intermediate lists or result tuples for individual elements.
+aggregateFold :: C.StateC Cursor (STE DecodeError s) a
+              -> (b -> a -> (b -> STE DecodeError s r) -> STE DecodeError s r)
+              -> b -> Cursor -> (b -> Cursor -> STE DecodeError s r) -> STE DecodeError s r
+aggregateFold element consume initial (Cursor tape start) success
+  | L.tokenAt tape start /= Just "(" = throwSTE (Expected start "aggregate opening parenthesis")
+  | L.tokenAt tape (start+1) == Just ")" = success initial (Cursor tape (start+2))
+  | otherwise = more initial (Cursor tape (start+1))
+  where
+    more !state cursor@(Cursor _ before) = C.runStateC element cursor $ \ !value (Cursor _ after) ->
+      if after <= before then throwSTE (Expected before "consuming aggregate element") else
+      consume state value $ \ !updated -> case L.tokenAt tape after of
+        Just ")" -> success updated (Cursor tape (after+1))
+        Just "," -> more updated (Cursor tape (after+1))
+        _ -> throwSTE (Expected after "aggregate comma or closing parenthesis")
+{-# INLINE aggregateFold #-}
 
 optional :: Decoder a -> Decoder (Maybe a)
 optional (Decoder present) = Decoder $ C.StateC $ \cursor@(Cursor tape index) success ->

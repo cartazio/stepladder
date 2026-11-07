@@ -6,6 +6,7 @@ import Control.Monad (forM_, unless)
 import Control.Monad.STE
 import qualified Data.ByteString as Bytes
 import Data.Primitive.PrimArray (primArrayToList)
+import Data.Primitive.SmallArray (indexSmallArray, sizeofSmallArray)
 import qualified Stepladder.Internal.Arena as Arena
 import qualified Stepladder.Internal.Scanner as Scanner
 import qualified Stepladder.Internal.NumericAggregate as NumericAggregate
@@ -22,6 +23,31 @@ import ScalarLaws (checkScalar)
 
 main :: IO ()
 main = do
+  packedTape <- either (fail . show) pure (Scanner.scan "((#1,#2),(#3,#4)) NEXT")
+  (rows, nextRow) <- either (fail . show) pure
+    (Typed.runDecoderAt (Typed.array (Typed.packedArray Typed.reference64)) packedTape 0)
+  unless (sizeofSmallArray rows == 2 &&
+      primArrayToList (indexSmallArray rows 0) == [1,2] &&
+      primArrayToList (indexSmallArray rows 1) == [3,4] &&
+      Scanner.tokenAt packedTape nextRow == Just "NEXT")
+    (fail "nested packed reference arrays differ")
+  forM_ [0,1,8,9,16,17,64] $ \count -> do
+    tape <- either (fail . show) pure (Scanner.scan
+      ("(" <> Bytes.intercalate "," (replicate count "(1.,-2.)") <> ")"))
+    (values, end) <- either (fail . show) pure
+      (Typed.runDecoderAt (Typed.array (Typed.packedArray Typed.real)) tape 0)
+    unless (sizeofSmallArray values == count && end == Scanner.tokenCount tape &&
+      all (\i -> primArrayToList (indexSmallArray values i) == [1,-2]) [0..count-1])
+      (fail "nested typed aggregate growth differs")
+  forM_ ["(#1,)", "(#1 #2)", "(#1,2)", "(#1"] $ \source -> do
+    tape <- either (fail . show) pure (Scanner.scan source)
+    case Typed.runDecoderAt (Typed.packedArray Typed.reference64) tape 0 of
+      Left _ -> pure ()
+      Right _ -> fail "packed reference aggregate accepted malformed input"
+  noProgress <- either (fail . show) pure (Scanner.scan "(1)")
+  case Typed.runDecoderAt (Typed.array (pure ())) noProgress 0 of
+    Left _ -> pure ()
+    Right _ -> fail "aggregate accepted a non-consuming element decoder"
   constructorTape <- either (fail . show) pure (Scanner.scan "SAMPLE('sample',(1.,2.,3.),#42,$) NEXT")
   let sample = Typed.symbol "SAMPLE" *> Typed.symbol "(" *>
         ((,,,) <$> Typed.text <* Typed.symbol "," <*> Typed.realArray <* Typed.symbol ","
