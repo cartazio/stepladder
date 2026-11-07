@@ -2,7 +2,8 @@
 # Read GHC textual ticky counters; allocation columns are bytes, not counts.
 [CmdletBinding()]
 param([Parameter(Mandatory)][string]$Path, [int]$Top = 12,
-      [ValidateSet('Thunk','Constructor','Function','Other')][string]$Kind = 'Thunk')
+      [ValidateSet('Thunk','Constructor','Function','Other')][string]$Kind = 'Thunk',
+      [switch]$PassThru)
 $ErrorActionPreference = 'Stop'
 $resolved = (Resolve-Path -LiteralPath $Path).ProviderPath
 $rows = [Collections.Generic.List[object]]::new()
@@ -28,6 +29,7 @@ foreach ($line in [IO.File]::ReadLines($resolved)) {
     }
 }
 if ($rows.Count -eq 0) { throw "No ticky rows found in $resolved" }
+if ($PassThru) { $rows; return }
 "Profile: $resolved"
 $rows | Group-Object Kind | ForEach-Object {
     [pscustomobject]@{ Kind = $_.Name; AllocatedOf = ($_.Group | Measure-Object AllocatedOf -Sum).Sum }
