@@ -1,0 +1,99 @@
+diff --git a/src/Stepladder/Internal/DocumentStream.hs b/src/Stepladder/Internal/DocumentStream.hs
+index 37fd33f..b17b074 100644
+--- a/src/Stepladder/Internal/DocumentStream.hs
++++ b/src/Stepladder/Internal/DocumentStream.hs
+@@ -116,42 +116,42 @@ recognize state offset buffer start count
+       Magic -> special "ISO-10303-21" Header
+       Header -> special "HEADER" Headers
+       SpecialSemi end next
+-        | token == ";" && offset == end -> case next of
++        | token () == ";" && offset == end -> case next of
+             Done -> emit EndDocument Done
+             _ -> accept next
+         | otherwise -> bad "expected adjacent semicolon"
+       Headers
+-        | token == "ENDSEC" -> accept (SpecialSemi (offset+count) FirstData)
++        | token () == "ENDSEC" -> accept (SpecialSemi (offset+count) FirstData)
+         | otherwise -> record HeaderRecord
+       FirstData -> dataSection ()
+       DataSuffix
+-        | token == ";" -> accept Entities
+-        | token == "(" -> emit BeginDataParameters (DataParameters S.initial)
++        | token () == ";" -> accept Entities
++        | token () == "(" -> emit BeginDataParameters (DataParameters S.initial)
+         | otherwise -> bad "expected DATA parameters or semicolon"
+       DataParameters arguments -> parameters arguments DataParameters DataSemi
+       DataSemi
+-        | token == ";" -> accept Entities
++        | token () == ";" -> accept Entities
+         | otherwise -> bad "expected semicolon after DATA parameters"
+       Entities
+-        | token == "ENDSEC" -> emit EndData (SpecialSemi (offset+count) AfterData)
+-        | B.head token == 35 -> decimalLabelWith (\() -> bad "expected entity instance or ENDSEC")
+-            (\label () -> emit (BeginEntityLabel label) EntityEquals) (B.tail token) ()
++        | token () == "ENDSEC" -> emit EndData (SpecialSemi (offset+count) AfterData)
++        | B.head (token ()) == 35 -> decimalLabelWith (\() -> bad "expected entity instance or ENDSEC")
++            (\label () -> emit (BeginEntityLabel label) EntityEquals) (B.tail (token ())) ()
+         | otherwise -> bad "expected entity instance or ENDSEC"
+       EntityEquals
+-        | token == "=" -> accept EntityBody
++        | token () == "=" -> accept EntityBody
+         | otherwise -> bad "expected entity assignment"
+       EntityBody
+-        | token == "(" -> accept ComplexFirst
++        | token () == "(" -> accept ComplexFirst
+         | otherwise -> record SimpleRecord
+       ComplexFirst -> record ComplexRecord
+       ComplexMore
+-        | token == ")" -> accept EntitySemi
++        | token () == ")" -> accept EntitySemi
+         | otherwise -> record ComplexRecord
+       EntitySemi
+-        | token == ";" -> emit EndEntity Entities
++        | token () == ";" -> emit EndEntity Entities
+         | otherwise -> bad "expected entity terminator"
+       RecordOpen kind
+-        | token == "(" -> accept $ case kind of
++        | token () == "(" -> accept $ case kind of
+             HeaderRecord -> HeaderParameters S.initial
+             SimpleRecord -> SimpleParameters S.initial
+             ComplexRecord -> ComplexParameters S.initial
+@@ -160,30 +160,30 @@ recognize state offset buffer start count
+       SimpleParameters arguments -> recordParameters arguments SimpleParameters (RecordSemi SimpleRecord)
+       ComplexParameters arguments -> recordParameters arguments ComplexParameters ComplexMore
+       RecordSemi kind
+-        | token == ";" -> case kind of
++        | token () == ";" -> case kind of
+             HeaderRecord -> accept Headers
+             _ -> emit EndEntity Entities
+         | otherwise -> bad "expected record terminator"
+       AfterData
+-        | token == "END-ISO-10303-21" -> accept (SpecialSemi (offset+count) Done)
++        | token () == "END-ISO-10303-21" -> accept (SpecialSemi (offset+count) Done)
+         | otherwise -> dataSection ()
+       Done -> bad "trailing input after STEP document"
+   where
+     failure = Rejected
+     accept = Advanced
+     emit = Emitted
+-    -- Do not allocate an updateable slice thunk at every token. ByteString's
+-    -- total slice operations are safe even when the span guard rejects input.
+-    !token = B.take count (B.drop start buffer)
++    -- Parameter transitions consume the original span without needing a slice.
++    -- A function avoids an updateable slice thunk on those paths.
++    token () = B.take count (B.drop start buffer)
+     bad message = failure (FramingError offset message)
+     special name next
+-      | token == name = accept (SpecialSemi (offset+count) next)
++      | token () == name = accept (SpecialSemi (offset+count) next)
+       | otherwise = bad "unexpected section delimiter"
+     dataSection ()
+-      | token == "DATA" = emit BeginData DataSuffix
++      | token () == "DATA" = emit BeginData DataSuffix
+       | otherwise = bad "expected DATA section"
+     record kind
+-      | validName token = emit (BeginRecord kind (B.copy token)) (RecordOpen kind)
++      | validName (token ()) = emit (BeginRecord kind (B.copy (token ()))) (RecordOpen kind)
+       | otherwise = bad "expected record name"
+     parameters arguments resume next =
+       case S.transition arguments offset buffer start count of

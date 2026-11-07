@@ -1,0 +1,14 @@
+# Author: Carter Schonwald
+baseline = "5f3ee40; runtime d361222"
+decision = "Reject; restore production. Local unit function for token slicing loses on full typed loading."
+change = "Replace eager strict token slice with token () at framing use sites, leaving parameter transitions on original spans."
+patch = "framing-slice-function-rejected.patch"
+results = "ap214-framing-slice-function-radial.json"
+strategy = "Native Windows GHC9.14.1 O2; strict file read -> evented complete typed AP214/source-ID map; separate Builder disk save through close."
+method = "Radial engine, warmup pair plus six alternating pairs; all14 executions canonical/hash/count verified."
+load_seconds = [0.33982625, 0.35516481666666666]
+load_allocated_bytes = [953519408,1190840304]
+validation = "Candidate internal-laws and ap214-laws PASS. Exact patch reverse checked and applied; restored production executable rebuilt exit0."
+inspection = "Isolated O2 framing-slice-function-inspect/src/Stepladder/Internal/DocumentStream.dump-stg-final line2775 worker has boxed count Int at2788 versus production Int#. Not full causal accounting for237320896 additional bytes."
+prior_evidence = "ap214-domain-performance.toml framing_slice_rejected had already shown count boxing after slice avoidance and no benefit after forcing count. This history was read too late in this experiment; do not repeat a strict-count followup."
+limits = "No new speedup, no save claim, no second input required to reject clear regression."
