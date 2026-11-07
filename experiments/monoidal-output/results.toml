@@ -1,0 +1,58 @@
+# Author: Carter Schonwald
+# Evaluation-only GPL-linked executable; not a production dependency.
+[experiment]
+date = "2026-11-06"
+compiler = "GHC 9.14.1 -O2, native Windows, non-profiled"
+package = "incremental-parser-0.5.1"
+dependency_override = "data-functor-logistic:base upper bound relaxed; dependency compiled"
+input = "Voron_2.4r2_Assembly.step"
+input_sha256 = "06b372e40217caa1a7d1f516cb74887247f809e41e1e389f740f290e98441b55"
+scope = "Byte recognition and count/checksum on file prefixes, NOT STEP parsing or CAD construction"
+chunk_bytes = 65536
+trials = 3
+order = "Six modes, reversed on even trials; sequential fresh processes"
+artifacts = "dist-parser-evaluation/monoid-20261106T2205455491058Z"
+verification = "All modes agree on every byte value, empty chunks, four chunk sizes, and actual prefix counts/checksums"
+interpretation = "Consuming prefixes and strict output fields are independent requirements. WHNF of lazy fields retains deferred arithmetic. Strict fields do not force the parser to release unconsumed output."
+
+[[result]]
+prefix_bytes = 4194304
+mode = "strict-whnf"
+seconds = [1.526828, 1.534074, 1.520285]
+allocated_bytes = 3112303456
+sampled_peak_heap_bytes = 13000128
+
+[[result]]
+prefix_bytes = 4194304
+mode = "lazy-whnf"
+seconds = [3.503866, 3.520521, 3.535144]
+allocated_bytes = 3791786880
+sampled_peak_heap_bytes = 483828744
+
+[[result]]
+prefix_bytes = 4194304
+mode = "lazy-nf"
+seconds = [2.017705, 1.999003, 2.032648]
+allocated_bytes = 3791782784
+sampled_peak_heap_bytes = 11303488
+
+[[result]]
+prefix_bytes = 4194304
+mode = "strict-nf"
+seconds = [1.522996, 1.544412, 1.520137]
+allocated_bytes = 3112303456
+sampled_peak_heap_bytes = 13000128
+
+[[result]]
+prefix_bytes = 4194304
+mode = "lazy-deferred"
+seconds = [5.102827, 5.135250, 5.102675]
+allocated_bytes = 3794490240
+sampled_peak_heap_bytes = 610547896
+
+[[result]]
+prefix_bytes = 4194304
+mode = "strict-deferred"
+seconds = [3.669853, 3.727912, 3.779834]
+allocated_bytes = 3113112416
+sampled_peak_heap_bytes = 540132408

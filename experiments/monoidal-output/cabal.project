@@ -1,0 +1,5 @@
+packages: .
+optimization: 2
+tests: False
+-- Isolated compatibility experiment: this dependency builds against GHC 9.14.
+allow-newer: data-functor-logistic:base
