@@ -543,3 +543,18 @@ fractal_after_load_mean_seconds = 0.04861716666666668
 generated_code = "Isolated native O2 STG/Cmm before in dist-event-construction/ryu-before-strict and after in ryu-after-round-branch. Before: whole-state selector thunks and nested Boolean/numeric conversion thunk passed to plus. After: worker receives strict lower/value/removed/zero fields and no-round branch directly returns value. Literal fromInteger and typeclass dispatch remain. Trimming counter already unboxed, no speculative bang-pattern change made there."
 verification = "Native O2 numeric-laws including tie-to-even regression,100000 pseudorandom bit patterns, exponent boundaries and small buffers PASS; ap214-laws PASS. Both production executables rebuilt. All28 real-file executions canonical/hash/strategy/count verified."
 decision = "Keep: save allocation down32.52MB radial(7.43percent),6.49MB fractal(7.02percent); save means improve3.12/2.99percent. Load allocation unchanged; measured load means0.77/0.87percent slower despite unchanged load implementation. No peak-memory claim; alternating save latency pattern remains visible in raw runs."
+
+[large_typed_recheck]
+runtime_source = "87f3977"
+scope = "Current complete direct and evented AP214 readers against original large inputs; failure reproduction, not a completed-load timing benchmark"
+voron_bytes = 241522213
+voron_record = "#736=ITEM_DEFINED_TRANSFORMATION($,$,#1852273,#1852399);"
+voron_direct_error = "DecodeFailure (Expected 22875 STRING)"
+voron_evented_error = "InvalidScalar: expected STRING at Root argument0, token buffer byte84259"
+scania_bytes = 374345560
+scania_record = "#32=ITEM_DEFINED_TRANSFORMATION($,$,#716275,#718838);"
+scania_direct_error = "DecodeFailure (Expected 30785 STRING)"
+scania_evented_error = "InvalidScalar: expected STRING at Root argument0, token buffer byte108516"
+representation = "AP214.ItemDefinedTransformation.name is strict Label; description is Maybe Text. First omitted value has no representation; second omitted value is supported."
+limitation = "Scania declares AP203; explicitly selected AP214 remains a coverage probe, not schema-combination validation. These are first failures, not proof that permitting these names would complete either file."
+pending_design = "Interactive public API review requested: generated typed presence for incomplete imported fields, separate validation/promotion to complete records. No defaults, dropped entities, generic-Core fallback, or public representation change implemented."
