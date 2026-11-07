@@ -1,0 +1,25 @@
+# Author: Carter Schonwald
+baseline = "1663b60 (runtime 01eb463)"
+decision = "Reject at generated-code gate: ordinary STE type specialization does not expose the state argument in the recognizer worker."
+patch = "ste-specialization-rejected.patch"
+scope = "Investigation of the underapplied callback boundary identified by the complete typed AP214 load profile. Not an independent microbenchmark or a performance result."
+compiler = "Native Windows GHC 9.14.1, -O2"
+change = "SPECIALIZE stepC and stepValid to STE e s, preserving generic definitions; no INLINE or INLINABLE."
+
+[abstract_import]
+import = "Control.Monad.STE (STE)"
+directory = "dist-event-construction/ste-specialization-inspect"
+result = "Compilation exit 0; GHC-66582 dubious specialization warnings for both functions. Nevertheless generated $w$sstepC and fired USPEC stepValid rule."
+evidence = "Structure.dump-stg-final line 2738 onward: specialized worker has Arity=9 and returns STE e s r, with no trailing state token in lambda."
+
+[constructor_import]
+import = "Control.Monad.STE.Internal (STE(..))"
+directory = "dist-event-construction/ste-constructor-inspect"
+result = "Compilation exit 0; same warnings; same worker arity and missing state argument."
+evidence = "Structure.dump-stg-final line 2738 onward: $w$sstepC lambda has failure/success/consume/acc/structure/offset/buffer/start/count only."
+command = "cabal exec --builddir=dist-event-construction -- ghc --make -no-link -O2 src/Stepladder/Internal/Structure.hs -isrc -outputdir dist-event-construction/ste-constructor-inspect -ddump-stg-final -ddump-cmm -ddump-rule-firings -ddump-to-file"
+
+[limits]
+measurement = "No full-load timings taken: intended state-passing transformation did not occur. No claim about whether unrelated specialization effects would alter runtime."
+restoration = "Patch reverse checked and applied. Only isolated output directories compiled; production executable and package registrations untouched."
+next = "Investigate an explicit state-passing worker or result representation that exposes the trailing state argument, while retaining a single recognizer implementation and validating complete load/save."
