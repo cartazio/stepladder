@@ -30,12 +30,50 @@ import qualified Stepladder.Model.Header as H
 import qualified Stepladder.Model.Encoder as E
 import qualified Stepladder.Model.Decoder as D
 import Stepladder.Model.Types
+import qualified GeneratedRationalCurve as RationalCurve
+import qualified GeneratedLengthUnit as LengthUnit
 
 data Stored where
   Stored :: !(Dispatch.Entity a) -> !a -> Stored
 
 main :: IO ()
 main = do
+  -- Source record #10 from test/corpus/fractal-vise.step (line endings normalized).
+  -- Source SHA256: 931e8a197c29df305aa9eaba1612ede7da225d6ed14b989f4423f9125d26ca14.
+  -- Its name is empty and its numeric fields contain no semicolons; strip only this fixture's
+  -- assignment/terminator, not a general STEP framing operation.
+  viseRecord <- Bytes.readFile "test-ap242/fractal-vise-curve.step"
+  unless (Bytes.take 5 viseRecord == "#10=(") (fail "unexpected fractal-vise fixture")
+  let curveSource = Bytes.drop 4 (Bytes.takeWhile (/= 59) viseRecord)
+      saveCurve = Lazy.toStrict . Builder.toLazyByteString . RationalCurve.encode
+  forM_ [0 .. Bytes.length curveSource] $ \split -> do
+    curve <- either (fail . show) pure (Records.decodeComplexChunks RationalCurve.decode
+      [Bytes.take split curveSource, Bytes.empty, Bytes.drop split curveSource])
+    unless (curve.partBSplineCurve.degree == 2 &&
+            primArrayToList curve.partBSplineCurve.controlPointsList == map Ref [25890..25900] &&
+            primArrayToList curve.partBSplineCurveWithKnots.knotMultiplicities == [3,2,2,2,2,3] &&
+            map (\(Model.ParameterValue value) -> value)
+              (primArrayToList curve.partBSplineCurveWithKnots.knots) ==
+                [0.514409959277443,0.51510989010989,0.516483516483517,
+                 0.517857142857143,0.519230769230769,0.51931078907429] &&
+            primArrayToList curve.partRationalBSplineCurve.weightsData ==
+                [0.987468529026072,0.987224526527238,1,0.974927912181824,
+                 1,0.974927912181824,1,0.974927912181824,1,0.998539439412,0.99724904712005] &&
+            curve.partBSplineCurve.closedCurve == FalseValue &&
+            curve.partBSplineCurve.selfIntersect == FalseValue)
+      (fail "composite reader lost real rational curve fields")
+    case (curve.partBSplineCurve.curveForm, curve.partBSplineCurveWithKnots.knotSpec,
+          curve.partRepresentationItem.name) of
+      (Model.BSplineCurveFormUnspecified, Model.KnotTypeUnspecified, Model.Label "") -> pure ()
+      _ -> fail "composite reader changed curve classification or name"
+    restored <- either (fail . show) pure (Records.decodeComplexChunks RationalCurve.decode
+      (map Bytes.singleton (Bytes.unpack (saveCurve curve))))
+    unless (saveCurve restored == saveCurve curve) (fail "real composite curve semantic roundtrip changed")
+  let unitSource = "(LENGTH_UNIT()NAMED_UNIT(*)SI_UNIT(.MILLI.,.METRE.))"
+  unit <- either (fail . show) pure (Records.decodeComplexChunks LengthUnit.decode
+    (map Bytes.singleton (Bytes.unpack unitSource)))
+  unless (Lazy.toStrict (Builder.toLazyByteString (LengthUnit.encode unit)) == unitSource)
+    (fail "composite unit lost derived dimensions or SI prefix")
   let pointComponents = "(CARTESIAN_POINT((1.25,-2.,3.5))/* boundary */GEOMETRIC_REPRESENTATION_ITEM()POINT()REPRESENTATION_ITEM('point'))"
       savePoint = Lazy.toStrict . Builder.toLazyByteString . External.encodeCartesianPoint
   forM_ [0 .. Bytes.length pointComponents] $ \split -> do

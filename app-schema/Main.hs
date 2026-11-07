@@ -4,11 +4,14 @@ module Main (main) where
 import qualified Data.ByteString as B
 import Data.Foldable (toList)
 import Data.List (sortOn)
+import Data.List.NonEmpty (NonEmpty(..))
+import qualified Data.ByteString.Char8 as C
 import Data.Ord (Down(..))
 import System.Environment (getArgs)
 import Stepladder.Express.Lexer (lexExpress)
 import Stepladder.Express.Extract (SchemaLayout(..), extractLayout)
-import Stepladder.Express.Haskell (generateTypes, generateDecoders, generateEventDecoders, generateEncoders, generateExternalEncoders, generateExternalDecoders, SchemaModules(..), generateDispatch)
+import Stepladder.Express.Haskell (generateTypes, generateDecoders, generateEventDecoders, generateEncoders, generateExternalEncoders, generateExternalDecoders, generateComposite, SchemaModules(..), generateDispatch)
+import Stepladder.Express.Type (TypeName(..))
 import Stepladder.Express.Schema
 import Stepladder.Express.Entity (entityExplicitAttributes)
 
@@ -18,6 +21,11 @@ main :: IO ()
 main = do
   arguments <- getArgs
   case arguments of
+    "composite" : source : target : moduleName : typesModule : eventsModule : writerModule : first : rest -> do
+      layout <- loadLayout source
+      output <- either fail pure (generateComposite moduleName typesModule eventsModule writerModule
+        (fmap (TypeName . C.pack) (first :| rest)) layout)
+      writeFile target output
     ["external-decoders", source, target, moduleName, typesModule, eventsModule] -> do
       layout <- loadLayout source
       output <- either fail pure (generateExternalDecoders moduleName typesModule eventsModule layout)
@@ -74,7 +82,15 @@ main = do
       layout <- either (fail . show) pure (extractLayout tokens)
       output <- either fail pure (generateTypes moduleName layout)
       writeFile target output
-    _ -> fail "usage: stepladder-schema input.exp output.hs Module.Name | decoders|event-decoders|encoders input.exp output.hs Module.Name Types.Module | external-encoders input.exp output.hs Module.Name Types.Module Writer.Module | external-decoders input.exp output.hs Module.Name Types.Module Events.Module | dispatch input.exp output.hs Module.Name Types.Module Token.Module Event.Module Writer.Module | compare-layouts source.exp target.exp"
+    _ -> fail $ unlines
+      [ "usage: stepladder-schema input.exp output.hs Module.Name"
+      , "  decoders|event-decoders|encoders input.exp output.hs Module.Name Types.Module"
+      , "  external-encoders input.exp output.hs Module.Name Types.Module Writer.Module"
+      , "  external-decoders input.exp output.hs Module.Name Types.Module Events.Module"
+      , "  composite input.exp output.hs Module.Name Types.Module Events.Module Writer.Module Leaf..."
+      , "  dispatch input.exp output.hs Module.Name Types.Module Token.Module Event.Module Writer.Module"
+      , "  compare-layouts source.exp target.exp"
+      ]
   where
     loadLayout path = do
       bytes <- B.readFile path

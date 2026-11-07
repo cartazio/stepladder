@@ -18,7 +18,7 @@ extra-source-files: test/upstream/unicode/*.TXT,
                     test/upstream/express/ap238.exp,
                     test/upstream/express/provenance.toml,
                     test/upstream/express/naming.exp,
-                    test-geometry/*.step
+                    test-geometry/*.step, test-ap242/*.step
 
 flag specialize-byte-scans
   description: Specialize incremental lexer byte predicates at their call sites
@@ -100,6 +100,7 @@ test-suite ap242-laws
   type: exitcode-stdio-1.0
   hs-source-dirs: test-ap242
   main-is: Main.hs
+  other-modules: GeneratedRationalCurve, GeneratedLengthUnit
   build-depends: stepladder, stepladder:ap242, bytestring, primitive, vector
 
 test-suite generated-laws

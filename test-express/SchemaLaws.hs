@@ -13,7 +13,7 @@ import Stepladder.Express.Type
 import Stepladder.Express.Entity
 import Stepladder.Express.Schema
 import Stepladder.Express.Extract
-import Stepladder.Express.Haskell (generateTypes, generateDecoders, generateEventDecoders, generateEncoders, generateExternalEncoders, generateExternalDecoders, SchemaModules(..), generateDispatch)
+import Stepladder.Express.Haskell (generateTypes, generateDecoders, generateEventDecoders, generateEncoders, generateExternalEncoders, generateExternalDecoders, generateComposite, SchemaModules(..), generateDispatch)
 import qualified Stepladder.Express.Names as Names
 import Stepladder.Express.Layout
 
@@ -114,6 +114,12 @@ checkSchema tokens = do
   expectedRecords <- either fail pure (generateExternalDecoders "Stepladder.AP242.Records" "Stepladder.AP242" "Stepladder.AP242.Events" extracted)
   actualRecords <- readFile "schema-ap242/Stepladder/AP242/Records.hs"
   unless (actualRecords == expectedRecords) (fail "checked-in external readers differ from generator")
+  forM_ [("GeneratedRationalCurve", TypeName "RATIONAL_B_SPLINE_CURVE" :| [TypeName "B_SPLINE_CURVE_WITH_KNOTS"]),
+         ("GeneratedLengthUnit", TypeName "SI_UNIT" :| [TypeName "LENGTH_UNIT"])] $ \(moduleName, leaves) -> do
+    generated <- either fail pure (generateComposite moduleName "Stepladder.AP242" "Stepladder.AP242.Events"
+      "Stepladder.AP242.Encode" leaves extracted)
+    actual <- readFile ("test-ap242/" ++ moduleName ++ ".hs")
+    unless (generated == actual) (fail "checked-in composite differs from schema generation")
   expectedEvents <- either fail pure (generateEventDecoders "Stepladder.AP242.Events" "Stepladder.AP242" extracted)
   actualEvents <- readFile "schema-ap242/Stepladder/AP242/Events.hs"
   expectedDispatch <- either fail pure (generateDispatch "Stepladder.AP242.Dispatch"

@@ -7,13 +7,15 @@ module Stepladder.Express.Haskell
   , SchemaModules(..), generateDispatch
   , generateExternalEncoders
   , generateExternalDecoders
+  , generateComposite
   ) where
 
 import Control.Monad (forM)
 import qualified Data.ByteString.Char8 as B
 import Data.Char (isAsciiUpper, isAsciiLower, isDigit)
 import Data.Foldable (toList)
-import Data.List (intercalate)
+import Data.List (intercalate, isInfixOf)
+import Data.List.NonEmpty (NonEmpty)
 import qualified Data.Set as Set
 import qualified Data.Map.Strict as Map
 import Stepladder.Express.Entity
@@ -184,10 +186,13 @@ emitDefined names source expression = case expression of
     constructor = N.constructorName names (N.ValueConstructor source)
 
 emitType :: N.Names -> TypeExpr Declaration -> Either String String
-emitType names expression = case expression of
+emitType names = emitTypeUsing names ""
+
+emitTypeUsing :: N.Names -> String -> TypeExpr Declaration -> Either String String
+emitTypeUsing names prefix expression = case expression of
   NamedType declaration -> pure (case declarationBody declaration of
-    EntityType _ -> "M.Ref " ++ N.typeName names (declarationName declaration)
-    DefinedType _ -> N.typeName names (declarationName declaration))
+    EntityType _ -> "M.Ref " ++ prefix ++ N.typeName names (declarationName declaration)
+    DefinedType _ -> prefix ++ N.typeName names (declarationName declaration))
   BooleanType -> pure "P.Bool"
   LogicalType -> pure "M.Logical"
   IntegerType -> pure "I.Int64"
@@ -203,7 +208,7 @@ emitType names expression = case expression of
   SelectType _ -> Left "anonymous SELECT requires a named schema declaration"
   where
     aggregate presence element = do
-      valueType <- emitType names element
+      valueType <- emitTypeUsing names prefix element
       packed <- packedType Set.empty element
       pure ((if packed && presence == Required then "A.PrimArray (" else "S.SmallArray (")
         ++ (if presence == Optional then "P.Maybe (" ++ valueType ++ ")" else valueType) ++ ")")
@@ -585,6 +590,97 @@ emitExternalDecoder names declaration = do
   body <- protocol 2 built components
   pure ("decode" ++ typeName ++ " :: R.Records s Domain." ++ typeName ++ "\n" ++
     "decode" ++ typeName ++ " =\n" ++ body ++ "\n")
+
+-- | Materialize a requested schema intersection as small contributed-field
+-- records, with direct external read/write. Shared ancestors contribute once.
+-- This is general code generation from leaf names, not input-file dispatch.
+generateComposite :: String -> String -> String -> String -> NonEmpty TypeName
+                  -> SchemaLayout -> Either String String
+generateComposite moduleName typesModule eventsModule writerModule leaves source = do
+  mapM_ checkModuleName [moduleName, typesModule, eventsModule, writerModule]
+  (_, names) <- prepare source
+  schema <- either (Left . show) Right (bindSchema (toList (schemaLayoutDeclarations source)))
+  layout <- composeLayout schema leaves
+  let records = compositeRecords layout
+      slots (ExternalComponent _ fields) = map snd fields
+      supplied = filter ((== Supplied) . slotMode) . slots
+      stored = filter (not . null . supplied) records
+      owner (ExternalComponent declaration _) = declarationName declaration
+      block record = "Fields" ++ N.typeName names (owner record)
+      part record = "part" ++ N.typeName names (owner record)
+      allocated = N.fieldNames names (concatMap supplied records)
+      variable slot = "field_" ++ allocated Map.! (declarationName (slotOrigin slot), slotOriginalName slot)
+      recordData record = do
+        let fields = supplied record
+            labels = N.fieldNames names fields
+        declarations <- forM fields $ \slot -> do
+          let attribute = slotAttribute slot
+              label = labels Map.! (declarationName (slotOrigin slot), slotOriginalName slot)
+          valueType <- emitTypeUsing names "Domain." (attributeType attribute)
+          fixed <- packedType Set.empty (attributeType attribute)
+          let optional = attributePresence attribute == Optional
+              fieldType = if optional then "P.Maybe (" ++ valueType ++ ")" else valueType
+          pure (label ++ " :: " ++ (if fixed && not optional then "{-# UNPACK #-} " else "") ++ "!(" ++ fieldType ++ ")")
+        pure ("data " ++ block record ++ " = " ++ block record ++ "\n  { " ++
+          intercalate "\n  , " declarations ++ "\n  }\n\n")
+      fieldRead slot = case slotMode slot of
+        Computed -> pure "D.symbol \"*\""
+        Supplied -> do
+          value <- fieldDecoderUsing names "Read." slot
+          pure (variable slot ++ " <- " ++ if attributePresence (slotAttribute slot) == Optional
+            then "D.optional (" ++ value ++ ")" else value)
+      constructor = unwords ("Composite" : map part stored)
+      decodeRecords depth [] = pure (replicate depth ' ' ++ "pure (" ++ constructor ++ ")\n")
+      decodeRecords depth (record:rest) = do
+        fields <- traverse fieldRead (slots record)
+        remaining <- decodeRecords (depth + 4) rest
+        let retain = ["let !" ++ part record ++ " = " ++ unwords (block record : map variable (supplied record))
+                     | not (null (supplied record))]
+        pure (replicate depth ' ' ++ "join $ R.record " ++ quoted (owner record) ++
+          " $ D.arguments " ++ show (length (slots record)) ++ " $ do\n" ++
+          concatMap (\line -> replicate (depth + 2) ' ' ++ line ++ "\n") (fields ++ retain) ++
+          replicate (depth + 2) ' ' ++ "pure $\n" ++ remaining)
+      fieldWrite slot = case slotMode slot of
+        Computed -> pure "E.symbol \"*\""
+        Supplied -> do
+          encoder <- encoderForUsing names "Write." (attributeType (slotAttribute slot))
+          let present = if attributePresence (slotAttribute slot) == Optional then "E.optional (" ++ encoder ++ ")" else encoder
+          pure ("(" ++ present ++ ") " ++ variable slot)
+      encodeRecord record = do
+        values <- traverse fieldWrite (slots record)
+        let opening = case owner record of TypeName name -> show (B.unpack name ++ "(")
+        pure ("E.symbol " ++ opening ++
+          (if null values then "" else " <> " ++ intercalate " <> E.symbol \",\" <> " values) ++ " <> E.symbol \")\"")
+      patternText = "(" ++ unwords ("Composite" :
+        ["(" ++ unwords (block record : map variable (supplied record)) ++ ")" | record <- stored]) ++ ")"
+  if length stored > maxConstructorFields || any ((> maxConstructorFields) . length . supplied) stored
+    then Left "composite requires further grouping to keep constructors below 20 fields"
+    else pure ()
+  declarations <- traverse recordData stored
+  reader <- decodeRecords 2 records
+  writer <- traverse encodeRecord records
+  pure $ unlines
+    [ "-- Generated by stepladder-schema; edit the generator, not this file."
+    , "-- Author: Carter Schonwald"
+    , "{-# LANGUAGE BangPatterns, DuplicateRecordFields, NoFieldSelectors, OverloadedStrings #-}"
+    , "module " ++ moduleName ++ " where"
+    , "import Prelude"
+    , "import Control.Monad (join)"
+    , "import qualified Stepladder.Model.EventDecoder as D"
+    , "import qualified Stepladder.Model.RecordDecoder as R"
+    , "import qualified Stepladder.Model.Encoder as E"
+    , "import qualified " ++ typesModule ++ " as Domain"
+    , "import qualified " ++ eventsModule ++ " as Read"
+    , "import qualified " ++ writerModule ++ " as Write", ""
+    ] ++ unlines ["import qualified " ++ imported ++ " as " ++ qualifier
+      | (qualifier, imported) <- [("P", "Prelude"), ("I", "Data.Int"), ("T", "Data.Text"),
+          ("A", "Data.Primitive.PrimArray"), ("S", "Data.Primitive.SmallArray"), ("M", "Stepladder.Model.Types")],
+        (qualifier ++ ".") `isInfixOf` concat declarations] ++ "\n" ++ concat declarations ++ "data Composite = " ++
+      (if null stored then "Composite" else "Composite\n  { " ++ intercalate "\n  , "
+        [part record ++ " :: !(" ++ block record ++ ")" | record <- stored] ++ "\n  }") ++
+      "\n\ndecode :: R.Records s Composite\ndecode =\n" ++ reader ++
+      "\nencode :: Composite -> E.Builder\nencode " ++ patternText ++ " =\n  E.symbol \"(\" <> " ++
+      intercalate " <>\n  " writer ++ " <> E.symbol \")\"\n"
 
 encoderFor :: N.Names -> TypeExpr Declaration -> Either String String
 encoderFor names = encoderForUsing names ""
