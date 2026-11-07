@@ -29,7 +29,10 @@ data Event
 
 -- A completed nested value always resumes at a separator.
 data Frame = Frame !Path !Int !Parent
-data Parent = Top | AggregateParent !Frame | TypedParent !Frame
+data Parent
+  = Top
+  | AggregateParent {-# UNPACK #-} !Frame
+  | TypedParent {-# UNPACK #-} !Frame
 -- Keep active fields directly in the state. Frame objects are saved only when
 -- descending, never reconstructed merely to pass an active state to a helper.
 data Structure

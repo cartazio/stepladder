@@ -1302,3 +1302,26 @@ fractal_baseline_allocated_bytes = 193369600
 fractal_candidate_allocated_bytes = 191091576
 fractal_baseline_save_seconds = 0.029620033333333337
 fractal_candidate_save_seconds = 0.0302351
+
+[packed_parent_frame]
+date = "2026-11-07"
+baseline_source = "b44272e"
+artifacts = ["ap214-parent-frame-radial.json", "ap214-parent-frame-fractal.json"]
+change = "UNPACK the private Frame fields of AggregateParent and TypedParent, preserving the source abstraction while flattening the stored parent payload."
+strategy = "Strict file read -> evented full typed AP214/source-ID map; separately measured Builder save through file close"
+method = "Native Windows O2; six alternating pairs after warmup pair per corpus. All 28 complete runs canonical/hash/count verified."
+verification = "internal-laws and ap214-laws passed; final executable built after tests. Final STG confirms parent constructors carry Path Int# Parent instead of a Frame pointer."
+decision = "Keep smaller allocation with the same source abstraction. Mixed timing results establish no speedup. Move beyond small state-layout reductions."
+inspection_directory = "dist-event-construction/parent-frame-inspect/src/Stepladder/Internal"
+radial_baseline_load_seconds = 0.35930671666666675
+radial_candidate_load_seconds = 0.3601666833333333
+radial_baseline_allocated_bytes = 1063750408
+radial_candidate_allocated_bytes = 1062436152
+radial_baseline_save_seconds = 0.1769513
+radial_candidate_save_seconds = 0.17541396666666667
+fractal_baseline_load_seconds = 0.0558468
+fractal_candidate_load_seconds = 0.05566585
+fractal_baseline_allocated_bytes = 191091576
+fractal_candidate_allocated_bytes = 190784664
+fractal_baseline_save_seconds = 0.029522883333333336
+fractal_candidate_save_seconds = 0.029637383333333333
