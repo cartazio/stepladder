@@ -113,7 +113,9 @@ number = lexeme $ do
       pure (RealValue (T.pack (sign ++ whole ++ "." ++ f ++ exponentText)))
 
 hexNumber :: Int -> Parser Int
-hexNumber n = foldl (\a c -> 16*a + digitToInt c) 0 <$> count n (oneOf "0123456789ABCDEF")
+-- SolidWorks 2026 exports lowercase hex in string escapes. Accept that
+-- spelling as well; the writer still emits the Part 21 uppercase spelling.
+hexNumber n = foldl (\a c -> 16*a + digitToInt c) 0 <$> count n (oneOf "0123456789ABCDEFabcdef")
 
 scalar :: Int -> Parser Char
 scalar n

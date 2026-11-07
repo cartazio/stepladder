@@ -1,0 +1,32 @@
+# Author: Carter Schonwald
+source = "https://github.com/mallemann/mycnc/blob/1d1c3bfd88175dc12630b08827f7c91e85e71be5/cad/step/MyCNC_V4.step"
+source_documentation = "https://github.com/mallemann/mycnc/blob/1d1c3bfd88175dc12630b08827f7c91e85e71be5/cad/README.md"
+local_file = "test/large/MyCNC_V4.step"
+bytes = 90559044
+sha256 = "b4ed84ef4bb6e58d919c88cd5341bc742ee7ad82454f53db8295fdf7bb693284"
+exporter = "SolidWorks 2026 / SwSTEP 2.0, AP214, as identified in source header"
+license_note = "Project CERN-OHL-S-2.0; upstream explicitly excludes third-party purchased-component models from that license. CAD file remains ignored, not redistributed in Git."
+compiler = "Native Windows GHC 9.14.1, O2"
+strategies = ["Strict file read -> events -> typed AP214 source-ID map", "Strict file read -> token tape -> typed AP214 source-ID map"]
+result = "Both full-model readers fail; no full-load or save performance claimed. File is below the greater-than-100MB target."
+
+[string_compatibility]
+source_line = 37396
+entity = 35120
+record = "PRODUCT"
+literal = "'GrundgestellVerst\\X2\\00e4\\X0\\rker'"
+original_failure = "InvalidScalar, unexpected lowercase e at literal column 25; logical token buffer byte 3164857"
+change = "Accept lowercase a-f as well as uppercase A-F within string escape hexadecimal payloads only. Canonical writer remains uppercase."
+spec = "https://www.steptools.com/stds/step/IS_final_p21e3.html"
+spec_note = "Part 21 table 2 defines uppercase HEX; this is deliberate interoperability acceptance of observed exporter spelling, not a claim that lowercase is specified."
+tests = "Internal laws pass: exact decoded Unicode for X/X2/X4 and mixed-case surrogate pairs; malformed/truncated/out-of-range escapes rejected; actual name tested at every byte split with an empty chunk."
+regression = "AP214 laws pass; unchanged radial-engine input completes full typed direct/evented canonical agreement and reread/write equality for 146543 entities."
+
+[remaining_failure]
+source_line = 902289
+entity = 850255
+source_record = "#850255 = EDGE_CURVE ( 'NONE', #822003, #888024, $, .T. ) ;"
+field = "edge_geometry, zero-based argument 3"
+evented_error = "InvalidScalar: expected entity reference within Int64 at Root argument 3, logical token buffer byte 75565008"
+direct_error = "DecodeFailure (Expected 12852254 entity-reference-within-Int64)"
+diagnosis = "Syntax reader succeeds after the string fix; diagnostic isolates this EDGE_CURVE. Generated typed decoder requires a reference here. Missing required data includes geometry, not just descriptive names. No preprocessing, skipping, default reference or partial-success claim."

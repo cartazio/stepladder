@@ -12,6 +12,16 @@ import Stepladder.Internal.Scalar.Decode (decodeScalar, decodeScalarWith, decode
 
 checkScalar :: IO ()
 checkScalar = do
+  forM_ [("'GrundgestellVerst\\X2\\00e4\\X0\\rker'", "GrundgestellVerst\x00e4rker"),
+         ("'\\X4\\0001f600\\X0\\'", "\x1f600"),
+         ("'\\X\\e9'", "\x00e9"),
+         ("'\\X2\\d83Dde00\\X0\\'", "\x1f600")] $ \(token, expected) ->
+    unless (decodeStringWith (const Nothing) Just token == Just expected)
+      (fail ("exporter string escape meaning differs: " ++ show token))
+  forM_ ["'\\X2\\d800\\X0\\'", "'\\X4\\00110000\\X0\\'",
+         "'\\X2\\00eg\\X0\\'", "'\\X2\\0e4\\X0\\'"] $ \token ->
+    unless (decodeStringWith (const Nothing) Just token == Nothing)
+      (fail ("invalid exporter string escape accepted: " ++ show token))
   forM_ (map (B.pack . show) ([-512..512] :: [Integer]) ++
       ["+0", "-0", "+00042", "-00042", "9223372036854775807",
        "9223372036854775808", "-9223372036854775808", "-9223372036854775809",

@@ -76,6 +76,12 @@ document body = "ISO-10303-21;HEADER;ENDSEC;DATA;" <> body <> "ENDSEC;END-ISO-10
 
 checkEventDecoder :: IO ()
 checkEventDecoder = do
+  let named = document "#1=SAMPLE('GrundgestellVerst\\X2\\00e4\\X0\\rker');"
+  forM_ [0 .. B.length named] $ \split ->
+    unless (readRecords (E.arguments 1 E.text)
+      [B.take split named, B.empty, B.drop split named]
+      == Right ["GrundgestellVerst\x00e4rker"])
+      (fail "SolidWorks lowercase escape changed across chunk boundaries")
   let truthValues = document "#1=SAMPLE(.F.,.U.);#2=SAMPLE(.T.,.F.);#3=SAMPLE(.T.,.T.);"
       truthDecoder = E.arguments 2 ((,) <$> E.boolean <*> E.logical)
   forM_ [0 .. B.length truthValues] $ \split ->
