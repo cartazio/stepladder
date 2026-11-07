@@ -326,3 +326,26 @@ ticky_global_thunk_bytes = 633503888
 ticky_global_function_bytes = 797628392
 ticky_global_constructor_bytes = 1479620784
 mechanism = "Prior STG rest_s16ML is an updateable thunk computing Text offset/remaining length. Its full57697632-byte allocation disappears; global thunk total falls by exactly that amount. Function and constructor totals also fall."
+
+[structural_emission]
+source_base = "5869118"
+change = "Route structural events through emit event next = consume acc event (lambda updated -> success next updated), under existing module Strict. Next state is evaluated before consumer invocation; no deferred function-valued transition."
+strategy = "Whole file read -> evented typed AP214 domain model -> source-ID map; separate Builder disk save"
+compiler = "Native GHC9.14.1 O2 unprofiled +RTS -T"
+radial_load_seconds = [0.3891788, 0.3937236, 0.3887799]
+radial_load_allocated_bytes = 1310177808
+radial_load_live_bytes = 30247224
+radial_save_seconds = [0.1987156, 0.2244257, 0.1981922]
+radial_save_allocated_bytes = 437335976
+fractal_load_seconds = 0.0603669
+fractal_load_allocated_bytes = 251449584
+fractal_save_seconds = 0.0389876
+fractal_save_allocated_bytes = 92468296
+verification = "Native O2 internal-laws/ap214-laws pass. All4 ordinary full canonical comparisons and baseline output hashes match; instrumented radial also canonical verified."
+decision = "Keep: radial allocation -52832296 bytes, fractal -11413000 bytes; sequential timings lower, not randomized. Saving and live heap unchanged apart from harness-scale bytes."
+ticky_report = "dist-domain-ticky/radial-structure-emit.ticky"
+ticky_scope = "Whole process including verification reload/encode; closure counters do not exhaust RTS allocation"
+ticky_global_thunk_bytes = 545806112
+ticky_global_function_bytes = 842003304
+ticky_global_constructor_bytes = 1479620784
+mechanism = "Old Structure sat_sMy5 thunk (59622816 bytes) absent. Across all emission paths total thunk bytes fall87697776, function bytes rise44374912, global constructors unchanged. End-to-end allocation establishes net gain; named-site removal alone is not the acceptance criterion."

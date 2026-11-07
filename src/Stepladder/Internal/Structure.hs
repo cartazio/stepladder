@@ -80,8 +80,8 @@ stepValid :: (StructureError -> m r) -> (Structure -> a -> m r)
 stepValid failure success consume acc structure offset buffer start count byte = case structure of
       Complete -> bad "token after closed record arguments"
       TypedOpening frame@(Frame path index _ _) name
-        | singleton 40 -> consume acc (OpenTyped path index name) $
-            success (Reading (TypedAt path index name) 0 NextValue (TypedParent frame))
+        | singleton 40 -> emit (OpenTyped path index name)
+            (Reading (TypedAt path index name) 0 NextValue (TypedParent frame))
         | otherwise -> bad "expected opening parenthesis after type name"
       Reading path index expected parent -> case expected of
         Separator
@@ -97,9 +97,10 @@ stepValid failure success consume acc structure offset buffer start count byte =
   where
     singleton wanted = count == 1 && byte == wanted
     bad message = failure (StructureError offset message)
+    emit event next = consume acc event (\updated -> success next updated)
     value path index expected parent
-      | singleton 40 = consume acc (OpenAggregate path index) $
-          success (Reading (AggregateAt path index) 0 FirstValue
+      | singleton 40 = emit (OpenAggregate path index)
+          (Reading (AggregateAt path index) 0 FirstValue
             (AggregateParent (Frame path index expected parent)))
       | upper byte || byte == 33 =
           let name = B.take count (B.drop start buffer)
@@ -109,14 +110,14 @@ stepValid failure success consume acc structure offset buffer start count byte =
               success (TypedOpening (Frame path index expected parent) (B.copy name)) acc
             _ -> bad "invalid typed parameter name"
       | byte `elem` [35,64,39,34,46,43,45] || digit byte || singleton 36 || singleton 42 =
-          consume acc (Atom path index buffer start count) (success (Reading path (index+1) Separator parent))
+          emit (Atom path index buffer start count) (Reading path (index+1) Separator parent)
       | otherwise = bad "expected parameter"
     close count' parent = case parent of
-      Top -> consume acc (EndArguments count') (success Complete)
+      Top -> emit (EndArguments count') Complete
       AggregateParent outer@(Frame path index _ _) ->
-        consume acc (CloseAggregate path index count') (success (resume outer))
+        emit (CloseAggregate path index count') (resume outer)
       TypedParent outer@(Frame path index _ _) ->
-        consume acc (CloseTyped path index) (success (resume outer))
+        emit (CloseTyped path index) (resume outer)
     resume (Frame path index _ parent) = Reading path (index+1) Separator parent
     upper c = c >= 65 && c <= 90 || c == 95
     digit c = c >= 48 && c <= 57
