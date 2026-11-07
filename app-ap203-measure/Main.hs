@@ -11,6 +11,9 @@ import qualified Data.ByteString as B
 #endif
 import qualified Data.ByteString.Builder as Builder
 import qualified Data.ByteString.Lazy as Lazy
+#ifdef SLICED_INPUT
+import Data.ByteString.Lazy.Internal (defaultChunkSize)
+#endif
 import qualified Data.Map.Strict as Map
 import GHC.Clock (getMonotonicTimeNSec)
 import GHC.Stats
@@ -34,6 +37,8 @@ load path = do
   bytes <- B.readFile path
 #ifdef DIRECT_READER
   model <- either (fail . show) pure (Model.readBytesDirect bytes)
+#elif defined(SLICED_INPUT)
+  model <- either (fail . show) pure (Model.readChunks (slices bytes))
 #else
   model <- either (fail . show) pure (Model.readChunks [bytes])
 #endif
@@ -42,6 +47,15 @@ load path = do
   -- Strict generated fields and packed arrays are built before insertion.
   _ <- evaluate (Map.size (snd model))
   pure model
+
+#ifdef SLICED_INPUT
+-- Isolate parser boundary costs while keeping the strict whole-file IO path.
+slices :: B.ByteString -> [B.ByteString]
+slices bytes
+  | B.null bytes = []
+  | otherwise = let (first, rest) = B.splitAt defaultChunkSize bytes
+                in first : slices rest
+#endif
 
 measure :: String -> IO a -> IO a
 measure name action = do
@@ -75,6 +89,8 @@ main = do
       putStrLn "strategy=file-read/token-tape/direct-typed-AP214/source-ID-map; save=Builder/file-close"
 #elif defined(CHUNKED_INPUT)
       putStrLn "strategy=chunked-handle-read/evented-typed-AP214/source-ID-map; save=Builder/file-close"
+#elif defined(SLICED_INPUT)
+      putStrLn "strategy=file-read/sliced-default-chunks/evented-typed-AP214/source-ID-map; save=Builder/file-close"
 #else
       putStrLn "strategy=file-read/evented-typed-AP214/source-ID-map; save=Builder/file-close"
 #endif
