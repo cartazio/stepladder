@@ -6,7 +6,7 @@
 -- generated entity readers select a constructor before decoding its fields.
 module Stepladder.Internal.TypedDecoder
   ( Decoder, DecodeError(..), runDecoderAt, symbol, text, real, realArray
-  , integer64, integralNumber, reference64, optional
+  , integer64, integralNumber, reference64, optional, derivedOr
   , packedArray, array
   , enumeration, select, reference, boolean, logical, number, binary
   ) where
@@ -177,6 +177,11 @@ optional :: Decoder a -> Decoder (Maybe a)
 optional (Decoder present) = Decoder $ C.StateC $ \cursor@(Cursor tape index) success ->
   if L.tokenAt tape index == Just "$" then success Nothing (Cursor tape (index+1))
   else C.runStateC present cursor $ \ !value next -> success (Just value) next
+
+derivedOr :: a -> Decoder a -> Decoder a
+derivedOr !derived (Decoder supplied) = Decoder $ C.StateC $ \cursor@(Cursor tape index) success ->
+  if L.tokenIsByte tape index 42 then success derived (Cursor tape (index+1))
+  else C.runStateC supplied cursor success
 
 reference :: Decoder (Model.Ref entity)
 reference = Model.Ref <$> reference64

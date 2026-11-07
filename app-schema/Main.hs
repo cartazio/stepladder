@@ -14,6 +14,7 @@ import Stepladder.Express.Lexer (lexExpress)
 import Stepladder.Express.Extract (SchemaLayout(..), extractLayout)
 import Stepladder.Express.Haskell (generateTypes, generateDecoders, generateEventDecoders, generateEncoders, generateExternalEncoders, generateExternalDecoders, generateComposite, generateRecordDispatch, generateComponents, SchemaModules(..), generateDispatch)
 import Stepladder.Express.Type (TypeName(..))
+import Stepladder.Express.Haskell (generateComponentDecoders)
 import Stepladder.Express.Schema
 import Stepladder.Express.Entity (entityExplicitAttributes, attributePresence, attributeType)
 import Stepladder.Express.Layout (ExternalComponent(..), externalComponents)
@@ -24,6 +25,10 @@ main :: IO ()
 main = do
   arguments <- getArgs
   case arguments of
+    ["component-decoders", source, target, moduleName, componentsModule, readersModule] -> do
+      layout <- loadLayout source
+      output <- either fail pure (generateComponentDecoders moduleName componentsModule readersModule layout)
+      writeFile target output
     ["attributes", source, entity] -> do
       layout <- loadLayout source
       schema <- bindLayout layout
@@ -131,6 +136,7 @@ main = do
       , "  external-decoders input.exp output.hs Module.Name Types.Module Events.Module"
       , "  composite input.exp output.hs Module.Name Types.Module Events.Module Writer.Module Leaf..."
       , "  components input.exp output.hs Module.Name Types.Module Events.Module Writer.Module"
+      , "  component-decoders input.exp output.hs Module.Name Components.Module Readers.Module"
       , "  record-dispatch input.exp output.hs Module.Name Types.Module Events.Module ExternalWriter.Module [Entity...] (default: all entities)"
       , "  dispatch input.exp output.hs Module.Name Types.Module Token.Module Event.Module Writer.Module"
       , "  compare-layouts source.exp target.exp"

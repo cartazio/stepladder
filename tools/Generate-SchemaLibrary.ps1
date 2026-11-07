@@ -18,6 +18,7 @@ $jobs = @(
     [pscustomobject]@{ Arguments=@('event-decoders', $source, "$prefix/Events.hs", "$Module.Events", $Module) },
     [pscustomobject]@{ Arguments=@('encoders', $source, "$prefix/Encode.hs", "$Module.Encode", $Module) },
     [pscustomobject]@{ Arguments=@('components', $source, "$prefix/Components.hs", "$Module.Components", $Module, "$Module.Events", "$Module.Encode") },
+    [pscustomobject]@{ Arguments=@('component-decoders', $source, "$prefix/ComponentDecode.hs", "$Module.ComponentDecode", "$Module.Components", "$Module.Decode") },
     [pscustomobject]@{ Arguments=@('dispatch', $source, "$prefix/Dispatch.hs", "$Module.Dispatch", $Module, "$Module.Decode", "$Module.Events", "$Module.Encode") }
 )
 foreach ($job in $jobs) {

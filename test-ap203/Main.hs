@@ -21,6 +21,8 @@ import qualified Stepladder.Types as Raw
 import qualified Stepladder.AP214 as Domain
 import qualified Stepladder.AP214.Dispatch as Simple
 import qualified Stepladder.AP214.Components as Parts
+import qualified Stepladder.AP214.ComponentDecode as ComponentRead
+import qualified Stepladder.Model.Decoder as Direct
 import Stepladder.AP214.Model (Entity(..))
 import qualified Stepladder.AP214.Model as Model
 #else
@@ -58,6 +60,19 @@ locateFailure bytes = case Raw.readStepBytes bytes of
 
 main :: IO ()
 main = do
+#ifdef USE_AP214
+  forM_ [("EDGE", "(*,*)"), ("EDGE", "(#4,#5)"),
+         ("TOPOLOGICAL_REPRESENTATION_ITEM", "()"),
+         ("REPRESENTATION_ITEM", "('it''s a name')")] $ \(name, arguments) ->
+    Parts.withComponent name (fail "missing component test tag") $ \tag -> do
+      value <- either (fail . show) pure (Direct.decodeBytes (ComponentRead.decode tag) arguments)
+      unless (Lazy.toStrict (Builder.toLazyByteString (Parts.encode tag value)) == name <> arguments)
+        (fail "direct component domain write differs")
+  forM_ ["(*,$)", "(*)", "(*,*,*)", "(#4,#5) junk"] $ \arguments ->
+    case Direct.decodeBytes (ComponentRead.decode Parts.IsEdge) arguments of
+      Left _ -> pure ()
+      Right _ -> fail "direct component accepted missing/extra/invalid field"
+#endif
   let source = "ISO-10303-21;HEADER;FILE_DESCRIPTION(('typed construction'),'2;1');" <>
         "FILE_NAME('model','2026-11-07',('Carter'),(''),'stepladder','','');" <>
 #ifdef USE_AP214

@@ -15,6 +15,7 @@ import Stepladder.Express.Schema
 import Stepladder.Express.Extract
 import Stepladder.Express.Haskell (generateTypes, generateDecoders, generateEventDecoders, generateEncoders, generateExternalEncoders, generateExternalDecoders, generateComposite, generateRecordDispatch, generateComponents, SchemaModules(..), generateDispatch)
 import qualified Stepladder.Express.Names as Names
+import Stepladder.Express.Haskell (generateComponentDecoders)
 import Stepladder.Express.Layout
 
 -- These are the schema names declared by the large Voron/Scania inputs.
@@ -56,6 +57,7 @@ checkBenchmarkSchemas = forM_
          ("/Events.hs", generateEventDecoders "Stepladder.AP214.Events" "Stepladder.AP214" extracted),
          ("/Encode.hs", generateEncoders "Stepladder.AP214.Encode" "Stepladder.AP214" extracted),
          ("/Components.hs", generateComponents "Stepladder.AP214.Components" "Stepladder.AP214" "Stepladder.AP214.Events" "Stepladder.AP214.Encode" extracted),
+         ("/ComponentDecode.hs", generateComponentDecoders "Stepladder.AP214.ComponentDecode" "Stepladder.AP214.Components" "Stepladder.AP214.Decode" extracted),
          ("/Dispatch.hs", generateDispatch "Stepladder.AP214.Dispatch"
            (SchemaModules "Stepladder.AP214" "Stepladder.AP214.Decode" "Stepladder.AP214.Events" "Stepladder.AP214.Encode") extracted)] $ \(suffix, generated) -> do
         expected <- either fail pure generated

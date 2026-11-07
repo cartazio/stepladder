@@ -118,7 +118,7 @@ library ap214
   hs-source-dirs: schema-ap214
   exposed-modules: Stepladder.AP214, Stepladder.AP214.Decode, Stepladder.AP214.Events,
                    Stepladder.AP214.Encode, Stepladder.AP214.Dispatch, Stepladder.AP214.Components,
-                   Stepladder.AP214.Model
+                   Stepladder.AP214.Model, Stepladder.AP214.ComponentDecode
   build-depends: stepladder, bytestring >=0.12 && <0.13, primitive >=0.9 && <0.10, vector >=0.13 && <0.14
 
 test-suite ap214-laws
