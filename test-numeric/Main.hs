@@ -65,7 +65,7 @@ main = do
   -- Word promotion, exact-power fast-path edges, overflow and underflow.
   forM_ [0,1,9007199254740991,9007199254740992,9007199254740993,
          18446744073709551615,18446744073709551616,powerOf 10 40+1] $ \coefficient ->
-    forM_ [-350,-324,-323,-23,-22,-1,0,1,22,23,308,309] $ \power ->
+    forM_ [-350,-344,-343,-342,-324,-323,-23,-22,-1,0,1,22,23,308,309] $ \power ->
       forM_ [coefficient, negate coefficient] $ \signed -> do
         let oracle = read (show signed ++ ".0E" ++ show power) :: Double
         checkDecoded (castDoubleToWord64 oracle) (decimal signed power)

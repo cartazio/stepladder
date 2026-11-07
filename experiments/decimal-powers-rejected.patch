@@ -1,0 +1,39 @@
+diff --git a/src/Stepladder/Internal/Decimal.hs b/src/Stepladder/Internal/Decimal.hs
+index 3705f1c..5d76bb2 100644
+--- a/src/Stepladder/Internal/Decimal.hs
++++ b/src/Stepladder/Internal/Decimal.hs
+@@ -8,8 +8,10 @@ import Data.Bits (countLeadingZeros, countTrailingZeros)
+ import qualified Data.Text.Internal as Text
+ import qualified Data.Text.Array as TextArray
+ import Data.Primitive.PrimArray (PrimArray, primArrayFromList, indexPrimArray)
++import Data.Primitive.SmallArray (SmallArray, smallArrayFromList, indexSmallArray)
+ import Data.Word (Word8, Word64)
+ import Data.Int (Int64)
++import Data.List (iterate')
+ import GHC.Float (rationalToDouble)
+ 
+ -- | Offset of the first unexpected byte, or the input length for a missing
+@@ -175,10 +177,21 @@ scaleExact !coefficient !count !power
+   | coefficient == 0 = 0
+   | order > 309 = 1/0
+   | order < -323 = 0
+-  | power >= 0 = fromInteger (coefficient * 10 ^ power)
+-  | otherwise = rationalToDouble coefficient (10 ^ negate power)
++  | power >= 0 = fromInteger (coefficient * integerPower power)
++  | otherwise = rationalToDouble coefficient (integerPower (negate power))
+   where order = toInteger count + toInteger power
+ 
++-- A Word64 coefficient has at most 20 decimal digits. The nonzero binary64
++-- range admitted above therefore needs negative powers through 323 + 20.
++-- Longer source coefficients retain the general exact-arithmetic fallback.
++integerPower :: Int -> Integer
++integerPower power
++  | power <= 343 = indexSmallArray integerPowers power
++  | otherwise = 10 ^ power
++
++integerPowers :: SmallArray Integer
++integerPowers = smallArrayFromList (take 344 (iterate' (10 *) 1))
++
+ powers :: PrimArray Double
+ powers = primArrayFromList
+   [ 1e0, 1e1, 1e2, 1e3, 1e4, 1e5, 1e6, 1e7, 1e8, 1e9, 1e10, 1e11

@@ -1,0 +1,25 @@
+# Author: Carter Schonwald
+baseline = "1281069 (runtime d361222)"
+decision = "Reject general runtime change: radial improves but fractal load regresses in both paired comparisons. Retain numeric boundary tests."
+change = "Share exact Integer powers 10^0 through10^343 in a private immutable SmallArray built with strict iterate; retain exponentiation for longer coefficient/exponent combinations."
+patch = "decimal-powers-rejected.patch"
+strategy = "Native Windows GHC9.14.1 O2; strict file read -> evented full typed AP214/source-ID map; separate same-model Builder disk save through close."
+method = "Warmup pair and six alternating pairs per input, repeated because initial timing mixed. All56 full executions canonical/hash/count verified."
+validation = "Candidate numeric-laws and ap214-laws PASS, including100000 binary64 cases, exact midpoints, subnormals, long coefficients, ByteString/Text and newly added powers -342/-343/-344."
+limits = "No attribution of the fractal slowdown to table initialization versus generated-code layout. No save or retained-heap improvement claim. Fractal AP242-declared file uses supported common AP214 layouts."
+
+[first]
+radial_results = "ap214-decimal-powers-radial.json"
+fractal_results = "ap214-decimal-powers-fractal.json"
+radial_load_seconds = [0.34079088333333335,0.33505606666666665]
+fractal_load_seconds = [0.05333413333333333,0.053999083333333336]
+radial_load_bytes = [953523208,939384712]
+fractal_load_bytes = [172015264,171917496]
+
+[repeat]
+radial_results = "ap214-decimal-powers-radial-repeat.json"
+fractal_results = "ap214-decimal-powers-fractal-repeat.json"
+radial_load_seconds = [0.3421803333333333,0.33652906666666665]
+fractal_load_seconds = [0.05313441666666667,0.055386700000000004]
+radial_load_bytes = [953519392,939384728]
+fractal_load_bytes = [172015272,171917504]
