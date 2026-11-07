@@ -23,8 +23,8 @@ flag specialize-byte-scans
   manual: True
 
 flag unbox-byte-cursor
-  description: Experimental unboxed cursor for incremental lexer byte loops
-  default: False
+  description: Use an unboxed cursor for incremental lexer byte loops
+  default: True
   manual: True
 
 common settings
