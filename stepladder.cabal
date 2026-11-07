@@ -71,7 +71,8 @@ library express
   hs-source-dirs: src
   exposed-modules: Stepladder.Express.Lexer, Stepladder.Express.Type,
                    Stepladder.Express.Syntax, Stepladder.Express.Entity,
-                   Stepladder.Express.Schema
+                   Stepladder.Express.Schema,
+                   Stepladder.Express.Extract
   other-modules: Stepladder.Internal.Express.Parser, Stepladder.Internal.Arena
   build-depends: bytestring >=0.12 && <0.13, primitive >=0.9 && <0.10,
                  transformers >=0.6 && <0.7, monad-ste ==0.1.0.0

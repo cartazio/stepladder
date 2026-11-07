@@ -2,16 +2,24 @@
 module SchemaLaws (checkSchema) where
 
 import Control.Monad (unless, forM_)
+import qualified Data.ByteString.Char8 as B
+import Data.Char (toUpper)
 import Data.Foldable (toList)
 import Data.Primitive.SmallArray (smallArrayFromList)
 import qualified Stepladder.Express.Lexer as L
 import Stepladder.Express.Type
 import Stepladder.Express.Entity
 import Stepladder.Express.Schema
+import Stepladder.Express.Extract
 
 checkSchema :: L.Tokens -> IO ()
 checkSchema tokens = do
   declarations <- collect 0 []
+  extracted <- either (fail . show) pure (extractLayout tokens)
+  let canonical (TypeName name, body) = (TypeName (B.map toUpper name), body)
+  unless (toList (schemaLayoutDeclarations extracted) == map canonical declarations)
+    (fail "library extraction differs from independent AP242 layout traversal")
+  checkExtraction
   schema <- either (fail . show) pure (bindSchema declarations)
   unless (schemaSize schema == 2935) (fail "AP242 declaration environment is incomplete")
   forM_ declarations $ \(name, body) -> case body of
@@ -220,3 +228,32 @@ entity schema name = do
   case declarationBody declaration of
     EntityType layout -> pure layout
     _ -> fail ("expected entity " ++ show name)
+
+checkExtraction :: IO ()
+checkExtraction = do
+  let lexed source = either (fail . show) pure (L.lexExpress source)
+      valid = "SCHEMA sample; TYPE measure = REAL; END_TYPE; ENTITY base; x : measure; END_ENTITY; ENTITY child SUBTYPE OF (base); DERIVE SELF\\base.x : measure := f('semi;colon', [1,2]); END_ENTITY; FUNCTION outer : REAL; FUNCTION inner : REAL; RETURN(1.0); END_FUNCTION; LOCAL x : REAL; END_LOCAL; RETURN(inner); END_FUNCTION; END_SCHEMA;"
+  tokens <- lexed valid
+  layout <- either (fail . show) pure (extractLayout tokens)
+  unless (schemaLayoutName layout == TypeName "SAMPLE") (fail "schema name lost")
+  schema <- either (fail . show) pure (bindSchema (toList (schemaLayoutDeclarations layout)))
+  child <- lookupRequired schema (TypeName "CHILD")
+  slots <- either (fail . show) (pure . toList) (entityParameterSlots child)
+  unless (map slotMode slots == [Computed]) (fail "extraction lost derived redeclaration")
+  forM_
+    [ "SCHEMA s; LOCAL x : REAL; END_LOCAL; END_FUNCTION; END_SCHEMA;"
+    , "SCHEMA s; USE FROM other; END_SCHEMA;"
+    , "SCHEMA s; REFERENCE FROM other; END_SCHEMA;"
+    , "SCHEMA s; ENTITY e; END_SCHEMA;"
+    , "SCHEMA s; ENTITY e; DERIVE x : REAL := ; END_ENTITY; END_SCHEMA;"
+    , "SCHEMA s; ENTITY e; DERIVE x : REAL := f([1)); END_ENTITY; END_SCHEMA;"
+    , "SCHEMA s; FUNCTION outer : REAL; FUNCTION inner : REAL; END_FUNCTION; END_SCHEMA;"
+    , "SCHEMA s; FUNCTION outer : REAL; END_PROCEDURE; END_SCHEMA;"
+    , "SCHEMA s; END_SCHEMA; trailing"
+    , "SCHEMA s;"
+    ] $ \source -> do
+      malformed <- lexed source
+      case extractLayout malformed of
+        Left _ -> pure ()
+        Right _ -> fail ("invalid schema framing accepted: " ++ show source)
+  putStrLn "EXPRESS extraction: nested declarations, derived headers and malformed framing passed"
