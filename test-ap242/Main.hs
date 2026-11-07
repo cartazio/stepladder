@@ -1,9 +1,11 @@
 {-# LANGUAGE OverloadedStrings #-}
 {-# LANGUAGE OverloadedRecordDot #-}
+{-# LANGUAGE RankNTypes #-}
 -- Author: Carter Schonwald
 module Main (main) where
 
-import Control.Monad (unless)
+import Control.Monad (unless, forM_)
+import qualified Data.ByteString as Bytes
 import qualified Data.ByteString.Short as Short
 import qualified Data.ByteString.Builder as Builder
 import qualified Data.ByteString.Lazy as Lazy
@@ -22,6 +24,14 @@ import Stepladder.Model.Types
 
 main :: IO ()
 main = do
+  checkEventRoundTrip Read.decodeCartesianPoint Events.decodeCartesianPoint Write.encodeCartesianPoint
+    "('quote'' slash\\\\ unicode\\X4\\0001F409\\X0\\',(1.,-2.,3.5))"
+  checkEventRoundTrip Read.decodeBSplineCurveWithKnots Events.decodeBSplineCurveWithKnots Write.encodeBSplineCurveWithKnots
+    "('curve',3,(#11,#12,#13,#14),.UNSPECIFIED.,.F.,.U.,(4,4),(0.,1.),.UNSPECIFIED.)"
+  checkEventRoundTrip Read.decodeNextAssemblyUsageOccurrence Events.decodeNextAssemblyUsageOccurrence Write.encodeNextAssemblyUsageOccurrence
+    "('id','motor',$,#5,#7,$)"
+  checkEventRoundTrip Read.decodeLowOrderKinematicPairWithRange Events.decodeLowOrderKinematicPairWithRange Write.encodeLowOrderKinematicPairWithRange
+    "('ranged',*,$,#1,#2,#3,.T.,.F.,.T.,.F.,.T.,.F.,0.,1.,2.,3.,4.,5.,6.,7.,8.,9.,10.,11.)"
   eventPoint <- either (fail . show) pure (Event.decodeArgumentChunks Events.decodeCartesianPoint
     ["('point',(", "1.,-2.", ",3.5))"])
   unless (eventPoint.name == Model.Label "point" &&
@@ -108,3 +118,21 @@ main = do
       unless (Lazy.toStrict (Builder.toLazyByteString (encoder restored)) == bytes)
         (fail "semantic encoding changed on the second round trip")
       pure restored
+
+-- Exercise typed construction and saving through both readers. Splits include
+-- numeric tokens, references, escaped text, aggregate boundaries and '*' slots.
+checkEventRoundTrip :: D.Decoder a -> (forall s. Event.Decoder s a)
+                   -> (a -> Builder.Builder) -> Bytes.ByteString -> IO ()
+checkEventRoundTrip direct streamed encode source = do
+  reference <- either (fail . show) pure (D.decodeBytes direct source)
+  let save = Lazy.toStrict . Builder.toLazyByteString . encode
+      expected = save reference
+  forM_ [0 .. Bytes.length source] $ \split -> do
+    value <- either (fail . show) pure (Event.decodeArgumentChunks streamed
+      [Bytes.take split source, Bytes.empty, Bytes.drop split source])
+    unless (save value == expected)
+      (fail ("event reader changed semantic encoding at split " ++ show split))
+  restored <- either (fail . show) pure (Event.decodeArgumentChunks streamed
+    (map Bytes.singleton (Bytes.unpack expected)))
+  unless (save restored == expected)
+    (fail "event reader/writer round trip changed with one-byte chunks")
