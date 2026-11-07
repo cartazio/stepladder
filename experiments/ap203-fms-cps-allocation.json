@@ -1,0 +1,203 @@
+[
+  {
+    "Phase": "load_phase",
+    "Bytes": 486308104.0,
+    "Sites": [
+      {
+        "Site": "Stepladder.Internal.RecordDecoder.matchRecord1",
+        "Bytes": 111752152.0
+      },
+      {
+        "Site": "Stepladder.Internal.Structure.$wstepC",
+        "Bytes": 79956192.0
+      },
+      {
+        "Site": "Stepladder.Internal.DocumentStream.$wstepC",
+        "Bytes": 63809920.0
+      },
+      {
+        "Site": "Stepladder.AP203.Dispatch.withEntity",
+        "Bytes": 50433544.0
+      },
+      {
+        "Site": "Stepladder.AP203.Model.$sgo8_$s$sgo8",
+        "Bytes": 42085520.0
+      },
+      {
+        "Site": "Stepladder.Internal.EventDecoder.$watom",
+        "Bytes": 29013104.0
+      },
+      {
+        "Site": "Stepladder.Internal.EventDecoder.derivedOr9",
+        "Bytes": 16853488.0
+      },
+      {
+        "Site": "Stepladder.Internal.Label.$wdecimalLabelCases",
+        "Bytes": 13374064.0
+      },
+      {
+        "Site": "Stepladder.Internal.Scalar.Decode.decodeScalarWith",
+        "Bytes": 9846760.0
+      },
+      {
+        "Site": "Data.Map.Internal.balanceR_",
+        "Bytes": 6970752.0
+      },
+      {
+        "Site": "Stepladder.AP203.Events.decodeCartesianPoint2",
+        "Bytes": 5916288.0
+      },
+      {
+        "Site": "Stepladder.Internal.EventDecoder.$wpackedArray",
+        "Bytes": 5598720.0
+      },
+      {
+        "Site": "Stepladder.Internal.EventDecoder.symbol1",
+        "Bytes": 5591672.0
+      },
+      {
+        "Site": "Stepladder.Internal.Decimal.$wdecodeReal",
+        "Bytes": 5408560.0
+      },
+      {
+        "Site": "Stepladder.Internal.Arena.$wnew",
+        "Bytes": 4885240.0
+      }
+    ],
+    "BindCallers": []
+  },
+  {
+    "Phase": "save_phase",
+    "Bytes": 101473992.0,
+    "Sites": [
+      {
+        "Site": "Stepladder.Internal.Ryu.Arithmetic.dquotRem10",
+        "Bytes": 11429656.0
+      },
+      {
+        "Site": "Stepladder.Internal.Ryu.Double.$wd2s'",
+        "Bytes": 11128560.0
+      },
+      {
+        "Site": "Stepladder.AP203.Model.f",
+        "Bytes": 10455088.0
+      },
+      {
+        "Site": "Stepladder.Model.Encoder.$wtext",
+        "Bytes": 6735176.0
+      },
+      {
+        "Site": "Stepladder.Internal.Ryu.Arithmetic.$wtrimNoTrailing",
+        "Bytes": 6031512.0
+      },
+      {
+        "Site": "Stepladder.Internal.Ryu.Arithmetic.closestCorrectlyRounded",
+        "Bytes": 5369320.0
+      },
+      {
+        "Site": "Stepladder.Numeric.$wdecimal",
+        "Bytes": 4823376.0
+      },
+      {
+        "Site": "Stepladder.AP203.Model.encode_go13",
+        "Bytes": 4454824.0
+      },
+      {
+        "Site": "Stepladder.Internal.Ryu.Arithmetic.mask",
+        "Bytes": 3985040.0
+      },
+      {
+        "Site": "Stepladder.AP203.Dispatch.encodeRecord",
+        "Bytes": 3157640.0
+      },
+      {
+        "Site": "Stepladder.Internal.Ryu.Arithmetic.$wtrimTrailing",
+        "Bytes": 2969424.0
+      },
+      {
+        "Site": "Stepladder.Internal.Ryu.Arithmetic.multipleOfPowerOf2",
+        "Bytes": 2542512.0
+      },
+      {
+        "Site": "Stepladder.AP203.Encode.$wencodeCartesianPointFields",
+        "Bytes": 2482872.0
+      },
+      {
+        "Site": "Stepladder.AP203.Encode.$wencodeDirectionFields",
+        "Bytes": 2114968.0
+      },
+      {
+        "Site": "Stepladder.AP203.Encode.$wencodeOrientedEdgeFields",
+        "Bytes": 2096640.0
+      }
+    ],
+    "BindCallers": []
+  },
+  {
+    "Phase": "verification_phase",
+    "Bytes": 591452984.0,
+    "Sites": [
+      {
+        "Site": "Stepladder.Internal.RecordDecoder.matchRecord1",
+        "Bytes": 111752152.0
+      },
+      {
+        "Site": "Stepladder.Internal.Structure.$wstepC",
+        "Bytes": 79956192.0
+      },
+      {
+        "Site": "Stepladder.Internal.DocumentStream.$wstepC",
+        "Bytes": 63809952.0
+      },
+      {
+        "Site": "Stepladder.AP203.Dispatch.withEntity",
+        "Bytes": 50433528.0
+      },
+      {
+        "Site": "Stepladder.AP203.Model.$sgo8_$s$sgo8",
+        "Bytes": 42085520.0
+      },
+      {
+        "Site": "Stepladder.Internal.EventDecoder.$watom",
+        "Bytes": 29013024.0
+      },
+      {
+        "Site": "Stepladder.Internal.EventDecoder.derivedOr9",
+        "Bytes": 16853488.0
+      },
+      {
+        "Site": "Stepladder.Internal.Label.$wdecimalLabelCases",
+        "Bytes": 13374064.0
+      },
+      {
+        "Site": "Stepladder.Internal.Ryu.Arithmetic.dquotRem10",
+        "Bytes": 11429656.0
+      },
+      {
+        "Site": "Stepladder.Internal.Ryu.Double.$wd2s'",
+        "Bytes": 11126720.0
+      },
+      {
+        "Site": "Stepladder.Internal.Scalar.Decode.decodeScalarWith",
+        "Bytes": 9846760.0
+      },
+      {
+        "Site": "Stepladder.AP203.Model.f",
+        "Bytes": 8127840.0
+      },
+      {
+        "Site": "Stepladder.Model.Encoder.$wtext",
+        "Bytes": 7889664.0
+      },
+      {
+        "Site": "Stepladder.Internal.Decimal.$wdecodeReal",
+        "Bytes": 7214560.0
+      },
+      {
+        "Site": "Data.Map.Internal.balanceR_",
+        "Bytes": 6970752.0
+      }
+    ],
+    "BindCallers": []
+  }
+]
