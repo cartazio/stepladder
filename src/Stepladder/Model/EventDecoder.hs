@@ -5,7 +5,7 @@
 module Stepladder.Model.EventDecoder
   ( Decoder, DecodeError(..), decodeArgumentChunks
   , text, real, integer64, reference, optional, packedArray, array, arguments
-  , symbol, enumeration, select, boolean, logical, number, binary
+  , symbol, enumeration, select, boolean, logical, number, binary, real1To3
   ) where
 
 import Control.Monad (foldM)

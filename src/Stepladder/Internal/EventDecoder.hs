@@ -5,7 +5,7 @@
 module Stepladder.Internal.EventDecoder
   ( Decoder, Progress, DecodeError(..), start, feed, finish
   , atom, text, real, integer64, reference, optional, packedArray, array, arguments
-  , symbol, enumeration, select, boolean, logical, number, binary
+  , symbol, enumeration, select, boolean, logical, number, binary, real1To3
   ) where
 
 import Control.Monad.STE
@@ -118,6 +118,25 @@ optional :: Decoder s a -> Decoder s (Maybe a)
 optional present = dispatch $ \event -> case event of
   S.Atom _ _ buffer offset count | count == 1 && B.index buffer offset == 36 -> pure Nothing
   _ -> Just <$> forward event present
+
+-- | Construct a bounded numeric aggregate directly into its caller's fields.
+-- The continuations choose the domain representation; no array or list is built.
+real1To3 :: (Double -> a) -> (Double -> Double -> a)
+         -> (Double -> Double -> Double -> a) -> Decoder s a
+real1To3 one two three = dispatch $ \opening -> case opening of
+  S.OpenAggregate path index -> do
+    let next count done more = dispatch $ \event -> case event of
+          S.CloseAggregate parent position supplied
+            | parent == path && position == index && supplied == count -> pure done
+            | otherwise -> failure "matching numeric aggregate closure"
+          _ -> more event
+    x <- real
+    next 1 (one x) $ \second -> do
+      y <- forward second real
+      next 2 (two x y) $ \third -> do
+        z <- forward third real
+        next 3 (three x y z) (const (failure "at most three coordinates"))
+  _ -> failure "numeric aggregate opening"
 
 -- The structural recognizer owns paths and delimiter validity. This consumer
 -- uses the aggregate's path to recognize its own closing event, while selected

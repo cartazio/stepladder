@@ -17,6 +17,12 @@ import Stepladder.Model.Types (Ref(..))
 
 data Sample = Sample !Text !(PrimArray Double) !(Ref Sample) !(Maybe Int64)
 
+data Coordinates
+  = One {-# UNPACK #-} !Double
+  | Two {-# UNPACK #-} !Double {-# UNPACK #-} !Double
+  | Three {-# UNPACK #-} !Double {-# UNPACK #-} !Double {-# UNPACK #-} !Double
+  deriving (Eq, Show)
+
 sample :: E.Decoder s Sample
 sample = E.arguments 4 $ Sample <$> E.text <*> E.packedArray E.real
   <*> E.reference <*> E.optional E.integer64
@@ -68,6 +74,17 @@ document body = "ISO-10303-21;HEADER;ENDSEC;DATA;" <> body <> "ENDSEC;END-ISO-10
 
 checkEventDecoder :: IO ()
 checkEventDecoder = do
+  let coordinateDecoder = E.arguments 1 (E.real1To3 One Two Three)
+  forM_ [("(1.)", One 1), ("(1.,-2)", Two 1 (-2)),
+         ("(1.,-2,3.5E1)", Three 1 (-2) 35)] $ \(argument, expected) -> do
+    let source = document ("#1=SAMPLE(" <> argument <> ");")
+    forM_ [0 .. B.length source] $ \split ->
+      unless (readRecords coordinateDecoder [B.take split source, B.empty, B.drop split source] == Right [expected])
+        (fail "direct numeric fields changed with chunk partition")
+  forM_ ["()", "(1,2,3,4)", "(1,(2))", "(1,$)", "(1,)"] $ \argument ->
+    case readRecords coordinateDecoder [document ("#1=SAMPLE(" <> argument <> ");")] of
+      Left _ -> pure ()
+      Right _ -> fail "direct numeric fields accepted invalid arity or element"
   let bytes = document "#1=SAMPLE('pump',(1.,-2,3.5E1),#9,$);#9=SAMPLE('shaft',(),#1,42);"
       verify chunks = do
         values <- either (fail . show) pure (readSamples chunks)
