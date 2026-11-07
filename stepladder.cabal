@@ -18,8 +18,8 @@ extra-source-files: test/upstream/unicode/*.TXT,
                     test-geometry/*.step
 
 flag specialize-byte-scans
-  description: Experimental specialization of incremental lexer byte predicates
-  default: False
+  description: Specialize incremental lexer byte predicates at their call sites
+  default: True
   manual: True
 
 flag unbox-byte-cursor
