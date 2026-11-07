@@ -23,6 +23,7 @@ import Stepladder.Reader.Stream (readCoreChunks, readCoreFrom)
 
 checkExamples :: IO ()
 checkExamples = do
+  checkChunkState
   let input = wrap "#1=A('a''b',(1.,2.,3.));"
       expectedInput = fmap expand (readCoreChunks [input])
   forM_ [1,7,64,1024] $ \width -> do
@@ -145,6 +146,32 @@ checkExamples = do
       | Bytes.null source = []
       | otherwise = let (prefix, suffix) = Bytes.splitAt size source
                     in prefix : chunks size suffix
+
+-- Every publication boundary must retain the active roots: headers, sections,
+-- entity components, typed/aggregate parents and partially collected children.
+checkChunkState :: IO ()
+checkChunkState = do
+  let source = "ISO-10303-21;HEADER;H(('a''b'),1);ENDSEC;"
+        <> "DATA('first');#1=(A((1,TYPE(2)),#2) B('x'));#2=C();ENDSEC;"
+        <> "DATA;#3=D(TYPE((3,4)),(),$,*);ENDSEC;END-ISO-10303-21;"
+  expected <- either (fail . show) pure (readStepBytes source)
+  forM_ [0..Bytes.length source] $ \cut -> do
+    let (prefix, suffix) = Bytes.splitAt cut source
+    actual <- either (fail . show) pure
+      (readCoreChunks [Bytes.empty, prefix, Bytes.empty, suffix, Bytes.empty])
+    unless (expand actual == expected) (fail ("construction snapshot changed at byte " ++ show cut))
+  calls <- newIORef (0 :: Int)
+  let next = do
+        count <- readIORef calls
+        writeIORef calls (count+1)
+        if count == 0 then pure (Just (wrap "#1=A(,);"))
+          else fail "input requested after construction abort"
+  result <- readCoreFrom next
+  case result of
+    Left _ -> pure ()
+    Right _ -> fail "malformed first chunk produced a model"
+  count <- readIORef calls
+  unless (count == 1) (fail "abort did not stop input acquisition")
 
 -- Compare encoding independently of format validation: even raw spellings
 -- containing zero/high bytes must survive the packed storage path unchanged.
