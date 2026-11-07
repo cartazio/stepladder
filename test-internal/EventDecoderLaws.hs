@@ -13,6 +13,7 @@ import qualified Data.Map.Strict as Map
 import qualified Stepladder.Internal.EventDecoder as E
 import qualified Stepladder.Internal.DocumentStream as D
 import qualified Stepladder.Internal.Incremental as I
+import qualified Stepladder.Internal.Structure as S
 import Stepladder.Model.Types (Ref(..))
 
 data Sample = Sample !Text !(PrimArray Double) !(Ref Sample) !(Maybe Int64)
@@ -74,6 +75,13 @@ document body = "ISO-10303-21;HEADER;ENDSEC;DATA;" <> body <> "ENDSEC;END-ISO-10
 
 checkEventDecoder :: IO ()
 checkEventDecoder = do
+  let scalarFailure = handleSTE id $ do
+        ready <- E.start E.text
+        _ <- E.feed ready (S.Atom (S.AggregateAt S.Root 2) 3 "xx$" 2 1)
+        pure ()
+  unless (scalarFailure == Left (E.InvalidScalar
+    "expected STRING at AggregateAt Root 2 argument 3 (token buffer byte 2)"))
+    (fail "scalar failure lost its aggregate path, argument, or buffer offset")
   let coordinateDecoder = E.arguments 1 (E.real1To3 One Two Three)
   forM_ [("(1.)", One 1), ("(1.,-2)", Two 1 (-2)),
          ("(1.,-2,3.5E1)", Three 1 (-2) 35)] $ \(argument, expected) -> do
