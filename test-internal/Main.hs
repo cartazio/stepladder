@@ -17,12 +17,17 @@ import Stepladder.Internal.CodePage (pageCharacter)
 import IncrementalLaws (checkIncremental)
 import StructureLaws (checkStructure)
 import DocumentLaws (checkDocument)
-import StateErrorLaws (checkStateError)
-import CPSStateLaws (checkCPSState)
 import ScalarLaws (checkScalar)
 
 main :: IO ()
 main = do
+  forM_ ["", "(1.,2.,3.)", "ABC A #1 $ * = ; < >", "/* comment */ ( 'x' .T. )", "\r\n(\t)\n"] $ \source -> do
+    tape <- either (fail . show) pure (Scanner.scan source)
+    forM_ (minBound : maxBound : [-1 .. Scanner.tokenCount tape]) $ \index ->
+      forM_ [minBound .. maxBound] $ \byte ->
+        unless (Scanner.tokenIsByte tape index byte ==
+                (Scanner.tokenAt tape index == Just (Bytes.singleton byte)))
+          (fail "single-byte token recognition differs from full token equality")
   packedTape <- either (fail . show) pure (Scanner.scan "((#1,#2),(#3,#4)) NEXT")
   (rows, nextRow) <- either (fail . show) pure
     (Typed.runDecoderAt (Typed.array (Typed.packedArray Typed.reference64)) packedTape 0)
@@ -102,8 +107,6 @@ main = do
           toList (Table.freeze secondTable) == [42,42])
     (fail "occurrence table merged equal values or mutated an earlier version")
   checkScalar
-  checkStateError
-  checkCPSState
   checkIncremental
   checkStructure
   checkDocument

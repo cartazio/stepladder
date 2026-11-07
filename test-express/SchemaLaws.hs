@@ -11,6 +11,9 @@ import Stepladder.Express.Type
 import Stepladder.Express.Entity
 import Stepladder.Express.Schema
 import Stepladder.Express.Extract
+import Stepladder.Express.Haskell (generateTypes, generateDecoders)
+import qualified Stepladder.Express.Names as Names
+import Stepladder.Express.Layout
 
 checkSchema :: L.Tokens -> IO ()
 checkSchema tokens = do
@@ -20,6 +23,12 @@ checkSchema tokens = do
   unless (toList (schemaLayoutDeclarations extracted) == map canonical declarations)
     (fail "library extraction differs from independent AP242 layout traversal")
   checkExtraction
+  expectedTypes <- either fail pure (generateTypes "Stepladder.AP242" extracted)
+  expectedDecoders <- either fail pure (generateDecoders "Stepladder.AP242.Decode" "Stepladder.AP242" extracted)
+  actualTypes <- readFile "schema-ap242/Stepladder/AP242.hs"
+  actualDecoders <- readFile "schema-ap242/Stepladder/AP242/Decode.hs"
+  unless (actualTypes == expectedTypes && actualDecoders == expectedDecoders)
+    (fail "checked-in AP242 types/decoders differ from schema generator output")
   schema <- either (fail . show) pure (bindSchema declarations)
   unless (schemaSize schema == 2935) (fail "AP242 declaration environment is incomplete")
   forM_ declarations $ \(name, body) -> case body of
@@ -29,6 +38,8 @@ checkSchema tokens = do
       _ <- either (fail . show) pure (explicitAttributeSlots declaration)
       _ <- either (fail . show) pure (entityParameterSlots declaration)
       _ <- either (fail . show) pure (compileEntityLayout declaration)
+      generatedLayout <- either fail pure (recordLayout declaration)
+      unless (constructorArity generatedLayout < 20) (fail "generated record has 20 or more fields")
       ancestors <- either (fail . show) (pure . toList) (entityLineage declaration)
       let check seen [] = unless (take 1 seen == [declarationName declaration])
             (fail "lineage does not end with requested entity")
@@ -42,6 +53,11 @@ checkSchema tokens = do
       check [] ancestors
   point <- entity schema (TypeName "cartesian_point")
   pair <- lookupRequired schema (TypeName "KINEMATIC_PAIR")
+  ranged <- lookupRequired schema (TypeName "LOW_ORDER_KINEMATIC_PAIR_WITH_RANGE")
+  rangedLayout <- either fail pure (recordLayout ranged)
+  unless (constructorArity rangedLayout == 13 &&
+      fmap declarationName (inheritedRecord rangedLayout) == Just (TypeName "LOW_ORDER_KINEMATIC_PAIR"))
+    (fail "wide kinematic record did not compose its schema-defined parent")
   pairSlots <- either (fail . show) (pure . toList) (entityParameterSlots pair)
   let pairNames = [(declarationName (slotOrigin slot), slotMode slot)
                   | slot <- pairSlots, slotOriginalName slot == TypeName "NAME"]
@@ -236,6 +252,38 @@ checkExtraction = do
   tokens <- lexed valid
   layout <- either (fail . show) pure (extractLayout tokens)
   unless (schemaLayoutName layout == TypeName "SAMPLE") (fail "schema name lost")
+  forM_ ["", "lowercase", "M..N", "M.", "M;injected"] $ \moduleName ->
+    case generateTypes moduleName layout of
+      Left _ -> pure ()
+      Right _ -> fail "invalid generated Haskell module name accepted"
+  forM_
+    [ "SCHEMA s; TYPE a_b = REAL; END_TYPE; TYPE a__b = REAL; END_TYPE; END_SCHEMA;"
+    , "SCHEMA s; ENTITY e; a_b : REAL; a__b : REAL; END_ENTITY; END_SCHEMA;"
+    ] $ \source -> do
+      collisionTokens <- lexed source
+      collisionLayout <- either (fail . show) pure (extractLayout collisionTokens)
+      _ <- either fail pure (generateTypes "Collision" collisionLayout)
+      _ <- either fail pure (generateDecoders "CollisionDecode" "Collision" collisionLayout)
+      pure ()
+  namingTokens <- lexed "SCHEMA s; TYPE a = ENUMERATION OF (b); END_TYPE; TYPE a_b = REAL; END_TYPE; TYPE a__b = REAL; END_TYPE; ENTITY vector; class : REAL; a_b : REAL; a__b : REAL; END_ENTITY; END_SCHEMA;"
+  namingLayout <- either (fail . show) pure (extractLayout namingTokens)
+  namingSchema <- either (fail . show) pure (bindSchema (toList (schemaLayoutDeclarations namingLayout)))
+  namingDeclarations <- traverse (lookupRequired namingSchema . fst) (toList (schemaLayoutDeclarations namingLayout))
+  let forward = Names.allocateNames namingDeclarations
+      backward = Names.allocateNames (reverse namingDeclarations)
+      typeNames = map (Names.typeName forward . declarationName) namingDeclarations
+  unless (typeNames == map (Names.typeName backward . declarationName) namingDeclarations &&
+      length typeNames == length (unique typeNames) &&
+      Names.prettyName (TypeName "AXIS2_PLACEMENT_3D") == "Axis2Placement3D")
+    (fail "name allocation collided, depended on traversal order or lost dimension suffix")
+  constructorTokens <- lexed "SCHEMA s; TYPE a = ENUMERATION OF (b); END_TYPE; TYPE a_b = REAL; END_TYPE; END_SCHEMA;"
+  constructorLayout <- either (fail . show) pure (extractLayout constructorTokens)
+  constructorSchema <- either (fail . show) pure (bindSchema (toList (schemaLayoutDeclarations constructorLayout)))
+  constructorDeclarations <- traverse (lookupRequired constructorSchema . fst) (toList (schemaLayoutDeclarations constructorLayout))
+  let constructorNames = Names.allocateNames constructorDeclarations
+  unless (Names.constructorName constructorNames (Names.AlternativeConstructor (TypeName "A") (TypeName "B")) /=
+      Names.constructorName constructorNames (Names.ValueConstructor (TypeName "A_B")))
+    (fail "enum constructor collided with a defined-type constructor")
   schema <- either (fail . show) pure (bindSchema (toList (schemaLayoutDeclarations layout)))
   child <- lookupRequired schema (TypeName "CHILD")
   slots <- either (fail . show) (pure . toList) (entityParameterSlots child)
@@ -257,3 +305,6 @@ checkExtraction = do
         Left _ -> pure ()
         Right _ -> fail ("invalid schema framing accepted: " ++ show source)
   putStrLn "EXPRESS extraction: nested declarations, derived headers and malformed framing passed"
+  where
+    unique [] = []
+    unique (value:rest) = value : unique (filter (/= value) rest)

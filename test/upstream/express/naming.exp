@@ -1,0 +1,12 @@
+(* Author: Carter Schonwald. Deliberate target-language name collisions. *)
+SCHEMA naming;
+TYPE choice = ENUMERATION OF (item); END_TYPE;
+TYPE choice_item = REAL; END_TYPE;
+TYPE a_b = REAL; END_TYPE;
+TYPE a__b = INTEGER; END_TYPE;
+ENTITY vector;
+  class : choice_item;
+  a_b : a_b;
+  a__b : a__b;
+END_ENTITY;
+END_SCHEMA;

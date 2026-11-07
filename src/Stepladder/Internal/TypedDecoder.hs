@@ -8,10 +8,15 @@ module Stepladder.Internal.TypedDecoder
   ( Decoder, DecodeError(..), runDecoderAt, symbol, text, real, realArray
   , integer64, reference64, optional
   , packedArray, array
+  , enumeration, select, reference, boolean, logical, number, binary
   ) where
 
 import Control.Monad.STE
 import qualified Data.ByteString as B
+import qualified Data.ByteString.Short as Short
+import qualified Data.Map.Strict as Map
+import qualified Data.Text as Text
+import Data.Char (digitToInt)
 import Data.Int (Int64)
 import Data.Primitive.PrimArray (PrimArray)
 import Data.Primitive.SmallArray
@@ -24,6 +29,7 @@ import Stepladder.Internal.NumericAggregate
 import Stepladder.Internal.Scalar (ScalarCases(..))
 import Stepladder.Internal.Scalar.Decode (decodeScalarWith)
 import qualified Stepladder.Internal.Scanner as L
+import qualified Stepladder.Model.Types as Model
 
 data Cursor = Cursor !L.TokenTape !Int
 data DecodeError = Expected !Int !String | NumericAggregate !AggregateError
@@ -33,16 +39,12 @@ newtype Decoder a = Decoder (forall s. C.StateC Cursor (STE DecodeError s) a)
 
 instance Functor Decoder where
   fmap f (Decoder action) = Decoder (fmap f action)
-  {-# INLINE fmap #-}
 instance Applicative Decoder where
   pure value = Decoder (pure value)
   Decoder function <*> Decoder argument = Decoder (function <*> argument)
-  {-# INLINE pure #-}
-  {-# INLINE (<*>) #-}
 instance Monad Decoder where
   Decoder action >>= next = Decoder $ action >>= \value ->
     case next value of Decoder following -> following
-  {-# INLINE (>>=) #-}
 
 -- | Run a constructor decoder, returning its next token position. Whole-file
 -- framing belongs to the enclosing reader. Force the constructed record before
@@ -50,13 +52,14 @@ instance Monad Decoder where
 runDecoderAt :: Decoder a -> L.TokenTape -> Int -> Either DecodeError (a, Int)
 runDecoderAt (Decoder action) tape start = handleSTE id $
   C.runStateC action (Cursor tape start) $ \ !value (Cursor _ end) -> pure (value, end)
-{-# INLINE runDecoderAt #-}
 
 symbol :: B.ByteString -> Decoder ()
 symbol expected = Decoder $ C.StateC $ \(Cursor tape index) success ->
-  if L.tokenAt tape index == Just expected then success () (Cursor tape (index+1))
+  let matches = if B.length expected == 1
+        then L.tokenIsByte tape index (B.head expected)
+        else L.tokenAt tape index == Just expected
+  in if matches then success () (Cursor tape (index+1))
   else throwSTE (Expected index (show expected))
-{-# INLINE symbol #-}
 
 -- | Select scalar continuations without allocating a generic scalar node.
 scalar :: String -> (forall r. r -> (a -> r) -> ScalarCases r) -> Decoder a
@@ -66,27 +69,22 @@ scalar expected cases = Decoder $ C.StateC $ \(Cursor tape index) success ->
   in case L.tokenAt tape index of
     Nothing -> failure
     Just token -> decodeScalarWith (const failure) (cases failure consume) token
-{-# INLINE scalar #-}
 
 reject :: r -> ScalarCases r
 reject failure = ScalarCases (const failure) (const failure) (const failure)
   (const failure) (const failure) (const failure) (const failure)
   (const failure) failure failure
-{-# INLINE reject #-}
 
 text :: Decoder Text
 text = scalar "STRING" $ \failure success -> (reject failure) {stringCase = success}
-{-# INLINE text #-}
 
 integer64 :: Decoder Int64
 integer64 = scalar "INTEGER within Int64" $ \failure success ->
   (reject failure) {integer64Case = success}
-{-# INLINE integer64 #-}
 
 reference64 :: Decoder Int64
 reference64 = scalar "entity reference within Int64" $ \failure success ->
   (reject failure) {referenceCase = success}
-{-# INLINE reference64 #-}
 
 real :: Decoder Double
 real = Decoder $ C.StateC $ \(Cursor tape index) success ->
@@ -99,14 +97,12 @@ real = Decoder $ C.StateC $ \(Cursor tape index) success ->
     Just token -> decodeScalarWith (const failure)
       ((reject failure) {integer64Case = consume . fromIntegral, integerCase = consume . fromInteger}) token
     Nothing -> failure
-{-# INLINE real #-}
 
 realArray :: Decoder (PrimArray Double)
 realArray = Decoder $ C.StateC $ \(Cursor tape index) success ->
   case realArrayAt tape index of
     Left failure -> throwSTE (NumericAggregate failure)
     Right (!values, !end) -> success values (Cursor tape end)
-{-# INLINE realArray #-}
 
 -- | A homogeneous aggregate stored without per-element boxes. The element
 -- decoder is selected once by the enclosing field's type.
@@ -117,7 +113,6 @@ packedArray (Decoder element) = Decoder $ C.StateC $ \cursor success ->
       in aggregateInto element consume cursor pure) of
     Left failure -> throwSTE failure
     Right (!values, !next) -> success values next
-{-# INLINE packedArray #-}
 
 -- | Boxed outer storage for variable-sized elements, such as packed rows of a
 -- control-point grid. Numeric/reference elements should use 'packedArray'.
@@ -145,14 +140,12 @@ array (Decoder element) = Decoder $ C.StateC $ \cursor success -> do
         writeSmallArray target used value
         continuation (used+1)
   aggregateFold element grow 0 cursor finish
-{-# INLINE array #-}
 
 aggregateInto :: C.StateC Cursor (STE DecodeError s) a
               -> (a -> STE DecodeError s ()) -> Cursor
               -> (Cursor -> STE DecodeError s r) -> STE DecodeError s r
 aggregateInto element consume cursor success =
   aggregateFold element (\() value next -> consume value >> next ()) () cursor (\() -> success)
-{-# INLINE aggregateInto #-}
 
 -- The fold owns delimiters; the selected decoder owns exactly one value.
 -- Continuation-based accumulation lets the builder choose its storage without
@@ -171,10 +164,70 @@ aggregateFold element consume initial (Cursor tape start) success
         Just ")" -> success updated (Cursor tape (after+1))
         Just "," -> more updated (Cursor tape (after+1))
         _ -> throwSTE (Expected after "aggregate comma or closing parenthesis")
-{-# INLINE aggregateFold #-}
 
 optional :: Decoder a -> Decoder (Maybe a)
 optional (Decoder present) = Decoder $ C.StateC $ \cursor@(Cursor tape index) success ->
   if L.tokenAt tape index == Just "$" then success Nothing (Cursor tape (index+1))
   else C.runStateC present cursor $ \ !value next -> success (Just value) next
-{-# INLINE optional #-}
+
+reference :: Decoder (Model.Ref entity)
+reference = Model.Ref <$> reference64
+
+-- | A schema-specific enumeration table. Only the selected value is produced;
+-- enum names do not become retained strings in the domain representation.
+enumeration :: String -> Map.Map B.ByteString a -> Decoder a
+enumeration expected choices = Decoder $ C.StateC $ \(Cursor tape index) success ->
+  let failure = throwSTE (Expected index expected)
+  in case L.tokenAt tape index of
+    Just token | B.length token >= 3 && B.head token == 46 && B.last token == 46 ->
+      case Map.lookup (B.init (B.tail token)) choices of
+        Just !value -> success value (Cursor tape (index+1))
+        Nothing -> failure
+    _ -> failure
+
+-- | A committed SELECT: entity references defer alternative checking until
+-- reference resolution; a named value dispatches before reading its payload.
+-- There is no retry or backtracking through alternative decoders.
+select :: String -> Maybe (Decoder a) -> Map.Map B.ByteString (Decoder a) -> Decoder a
+select expected referenceBranch alternatives = Decoder $ C.StateC $ \cursor@(Cursor tape index) success ->
+  let failure = throwSTE (Expected index expected)
+  in case L.tokenAt tape index of
+    Just token | not (B.null token) && B.head token == 35 -> case referenceBranch of
+      Just (Decoder chosen) -> C.runStateC chosen cursor success
+      Nothing -> failure
+    Just token -> case Map.lookup token alternatives of
+      Just chosen -> case symbol "(" *> chosen <* symbol ")" of
+        Decoder body -> C.runStateC body (Cursor tape (index+1)) success
+      Nothing -> failure
+    Nothing -> failure
+
+boolean :: Decoder Bool
+boolean = enumeration "BOOLEAN" (Map.fromList [("F",False),("T",True)])
+
+logical :: Decoder Model.Logical
+logical = enumeration "LOGICAL" (Map.fromList
+  [("F",Model.FalseValue),("U",Model.UnknownValue),("T",Model.TrueValue)])
+
+number :: Decoder Model.Number
+number = Decoder $ C.StateC $ \cursor@(Cursor tape index) success ->
+  case L.tokenAt tape index of
+    Just token | B.elem 46 token -> case Model.RealNumber <$> real of
+      Decoder chosen -> C.runStateC chosen cursor success
+    _ -> case Model.IntegralNumber <$> integer64 of
+      Decoder chosen -> C.runStateC chosen cursor success
+
+binary :: Decoder Model.Binary
+binary = scalar "BINARY" $ \failure success -> (reject failure)
+  { binaryCase = success . packBinary }
+  where
+    -- The scalar codec has checked hexadecimal digits and unused leading bits.
+    -- Storage is big endian, right aligned, with the exact bit count retained.
+    packBinary spelling =
+      let padding = digitToInt (Text.head spelling)
+          digits = Text.tail spelling
+          count = Text.length digits
+          nibble index = fromIntegral (digitToInt (Text.index digits index))
+          bytes = B.unfoldr (\index -> if index >= count then Nothing
+            else if index == 0 && odd count then Just (nibble 0, 1)
+            else Just (16 * nibble index + nibble (index+1), index+2)) 0
+      in Model.Binary (4*count-padding) (Short.toShort bytes)

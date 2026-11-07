@@ -11,7 +11,7 @@ $buildRoot = Join-Path $projectRoot 'dist-coverage'
 $runName = 'run-' + [DateTime]::UtcNow.ToString('yyyyMMddTHHmmssfffffffZ')
 $reportRoot = Join-Path $buildRoot $runName
 $previousTix = [Environment]::GetEnvironmentVariable('HPCTIXFILE', 'Process')
-$suites = @('examples', 'core-laws', 'internal-laws')
+$suites = @('examples', 'format-laws', 'internal-laws')
 
 Push-Location $projectRoot
 try {
@@ -42,7 +42,7 @@ try {
     $fixtureManifest | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $reportRoot 'fixture-manifest.json')
     $sourceRoot = Join-Path $reportRoot 'sources'
     $sourceFiles = @()
-    foreach ($directory in @('src', 'test', 'test-core', 'test-internal')) {
+    foreach ($directory in @('src', 'test', 'test-format', 'test-internal')) {
         $sourceFiles += Get-ChildItem -LiteralPath (Join-Path $projectRoot $directory) -Recurse -Filter '*.hs' -File
     }
     $sourceFiles += Get-ChildItem -LiteralPath (Join-Path $projectRoot 'test/upstream') -Recurse -File
@@ -67,7 +67,7 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'Cannot record Cabal version.' }
     $tixPaths = @()
     foreach ($suite in @($suites + @('corpus', 'upstream', 'code-pages'))) {
-        $component = if ($suite -in 'corpus', 'upstream', 'code-pages') { 'core-laws' } else { $suite }
+        $component = if ($suite -in 'corpus', 'upstream', 'code-pages') { 'format-laws' } else { $suite }
         $binaryOutput = @(& cabal list-bin $component --offline --enable-coverage "--builddir=$buildRoot")
         if ($LASTEXITCODE -ne 0 -or $binaryOutput.Count -ne 1) {
             throw "Cannot resolve executable for $suite."
@@ -77,8 +77,8 @@ try {
         [Environment]::SetEnvironmentVariable('HPCTIXFILE', $tixPath, 'Process')
         $suiteArguments = @()
         # Corpus and upstream fixtures have their own counter files below.
-        # Do not execute them a second time through core-laws' default mode.
-        if ($suite -eq 'core-laws') { $suiteArguments = @('--laws-only') }
+        # Do not execute them a second time through format-laws' default mode.
+        if ($suite -eq 'format-laws') { $suiteArguments = @('--laws-only') }
         if ($suite -eq 'corpus') { $suiteArguments = @('--corpus-only') + $corpusPaths }
         if ($suite -eq 'upstream') { $suiteArguments = @('--upstream-only') }
         if ($suite -eq 'code-pages') { $suiteArguments = @('--code-pages-only') }

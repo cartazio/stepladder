@@ -4,7 +4,7 @@
 -- Keeps two unboxed Ints per token plus bytes with physical controls removed.
 -- String escape interpretation and numeric/keyword validity belong to the
 -- grammar pass. No AST, identifier index, or schema validation is built here.
-module Stepladder.Internal.Scanner (scan, TokenTape, tokenCount, tokenAt, tokenOffsetAt, tokensAdjacent, ScanError (..)) where
+module Stepladder.Internal.Scanner (scan, TokenTape, tokenCount, tokenAt, tokenIsByte, tokenOffsetAt, tokensAdjacent, ScanError (..)) where
 
 import qualified Stepladder.Internal.Arena as Arena
 import Control.Monad (void)
@@ -32,7 +32,15 @@ tokenAt tape@(TokenTape source a) i
   -- TokenTape is abstract: scan records only spans within its retained source.
   -- The public index check above is still required; slice clamping is not.
   | otherwise = Just (BU.unsafeTake (indexPrimArray a (2*i+1)) (BU.unsafeDrop (indexPrimArray a (2*i)) source))
-{-# INLINE tokenAt #-}
+
+-- | Recognise an entire one-byte token without constructing a ByteString slice.
+-- Abstract tapes contain only valid source spans; check the public token index
+-- before indexing either the span array or the retained bytes.
+tokenIsByte :: TokenTape -> Int -> Word8 -> Bool
+tokenIsByte tape@(TokenTape source spans) index expected
+  | index < 0 || index >= tokenCount tape = False
+  | indexPrimArray spans (2*index+1) /= 1 = False
+  | otherwise = BU.unsafeIndex source (indexPrimArray spans (2*index)) == expected
 
 -- | Whether a token touches its successor in the logical source. Physical
 -- controls have already been removed; spaces, comments and print directives
