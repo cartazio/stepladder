@@ -19,9 +19,11 @@ import IncrementalLaws (checkIncremental)
 import StructureLaws (checkStructure)
 import DocumentLaws (checkDocument)
 import ScalarLaws (checkScalar)
+import EventDecoderLaws (checkEventDecoder)
 
 main :: IO ()
 main = do
+  checkEventDecoder
   forM_ ["", "(1.,2.,3.)", "ABC A #1 $ * = ; < >", "/* comment */ ( 'x' .T. )", "\r\n(\t)\n"] $ \source -> do
     tape <- either (fail . show) pure (Scanner.scan source)
     forM_ (minBound : maxBound : [-1 .. Scanner.tokenCount tape]) $ \index ->

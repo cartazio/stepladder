@@ -1,0 +1,105 @@
+{-# LANGUAGE BangPatterns, OverloadedStrings, RankNTypes, ScopedTypeVariables #-}
+-- Author: Carter Schonwald
+module EventDecoderLaws (checkEventDecoder) where
+
+import Control.Monad (foldM, forM_, unless)
+import Control.Monad.STE
+import qualified Data.ByteString as B
+import Data.Int (Int64)
+import Data.Text (Text)
+import Data.Primitive.PrimArray (PrimArray, primArrayToList)
+import Data.Primitive.SmallArray (sizeofSmallArray, indexSmallArray)
+import qualified Data.Map.Strict as Map
+import qualified Stepladder.Internal.EventDecoder as E
+import qualified Stepladder.Internal.DocumentStream as D
+import qualified Stepladder.Internal.Incremental as I
+import Stepladder.Model.Types (Ref(..))
+
+data Sample = Sample !Text !(PrimArray Double) !(Ref Sample) !(Maybe Int64)
+
+sample :: E.Decoder s Sample
+sample = E.arguments 4 $ Sample <$> E.text <*> E.packedArray E.real
+  <*> E.reference <*> E.optional E.integer64
+
+-- Exercise actual incremental lexing and document events. The fixture schema
+-- chooses SAMPLE at BeginRecord; no generic scalar/tree or token tape is built.
+readSamples :: [B.ByteString] -> Either E.DecodeError [Sample]
+readSamples = readRecords sample
+
+type Construction s a = (D.Document, Maybe (E.Progress s a), [a])
+
+readRecords :: forall a. (forall s. E.Decoder s a) -> [B.ByteString] -> Either E.DecodeError [a]
+readRecords decoder chunks = handleSTE id $ do
+  (lexer, state) <- foldM chunk (I.initial, (D.initial, Nothing, [])) chunks
+  ended <- I.finishSpansM token state lexer >>= either (throwSTE . E.Expected . show) pure
+  let (framing, pending, values) = ended
+  either (throwSTE . E.Expected . show) pure (D.finish 0 framing)
+  case pending of
+    Nothing -> pure (reverse values)
+    Just _ -> throwSTE (E.Expected "closed entity")
+  where
+    chunk :: (I.Lexer, Construction s a) -> B.ByteString -> STE E.DecodeError s (I.Lexer, Construction s a)
+    chunk (lexer, state) bytes = I.feedSpansM token state lexer bytes
+      >>= either (throwSTE . E.Expected . show) pure
+    token :: Construction s a -> Int -> B.ByteString -> Int -> Int -> STE E.DecodeError s (Construction s a)
+    token (framing, pending, values) offset bytes start count =
+      D.stepWith (throwSTE . E.Expected . show)
+        (\next (construction, completed) -> pure (next, construction, completed))
+        event (pending, values) framing offset bytes start count
+    event :: (Maybe (E.Progress s a), [a]) -> D.Event -> STE E.DecodeError s (Maybe (E.Progress s a), [a])
+    event (pending, values) item = case item of
+      D.BeginRecord D.SimpleRecord "SAMPLE" -> do
+        ready <- E.start decoder
+        pure (Just ready, values)
+      D.Parameter parameter -> case pending of
+        Nothing -> throwSTE (E.Expected "selected SAMPLE record")
+        Just ready -> do
+          next <- E.feed ready parameter
+          pure (Just next, values)
+      D.EndRecord -> case pending of
+        Nothing -> throwSTE (E.Expected "active construction")
+        Just ready -> do
+          !value <- E.finish ready
+          pure (Nothing, value : values)
+      _ -> pure (pending, values)
+
+document :: B.ByteString -> B.ByteString
+document body = "ISO-10303-21;HEADER;ENDSEC;DATA;" <> body <> "ENDSEC;END-ISO-10303-21;"
+
+checkEventDecoder :: IO ()
+checkEventDecoder = do
+  let bytes = document "#1=SAMPLE('pump',(1.,-2,3.5E1),#9,$);#9=SAMPLE('shaft',(),#1,42);"
+      verify chunks = do
+        values <- either (fail . show) pure (readSamples chunks)
+        case values of
+          [Sample name coordinates ref omitted, Sample other empty back present]
+            | name == "pump" && primArrayToList coordinates == [1,-2,35]
+            && ref == Ref 9 && omitted == Nothing && other == "shaft"
+            && null (primArrayToList empty) && back == Ref 1 && present == Just 42 -> pure ()
+          _ -> fail "evented typed construction changed fields or source references"
+  verify [bytes]
+  verify (concatMap (\byte -> [B.singleton byte, B.empty]) (B.unpack bytes))
+  forM_ [0 .. B.length bytes] $ \split -> verify [B.take split bytes, B.empty, B.drop split bytes]
+  forM_ ["#1=SAMPLE('x',(1.,),#2,$);", "#1=SAMPLE('x',(1.,'bad'),#2,$);",
+         "#1=SAMPLE('x',(1.),#2);", "#1=SAMPLE('x',(1.),#2,$,8);",
+         "#1=SAMPLE('x',(1.),#0,$);", "#1=SAMPLE('x',((1.)),#2,$);"] $ \body ->
+    case readSamples [document body] of
+      Left _ -> pure ()
+      Right _ -> fail "evented typed construction accepted invalid fields"
+  let unfinished = handleSTE id (E.start sample >>= E.finish)
+  unless (either (const True) (const False) unfinished) (fail "unfinished constructor accepted")
+  let nested = E.arguments 2 $ (,) <$> E.array (E.packedArray E.real)
+        <*> E.select "measure" Nothing (Map.singleton "LENGTH_MEASURE" E.real)
+      nestedBytes = document "#1=SAMPLE(((1.,2.),(),(3.)),LENGTH_MEASURE(4.));"
+  forM_ [0 .. B.length nestedBytes] $ \split -> do
+    values <- either (fail . show) pure
+      (readRecords nested [B.take split nestedBytes, B.drop split nestedBytes])
+    case values of
+      [(rows, measure)] | sizeofSmallArray rows == 3 && measure == 4
+        && map (primArrayToList . indexSmallArray rows) [0..2] == [[1,2],[],[3]] -> pure ()
+      _ -> fail "nested packed rows or SELECT suspension changed the constructed value"
+  forM_ ["#1=SAMPLE((1));", "#1=SAMPLE((1,2));"] $ \body ->
+    case readRecords (E.arguments 1 (E.array (pure ()))) [document body] of
+      Left _ -> pure ()
+      Right _ -> fail "non-consuming aggregate decoder accepted input"
+  putStrLn "Evented typed construction: all byte splits, empty chunks, packed fields and malformed records passed"

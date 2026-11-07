@@ -54,7 +54,7 @@ library
                    Stepladder.Model.Types, Stepladder.Model.Decoder, Stepladder.Model.Encoder
   other-modules: Stepladder.Internal.Arena, Stepladder.Internal.Scanner,
                  Stepladder.Internal.NumericAggregate,
-                 Stepladder.Internal.TypedDecoder,
+                 Stepladder.Internal.TypedDecoder, Stepladder.Internal.EventDecoder,
                  Stepladder.Internal.Interpret, Stepladder.Internal.Table,
                  Stepladder.Internal.CodePage, Stepladder.Internal.Core,
                  Stepladder.Internal.Ryu.Arithmetic, Stepladder.Internal.Ryu.Double,
@@ -157,9 +157,9 @@ test-suite internal-laws
   type: exitcode-stdio-1.0
   hs-source-dirs: test-internal, src
   main-is: Main.hs
-  other-modules: IncrementalLaws, StructureLaws, DocumentLaws, ScalarLaws,
+  other-modules: IncrementalLaws, StructureLaws, DocumentLaws, ScalarLaws, EventDecoderLaws,
                  Stepladder.Internal.NumericAggregate, Stepladder.Internal.Decimal,
-                 Stepladder.Internal.TypedDecoder,
+                 Stepladder.Internal.TypedDecoder, Stepladder.Internal.EventDecoder,
                  Stepladder.Model.Types,
                  Stepladder.Internal.Scalar, Stepladder.Internal.Scalar.Decode,
                  Stepladder.Internal.CPSState,
