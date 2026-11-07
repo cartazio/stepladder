@@ -1,0 +1,14 @@
+# Author: Carter Schonwald
+status = "Regression under investigation: signatures temporarily restored to isolate the Progress experiment"
+base_revision = "27bb47f"
+variant = "Generalize six Arena operations from STE to PrimMonad, retaining operation bodies."
+workload = "Native Windows O2; strict whole-file input -> evented full typed AP214 model -> disk save -> canonical reread/write verification. Real radial-engine STEP."
+method = "One warmup per executable, two alternating measured pairs. No concurrent compiler. Equal entity counts and output hashes in all six runs."
+results = "arena-prim-radial.json"
+patch = "arena-prim.patch"
+baseline_load_seconds = [0.3442523, 0.343301]
+candidate_load_seconds = [0.4594749, 0.4623369]
+baseline_load_allocated_bytes = 961793896
+candidate_load_allocated_bytes = 1435236936
+validation = "The new IO packed-buffer growth/snapshot test failed to typecheck before generalization, then passed together with the internal suite. Full typed disk roundtrip comparison passed. Exact patch reversed with git apply --check."
+interpretation = "Type generalization regressed this workload materially. Allocation site/root cause not yet established; no unsupported claim that dictionaries specifically caused the regression. No architectural conclusion follows until the regression is understood."

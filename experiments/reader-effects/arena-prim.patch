@@ -1,0 +1,97 @@
+diff --git a/src/Stepladder/Internal/Arena.hs b/src/Stepladder/Internal/Arena.hs
+index 4b1f438..960c748 100644
+--- a/src/Stepladder/Internal/Arena.hs
++++ b/src/Stepladder/Internal/Arena.hs
+@@ -10,7 +10,7 @@ import Data.Primitive.PrimArray
+ import Data.Primitive.MutVar
+ import Data.Primitive.Types (Prim)
+ import Control.Concurrent (yield)
+-import Control.Monad.Primitive (unsafeIOToPrim)
++import Control.Monad.Primitive (PrimMonad, PrimState, unsafeIOToPrim)
+ import Foreign.Storable (Storable, sizeOf)
+ import Foreign.ForeignPtr (withForeignPtr)
+ import Foreign.Marshal.Utils (copyBytes)
+@@ -50,7 +50,7 @@ buildPrimWith populate = handleSTE id $ do
+ 
+ -- | Copy the occupied prefix into packed domain storage without an intermediate
+ -- flattened vector. Prim and Storable layouts must agree for the element type.
+-snapshotPrim :: (Prim a, Storable a) => Buffer s a -> STE e s (PrimArray a)
++snapshotPrim :: (PrimMonad m, Prim a, Storable a) => Buffer (PrimState m) a -> m (PrimArray a)
+ snapshotPrim (Buffer ref counter) = do
+   buffer <- readMutVar ref
+   used <- readPrimArray counter 0
+@@ -61,7 +61,7 @@ snapshotPrim (Buffer ref counter) = do
+     V.unsafeWith source $ \pointer -> copyPtrToMutablePrimArray target 0 pointer used
+     unsafeFreezePrimArray target
+ 
+-new :: Storable a => STE e s (Buffer s a)
++new :: (PrimMonad m, Storable a) => m (Buffer (PrimState m) a)
+ new = do
+   -- Coordinates and directions commonly fit here; larger aggregates double.
+   buffer <- MV.unsafeNew 4
+@@ -70,7 +70,7 @@ new = do
+   writePrimArray used 0 0
+   pure (Buffer buffers used)
+ 
+-append :: Storable a => Buffer s a -> a -> STE e s Int
++append :: (PrimMonad m, Storable a) => Buffer (PrimState m) a -> a -> m Int
+ append (Buffer ref counter) !value = do
+   old <- readMutVar ref
+   used <- readPrimArray counter 0
+@@ -90,7 +90,7 @@ append (Buffer ref counter) !value = do
+ -- scanner stores machine Int offsets; keeping that type concrete lets writes
+ -- compile directly instead of boxing pointers and indices for Storable calls.
+ -- This also supports an odd occupied prefix, with only one free slot remaining.
+-appendPair :: Arena s -> Int -> Int -> STE e s ()
++appendPair :: PrimMonad m => Arena (PrimState m) -> Int -> Int -> m ()
+ appendPair (Buffer ref counter) !first !second = do
+   old <- readMutVar ref
+   used <- readPrimArray counter 0
+@@ -107,7 +107,7 @@ appendPair (Buffer ref counter) !first !second = do
+   writePrimArray counter 0 (used + 2)
+ 
+ -- | Immutable snapshots remain valid after subsequent appends.
+-snapshot :: Storable a => Buffer s a -> STE e s (V.Vector a)
++snapshot :: (PrimMonad m, Storable a) => Buffer (PrimState m) a -> m (V.Vector a)
+ snapshot (Buffer ref counter) = do
+   buffer <- readMutVar ref
+   used <- readPrimArray counter 0
+@@ -127,7 +127,7 @@ at (Buffer ref counter) i = do
+ 
+ -- Bound uninterrupted foreign-copy work. Yield only between large-copy chunks;
+ -- small buffers use a single bulk copy. This is a byte budget, not a time bound.
+-copyPacked :: forall a e s. Storable a => MV.MVector s a -> V.Vector a -> STE e s ()
++copyPacked :: forall a m. (PrimMonad m, Storable a) => MV.MVector (PrimState m) a -> V.Vector a -> m ()
+ copyPacked target source = unsafeIOToPrim $
+   withForeignPtr targetRef $ \destination ->
+   V.unsafeWith source $ \origin ->
+diff --git a/test-internal/ReadIOLaws.hs b/test-internal/ReadIOLaws.hs
+index d486471..d35edf0 100644
+--- a/test-internal/ReadIOLaws.hs
++++ b/test-internal/ReadIOLaws.hs
+@@ -5,6 +5,8 @@ import Control.Exception (AsyncException(ThreadKilled), IOException, throwIO, tr
+ import Control.Monad (unless)
+ import Control.Monad.IO.Class (liftIO)
+ import Data.IORef
++import Data.Primitive.PrimArray (primArrayToList)
++import qualified Stepladder.Internal.Arena as Arena
+ import Stepladder.Internal.EventDecoder (DecodeError(..))
+ import qualified Stepladder.Internal.ReadIO as R
+ 
+@@ -14,6 +16,16 @@ recover = R.run . R.abort
+ 
+ checkReadIO :: IO ()
+ checkReadIO = do
++  packed <- R.run (do
++    buffer <- Arena.new
++    mapM_ (Arena.append buffer) ([1 .. 100] :: [Int])
++    before <- Arena.snapshotPrim buffer
++    _ <- Arena.append buffer 101
++    after <- Arena.snapshotPrim buffer
++    pure (primArrayToList before, primArrayToList after))
++    :: IO (Either DecodeError ([Int], [Int]))
++  unless (packed == Right ([1 .. 100], [1 .. 101]))
++    (fail "IO packed construction changed values or mutated an earlier snapshot")
+   lazyPayload <- recover (error "abort forced its payload" :: Int)
+   case lazyPayload of
+     Left _ -> pure ()

@@ -1,0 +1,20 @@
+# Reader effects and suspension experiments
+
+Author: Carter Schonwald
+
+Both comparisons load the real radial-engine STEP file into the complete typed
+AP214 source-ID model using the evented reader. Each run includes disk saving
+and canonical reread/write verification. They are not syntax-only benchmarks.
+
+* `arena-prim.toml`, `arena-prim-radial.json`, `arena-prim.patch`: generalizing
+  six packed-buffer operations while retaining their bodies. The source was
+  restored to isolate the next experiment. The regression remains unexplained.
+* `progress-cps-radial.json`, `progress-cps.patch`: replace the suspension sum
+  with its rank-2 eliminator. Four alternating measured pairs follow one warmup
+  per executable. This does not add monadic composition to Progress or generalize
+  the underlying effect. The patch remains in the working source.
+
+JSON includes input/executable hashes, individual timings, allocation, live bytes,
+entity counts, and output hashes. Patches are relative to main at `27bb47f`.
+Build trees and binaries were removed at Carter's request. Rebuild the source
+variants for further attribution; no matched compiler-dump pair was retained.
