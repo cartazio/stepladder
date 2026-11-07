@@ -479,3 +479,27 @@ fractal_candidate_load_allocated_bytes = 222034520
 verification = "New paired-append growth/snapshot test first failed missing API, then passed for every prefix0..65 including odd boundaries. O2 internal-laws/ap214-laws pass. All28 runs canonical verify with identical hashes, strategies and entity counts."
 generated_code = "Isolated native O2 Arena STG/Cmm in dist-event-construction/paired-append-inspect. appendPair worker reads root/count once, shares one boxed Ptr across two dictionary pokeElemOff calls and updates count once; old append makes boxed Ptr each call. Two index boxes and Storable dispatch remain. No INLINE pragmas added."
 decision = "Keep allocation reduction35.61MB radial/7.64MB fractal. Radial mean1.27percent faster; fractal0.27percent slower, so no broad speedup claim. This does not reduce buffer growth overlap or prove a peak-memory improvement."
+
+[selected_reference_decoder]
+source_base = "4bce8da"
+change = "Shared decodeReference64With checks reference prefix and positive Int64 decimal payload; direct and evented schema reference readers bypass general ScalarCases. Existing decimalLabelCases remains shared. No INLINE."
+method = "Each reader measured independently before/after: strict file read -> complete typed AP214 model/source-ID Map, separate unchanged Builder disk save. Native O2, one warmup each then six alternating pairs on each of two real files."
+verification = "New differential tests first fail missing helper; then O2 internal-laws/ap214-laws pass including malformed and overflowing references, leading zeros and existing chunk partitions. All56 executions canonical/hash/strategy/entity-count verified. JSON records executable hashes. Evented baseline executable predates scanner-only paired-append change, which evented loading does not use."
+direct_radial_mean_load_before = 0.32381218333333334
+direct_radial_mean_load_after = 0.31810689999999997
+direct_radial_alloc_before = 1237252192
+direct_radial_alloc_after = 1116769168
+direct_fractal_mean_load_before = 0.05019778333333333
+direct_fractal_mean_load_after = 0.04896105
+direct_fractal_alloc_before = 222034520
+direct_fractal_alloc_after = 196431392
+evented_radial_mean_load_before = 0.3977771833333333
+evented_radial_mean_load_after = 0.3974317333333333
+evented_radial_alloc_before = 1238954048
+evented_radial_alloc_after = 1226685320
+evented_fractal_mean_load_before = 0.0613955
+evented_fractal_mean_load_after = 0.06168226666666666
+evented_fractal_alloc_before = 236184880
+evented_fractal_alloc_after = 233575744
+decision = "Keep shared schema-selected reference path. Direct allocation drops9.74percent radial and11.53percent fractal; evented about0.99/1.10percent. Direct mean time improves1.76/2.46percent; evented essentially unchanged with0.47percent fractal loss. No save speedup or peak-memory improvement claimed."
+limitations = "Overflow still uses existing generic decimal label promotion before bounded decoder rejects it; no new bounded-digit parser added. No fresh closure profile for this change, so allocation deltas are not a complete object-level attribution. Large-model required-missing-fields issue remains unresolved."

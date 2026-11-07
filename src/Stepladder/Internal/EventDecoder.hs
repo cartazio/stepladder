@@ -23,7 +23,7 @@ import qualified Stepladder.Internal.Arena as A
 import Stepladder.Internal.Decimal (decodeReal, decodeIntegralReal)
 import Stepladder.Internal.Binary (packBinary)
 import Stepladder.Internal.Scalar (ScalarCases(..))
-import Stepladder.Internal.Scalar.Decode (decodeScalarWith)
+import Stepladder.Internal.Scalar.Decode (decodeScalarWith, decodeReference64With)
 import qualified Stepladder.Internal.Structure as S
 import Stepladder.Model.Types (Ref(..))
 import qualified Stepladder.Model.Types as Model
@@ -111,8 +111,8 @@ integralNumber = atom "integral NUMBER within Int64" $ \spelling ->
     ((reject (Left "expected INTEGER within Int64")) { integer64Case = Right }) spelling
 
 reference :: Decoder s (Ref entity)
-reference = atom "entity reference within Int64" $ decodeScalarWith Left
-  ((reject (Left "expected entity reference within Int64")) { referenceCase = Right . Ref })
+reference = atom "entity reference within Int64" $
+  decodeReference64With (Left "expected entity reference within Int64") (Right . Ref)
 
 binary :: Decoder s Model.Binary
 binary = atom "BINARY" $ decodeScalarWith Left

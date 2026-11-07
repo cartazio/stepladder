@@ -2,10 +2,11 @@
 -- Author: Carter Schonwald
 -- Scalar decoding shared by tape and incremental readers. Input is one
 -- committed logical token; aggregate and typed construction belongs upstream.
-module Stepladder.Internal.Scalar.Decode (decodeScalar, decodeScalarWith) where
+module Stepladder.Internal.Scalar.Decode (decodeScalar, decodeScalarWith, decodeReference64With) where
 
 import qualified Data.ByteString as B
 import qualified Data.Text.Encoding as T
+import Data.Int (Int64)
 import Stepladder.Codec (parseStepValue)
 import Stepladder.Internal.Scalar (Scalar, ScalarCases(..), scalarCases)
 import Stepladder.Internal.Label (decimalLabelCases)
@@ -13,6 +14,14 @@ import qualified Stepladder.Types as Surface
 
 decodeScalar :: B.ByteString -> Either String Scalar
 decodeScalar = decodeScalarWith Left (fmap Right scalarCases)
+
+-- | Schema-selected reference decoding avoids constructing unrelated scalar
+-- handlers. Decimal syntax and overflow detection remain shared with labels.
+decodeReference64With :: r -> (Int64 -> r) -> B.ByteString -> r
+decodeReference64With failure success token = case B.uncons token of
+  Just (35, digits) -> decimalLabelCases failure
+    (\n -> if n > 0 then success n else failure) (const failure) digits
+  _ -> failure
 
 decodeScalarWith :: (String -> r) -> ScalarCases r -> B.ByteString -> r
 decodeScalarWith failure cases token = case B.uncons token of

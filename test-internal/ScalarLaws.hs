@@ -7,10 +7,18 @@ import qualified Data.ByteString.Char8 as B
 import qualified Data.Text.Encoding as T
 import Stepladder.Codec (parseStepValue)
 import Stepladder.Internal.Scalar (Scalar(..), ScalarCases(..), scalarCases, toValue)
-import Stepladder.Internal.Scalar.Decode (decodeScalar, decodeScalarWith)
+import Stepladder.Internal.Scalar.Decode (decodeScalar, decodeScalarWith, decodeReference64With)
 
 checkScalar :: IO ()
 checkScalar = do
+  forM_ ([B.pack ('#' : show n) | n <- [-512..512 :: Integer]] ++
+      ["#9223372036854775807", "#9223372036854775808", "#0000000000000000000001",
+       "#", "#+1", "#1x", "#1.0", "'x'", ".T.", "$", "*", "42", "#1 #2"]) $ \token -> do
+    let expected = case decodeScalar token of
+          Right (Reference64 n) -> Just n
+          _ -> Nothing
+    unless (decodeReference64With Nothing Just token == expected)
+      (fail ("selected reference decoder differs: " ++ show token))
   forM_ [minBound, -1, 0, 1, maxBound] $ \n ->
     unless (decodeScalar (B.pack (show n)) == Right (Integer64 n))
       (fail "machine-sized integer was boxed as Integer")

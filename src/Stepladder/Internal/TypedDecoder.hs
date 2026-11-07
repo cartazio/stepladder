@@ -27,7 +27,7 @@ import Stepladder.Internal.Decimal (decodeReal, decodeIntegralReal)
 import Stepladder.Internal.Binary (packBinary)
 import Stepladder.Internal.NumericAggregate
 import Stepladder.Internal.Scalar (ScalarCases(..))
-import Stepladder.Internal.Scalar.Decode (decodeScalarWith)
+import Stepladder.Internal.Scalar.Decode (decodeScalarWith, decodeReference64With)
 import qualified Stepladder.Internal.Scanner as L
 import qualified Stepladder.Model.Types as Model
 
@@ -140,8 +140,12 @@ integralNumber = Decoder $ C.StateC $ \cursor@(Cursor tape index) success ->
     _ -> case integer64 of Decoder action -> C.runStateC action cursor success
 
 reference64 :: Decoder Int64
-reference64 = scalar "entity reference within Int64" $ \failure success ->
-  (reject failure) {referenceCase = success}
+reference64 = Decoder $ C.StateC $ \(Cursor tape index) success ->
+  let invalid = throwSTE (Expected index "entity reference within Int64")
+  in case L.tokenAt tape index of
+    Nothing -> invalid
+    Just token -> decodeReference64With invalid
+      (\ !value -> success value (Cursor tape (index+1))) token
 
 real :: Decoder Double
 real = Decoder $ C.StateC $ \(Cursor tape index) success ->
