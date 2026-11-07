@@ -1,0 +1,203 @@
+[
+  {
+    "Phase": "load_phase",
+    "Bytes": 1058841544.0,
+    "Sites": [
+      {
+        "Site": "Stepladder.Internal.Structure.$wstepC",
+        "Bytes": 163296000.0
+      },
+      {
+        "Site": "Stepladder.Internal.EventDecoder.atom1",
+        "Bytes": 119643712.0
+      },
+      {
+        "Site": "Stepladder.Internal.DocumentStream.$wstepParametersC",
+        "Bytes": 111753144.0
+      },
+      {
+        "Site": "Stepladder.Model.Stream.resume_after_entity_start",
+        "Bytes": 92036064.0
+      },
+      {
+        "Site": "Stepladder.Model.Stream.$wpoly_parameter",
+        "Bytes": 61058264.0
+      },
+      {
+        "Site": "Stepladder.Internal.EventDecoder.packedArray1",
+        "Bytes": 58753208.0
+      },
+      {
+        "Site": "Stepladder.AP214.Model.$w$sgo13",
+        "Bytes": 52788960.0
+      },
+      {
+        "Site": "Stepladder.AP214.Events.decodeCartesianPoint3",
+        "Bytes": 45699408.0
+      },
+      {
+        "Site": "Stepladder.Model.Stream.token",
+        "Bytes": 35612464.0
+      },
+      {
+        "Site": "Stepladder.Internal.Label.$wdecimalLabelCases",
+        "Bytes": 31051824.0
+      },
+      {
+        "Site": "Stepladder.Internal.Decimal.$wdecodeReal",
+        "Bytes": 24000736.0
+      },
+      {
+        "Site": "GHC.Internal.Bignum.Integer.integerShiftL#",
+        "Bytes": 20058464.0
+      },
+      {
+        "Site": "Data.Map.Internal.balanceR_",
+        "Bytes": 19348224.0
+      },
+      {
+        "Site": "GHC.Internal.Bignum.BigNat.bigNatShiftL#",
+        "Bytes": 18024224.0
+      },
+      {
+        "Site": "Stepladder.AP214.Model.readChunks2",
+        "Bytes": 15156128.0
+      }
+    ],
+    "BindCallers": []
+  },
+  {
+    "Phase": "save_phase",
+    "Bytes": 224608336.0,
+    "Sites": [
+      {
+        "Site": "Stepladder.Internal.Ryu.Double.$wd2s'",
+        "Bytes": 54479824.0
+      },
+      {
+        "Site": "Stepladder.AP214.Model.encode2",
+        "Bytes": 29924584.0
+      },
+      {
+        "Site": "Stepladder.Numeric.$wdecimal",
+        "Bytes": 26056712.0
+      },
+      {
+        "Site": "Stepladder.AP214.Encode.$wencodeCartesianPointFields",
+        "Bytes": 14138128.0
+      },
+      {
+        "Site": "Stepladder.AP214.Dispatch.encodeRecord",
+        "Bytes": 11090872.0
+      },
+      {
+        "Site": "Stepladder.AP214.Encode.encodeCartesianPoint1",
+        "Bytes": 9219936.0
+      },
+      {
+        "Site": "Stepladder.Model.Encoder.$wtext",
+        "Bytes": 8158904.0
+      },
+      {
+        "Site": "Stepladder.Internal.Ryu.Arithmetic.trimNoTrailing_$s$wtrimNoTrailing'",
+        "Bytes": 8105024.0
+      },
+      {
+        "Site": "Stepladder.Model.Encoder.$waggregate",
+        "Bytes": 6972832.0
+      },
+      {
+        "Site": "Stepladder.Model.Encoder.$wreference",
+        "Bytes": 6822616.0
+      },
+      {
+        "Site": "Stepladder.Internal.Ryu.Arithmetic.$s$wtrimTrailing'",
+        "Bytes": 5570160.0
+      },
+      {
+        "Site": "Stepladder.AP214.Encode.$wencodeOrientedEdgeFields",
+        "Bytes": 5563584.0
+      },
+      {
+        "Site": "Stepladder.AP214.Encode.$wencodeDirectionFields",
+        "Bytes": 5397752.0
+      },
+      {
+        "Site": "Stepladder.Internal.Ryu.Double.$w$j",
+        "Bytes": 4029672.0
+      },
+      {
+        "Site": "Stepladder.AP214.Encode.encodeDirection1",
+        "Bytes": 3859952.0
+      }
+    ],
+    "BindCallers": []
+  },
+  {
+    "Phase": "verification_phase",
+    "Bytes": 1199183488.0,
+    "Sites": [
+      {
+        "Site": "Stepladder.Internal.Structure.$wstepC",
+        "Bytes": 163296000.0
+      },
+      {
+        "Site": "Stepladder.Internal.EventDecoder.atom1",
+        "Bytes": 119645872.0
+      },
+      {
+        "Site": "Stepladder.Internal.DocumentStream.$wstepParametersC",
+        "Bytes": 111752800.0
+      },
+      {
+        "Site": "Stepladder.Model.Stream.resume_after_entity_start",
+        "Bytes": 92036064.0
+      },
+      {
+        "Site": "Stepladder.Model.Stream.$wpoly_parameter",
+        "Bytes": 61058232.0
+      },
+      {
+        "Site": "Stepladder.Internal.EventDecoder.packedArray1",
+        "Bytes": 58753208.0
+      },
+      {
+        "Site": "Stepladder.Internal.Ryu.Double.$wd2s'",
+        "Bytes": 54483912.0
+      },
+      {
+        "Site": "Stepladder.AP214.Events.decodeCartesianPoint3",
+        "Bytes": 45699408.0
+      },
+      {
+        "Site": "Stepladder.Internal.Decimal.$wdecodeReal",
+        "Bytes": 37217344.0
+      },
+      {
+        "Site": "Stepladder.Model.Stream.token",
+        "Bytes": 35612464.0
+      },
+      {
+        "Site": "Stepladder.Internal.Label.$wdecimalLabelCases",
+        "Bytes": 31051824.0
+      },
+      {
+        "Site": "Stepladder.AP214.Model.encode2",
+        "Bytes": 29914808.0
+      },
+      {
+        "Site": "Stepladder.Numeric.$wdecimal",
+        "Bytes": 26059528.0
+      },
+      {
+        "Site": "Stepladder.AP214.Model.readChunks2",
+        "Bytes": 15156128.0
+      },
+      {
+        "Site": "Stepladder.AP214.Encode.$wencodeCartesianPointFields",
+        "Bytes": 14134440.0
+      }
+    ],
+    "BindCallers": []
+  }
+]

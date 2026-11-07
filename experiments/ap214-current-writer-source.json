@@ -1,0 +1,56 @@
+{
+  "File": "dist-domain-profile\\radial-current-writer-profiles\\source\\profile.hp",
+  "Samples": 277,
+  "PeakLiveBytes": 43498904,
+  "PeakSampleSeconds": 0.921875,
+  "LeadingBandsAtPeak": [
+    {
+      "Band": "(2023)$wlogicalChunk/$wfeedSpansWith#/unsafeIOToSTE/foldExchangeWithRecords/readChunks/load/load_phase...",
+      "Bytes": 13389952
+    },
+    {
+      "Band": "(2897)balanceR_/$w$sgo13/merge/readChunks2/$wpoly_parameter/$wstepC/$wstepParametersC/token/$wdrive/$w...",
+      "Bytes": 5934576
+    },
+    {
+      "Band": "(2195)readChunks2/$wpoly_parameter/$wstepC/$wstepParametersC/token/$wdrive/$wfeedSpansWith#/unsafeIOTo...",
+      "Bytes": 3487544
+    },
+    {
+      "Band": "(2067)$wpoly_parameter/$wstepC/$wstepParametersC/token/$wdrive/$wfeedSpansWith#/unsafeIOToSTE/foldExch...",
+      "Bytes": 2263216
+    },
+    {
+      "Band": "(2190)$wsnapshotPrim/decodeCartesianPoint3/packedArray1/atom1/decodeCartesianPoint2/arguments1/eventDe...",
+      "Bytes": 1999120
+    },
+    {
+      "Band": "(2146)decodeStringWith/text2/atom1/decodeCartesianPoint2/arguments1/eventDecoder1/start_typed_decoder/...",
+      "Bytes": 1599312
+    },
+    {
+      "Band": "(2148)$wdecodeLatin1/decodeStringWith/text2/atom1/decodeCartesianPoint2/arguments1/eventDecoder1/start...",
+      "Bytes": 1199472
+    },
+    {
+      "Band": "(2156)decodeCartesianPoint3/packedArray1/atom1/decodeCartesianPoint2/arguments1/eventDecoder1/start_ty...",
+      "Bytes": 1199472
+    },
+    {
+      "Band": "(2267)$wsnapshotPrim/packedArray1/atom1/decodeDirection2/arguments1/eventDecoder1/start_typed_decoder/...",
+      "Bytes": 837200
+    },
+    {
+      "Band": "(2246)decodeStringWith/text2/atom1/decodeDirection2/arguments1/eventDecoder1/start_typed_decoder/withE...",
+      "Bytes": 669760
+    },
+    {
+      "Band": "(2207)atom1/decodeOrientedEdge2/arguments1/eventDecoder1/start_typed_decoder/withEntity/$wdecimalLabel...",
+      "Bytes": 616768
+    },
+    {
+      "Band": "(2209)decodeStringWith/text2/atom1/decodeOrientedEdge2/arguments1/eventDecoder1/start_typed_decoder/wi...",
+      "Bytes": 616768
+    }
+  ]
+}

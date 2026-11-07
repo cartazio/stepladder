@@ -1,0 +1,48 @@
+# Author: Carter Schonwald
+runtime_commit = "01eb463"
+evidence_head = "3c8f870"
+input = "test/corpus/radial-engine.step"
+input_bytes = 13389913
+entities = 146543
+input_sha256 = "50e2d7946e1ebed4848549798cdaefddb5c3e8fb7f4f625c06358f4a8c0aebc0"
+output_sha256 = "078cdb4161dcac70ed69647974599e4d561de48d982a3a31401b88fd49d42859"
+profile_executable_sha256 = "25c3f83d87b94773243e47c27ea1951103b0351330bd66226ad9fba757cfc69f"
+build = "Native Windows GHC9.14.1 O2, --enable-profiling --profiling-detail=late --library-profiling-detail=late"
+load = "Strict file read -> committed lexical/structural events -> complete typed AP214 source-ID Map, batched256"
+save = "Same semantic model -> continuation Builder -> disk file close; separate from load and subsequent verification"
+raw_directory = "dist-domain-profile/radial-current-writer-profiles"
+method = "Four separate -P/-hy/-hc/-hr full executions via tools/Profile-Ap203.ps1, all exit0 and canonical reread/write equality with matching output hash."
+allocation_report = "ap214-current-writer-allocation.json"
+heap_reports = ["ap214-current-writer-type.json", "ap214-current-writer-source.json", "ap214-current-writer-retainer.json"]
+
+[profile_allocation]
+total_bytes = 2485390576
+load_bytes = 1058841544
+save_bytes = 224608336
+verification_bytes = 1199183488
+other_bytes = 2757208
+scope = "Sum of individual cost-centre allocations; extractor verifies full tree equals reported total. Excludes profiler overhead. RTS allocated_bytes from this instrumented executable includes overhead and is not interchangeable."
+previous_save_bytes = 239296824
+save_reduction_bytes = 14688488
+comparison = "Previous ap214-entity-callback-strict-allocation.json predates Map writer continuation. Refreshed profile corroborates allocation reduction; not a new unprofiled paired timing claim."
+
+[profile_time]
+ticks = 105
+tick_microseconds = 1000
+scope = "Whole executable including verification; too few samples for precise function-time attribution. Profiled elapsed load .9809367s/save .2651167s are instrumentation-affected, not production performance."
+
+[heap]
+type_sample_peak_bytes = 43207688
+source_sample_peak_bytes = 43498904
+retainer_sample_peak_bytes = 43373048
+scope = "Separate sampled runs include input buffer, model, save and verification. Not exact load peak, model-only retention or RSS. Broad unsafeIOToSTE/SYSTEM retainers do not establish a thunk leak."
+
+[unprofiled_control]
+method = "One current O2 execution after profiling completed, +RTS -T; canonical verification passed. Sanity observation, not repeated benchmark or speedup claim."
+load_seconds = 0.3510057
+save_seconds = 0.1341835
+load_allocated_bytes = 1015288992
+save_allocated_bytes = 222649800
+load_gc_elapsed_ns = 42778100
+save_gc_elapsed_ns = 23413800
+post_load_gc_live_bytes = 30248672

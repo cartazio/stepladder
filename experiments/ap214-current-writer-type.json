@@ -1,0 +1,56 @@
+{
+  "File": "dist-domain-profile\\radial-current-writer-profiles\\type\\profile.hp",
+  "Samples": 267,
+  "PeakLiveBytes": 43207688,
+  "PeakSampleSeconds": 0.65625,
+  "LeadingBandsAtPeak": [
+    {
+      "Band": "ARR_WORDS",
+      "Bytes": 20639576
+    },
+    {
+      "Band": "Map",
+      "Bytes": 7022976
+    },
+    {
+      "Band": "Text",
+      "Bytes": 4652000
+    },
+    {
+      "Band": "Entity",
+      "Bytes": 3450360
+    },
+    {
+      "Band": "Int64",
+      "Bytes": 2584448
+    },
+    {
+      "Band": "CartesianPoint",
+      "Bytes": 1188264
+    },
+    {
+      "Band": "OrientedEdge",
+      "Bytes": 610464
+    },
+    {
+      "Band": "Direction",
+      "Bytes": 497400
+    },
+    {
+      "Band": "EdgeCurve",
+      "Bytes": 457920
+    },
+    {
+      "Band": "Axis2Placement3D",
+      "Bytes": 335080
+    },
+    {
+      "Band": "Maybe",
+      "Bytes": 287200
+    },
+    {
+      "Band": "Circle",
+      "Bytes": 153344
+    }
+  ]
+}
