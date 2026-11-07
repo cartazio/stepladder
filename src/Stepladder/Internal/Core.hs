@@ -298,7 +298,7 @@ freezeTables (Build names values records payloads) headers sections =
 storeName :: Text -> Builder s Symbol
 storeName name = StateC $ \state@(Build names values records payloads) success ->
   -- Dispatch inside the active continuation: returning a builder action from
-  -- the packer lets a deferred Symbol retain the input slice across that boundary.
+  -- the packer lets a deferred Symbol retain the decoded text across that boundary.
   packShortTextWith
     (Table.appendWith name names (throwSTE (StorageFailure TableCapacityExceeded)) $ \identifier updated ->
       success (Symbol 9 identifier) (Build updated values records payloads))
