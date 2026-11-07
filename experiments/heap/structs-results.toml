@@ -1,0 +1,44 @@
+# Author: Carter Schonwald
+implementation_commit = "a39dbc7"
+dependency = "Released structs-0.1.10, BSD3"
+scope = "Qualifies the current ten-field mutable construction record; not a claim that structs supplies persistent snapshots, automatically flattens Core.Build, or solves parser-state churn"
+change = "Replace bespoke SmallMutableArray/Any/coercions/typed offsets with private Live newtype over Struct.Object and Struct.Field accessors; keep strict writes and construction/snapshot invariants"
+pipeline = "64KiB reads -> specialized lexer with Int# cursor -> structural events -> mutable construction -> complete forced generic Core"
+compiler = "Native Windows GHC9.14.1; nonprofiled -O2 for timings"
+method = "Three alternating fresh-process pairs per file; warm/uncontrolled cache; default RTS; no own build/test/profile jobs overlapped timing. Final retention GC excluded; allocation includes small harness overhead."
+baseline = "dist-reader-comparison/scalar-consumer-baseline.exe"
+baseline_sha256 = "A9405701DA33B1D5C4F76023BB0E6C1C989EC0AEC21AE619A2CDB8665A725E0E"
+candidate = "dist-text-cps/build/x86_64-windows/ghc-9.14.1/stepladder-0.1.0.0/x/stepladder-core-measure/opt/build/stepladder-core-measure/stepladder-core-measure.exe"
+decision = "Sufficient for current construction storage: use library abstraction. Identical total allocation and retention; timing ranges overlap. Small latency changes are not excluded by these samples."
+
+[contract]
+types = "Private Layout fields have fixed types; Live has Struct's Coercible representation witness; operations compile under STE through PrimMonad"
+initialization = "alloc initializes slots to valid GC pointers; every typed field is written before a Live value is published or read"
+strictness = "Our write wrapper evaluates values before Struct.setField; library setter alone does not enforce our strict-root invariant"
+snapshots = "Snapshot copies persistent roots into Construction Identity; mutable Live never escapes its STE region. Library itself does not supply or prove snapshot semantics."
+broader_layouts = "Source exposes Slot for nested mutable objects and unboxedField for Prim scalars via a byte-array slot; these were inspected but not experimentally qualified by this replacement"
+
+[verification]
+tests = "Full core-laws corpus passes, including every split, empty chunks, GC between chunks, nested readers and abort; full Voron and Scania direct/stream encoded content, source identities, ordering and sharing counts agree"
+logs = ["dist-reader-comparison/structs-tests.log", "dist-reader-comparison/structs-Voron-check.log", "dist-reader-comparison/structs-Scania-check.log"]
+compiler = "Final STG shows readSmallArray#/writeSmallArray#, no getField/setField/readField/readSlot calls. Cmm writes payload offset16 and marks SMALL_MUT_ARR_PTRS_DIRTY."
+profile = "dist-ticky-full-specialized-unboxed/ticky-20261107T0213496170394Z"
+profile_comparison = "Same cumulative allocation as prior scalar-consumer implementation. Named Build/Table counters increase by 4264920/2558952; named counters do not account for all allocation, and are not identical despite equal totals."
+dependency_archive = "structs-sources.tar inside profile directory; plan.json also preserved"
+dependency_archive_sha256 = "0DDB4FBFBF268610C6D86188A87654E300FA75227E736B8D0320B82B28CFC132"
+
+[voron]
+input_bytes = 241522213
+artifacts = "dist-reader-comparison/builds-20261107T0215019038091Z"
+baseline_seconds = [5.941664, 5.969150, 5.722400]
+candidate_seconds = [5.653560, 5.943560, 5.901087]
+allocated_bytes_both = 9178465936
+retained_bytes_both = 1221282568
+
+[scania]
+input_bytes = 374345560
+artifacts = "dist-reader-comparison/builds-20261107T0216060817454Z"
+baseline_seconds = [10.505827, 10.541536, 10.927311]
+candidate_seconds = [10.506424, 10.821681, 10.895125]
+allocated_bytes_both = 13150266184
+retained_bytes_both = 1953216800
