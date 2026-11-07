@@ -1,7 +1,8 @@
 {-# LANGUAGE CPP, MagicHash, UnboxedTuples, RecordWildCards #-}
 -- Copyright (c) Lawrence Wu 2021. BSD-3-Clause; see vendor/ryu/LICENSE.
 -- Arithmetic extracted from bytestring-0.12.2.0 RealFloat.Internal.
--- Rendering and pointer/table access are omitted; arithmetic results are unchanged.
+-- Rendering and pointer/table access are omitted. Decimal halfway cases use
+-- Ryu's ties-to-even adjustment in trimTrailing.
 -- Quotient/remainder results are forced where noted to avoid temporary thunks.
 module Stepladder.Internal.Ryu.Arithmetic where
 
@@ -447,7 +448,7 @@ trimTrailing !initial = (res, r + r')
     !(d'', r') = if vuIsTrailingZeros d' then trimTrailing'' d' else (d', 0)
     res = if vvIsTrailingZeros d'' && lastRemovedDigit d'' == 5 && vv d'' `rem` 2 == 0
              -- set `{ lastRemovedDigit = 4 }` to round-even
-             then d''
+             then d'' { lastRemovedDigit = 4 }
              else d''
 
     trimTrailing' !d

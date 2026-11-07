@@ -503,3 +503,20 @@ evented_fractal_alloc_before = 236184880
 evented_fractal_alloc_after = 233575744
 decision = "Keep shared schema-selected reference path. Direct allocation drops9.74percent radial and11.53percent fractal; evented about0.99/1.10percent. Direct mean time improves1.76/2.46percent; evented essentially unchanged with0.47percent fractal loss. No save speedup or peak-memory improvement claimed."
 limitations = "Overflow still uses existing generic decimal label promotion before bounded decoder rejects it; no new bounded-digit parser added. No fresh closure profile for this change, so allocation deltas are not a complete object-level attribution. Large-model required-missing-fields issue remains unresolved."
+
+[decimal_tie_correction]
+source_base = "5976b76"
+finding = "trimTrailing had an identical then/else result despite its round-even comment. An exact decimal halfway value selected the odd final digit. Both candidate spellings recover the same binary64, so bit-roundtrip tests alone missed it."
+reference = "https://github.com/ulfjack/ryu/blob/master/ryu/tests/d2s_test.cc (LotsOfTrailingZeros)"
+regression_input = "2.98023223876953125e-8"
+before = "29802322387695313.E-24"
+after = "29802322387695312.E-24"
+fix = "Set lastRemovedDigit to4 when the remaining significand is even, last removed digit5, and remaining removed digits all zero; preserve existing rounding decision."
+verification = "New test initially had a Builder.Extra import error, repaired; then failed on old actual spelling. Positive/negative regression and existing numeric-laws (all exponent-boundary samples,100000 pseudorandom bit patterns, tiny builder buffers, exact decode midpoint cases) pass after correction. O2 ap214-laws passes. Both real-file canonical verification/output hashes unchanged."
+radial_load_seconds = 0.3199765
+radial_save_seconds = 0.227668
+radial_save_allocated_bytes = 437335904
+fractal_load_seconds = 0.048936
+fractal_save_seconds = 0.0346479
+fractal_save_allocated_bytes = 92468352
+scope = "Correctness fix, single real-file verification runs; no performance improvement claim. This changes decimal tie preference, not observed binary64 roundtrip correctness."

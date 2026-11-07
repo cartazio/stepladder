@@ -17,6 +17,14 @@ import Text.Read (readMaybe)
 
 main :: IO ()
 main = do
+  -- Ryu's LotsOfTrailingZeros regression: an exact decimal tie chooses the
+  -- even final digit. Both neighbouring spellings can round-trip to binary64.
+  -- https://github.com/ulfjack/ryu/blob/master/ryu/tests/d2s_test.cc
+  forM_ [(2.98023223876953125e-8, "29802322387695312.E-24"),
+         (-2.98023223876953125e-8, "-29802322387695312.E-24")] $ \(value, expected) -> do
+    let actual = Lazy.toStrict (Builder.toLazyByteStringWith
+          (Builder.safeStrategy 32 32) Lazy.empty (encodeReal value))
+    unless (actual == expected) (fail ("decimal tie-to-even differs: " ++ show actual))
   let mantissas = [0, 1, 2, bit 51-1, bit 51, bit 52-2, bit 52-1] :: [Word64]
   forM_ [0..2046] $ \exponentBits ->
     forM_ mantissas $ \mantissa ->
