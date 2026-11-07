@@ -25,3 +25,22 @@ results = "ap214-unboxed-transition-fractal.json"
 load_seconds_baseline_candidate = [0.05584008333333333,0.06483481666666667]
 load_bytes_baseline_candidate = [185173328,270527344]
 save_seconds_baseline_candidate = [0.0181216,0.017675816666666667]
+
+[allocation_attribution]
+report = "ap214-unboxed-transition-allocation.json"
+raw_profile = "dist-domain-profile/unboxed-transition-profile.prof"
+method = "NativeO2 late profiling full radial load/save/verification; -P, individual tree sum verified against reported total."
+executable_sha256 = "152a39213e24943f9e39772203646078769960179c3fd1a259fc61a417af3305"
+retained_executable = "dist-domain-profile/unboxed-transition-profile.exe"
+verification = "Exit0;146543entities; canonical reread/write equal; outputSHA256078cdb4161dcac70ed69647974599e4d561de48d982a3a31401b88fd49d42859"
+total_allocated = 3795053760
+load_baseline_candidate = [1058841544,1713753040]
+save_baseline_candidate = [224608336,224603584]
+verification_candidate = 1854089136
+parameter_consumer_charge = 718956000
+document_adapter_charge = 241863160
+structure_charge = 86140720
+document_recognizer_charge = 41868600
+interpretation = "Recognizer charge falls considerably versus callback experiment, while parameter-continuation charge remains. Parameter charge includes continuation work, not a local record allocation census."
+limits = "138 ticks insufficient precise timing attribution; profiled allocation excludes instrumentation overhead and is distinct from ordinary RTS totals."
+followup = "Controlled same-recognizer comparison changes only Model.Stream call from stepParametersSTE to stepParametersC; see ap214-transition-production.toml."
