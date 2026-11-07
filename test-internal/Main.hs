@@ -9,6 +9,7 @@ import Data.Primitive.PrimArray (primArrayToList)
 import qualified Stepladder.Internal.Arena as Arena
 import qualified Stepladder.Internal.Scanner as Scanner
 import qualified Stepladder.Internal.NumericAggregate as NumericAggregate
+import qualified Stepladder.Internal.TypedDecoder as Typed
 import qualified Stepladder.Internal.Table as Table
 import Data.Foldable (toList)
 import Stepladder.Internal.CodePage (pageCharacter)
@@ -21,6 +22,28 @@ import ScalarLaws (checkScalar)
 
 main :: IO ()
 main = do
+  constructorTape <- either (fail . show) pure (Scanner.scan "SAMPLE('sample',(1.,2.,3.),#42,$) NEXT")
+  let sample = Typed.symbol "SAMPLE" *> Typed.symbol "(" *>
+        ((,,,) <$> Typed.text <* Typed.symbol "," <*> Typed.realArray <* Typed.symbol ","
+          <*> Typed.reference64 <* Typed.symbol "," <*> Typed.optional Typed.integer64)
+        <* Typed.symbol ")"
+  ((label, coordinates, reference, missing), afterRecord) <-
+    either (fail . show) pure (Typed.runDecoderAt sample constructorTape 0)
+  unless (label == "sample" && primArrayToList coordinates == [1,2,3] && reference == 42
+    && missing == Nothing && Scanner.tokenAt constructorTape afterRecord == Just "NEXT")
+    (fail "typed constructor composition differs")
+  forM_ [("1.25", 1.25), ("-2", -2), ("9007199254740993", 9007199254740992)] $ \(source, expected) -> do
+    tape <- either (fail . show) pure (Scanner.scan source)
+    unless (Typed.runDecoderAt Typed.real tape 0 == Right (expected, 1))
+      (fail "typed REAL scalar differs")
+  forM_ ["#0", "#9223372036854775808", "$", "42"] $ \source -> do
+    tape <- either (fail . show) pure (Scanner.scan source)
+    case Typed.runDecoderAt Typed.reference64 tape 0 of
+      Left _ -> pure ()
+      Right _ -> fail "typed reference accepted invalid or out-of-range value"
+  absentTape <- either (fail . show) pure (Scanner.scan "$")
+  unless (Typed.runDecoderAt (Typed.optional (error "omitted decoder evaluated" :: Typed.Decoder Int)) absentTape 0
+      == Right (Nothing, 1)) (fail "optional decoder evaluated absent branch")
   numericTape <- either (fail . show) pure (Scanner.scan "(1.,-2,3.5E1,9007199254740993) NEXT")
   (numbers, next) <- either (fail . show) pure (NumericAggregate.realArrayAt numericTape 0)
   unless (primArrayToList numbers == [1,-2,35,9007199254740992] && Scanner.tokenAt numericTape next == Just "NEXT")
