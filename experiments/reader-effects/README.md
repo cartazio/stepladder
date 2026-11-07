@@ -16,6 +16,11 @@ and canonical reread/write verification. They are not syntax-only benchmarks.
 * `integrated-cps.toml`: suspension handled inside Decoder; no Progress wrapper.
   Source and measured binary are identified explicitly. Includes a full Voron
   typed load/save/reread, not just the smaller radial model.
+* `voron-working-set-*.json`: native Windows process high-water measurements for
+  full typed Voron loading at `3bd6072`, excluding save and verification reload.
+  Direct uses a whole-file token tape; evented uses whole-file bytes; chunked
+  uses lazy handle chunks. Each builds all 3,645,173 typed entities. These are
+  process-memory measurements, distinct from the older live-heap profiles.
 
 JSON includes input/executable hashes, individual timings, allocation, live bytes,
 entity counts, and output hashes. Patches are relative to main at `27bb47f`.

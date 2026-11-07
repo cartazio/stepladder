@@ -1,0 +1,26 @@
+{
+  "Strategy": "file-read/evented-typed-AP214/source-ID-map; save=Builder/file-close",
+  "ExecutableSHA256": "9EE04B21EC7866580205DBB7831B33AB7FD1DC536CCB8198EEF3213F5D6C77BE",
+  "InputSHA256": "06B372E40217CAA1A7D1F516CB74887247F809E41E1E389F740F290E98441B55",
+  "OutputSHA256": null,
+  "LoadOnly": true,
+  "Fields": {
+    "load_copied_bytes": "2435913688",
+    "entities": "3645173",
+    "load_live_bytes_after_gc": "720899600",
+    "load_major_collections": "3",
+    "load_allocated_bytes": "20094247976",
+    "load_gc_elapsed_ns": "1257686200",
+    "load_collections": "4677",
+    "load_gc_cpu_ns": "843750000",
+    "load_seconds": "6.6306988",
+    "measurement": "full-typed-load-only; no save or verification reload",
+    "strategy": "file-read/evented-typed-AP214/source-ID-map; save=Builder/file-close"
+  },
+  "ObservedPeakWorkingSetBytes": 1718984704,
+  "ObservedPeakPagedBytes": 1730932736,
+  "Observations": 420,
+  "Scope": "Process lifetime through full typed load and final GC; no save or verification reload. Polling OS lifetime high-water counters, potentially a lower bound at process exit. Includes RTS and input storage; not model-only or virtual reservation.",
+  "Timing": "Do not use timings from this monitored run as the ordinary performance comparison.",
+  "CounterDocumentation": "https://learn.microsoft.com/en-us/dotnet/api/system.diagnostics.process.peakworkingset64"
+}
