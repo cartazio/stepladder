@@ -23,6 +23,9 @@ import System.IO.Unsafe (unsafeInterleaveIO)
 import qualified Data.Map.Strict as Map
 import GHC.Clock (getMonotonicTimeNSec)
 import GHC.Stats
+#ifdef RECORD_EVENTS
+import Debug.Trace (traceMarkerIO)
+#endif
 import System.Directory (canonicalizePath, doesPathExist)
 import System.Environment (getArgs)
 import System.IO (IOMode(..), withBinaryFile)
@@ -113,9 +116,15 @@ measure :: String -> IO a -> IO a
 measure name action = do
   performGC
   before <- getRTSStats
+#ifdef RECORD_EVENTS
+  traceMarkerIO ("cad." ++ name ++ ".start")
+#endif
   start <- getMonotonicTimeNSec
   !result <- action
   stop <- getMonotonicTimeNSec
+#ifdef RECORD_EVENTS
+  traceMarkerIO ("cad." ++ name ++ ".complete")
+#endif
   -- Attribute collections during the action, excluding the accounting GC below.
   completed <- getRTSStats
   -- Flush nursery allocation counters after stopping the phase clock.
@@ -134,12 +143,13 @@ measure name action = do
 main :: IO ()
 main = do
   arguments <- getArgs
+  describeStrategy
   case arguments of
     ["--load-only", input] -> do
       enabled <- getRTSStatsEnabled
       unless enabled (fail "enable RTS counters with +RTS -T")
       putStrLn "measurement=full-typed-load-only; no save or verification reload"
-      model <- measure "load" (load input)
+      model <- measure "load" ({-# SCC "load_phase" #-} load input)
       putStrLn ("entities=" ++ show (Map.size (snd model)))
     [input, output] -> do
       enabled <- getRTSStatsEnabled
@@ -149,37 +159,6 @@ main = do
       unless (source /= target) (fail "input and output must differ")
       exists <- doesPathExist output
       unless (not exists) (fail "measurement output must be a new file")
-#ifdef USE_MIXED
-#ifdef DIRECT_READER
-      putStrLn "strategy=file-read/token-tape/direct-typed-AP214-plus-AP203/source-ID-map; save=Builder/file-close"
-#else
-      putStrLn "strategy=file-read/evented-typed-AP214-plus-AP203/source-ID-map; save=Builder/file-close"
-#endif
-#elif defined(USE_AP242)
-#ifdef DIRECT_READER
-      putStrLn "strategy=file-read/token-tape/direct-typed-AP242/source-ID-map; save=Builder/file-close"
-#else
-      putStrLn "strategy=file-read/evented-typed-AP242/source-ID-map; save=Builder/file-close"
-#endif
-#elif defined(USE_AP214)
-#ifdef DIRECT_READER
-      putStrLn "strategy=file-read/token-tape/direct-typed-AP214/source-ID-map; save=Builder/file-close"
-#elif defined(TRACE_INPUT)
-      putStrLn "strategy=timed-chunked-handle-read/evented-typed-AP214/source-ID-map; save=Builder/file-close"
-#elif defined(PREFETCH_INPUT)
-      putStrLn "strategy=prefetched-chunked-handle-read/evented-typed-AP214/source-ID-map; save=Builder/file-close"
-#elif defined(BATCHED_INPUT)
-      putStrLn "strategy=batch32-chunked-handle-read/evented-typed-AP214/source-ID-map; save=Builder/file-close"
-#elif defined(CHUNKED_INPUT)
-      putStrLn "strategy=chunked-handle-read/evented-typed-AP214/source-ID-map; save=Builder/file-close"
-#elif defined(SLICED_INPUT)
-      putStrLn "strategy=file-read/sliced-default-chunks/evented-typed-AP214/source-ID-map; save=Builder/file-close"
-#else
-      putStrLn "strategy=file-read/evented-typed-AP214/source-ID-map; save=Builder/file-close"
-#endif
-#else
-      putStrLn "strategy=file-read/evented-typed-AP203/source-ID-map; save=Builder/file-close"
-#endif
       model <- measure "load" ({-# SCC "load_phase" #-} load input)
       putStrLn ("entities=" ++ show (Map.size (snd model)))
       measure "save" ({-# SCC "save_phase" #-} withBinaryFile output WriteMode $ \handle ->
@@ -191,4 +170,35 @@ main = do
         unless (Builder.toLazyByteString (Model.encode restored) == actual)
           (fail "saved model failed canonical reread/write comparison"))
       putStrLn "verification=canonical-reread-write-equal"
-    _ -> fail "usage: stepladder-ap{203,214}-measure INPUT NEW_OUTPUT +RTS -T"
+    _ -> fail "usage: schema-measure INPUT NEW_OUTPUT | --load-only INPUT; add +RTS -T"
+
+describeStrategy :: IO ()
+describeStrategy = putStrLn ("strategy=" ++ inputStrategy ++ "/" ++ decoderStrategy ++ "/source-ID-map; save=Builder/file-close")
+  where
+#if defined(TRACE_INPUT)
+    inputStrategy = "timed-chunked-handle-read"
+#elif defined(PREFETCH_INPUT)
+    inputStrategy = "prefetched-chunked-handle-read"
+#elif defined(BATCHED_INPUT)
+    inputStrategy = "batch32-chunked-handle-read"
+#elif defined(CHUNKED_INPUT)
+    inputStrategy = "chunked-handle-read"
+#elif defined(SLICED_INPUT)
+    inputStrategy = "file-read/sliced-default-chunks"
+#else
+    inputStrategy = "file-read"
+#endif
+#ifdef DIRECT_READER
+    decoderStrategy = "token-tape/direct-typed-" ++ schemaName
+#else
+    decoderStrategy = "evented-typed-" ++ schemaName
+#endif
+#ifdef USE_MIXED
+    schemaName = "AP214-plus-AP203"
+#elif defined(USE_AP242)
+    schemaName = "AP242"
+#elif defined(USE_AP214)
+    schemaName = "AP214"
+#else
+    schemaName = "AP203"
+#endif

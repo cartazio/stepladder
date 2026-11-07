@@ -5,6 +5,7 @@
 {-# LANGUAGE RankNTypes #-}
 {-# LANGUAGE UnboxedTuples #-}
 {-# LANGUAGE UnboxedSums #-}
+{-# LANGUAGE CPP #-}
 -- Author: Carter Schonwald
 -- Part 21 document framing over committed lexical spans. Scalar spelling and
 -- schema checking are consumer responsibilities. This covers the same section
@@ -15,6 +16,9 @@ module Stepladder.Internal.DocumentStream
 import qualified Data.ByteString as B
 import Stepladder.Internal.Label
 import qualified Stepladder.Internal.Structure as S
+#ifdef RECORD_EVENTS
+import Debug.Trace (traceEvent)
+#endif
 
 data RecordKind = HeaderRecord | SimpleRecord | ComplexRecord deriving (Eq, Show)
 data Event
@@ -161,7 +165,13 @@ recognize state offset buffer start count
       ComplexParameters arguments -> recordParameters arguments ComplexParameters ComplexMore
       RecordSemi kind
         | token == ";" -> case kind of
-            HeaderRecord -> accept Headers
+            HeaderRecord ->
+#ifdef RECORD_EVENTS
+              case traceEvent ("cad.header.record.end byte=" ++ show offset) () of
+                () -> accept Headers
+#else
+              accept Headers
+#endif
             _ -> emit EndEntity Entities
         | otherwise -> bad "expected record terminator"
       AfterData

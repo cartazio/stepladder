@@ -1,0 +1,593 @@
+{
+  "Input": "C:\\Users\\carte\\Documents\\fdm_flotilla_tools\\stepladder\\test\\large\\Voron_2.4r2_Assembly.step",
+  "InputSHA256": "06B372E40217CAA1A7D1F516CB74887247F809E41E1E389F740F290E98441B55",
+  "Scope": "Warm-input full typed AP214 construction with optional record-events diagnostic instrumentation. First-record construction is not public delivery. No save/reload in these runs.",
+  "Runs": [
+    {
+      "Trial": 1,
+      "Reader": "stepladder-ap214-direct-measure",
+      "Fields": {
+        "load_copied_bytes": "1583618904",
+        "load_gc_elapsed_ns": "641997900",
+        "load_collections": "3148",
+        "load_allocated_bytes": "15993148072",
+        "measurement": "full-typed-load-only; no save or verification reload",
+        "load_live_bytes_after_gc": "720899680",
+        "load_major_collections": "4",
+        "entities": "3645173",
+        "load_seconds": "4.5570962",
+        "load_gc_cpu_ns": "671875000"
+      },
+      "ExecutableSHA256": "BB88AEF52257669A5F30D3163677A5FB8F7A87E8AA1D17D87C6B574B985FC6AB",
+      "Eventlog": {
+        "eventlog": "C:\\Users\\carte\\Documents\\fdm_flotilla_tools\\stepladder\\dist-event-construction\\voron-record-events-comparison\\1-stepladder-ap214-direct-measure.eventlog",
+        "sha256": "c116f970f5b2a3d43224e96595ab2005a717107c0aeadadde481c81eddc1475f",
+        "load_seconds": 4.5571047,
+        "milestones": [
+          {
+            "label": "cad.load.start",
+            "seconds_from_load_start": 0
+          },
+          {
+            "label": "cad.first.header_record",
+            "seconds_from_load_start": 1.481112
+          },
+          {
+            "label": "cad.first.data_record #10 Just \"MECHANICAL_DESIGN_GEOMETRIC_PRESENTATION_REPRESENTATION\"",
+            "seconds_from_load_start": 1.4817788
+          },
+          {
+            "label": "cad.first.point_record #2508221 Just \"CARTESIAN_POINT\"",
+            "seconds_from_load_start": 3.4211993
+          },
+          {
+            "label": "cad.load.complete",
+            "seconds_from_load_start": 4.5571047
+          }
+        ],
+        "live_samples": [
+          {
+            "timestamp_ns": 2436900,
+            "kind": "live",
+            "bytes": 28976
+          },
+          {
+            "timestamp_ns": 303853700,
+            "kind": "live",
+            "bytes": 473939248
+          },
+          {
+            "timestamp_ns": 369245300,
+            "kind": "live",
+            "bytes": 541048200
+          },
+          {
+            "timestamp_ns": 749778600,
+            "kind": "live",
+            "bytes": 1010810248
+          },
+          {
+            "timestamp_ns": 1176905000,
+            "kind": "live",
+            "bytes": 1547681160
+          },
+          {
+            "timestamp_ns": 4951778600,
+            "kind": "live",
+            "bytes": 720899680
+          },
+          {
+            "timestamp_ns": 5064828300,
+            "kind": "live",
+            "bytes": 42912
+          }
+        ],
+        "maximum_sampled_live_bytes": 1547681160,
+        "maximum_reserved_heap_bytes": 2740977664,
+        "scope": "Construction milestones, not external delivery or reference resolution. Live events occur at major GC; sparse samples are not an exact continuous peak or live size at a milestone. Reserved heap is separate from live data."
+      }
+    },
+    {
+      "Trial": 1,
+      "Reader": "stepladder-ap214-measure",
+      "Fields": {
+        "load_copied_bytes": "2436830480",
+        "load_gc_elapsed_ns": "1255167200",
+        "load_collections": "4758",
+        "load_allocated_bytes": "20449843664",
+        "measurement": "full-typed-load-only; no save or verification reload",
+        "load_live_bytes_after_gc": "720899696",
+        "load_major_collections": "3",
+        "entities": "3645173",
+        "load_seconds": "6.6390457",
+        "load_gc_cpu_ns": "1109375000"
+      },
+      "ExecutableSHA256": "8270FD4859E2500BB6EB7673EC9B8E98D4FDB339CC07B073163B1965455B195C",
+      "Eventlog": {
+        "eventlog": "C:\\Users\\carte\\Documents\\fdm_flotilla_tools\\stepladder\\dist-event-construction\\voron-record-events-comparison\\1-stepladder-ap214-measure.eventlog",
+        "sha256": "080caddef2d86b436fde13aa362ac2e4a02d5c94548a859b763a14f5c7a757c3",
+        "load_seconds": 6.6390517,
+        "milestones": [
+          {
+            "label": "cad.load.start",
+            "seconds_from_load_start": 0
+          },
+          {
+            "label": "cad.header.record.end byte=189",
+            "seconds_from_load_start": 0.3284738
+          },
+          {
+            "label": "cad.header.record.end byte=464",
+            "seconds_from_load_start": 0.3284884
+          },
+          {
+            "label": "cad.header.record.end byte=548",
+            "seconds_from_load_start": 0.328492
+          },
+          {
+            "label": "cad.first.data_record #10 \"MECHANICAL_DESIGN_GEOMETRIC_PRESENTATION_REPRESENTATION\"",
+            "seconds_from_load_start": 0.330951
+          },
+          {
+            "label": "cad.first.point_record #2508221 \"CARTESIAN_POINT\"",
+            "seconds_from_load_start": 4.1837494
+          },
+          {
+            "label": "cad.load.complete",
+            "seconds_from_load_start": 6.6390517
+          }
+        ],
+        "live_samples": [
+          {
+            "timestamp_ns": 3899200,
+            "kind": "live",
+            "bytes": 28976
+          },
+          {
+            "timestamp_ns": 336189100,
+            "kind": "live",
+            "bytes": 241803936
+          },
+          {
+            "timestamp_ns": 2217133200,
+            "kind": "live",
+            "bytes": 480853432
+          },
+          {
+            "timestamp_ns": 6601497100,
+            "kind": "live",
+            "bytes": 956484744
+          },
+          {
+            "timestamp_ns": 6949156100,
+            "kind": "live",
+            "bytes": 720899696
+          },
+          {
+            "timestamp_ns": 7032970900,
+            "kind": "live",
+            "bytes": 42912
+          }
+        ],
+        "maximum_sampled_live_bytes": 956484744,
+        "maximum_reserved_heap_bytes": 1716518912,
+        "scope": "Construction milestones, not external delivery or reference resolution. Live events occur at major GC; sparse samples are not an exact continuous peak or live size at a milestone. Reserved heap is separate from live data."
+      }
+    },
+    {
+      "Trial": 1,
+      "Reader": "stepladder-ap214-chunked-measure",
+      "Fields": {
+        "load_copied_bytes": "2897716040",
+        "load_gc_elapsed_ns": "1582799800",
+        "load_collections": "4759",
+        "load_allocated_bytes": "20466765040",
+        "measurement": "full-typed-load-only; no save or verification reload",
+        "load_live_bytes_after_gc": "720908408",
+        "load_major_collections": "10",
+        "entities": "3645173",
+        "load_seconds": "7.3712177",
+        "load_gc_cpu_ns": "1328125000"
+      },
+      "ExecutableSHA256": "292AA89AE1604C203804C0EA6C80C1BB0EA99A9A2B889624CC5C32EFF904E56B",
+      "Eventlog": {
+        "eventlog": "C:\\Users\\carte\\Documents\\fdm_flotilla_tools\\stepladder\\dist-event-construction\\voron-record-events-comparison\\1-stepladder-ap214-chunked-measure.eventlog",
+        "sha256": "41aade0304ec6d0b77814619721e326fc19d2f963f89cd54638605b6bd7e38a8",
+        "load_seconds": 7.3712221,
+        "milestones": [
+          {
+            "label": "cad.load.start",
+            "seconds_from_load_start": 0
+          },
+          {
+            "label": "cad.header.record.end byte=189",
+            "seconds_from_load_start": 0.001523
+          },
+          {
+            "label": "cad.header.record.end byte=464",
+            "seconds_from_load_start": 0.0015322
+          },
+          {
+            "label": "cad.header.record.end byte=548",
+            "seconds_from_load_start": 0.0015416
+          },
+          {
+            "label": "cad.first.data_record #10 \"MECHANICAL_DESIGN_GEOMETRIC_PRESENTATION_REPRESENTATION\"",
+            "seconds_from_load_start": 0.004316
+          },
+          {
+            "label": "cad.first.point_record #2508221 \"CARTESIAN_POINT\"",
+            "seconds_from_load_start": 4.6607638
+          },
+          {
+            "label": "cad.load.complete",
+            "seconds_from_load_start": 7.3712221
+          }
+        ],
+        "live_samples": [
+          {
+            "timestamp_ns": 4267700,
+            "kind": "live",
+            "bytes": 28976
+          },
+          {
+            "timestamp_ns": 21326100,
+            "kind": "live",
+            "bytes": 1672080
+          },
+          {
+            "timestamp_ns": 39118300,
+            "kind": "live",
+            "bytes": 2962392
+          },
+          {
+            "timestamp_ns": 69778000,
+            "kind": "live",
+            "bytes": 6013032
+          },
+          {
+            "timestamp_ns": 154230000,
+            "kind": "live",
+            "bytes": 11698320
+          },
+          {
+            "timestamp_ns": 311418900,
+            "kind": "live",
+            "bytes": 22766424
+          },
+          {
+            "timestamp_ns": 585180000,
+            "kind": "live",
+            "bytes": 45326544
+          },
+          {
+            "timestamp_ns": 998544100,
+            "kind": "live",
+            "bytes": 89974144
+          },
+          {
+            "timestamp_ns": 1694969100,
+            "kind": "live",
+            "bytes": 178488664
+          },
+          {
+            "timestamp_ns": 3364074400,
+            "kind": "live",
+            "bytes": 354440336
+          },
+          {
+            "timestamp_ns": 7219724300,
+            "kind": "live",
+            "bytes": 703992648
+          },
+          {
+            "timestamp_ns": 7686484400,
+            "kind": "live",
+            "bytes": 720908408
+          },
+          {
+            "timestamp_ns": 7761259200,
+            "kind": "live",
+            "bytes": 42912
+          }
+        ],
+        "maximum_sampled_live_bytes": 720908408,
+        "maximum_reserved_heap_bytes": 1475346432,
+        "scope": "Construction milestones, not external delivery or reference resolution. Live events occur at major GC; sparse samples are not an exact continuous peak or live size at a milestone. Reserved heap is separate from live data."
+      }
+    },
+    {
+      "Trial": 2,
+      "Reader": "stepladder-ap214-chunked-measure",
+      "Fields": {
+        "load_copied_bytes": "2897716040",
+        "load_gc_elapsed_ns": "1583626300",
+        "load_collections": "4759",
+        "load_allocated_bytes": "20466765040",
+        "measurement": "full-typed-load-only; no save or verification reload",
+        "load_live_bytes_after_gc": "720908408",
+        "load_major_collections": "10",
+        "entities": "3645173",
+        "load_seconds": "7.3933421",
+        "load_gc_cpu_ns": "1265625000"
+      },
+      "ExecutableSHA256": "292AA89AE1604C203804C0EA6C80C1BB0EA99A9A2B889624CC5C32EFF904E56B",
+      "Eventlog": {
+        "eventlog": "C:\\Users\\carte\\Documents\\fdm_flotilla_tools\\stepladder\\dist-event-construction\\voron-record-events-comparison\\2-stepladder-ap214-chunked-measure.eventlog",
+        "sha256": "50b2625e0624a3736f4ad8521c7e83f1f16df13b2dea147b7d8e8be75a54f2be",
+        "load_seconds": 7.3933482,
+        "milestones": [
+          {
+            "label": "cad.load.start",
+            "seconds_from_load_start": 0
+          },
+          {
+            "label": "cad.header.record.end byte=189",
+            "seconds_from_load_start": 0.0013216
+          },
+          {
+            "label": "cad.header.record.end byte=464",
+            "seconds_from_load_start": 0.0013292
+          },
+          {
+            "label": "cad.header.record.end byte=548",
+            "seconds_from_load_start": 0.0013335
+          },
+          {
+            "label": "cad.first.data_record #10 \"MECHANICAL_DESIGN_GEOMETRIC_PRESENTATION_REPRESENTATION\"",
+            "seconds_from_load_start": 0.0035233
+          },
+          {
+            "label": "cad.first.point_record #2508221 \"CARTESIAN_POINT\"",
+            "seconds_from_load_start": 4.6685001
+          },
+          {
+            "label": "cad.load.complete",
+            "seconds_from_load_start": 7.3933482
+          }
+        ],
+        "live_samples": [
+          {
+            "timestamp_ns": 2243300,
+            "kind": "live",
+            "bytes": 28976
+          },
+          {
+            "timestamp_ns": 19268800,
+            "kind": "live",
+            "bytes": 1672080
+          },
+          {
+            "timestamp_ns": 37420400,
+            "kind": "live",
+            "bytes": 2962392
+          },
+          {
+            "timestamp_ns": 68524300,
+            "kind": "live",
+            "bytes": 6013032
+          },
+          {
+            "timestamp_ns": 152371700,
+            "kind": "live",
+            "bytes": 11698320
+          },
+          {
+            "timestamp_ns": 310910400,
+            "kind": "live",
+            "bytes": 22766424
+          },
+          {
+            "timestamp_ns": 584703900,
+            "kind": "live",
+            "bytes": 45326544
+          },
+          {
+            "timestamp_ns": 997258800,
+            "kind": "live",
+            "bytes": 89974144
+          },
+          {
+            "timestamp_ns": 1693786900,
+            "kind": "live",
+            "bytes": 178488664
+          },
+          {
+            "timestamp_ns": 3363406200,
+            "kind": "live",
+            "bytes": 354440336
+          },
+          {
+            "timestamp_ns": 7237278500,
+            "kind": "live",
+            "bytes": 703992648
+          },
+          {
+            "timestamp_ns": 7708616700,
+            "kind": "live",
+            "bytes": 720908408
+          },
+          {
+            "timestamp_ns": 7783393700,
+            "kind": "live",
+            "bytes": 42912
+          }
+        ],
+        "maximum_sampled_live_bytes": 720908408,
+        "maximum_reserved_heap_bytes": 1475346432,
+        "scope": "Construction milestones, not external delivery or reference resolution. Live events occur at major GC; sparse samples are not an exact continuous peak or live size at a milestone. Reserved heap is separate from live data."
+      }
+    },
+    {
+      "Trial": 2,
+      "Reader": "stepladder-ap214-measure",
+      "Fields": {
+        "load_copied_bytes": "2436830480",
+        "load_gc_elapsed_ns": "1240618700",
+        "load_collections": "4758",
+        "load_allocated_bytes": "20449843664",
+        "measurement": "full-typed-load-only; no save or verification reload",
+        "load_live_bytes_after_gc": "720899696",
+        "load_major_collections": "3",
+        "entities": "3645173",
+        "load_seconds": "6.5756281",
+        "load_gc_cpu_ns": "1312500000"
+      },
+      "ExecutableSHA256": "8270FD4859E2500BB6EB7673EC9B8E98D4FDB339CC07B073163B1965455B195C",
+      "Eventlog": {
+        "eventlog": "C:\\Users\\carte\\Documents\\fdm_flotilla_tools\\stepladder\\dist-event-construction\\voron-record-events-comparison\\2-stepladder-ap214-measure.eventlog",
+        "sha256": "38ef9682a9599ebc86b15a66ac8abcdc7625c0bca94bdd721dabda506718de03",
+        "load_seconds": 6.5756332,
+        "milestones": [
+          {
+            "label": "cad.load.start",
+            "seconds_from_load_start": 0
+          },
+          {
+            "label": "cad.header.record.end byte=189",
+            "seconds_from_load_start": 0.2755867
+          },
+          {
+            "label": "cad.header.record.end byte=464",
+            "seconds_from_load_start": 0.2755947
+          },
+          {
+            "label": "cad.header.record.end byte=548",
+            "seconds_from_load_start": 0.2755974
+          },
+          {
+            "label": "cad.first.data_record #10 \"MECHANICAL_DESIGN_GEOMETRIC_PRESENTATION_REPRESENTATION\"",
+            "seconds_from_load_start": 0.2777921
+          },
+          {
+            "label": "cad.first.point_record #2508221 \"CARTESIAN_POINT\"",
+            "seconds_from_load_start": 4.1279542
+          },
+          {
+            "label": "cad.load.complete",
+            "seconds_from_load_start": 6.5756332
+          }
+        ],
+        "live_samples": [
+          {
+            "timestamp_ns": 2180100,
+            "kind": "live",
+            "bytes": 28976
+          },
+          {
+            "timestamp_ns": 281185900,
+            "kind": "live",
+            "bytes": 241803936
+          },
+          {
+            "timestamp_ns": 2158909600,
+            "kind": "live",
+            "bytes": 480853432
+          },
+          {
+            "timestamp_ns": 6536754600,
+            "kind": "live",
+            "bytes": 956484744
+          },
+          {
+            "timestamp_ns": 6882921100,
+            "kind": "live",
+            "bytes": 720899696
+          },
+          {
+            "timestamp_ns": 6977589100,
+            "kind": "live",
+            "bytes": 42912
+          }
+        ],
+        "maximum_sampled_live_bytes": 956484744,
+        "maximum_reserved_heap_bytes": 1716518912,
+        "scope": "Construction milestones, not external delivery or reference resolution. Live events occur at major GC; sparse samples are not an exact continuous peak or live size at a milestone. Reserved heap is separate from live data."
+      }
+    },
+    {
+      "Trial": 2,
+      "Reader": "stepladder-ap214-direct-measure",
+      "Fields": {
+        "load_copied_bytes": "1583618904",
+        "load_gc_elapsed_ns": "641975200",
+        "load_collections": "3148",
+        "load_allocated_bytes": "15993148072",
+        "measurement": "full-typed-load-only; no save or verification reload",
+        "load_live_bytes_after_gc": "720899680",
+        "load_major_collections": "4",
+        "entities": "3645173",
+        "load_seconds": "4.5450998",
+        "load_gc_cpu_ns": "781250000"
+      },
+      "ExecutableSHA256": "BB88AEF52257669A5F30D3163677A5FB8F7A87E8AA1D17D87C6B574B985FC6AB",
+      "Eventlog": {
+        "eventlog": "C:\\Users\\carte\\Documents\\fdm_flotilla_tools\\stepladder\\dist-event-construction\\voron-record-events-comparison\\2-stepladder-ap214-direct-measure.eventlog",
+        "sha256": "18e10b8ea53843f68bb3a892ef4fcd5d3a9877a8231df6eafbfbe6ba2b5fd686",
+        "load_seconds": 4.5451088,
+        "milestones": [
+          {
+            "label": "cad.load.start",
+            "seconds_from_load_start": 0
+          },
+          {
+            "label": "cad.first.header_record",
+            "seconds_from_load_start": 1.498887
+          },
+          {
+            "label": "cad.first.data_record #10 Just \"MECHANICAL_DESIGN_GEOMETRIC_PRESENTATION_REPRESENTATION\"",
+            "seconds_from_load_start": 1.499547
+          },
+          {
+            "label": "cad.first.point_record #2508221 Just \"CARTESIAN_POINT\"",
+            "seconds_from_load_start": 3.4235392
+          },
+          {
+            "label": "cad.load.complete",
+            "seconds_from_load_start": 4.5451088
+          }
+        ],
+        "live_samples": [
+          {
+            "timestamp_ns": 2371900,
+            "kind": "live",
+            "bytes": 28976
+          },
+          {
+            "timestamp_ns": 306145800,
+            "kind": "live",
+            "bytes": 473939248
+          },
+          {
+            "timestamp_ns": 375261600,
+            "kind": "live",
+            "bytes": 541048200
+          },
+          {
+            "timestamp_ns": 765042600,
+            "kind": "live",
+            "bytes": 1010810248
+          },
+          {
+            "timestamp_ns": 1195533900,
+            "kind": "live",
+            "bytes": 1547681160
+          },
+          {
+            "timestamp_ns": 4940271800,
+            "kind": "live",
+            "bytes": 720899680
+          },
+          {
+            "timestamp_ns": 5053583100,
+            "kind": "live",
+            "bytes": 42912
+          }
+        ],
+        "maximum_sampled_live_bytes": 1547681160,
+        "maximum_reserved_heap_bytes": 2740977664,
+        "scope": "Construction milestones, not external delivery or reference resolution. Live events occur at major GC; sparse samples are not an exact continuous peak or live size at a milestone. Reserved heap is separate from live data."
+      }
+    }
+  ]
+}

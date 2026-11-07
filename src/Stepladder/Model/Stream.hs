@@ -1,5 +1,6 @@
 {-# LANGUAGE BangPatterns, GADTs, RankNTypes, ScopedTypeVariables, OverloadedStrings #-}
 {-# LANGUAGE MagicHash #-}
+{-# LANGUAGE CPP #-}
 -- Author: Carter Schonwald
 -- Whole-document framing connected directly to schema-selected constructors.
 module Stepladder.Model.Stream (foldEntityChunks, foldExchangeChunks, foldExchangeWithRecords) where
@@ -16,6 +17,9 @@ import qualified Stepladder.Internal.Incremental as I
 import qualified Stepladder.Internal.RecordDecoder as R
 import qualified Stepladder.Internal.Structure as S
 import Stepladder.Internal.Label (Label(..))
+#ifdef RECORD_EVENTS
+import Debug.Trace (traceEvent)
+#endif
 import qualified Stepladder.Model.Header as H
 
 data HeaderState
@@ -38,6 +42,9 @@ data Construction s tag c where
 -- construction state escape; completed entities still go through the fold.
 data Build s tag c b = Build
   !(MutVar s (Construction s tag c)) !(MutVar s HeaderState) !(MutVar s b)
+#ifdef RECORD_EVENTS
+  !(MutVar s (Bool, Bool, B.ByteString))
+#endif
 
 type EventConsumer s = forall r. () -> D.Event
   -> (() -> STE E.DecodeError s r) -> STE E.DecodeError s r
@@ -94,7 +101,15 @@ foldExchangeWithRecords lookupEntity decode records consume consumeComplex initi
   (constructionRoot :: MutVar s (Construction s tag c)) <- newMutVar Outside
   headerRoot <- newMutVar NeedDescription
   resultRoot <- newMutVar initial
+#ifdef RECORD_EVENTS
+  -- Diagnostic only; absent from ordinary builds. Mark construction, not delivery
+  -- to an external consumer or resolution of forward references.
+  traceRoot <- newMutVar (True, True, "external")
+  let live = Build constructionRoot headerRoot resultRoot traceRoot
+#else
   let live = Build constructionRoot headerRoot resultRoot
+#endif
+  let
       onEvent :: EventConsumer s
       onEvent = event live
       onParameter :: ParameterConsumer s
@@ -143,7 +158,11 @@ foldExchangeWithRecords lookupEntity decode records consume consumeComplex initi
     event :: forall s r. Build s tag c b -> () -> D.Event
           -> (() -> STE E.DecodeError s r)
           -> STE E.DecodeError s r
-    event (Build constructionRoot headerRoot resultRoot) () item continue = do
+    event (Build constructionRoot headerRoot resultRoot
+#ifdef RECORD_EVENTS
+      traceRoot
+#endif
+      ) () item continue = do
       !construction <- readMutVar constructionRoot
       !header <- readMutVar headerRoot
       !result <- readMutVar resultRoot
@@ -161,11 +180,20 @@ foldExchangeWithRecords lookupEntity decode records consume consumeComplex initi
             beginHeader H.decodeSchema (Complete . H.Header description file)
           _ -> bad ("unexpected or unsupported header record " ++ show name)
         D.BeginRecord D.ComplexRecord name -> case construction of
-          Awaiting identity -> R.start records >>= beginComponent identity name
+          Awaiting identity -> do
+#ifdef RECORD_EVENTS
+            (firstEntity, firstPoint, _) <- readMutVar traceRoot
+            writeMutVar traceRoot (firstEntity, firstPoint, "external")
+#endif
+            R.start records >>= beginComponent identity name
           Between identity pending -> beginComponent identity name pending
           _ -> bad "component boundary before external record"
         D.BeginRecord D.SimpleRecord name -> case construction of
           Awaiting identity -> lookupEntity name (bad ("unknown entity " ++ show name)) $ \tag -> do
+#ifdef RECORD_EVENTS
+            (firstEntity, firstPoint, _) <- readMutVar traceRoot
+            writeMutVar traceRoot (firstEntity, firstPoint, name)
+#endif
             progress <- {-# SCC "start_typed_decoder" #-} E.start (decode tag)
             {-# SCC "publish_typed_decoder" #-}
               let !next = Reading identity tag progress
@@ -189,17 +217,33 @@ foldExchangeWithRecords lookupEntity decode records consume consumeComplex initi
           _ -> bad "active constructor before record end"
         D.EndEntity -> case construction of
           Ready identity tag value -> do
+#ifdef RECORD_EVENTS
+            markEntity identity
+#endif
             let !updated = consume result identity tag value
             writeMutVar resultRoot updated
             keep Outside
           Between identity pending -> do
             !value <- R.finishRecords pending
+#ifdef RECORD_EVENTS
+            markEntity identity
+#endif
             let !updated = consumeComplex result identity value
             writeMutVar resultRoot updated
             keep Outside
           _ -> bad "complete constructor before entity end"
         _ -> keep construction
       where
+#ifdef RECORD_EVENTS
+        markEntity identity = do
+          (firstEntity, firstPoint, name) <- readMutVar traceRoot
+          let point = name == "CARTESIAN_POINT"
+              emit label = let !marked = traceEvent (label ++ " #" ++ show identity ++ " " ++ show name) ()
+                           in pure marked
+          if firstEntity then emit "cad.first.data_record" else pure ()
+          if firstPoint && point then emit "cad.first.point_record" else pure ()
+          writeMutVar traceRoot (False, firstPoint && not point, name)
+#endif
         bad = throwSTE . E.Expected
         keep !next = writeMutVar constructionRoot next >> continue ()
         beginComponent identity name pending = R.matchRecord name pending $ \arguments next -> do

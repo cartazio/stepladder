@@ -1,0 +1,38 @@
+# Author: Carter Schonwald
+base_revision = "6c7355a512a563600d461372eac0f2fc1723f414"
+results = "voron-record-latency.json"
+raw_eventlogs_and_rts_logs = "voron-record-events.zip"
+workload = "241522213-byte Voron file, full typed AP214 model, 3645173 entities in all six loads."
+build = "Native Windows GHC9.14.1 O2, optional record-events diagnostics enabled, default nursery. Eventlog and ordinary monotonic phase timings agree within10ms (observed differences under10us)."
+method = "Two runs per strategy, forward then reverse reader order, input hash warms filesystem cache. No concurrent compiler. No save or verification reread in these measurements. AP214 and internal regression suites pass with diagnostics enabled."
+first_record = "First completed DATA entity after semicolon, including typed fields. #10 MECHANICAL_DESIGN_GEOMETRIC_PRESENTATION_REPRESENTATION. This measures internal construction, not publication through a public streaming API."
+first_point = "First completed simple CARTESIAN_POINT: #2508221=CARTESIAN_POINT('',(0.,0.,0.)); at source line2819209. Marker does not resolve placement, units, or renderable B-rep dependencies."
+heap = "Eventlog HEAP_LIVE reports major-GC censuses; maximum sampled live is not continuous peak live. HEAP_SIZE reports reserved megablocks, not live data or process RSS. Post-load accounting GC retains the full model. Live bytes at the precise first-record timestamp are not measured."
+observer_effect = "Diagnostic state/markers change allocation and full-load timing. Direct load allocation15.993GB versus14.710GB in the earlier ordinary run; evented20.450GB versus20.042GB. Use these runs for construction milestones and sampled heap, not as new production-throughput baselines. Diagnostic code is absent with the default record-events=False."
+api_limit = "The whole-model API still returns after EOF. Chunked source uses bracketed lazy IO and forces completion before handle close; this is not yet an explicit pull/publication interface."
+failed_attempts = "First marker placement wrapped an unboxed scanner transition with lifted traceEvent; corrected by forcing a unit marker before returning the unboxed transition. A CPP layout error then corrected. Initial Python report used hashlib.file_digest unavailable in local Python; replaced with chunked SHA256, retained first raw trace, and repeated the six-run comparison after Ruff/Pyright passed."
+ghc_format = "https://downloads.haskell.org/ghc/9.14.1/docs/users_guide/eventlog-formats.html"
+
+[direct]
+strategy = "Whole-file IO -> token tape -> typed model"
+first_data_record_seconds = [1.4817788, 1.499547]
+first_point_seconds = [3.4211993, 3.4235392]
+load_seconds = [4.5570962, 4.5450998]
+maximum_sampled_live_bytes = 1547681160
+final_live_bytes = 720899680
+
+[evented_whole_file]
+strategy = "Whole-file IO -> events -> typed model"
+first_data_record_seconds = [0.330951, 0.2777921]
+first_point_seconds = [4.1837494, 4.1279542]
+load_seconds = [6.6390457, 6.5756281]
+maximum_sampled_live_bytes = 956484744
+final_live_bytes = 720899696
+
+[evented_chunked]
+strategy = "Chunked bracketed lazy IO -> events -> typed model"
+first_data_record_seconds = [0.004316, 0.0035233]
+first_point_seconds = [4.6607638, 4.6685001]
+load_seconds = [7.3712177, 7.3933421]
+maximum_sampled_live_bytes = 720908408
+final_live_bytes = 720908408
