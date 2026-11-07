@@ -205,6 +205,14 @@ build action state success = do
     success value
 {-# INLINE build #-}
 
+-- Specialize the builder and its final consumer together at each scalar case.
+-- An anonymous consumer shared by fmap can survive as a function taking an
+-- opaque Builder action, allocating a continuation each time it is called.
+appendScalar :: Live s -> C.Builder s C.ValueId -> STE StreamError s ()
+appendScalar state action =
+  build action state $ \value -> modify children state (value :)
+{-# INLINE appendScalar #-}
+
 name :: B.ByteString -> Live s
      -> (C.Symbol -> STE StreamError s r) -> STE StreamError s r
 name spelling state success = build (C.storeName (T.decodeLatin1 spelling)) state success
@@ -248,8 +256,7 @@ event state item = case item of
   D.Parameter parameter -> case parameter of
     S.Atom _ _ buffer start count ->
       decodeScalarWith (throwSTE . ValueFailure)
-        (fmap (\action -> build action state $ \value ->
-          modify children state (value :)) C.coreScalarCases)
+        (fmap (appendScalar state) C.coreScalarCases)
         (B.take count (B.drop start buffer))
     S.OpenAggregate _ _ -> descend Aggregate
     S.CloseAggregate _ _ _ -> do
