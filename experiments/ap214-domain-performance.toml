@@ -813,3 +813,27 @@ fractal_candidate_load_seconds = 0.05846780000000001
 fractal_candidate_save_seconds = 0.028801383333333333
 fractal_candidate_load_allocated_bytes = 217975832
 fractal_candidate_save_allocated_bytes = 72354888
+
+[ctz_evented_profile]
+runtime_source = "cc2a02b"
+compiler = "Native GHC9.14.1 O2, profiling-detail=late and library-profiling-detail=late"
+raw_directory = "dist-domain-profile/radial-ctz-profiles"
+executable_sha256 = "86A0257620F699B049D5EAE0E2D39FBB76B83E3EDC38C2EE1573B14B85A5A503"
+workload = "radial-engine.step, full file read -> evented typed AP214 source-ID Map; separate Builder disk save through close, then canonical reread/write verification."
+verification = "Build completed; time-P/type-hy/source-hc/retainer-hr runs all exit0 and canonical verification passes. Output hash unchanged. Allocation parser verifies sum of all individual tree bytes equals report total."
+whole_process_allocated_bytes = 3020941760
+load_allocated_bytes = 1183662648
+save_allocated_bytes = 341670328
+verification_allocated_bytes = 1492966872
+outside_phases_allocated_bytes = 2641912
+time_ticks = 144
+tick_microseconds = 1000
+time_limits = "Sparse whole-process cost-centre samples including verification, not wall-clock phase attribution. Use unprofiled paired measurements for speed claims."
+load_findings = "Structure.stepC180075240; Model specialized map insertion144247216; DocumentStream.stepParametersC127219952; EventDecoder.atom119644560; Dispatch.withEntity101362928. Cost-centre bytes can include inlined or continuation work: withEntity is Map.lookup then found tag, not proof of lookup-only churn."
+save_findings = "Ryu.Double.d2s54458160; trimNoTrailing41464584; dquotRem1034100640; model builder31116392. Divisibility helper no longer among leading sites."
+type_peak_bytes = 43259256
+source_peak_bytes = 43147728
+retainer_peak_bytes = 43243744
+heap_limits = "Separate whole-run sampled heap peaks, not exact RSS or phase-specific maxima. Type peak ARR_WORDS20651232, Map7043904, Text4660288, Entity3456576, Int642589168. Retainer unsafeIOToSTE29696264 and SYSTEM13521064 are broad roots, not proof of leak."
+next_investigation = "Inspect generated code for structure event emission/continuation and state construction, then measure any change on complete typed load/save. No public model representation change approved by this profiling work."
+identity_gap = "Rechecked AP214.Model: both readers use Map.insert and discard previous definitions with the same ID; separate validation cannot recover discarded evidence. Public preserve-conflict versus reject policy remains unresolved; no behavior changed."

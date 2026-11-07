@@ -1,0 +1,56 @@
+{
+  "File": "dist-domain-profile/radial-ctz-profiles/type/profile.hp",
+  "Samples": 309,
+  "PeakLiveBytes": 43259256,
+  "PeakSampleSeconds": 1.28125,
+  "LeadingBandsAtPeak": [
+    {
+      "Band": "ARR_WORDS",
+      "Bytes": 20651232
+    },
+    {
+      "Band": "Map",
+      "Bytes": 7043904
+    },
+    {
+      "Band": "Text",
+      "Bytes": 4660288
+    },
+    {
+      "Band": "Entity",
+      "Bytes": 3456576
+    },
+    {
+      "Band": "Int64",
+      "Bytes": 2589168
+    },
+    {
+      "Band": "CartesianPoint",
+      "Bytes": 1190304
+    },
+    {
+      "Band": "OrientedEdge",
+      "Bytes": 611520
+    },
+    {
+      "Band": "Direction",
+      "Bytes": 498240
+    },
+    {
+      "Band": "EdgeCurve",
+      "Bytes": 458880
+    },
+    {
+      "Band": "Axis2Placement3D",
+      "Bytes": 335720
+    },
+    {
+      "Band": "Maybe",
+      "Bytes": 287744
+    },
+    {
+      "Band": "Circle",
+      "Bytes": 153664
+    }
+  ]
+}

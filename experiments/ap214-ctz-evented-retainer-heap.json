@@ -1,0 +1,56 @@
+{
+  "File": "dist-domain-profile/radial-ctz-profiles/retainer/profile.hp",
+  "Samples": 348,
+  "PeakLiveBytes": 43243744,
+  "PeakSampleSeconds": 0.875,
+  "LeadingBandsAtPeak": [
+    {
+      "Band": "(269)unsafeIOToSTE",
+      "Bytes": 29696264
+    },
+    {
+      "Band": "(2)SYSTEM",
+      "Bytes": 13521064
+    },
+    {
+      "Band": "(70)$wmkHandleMVar",
+      "Bytes": 25344
+    },
+    {
+      "Band": "(273)unsafeIOToSTE,SYSTEM,CAF",
+      "Bytes": 216
+    },
+    {
+      "Band": "(295)runMainIO1,SYSTEM",
+      "Bytes": 200
+    },
+    {
+      "Band": "(270)unsafeIOToSTE,SYSTEM",
+      "Bytes": 136
+    },
+    {
+      "Band": "(94)$wmkHandleMVar,mkGlobal",
+      "Bytes": 120
+    },
+    {
+      "Band": "MANY",
+      "Bytes": 112
+    },
+    {
+      "Band": "(308)stdout",
+      "Bytes": 64
+    },
+    {
+      "Band": "(182)SYSTEM,CAF,CAF",
+      "Bytes": 56
+    },
+    {
+      "Band": "(309)stdout,SYSTEM,CAF",
+      "Bytes": 32
+    },
+    {
+      "Band": "(274)$wnew",
+      "Bytes": 32
+    }
+  ]
+}
