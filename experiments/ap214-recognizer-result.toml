@@ -1,0 +1,29 @@
+# Author: Carter Schonwald
+baseline = "8190924 (runtime 01eb463)"
+decision = "Reject: explicit state application reached generated code but complete typed loading became slower and allocated more on both inputs."
+patch = "recognizer-result-rejected.patch"
+change = "One representation-polymorphic Structure recognizer returning through failure/accept/emit continuations; generic and STE adapters. Document framing parameterized by structural stepper; typed Model.Stream selects STE adapter."
+strategy = "Strict file read -> evented full typed AP214 model/source-ID map; separately timed same-model Builder save through disk-file close."
+method = "Native Windows GHC9.14.1 O2; warmup pair then six alternating pairs per input. All 28 executions canonical/hash/count verified."
+tests = "Candidate internal-laws and ap214-laws pass; restored baseline rebuilt and same suites pass."
+limits = "Fractal file declares AP242; comparison uses supported common AP214 layouts in both executables. No peak-memory measurement or save speedup claim."
+
+[inspection]
+directory = "dist-event-construction/recognizer-result-inspect/src/Stepladder/Internal"
+command = "cabal exec --builddir=dist-event-construction -- ghc --make -no-link -O2 src/Stepladder/Internal/Structure.hs -isrc -outputdir dist-event-construction/recognizer-result-inspect -ddump-stg-final -ddump-cmm -ddump-to-file"
+result = "Exit0. STG $wstepSTE line3928 takes State# and returns unboxed tuple; consumer application line3992 supplies acc/event/continuation/void#."
+defect = "STG line3987 adapter builds updateable thunk capturing next and success for partial application success next. Additional failure/accept/emit adapter closures also present."
+interpretation = "State-token application is achieved but insufficient. Thunk and adapter costs are concrete code evidence, not full dynamic allocation attribution. An explicit strict continuation lambda is a specific follow-up candidate, not yet measured."
+restoration = "Exact patch reverse checked/applied; native O2 baseline rebuild exit0."
+
+[radial]
+results = "ap214-recognizer-result-radial.json"
+load_seconds_baseline_candidate = [0.3531924, 0.43276323333333333]
+load_bytes_baseline_candidate = [1015290032, 1436759488]
+save_seconds_baseline_candidate = [0.11831625, 0.11537341666666667]
+
+[fractal]
+results = "ap214-recognizer-result-fractal.json"
+load_seconds_baseline_candidate = [0.0560687, 0.0709336]
+load_bytes_baseline_candidate = [185173328, 275249320]
+save_seconds_baseline_candidate = [0.018214966666666665, 0.018151716666666665]

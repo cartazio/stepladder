@@ -1,0 +1,167 @@
+diff --git a/src/Stepladder/Internal/DocumentStream.hs b/src/Stepladder/Internal/DocumentStream.hs
+index f12a9e6..0379cdd 100644
+--- a/src/Stepladder/Internal/DocumentStream.hs
++++ b/src/Stepladder/Internal/DocumentStream.hs
+@@ -8,9 +8,10 @@
+ -- schema checking are consumer responsibilities. This covers the same section
+ -- forms as Reader; it does not add Edition 3 anchors, references or signatures.
+ module Stepladder.Internal.DocumentStream
+-  ( Document, initial, step, stepWith, stepC, stepParametersC, finish, Event(..), pattern BeginEntity, RecordKind(..), Error(..) ) where
++  ( Document, initial, step, stepWith, stepC, stepParametersC, stepParametersSTE, finish, Event(..), pattern BeginEntity, RecordKind(..), Error(..) ) where
+ 
+ import qualified Data.ByteString as B
++import Control.Monad.STE (STE)
+ import Stepladder.Internal.Label
+ import qualified Stepladder.Internal.Structure as S
+ 
+@@ -72,7 +73,23 @@ stepParametersC :: (Error -> m r) -> (Document -> a -> m r)
+                 -> (forall q. a -> Event -> (a -> m q) -> m q)
+                 -> (forall q. a -> S.Event -> (a -> m q) -> m q)
+                 -> a -> Document -> Int -> B.ByteString -> Int -> Int -> m r
+-stepParametersC failure success consume consumeParameter !acc state offset buffer start count
++stepParametersC = stepParametersWith S.stepC
++
++stepParametersSTE :: (Error -> STE e s r) -> (Document -> a -> STE e s r)
++                  -> (forall q. a -> Event -> (a -> STE e s q) -> STE e s q)
++                  -> (forall q. a -> S.Event -> (a -> STE e s q) -> STE e s q)
++                  -> a -> Document -> Int -> B.ByteString -> Int -> Int -> STE e s r
++stepParametersSTE = stepParametersWith S.stepSTE
++
++stepParametersWith
++  :: ((S.StructureError -> m r) -> (S.Structure -> a -> m r)
++      -> (forall q. a -> S.Event -> (a -> m q) -> m q)
++      -> a -> S.Structure -> Int -> B.ByteString -> Int -> Int -> m r)
++  -> (Error -> m r) -> (Document -> a -> m r)
++  -> (forall q. a -> Event -> (a -> m q) -> m q)
++  -> (forall q. a -> S.Event -> (a -> m q) -> m q)
++  -> a -> Document -> Int -> B.ByteString -> Int -> Int -> m r
++stepParametersWith stepStructure failure success consume consumeParameter !acc state offset buffer start count
+   | start < 0 || count <= 0 || start > B.length buffer - count = bad "invalid token span"
+   | otherwise = case state of
+       Magic -> special "ISO-10303-21" Header
+@@ -149,11 +166,11 @@ stepParametersC failure success consume consumeParameter !acc state offset buffe
+       | validName token = emit (BeginRecord kind (B.copy token)) (RecordOpen kind)
+       | otherwise = bad "expected record name"
+     parameters arguments resume next =
+-      S.stepC (failure . ParameterError)
++      stepStructure (failure . ParameterError)
+         (\updated output -> continue (if S.complete updated then next else resume updated) output)
+         consumeParameter acc arguments offset buffer start count
+     recordParameters arguments resume next =
+-      S.stepC (failure . ParameterError)
++      stepStructure (failure . ParameterError)
+         (\updated output -> if S.complete updated
+           then consume output EndRecord (continue next)
+           else continue (resume updated) output)
+diff --git a/src/Stepladder/Internal/Structure.hs b/src/Stepladder/Internal/Structure.hs
+index 5762737..b603e46 100644
+--- a/src/Stepladder/Internal/Structure.hs
++++ b/src/Stepladder/Internal/Structure.hs
+@@ -1,17 +1,23 @@
+ {-# LANGUAGE BangPatterns #-}
+ {-# LANGUAGE Strict #-}
+ {-# LANGUAGE RankNTypes #-}
++{-# LANGUAGE PolyKinds #-}
++{-# LANGUAGE ScopedTypeVariables #-}
++{-# LANGUAGE MagicHash #-}
++{-# LANGUAGE UnboxedTuples #-}
+ -- Author: Carter Schonwald
+ -- Incremental parameter structure after a record's opening parenthesis.
+ -- The document driver owns entity/record framing. Scalar interpretation belongs
+ -- to the consumer: schema-directed builders need not construct generic Values.
+ module Stepladder.Internal.Structure
+-  ( Structure, initial, complete, finish, step, stepWith, stepC
++  ( Structure, initial, complete, finish, step, stepWith, stepC, stepSTE
+   , Path(..), Event(..), StructureError(..)
+   ) where
+ 
+ import qualified Data.ByteString as B
++import Control.Monad.STE.Internal (STE(..), unSTE)
+ import Data.Word (Word8)
++import GHC.Exts (TYPE)
+ 
+ -- | Shared prefixes. Siblings use the same Path and distinct argument indices;
+ -- a path node is allocated only when entering an aggregate or typed parameter.
+@@ -76,16 +82,37 @@ stepWith failure success consume = stepC failure success
+ stepC :: (StructureError -> m r) -> (Structure -> a -> m r)
+       -> (forall q. a -> Event -> (a -> m q) -> m q)
+       -> a -> Structure -> Int -> B.ByteString -> Int -> Int -> m r
+-stepC failure success consume !acc structure offset buffer start count
++stepC failure success consume !acc =
++  stepResult failure (\next -> success next acc)
++    (\event next -> consume acc event (success next))
++
++-- | Execute callbacks with the current state token supplied at the call site.
++stepSTE :: (StructureError -> STE e s r) -> (Structure -> a -> STE e s r)
++        -> (forall q. a -> Event -> (a -> STE e s q) -> STE e s q)
++        -> a -> Structure -> Int -> B.ByteString -> Int -> Int -> STE e s r
++stepSTE failure success consume !acc structure offset buffer start count = STE $ \state ->
++  stepResult (\err -> unSTE (failure err) state)
++    (\next -> unSTE (success next acc) state)
++    (\event next -> unSTE (consume acc event (success next)) state)
++    structure offset buffer start count
++
++-- Recognition chooses a transition; adapters own consumer sequencing.
++-- The result is never bound, so it may be an unboxed state/result tuple.
++stepResult :: forall rep (r :: TYPE rep).
++              (StructureError -> r) -> (Structure -> r)
++           -> (Event -> Structure -> r)
++           -> Structure -> Int -> B.ByteString -> Int -> Int -> r
++stepResult failure success emit structure offset buffer start count
+   | start < 0 || count <= 0 || start > B.length buffer - count =
+       failure (StructureError offset "invalid token span")
+-  | otherwise = stepValid failure success consume acc structure offset buffer start count (B.index buffer start)
++  | otherwise = stepValid failure success emit structure offset buffer start count (B.index buffer start)
+ 
+ -- The entry point checks the span before this strict byte argument is evaluated.
+-stepValid :: (StructureError -> m r) -> (Structure -> a -> m r)
+-          -> (forall q. a -> Event -> (a -> m q) -> m q) -> a -> Structure
+-          -> Int -> B.ByteString -> Int -> Int -> Word8 -> m r
+-stepValid failure success consume acc structure offset buffer start count byte = case structure of
++stepValid :: forall rep (r :: TYPE rep).
++             (StructureError -> r) -> (Structure -> r)
++          -> (Event -> Structure -> r) -> Structure
++          -> Int -> B.ByteString -> Int -> Int -> Word8 -> r
++stepValid failure success emit structure offset buffer start count byte = case structure of
+       Complete -> bad "token after closed record arguments"
+       TypedOpening frame@(Frame path index _) name
+         | singleton 40 -> emit (OpenTyped path index name)
+@@ -95,7 +122,7 @@ stepValid failure success consume acc structure offset buffer start count byte =
+           | singleton 41 -> close index parent
+           | singleton 44 -> case parent of
+               TypedParent _ -> bad "typed parameter has exactly one argument"
+-              _ -> success (NextValue path index parent) acc
++              _ -> success (NextValue path index parent)
+           | otherwise -> bad "expected comma or closing parenthesis"
+       FirstValue path index parent
+           | singleton 41 -> close index parent
+@@ -104,7 +131,6 @@ stepValid failure success consume acc structure offset buffer start count byte =
+   where
+     singleton wanted = count == 1 && byte == wanted
+     bad message = failure (StructureError offset message)
+-    emit event next = consume acc event (\updated -> success next updated)
+     value path index parent
+       | singleton 40 = emit (OpenAggregate path index)
+           (FirstValue (AggregateAt path index) 0
+@@ -114,7 +140,7 @@ stepValid failure success consume acc structure offset buffer start count byte =
+               body = if byte == 33 then B.drop 1 name else name
+           in case B.uncons body of
+             Just (first, rest) | upper first && B.all nameByte rest ->
+-              success (TypedOpening (Frame path index parent) (B.copy name)) acc
++              success (TypedOpening (Frame path index parent) (B.copy name))
+             _ -> bad "invalid typed parameter name"
+       | byte `elem` [35,64,39,34,46,43,45] || digit byte || singleton 36 || singleton 42 =
+           emit (Atom path index buffer start count) (Separator path (index+1) parent)
+diff --git a/src/Stepladder/Model/Stream.hs b/src/Stepladder/Model/Stream.hs
+index 8f767d9..c54217b 100644
+--- a/src/Stepladder/Model/Stream.hs
++++ b/src/Stepladder/Model/Stream.hs
+@@ -120,7 +120,7 @@ foldExchangeWithRecords lookupEntity decode records consume consumeComplex initi
+           -> (D.Document -> STE E.DecodeError s r)
+           -> STE E.DecodeError s r
+     token onEvent onParameter document offset bytes begin count continue =
+-      D.stepParametersC (throwSTE . E.Expected . show)
++      D.stepParametersSTE (throwSTE . E.Expected . show)
+         (\ !next () -> continue next)
+         onEvent onParameter () document offset bytes (I# begin) (I# count)
+ 
