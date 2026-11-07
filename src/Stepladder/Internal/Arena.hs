@@ -1,108 +1,90 @@
 {-# LANGUAGE BangPatterns #-}
 {-# LANGUAGE RankNTypes #-}
 -- Author: Carter Schonwald
--- Push-only packed construction. Completed chunks never move during append;
--- finalization flattens once for consumers that require contiguous storage.
+-- Packed skew-binary buffers, newest first. Each buffer preserves append order.
+-- An insertion merges only the first two buffers, and only when sizes agree.
 module Stepladder.Internal.Arena (Arena, Buffer, build, buildWith, new, append, snapshot, at, Bounds (..)) where
 
 import Control.Monad.STE
-import Data.Bits ((.&.))
 import Data.Primitive.PrimArray
 import Data.Primitive.MutVar
 import Data.Primitive.Types (Prim)
 
 data Bounds = BadIndex !Int !Int deriving (Eq, Show)
--- Only sealing a chunk allocates a directory node. The counter is unboxed;
--- ordinary appends do not replace a boxed descriptor.
-data Chunks s a = End | Chunk !(MutablePrimArray s a) !(Chunks s a)
-data Buffer s a = Buffer
-  !(MutVar s (MutablePrimArray s a))
-  !(MutablePrimArray s Int)
-  !(MutVar s (Chunks s a))
+
+-- Sizes are 2^k - 1, nondecreasing from the front. Only the first two
+-- buffers may have equal size. Completed arrays are never mutated.
+data Buffers a = End | Packed !Int !(PrimArray a) !(Buffers a)
+data Buffer s a = Buffer !(MutVar s (Buffers a)) !(MutablePrimArray s Int)
 type Arena s = Buffer s Int
 
--- A trial construction granularity, in elements (32 KiB for scanner Ints).
--- Full-reader measurements determine whether this is worth retaining.
-chunkSize :: Int
-chunkSize = 4096
-
--- | Finalize an exclusively scoped builder.
--- The callback cannot return the arena or perform writes after finalization.
--- Snapshots taken inside it remain independent copies.
 build :: Prim a => (forall s. Buffer s a -> STE e s ()) -> Either e (PrimArray a)
 build populate = fst <$> buildWith populate
 
--- | Return a parser cursor or other immutable result along with the packed
--- output. Neither mutable storage nor its state token can escape the callback.
+-- | Finalize into append order. A sole packed buffer needs no copy.
 buildWith :: Prim a => (forall s. Buffer s a -> STE e s b) -> Either e (PrimArray a, b)
 buildWith populate = handleSTE id $ do
-  arena@(Buffer ref counter _) <- new
+  arena <- new
   result <- populate arena
-  buffer <- readMutVar ref
-  used <- readPrimArray counter 0
-  frozen <- if used <= chunkSize
-    then do
-      shrinkMutablePrimArray buffer used
-      unsafeFreezePrimArray buffer
-    else snapshot arena
+  frozen <- snapshot arena
   pure (frozen, result)
 
 new :: Prim a => STE e s (Buffer s a)
 new = do
-  a <- newPrimArray chunkSize
+  buffers <- newMutVar End
   used <- newPrimArray 1
   writePrimArray used 0 0
-  ref <- newMutVar a
-  chunks <- newMutVar End
-  pure (Buffer ref used chunks)
+  pure (Buffer buffers used)
 
 append :: Prim a => Buffer s a -> a -> STE e s Int
-append (Buffer ref counter chunks) !value = do
-  old <- readMutVar ref
+append (Buffer ref counter) !value = do
+  buffers <- readMutVar ref
   used <- readPrimArray counter 0
-  let offset = used .&. (chunkSize - 1)
-  a <- if offset == 0 && used /= 0
-    then do
-      completed <- readMutVar chunks
-      a <- newPrimArray chunkSize
-      writeMutVar chunks (Chunk old completed)
-      writeMutVar ref a
-      pure a
-    else pure old
-  writePrimArray a offset value
+  next <- case buffers of
+    Packed width newer (Packed otherWidth older rest)
+      | width == otherWidth -> do
+          let size = 2 * width + 1
+          merged <- newPrimArray size
+          copyPrimArray merged 0 older 0 width
+          copyPrimArray merged width newer 0 width
+          writePrimArray merged (size - 1) value
+          frozen <- unsafeFreezePrimArray merged
+          pure (Packed size frozen rest)
+    _ -> do
+      single <- newPrimArray 1
+      writePrimArray single 0 value
+      frozen <- unsafeFreezePrimArray single
+      pure (Packed 1 frozen buffers)
+  writeMutVar ref next
   writePrimArray counter 0 (used + 1)
   pure used
 
+-- | Immutable snapshots remain valid after subsequent appends.
 snapshot :: Prim a => Buffer s a -> STE e s (PrimArray a)
-snapshot (Buffer ref counter chunks) = do
-  a <- readMutVar ref
-  used <- readPrimArray counter 0
-  completed <- readMutVar chunks
-  result <- newPrimArray used
-  let currentSize = if used == 0 then 0 else ((used - 1) .&. (chunkSize - 1)) + 1
-      copyChunks !_ End = pure ()
-      copyChunks !end (Chunk chunk rest) = do
-        let start = end - chunkSize
-        copyMutablePrimArray result start chunk 0 chunkSize
-        copyChunks start rest
-  copyMutablePrimArray result (used - currentSize) a 0 currentSize
-  copyChunks (used - currentSize) completed
-  unsafeFreezePrimArray result
+snapshot (Buffer ref counter) = do
+  buffers <- readMutVar ref
+  case buffers of
+    Packed _ array End -> pure array
+    _ -> do
+      used <- readPrimArray counter 0
+      result <- newPrimArray used
+      let copyBuffers !_ End = pure ()
+          copyBuffers !end (Packed size array rest) = do
+            let start = end - size
+            copyPrimArray result start array 0 size
+            copyBuffers start rest
+      copyBuffers used buffers
+      unsafeFreezePrimArray result
 
 at :: Prim a => Buffer s a -> Int -> STE Bounds s a
-at (Buffer ref counter chunks) i = do
-  a <- readMutVar ref
+at (Buffer ref counter) i = do
   used <- readPrimArray counter 0
   if i < 0 || i >= used
     then throwSTE (BadIndex i used)
     else do
-      completed <- readMutVar chunks
-      let currentSize = ((used - 1) .&. (chunkSize - 1)) + 1
-          currentStart = used - currentSize
-          findChunk !_ End = throwSTE (BadIndex i used)
-          findChunk !end (Chunk chunk rest)
-            | i >= end - chunkSize = readPrimArray chunk (i - end + chunkSize)
-            | otherwise = findChunk (end - chunkSize) rest
-      if i >= currentStart
-        then readPrimArray a (i - currentStart)
-        else findChunk currentStart completed
+      buffers <- readMutVar ref
+      let findBuffer !_ End = throwSTE (BadIndex i used)
+          findBuffer !end (Packed size array rest)
+            | i >= end - size = pure (indexPrimArray array (i - end + size))
+            | otherwise = findBuffer (end - size) rest
+      findBuffer used buffers
