@@ -4,7 +4,7 @@
 -- these functions do not walk the model before writing it.
 module Stepladder.Model.Encoder
   ( Builder, symbol, text, real, integer64, reference, optional
-  , packedArray, array, boolean, logical, number, binary
+  , packedArray, array, components, boolean, logical, number, binary
   ) where
 
 import Data.Bits ((.&.), shiftR)
@@ -59,6 +59,11 @@ indexed count element = Build.builder $ \done ->
         | index == count = done buffer
         | otherwise = Build.runBuilderWith (element index) (go (index + 1)) buffer
   in go 0
+
+-- | External components have adjacent records, without aggregate commas.
+components :: (a -> Builder) -> SmallArray a -> Builder
+components encode values = symbol "(" <>
+  indexed (sizeofSmallArray values) (encode . indexSmallArray values) <> symbol ")"
 
 aggregate :: Int -> (Int -> Builder) -> Builder
 aggregate count element = symbol "(" <> indexed count field <> symbol ")"

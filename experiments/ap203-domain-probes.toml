@@ -1,7 +1,7 @@
 author = "Carter Schonwald"
 date = "2026-11-07"
 compiler = "GHC 9.14.1 native Windows, -O2"
-scope = "Full event-driven typed AP203 construction attempted; no entities skipped. These inputs were rejected, not successfully loaded or roundtripped. No performance measurements."
+scope = "Historical named-leaf failures below; subsequent typed-component results recorded in component_reader. No performance measurements."
 schema_source = "test/upstream/express/ap203.exp"
 schema_sha256 = "020b4d25dbd0b6ee7d15099b978e3448f6699a72cb862d381e416e32187562f1"
 diagnostic = "After failure, the three small files were syntax-decoded and their entities re-encoded individually to reproduce the failure and identify its source ID. This is diagnostic isolation, not a semantic loading fallback. The probe now requires --diagnose for this extra work. Scania was not syntax-decoded."
@@ -38,3 +38,22 @@ sha256 = "3b02d0b151aa393db2a9c741b243ca34b05b973619cbe638f9a1d00cffede818"
 error = 'Expected "unknown entity \"MECHANICAL_DESIGN_GEOMETRIC_PRESENTATION_REPRESENTATION\""'
 source_id = 10
 finding = "File declares CONFIG_CONTROL_DESIGN, but this presentation entity is absent from the pinned AP203 schema. A declaration mismatch, not proof that the input is invalid."
+
+[component_reader]
+strategy = "Incremental lexer/document events directly construct schema-typed simple entities and existential typed own-field component records; source Int64 IDs index the model. No Core or token tape."
+command = 'cabal test ap203-laws --offline -O2 --builddir=dist-event-construction --test-show-details=direct --test-options="test/corpus/moon-buggy.stp test/corpus/theo-jansen.step test/corpus/fms-web-steering-frame.stp"'
+exit_code = 0
+verification = "All three entire files loaded, saved from typed values, reread, and saved identically. No diagnostic fallback. Constructed tests check exact packed points, spline references/knots/weights, shared derived fields, seven-component buffer growth, every two-chunk split with empty chunks, and saved bytewise reread. Malformed ordering, duplicate names, empty sets, unknown names and wrong arity rejected across every split. Exact generator reproduction passes."
+limitations = "Not a subtype-combination/WHERE validation proof; general effective-field narrowing and full leaf views remain separate work. Scania schema mismatch unresolved. In-memory save tests are not disk performance measurements."
+
+[[component_reader.inputs]]
+path = "test/corpus/moon-buggy.stp"
+entities = 4933
+
+[[component_reader.inputs]]
+path = "test/corpus/theo-jansen.step"
+entities = 17323
+
+[[component_reader.inputs]]
+path = "test/corpus/fms-web-steering-frame.stp"
+entities = 48423

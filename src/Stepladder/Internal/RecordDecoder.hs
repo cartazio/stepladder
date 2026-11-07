@@ -3,12 +3,13 @@
 -- Typed construction across external component boundaries. Only the current
 -- record decoder and its continuation survive; no token tape is accumulated.
 module Stepladder.Internal.RecordDecoder
-  ( Records, record, select, branch, Step(..), start, matchRecord, finishRecords, decodeComplexChunks ) where
+  ( Records, record, select, branch, collect, Step(..), start, matchRecord, finishRecords, decodeComplexChunks ) where
 
 import Control.Applicative (WrappedMonad(..))
 import Control.Monad (foldM)
 import Control.Monad.STE
 import qualified Data.ByteString as B
+import Data.Primitive.SmallArray
 import qualified Stepladder.Internal.EventDecoder as E
 import qualified Stepladder.Internal.Incremental as I
 import qualified Stepladder.Internal.Structure as S
@@ -69,6 +70,29 @@ finishRecords step = case step of
 
 start :: Records s a -> STE E.DecodeError s (Step s a)
 start (Records action) = action (pure . Complete)
+
+-- | Construct an ordered component array in the same STE region as its fields.
+-- Names select typed contributions; no token tape or intermediate value list.
+collect :: (B.ByteString -> Maybe (E.Decoder s a)) -> Records s (SmallArray a)
+collect choose = Records $ \next -> do
+  initial <- newSmallArray 4 (error "uninitialized component slot")
+  let more !buffer !count !previous = pure $ SelectRecord $ \boundary -> case boundary of
+        Nothing
+          | count == 0 -> throwSTE (E.Expected "at least one external component")
+          | otherwise -> freezeSmallArray buffer 0 count >>= next
+        Just name
+          | maybe False (>= name) previous -> throwSTE (E.Expected "strictly ordered unique component names")
+          | otherwise -> case choose name of
+              Nothing -> throwSTE (E.Expected ("known component " ++ show name))
+              Just decoder -> pure $ NeedRecord name decoder $ \ !value -> do
+                capacity <- getSizeofSmallMutableArray buffer
+                target <- if count < capacity then pure buffer else do
+                  grown <- newSmallArray (capacity * 2) (error "uninitialized component slot")
+                  copySmallMutableArray grown 0 buffer 0 count
+                  pure grown
+                writeSmallArray target count value
+                more target (count + 1) (Just name)
+  more initial 0 Nothing
 
 data Construction s a where
   Opening :: !(Step s a) -> Construction s a

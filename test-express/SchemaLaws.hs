@@ -13,7 +13,7 @@ import Stepladder.Express.Type
 import Stepladder.Express.Entity
 import Stepladder.Express.Schema
 import Stepladder.Express.Extract
-import Stepladder.Express.Haskell (generateTypes, generateDecoders, generateEventDecoders, generateEncoders, generateExternalEncoders, generateExternalDecoders, generateComposite, generateRecordDispatch, SchemaModules(..), generateDispatch)
+import Stepladder.Express.Haskell (generateTypes, generateDecoders, generateEventDecoders, generateEncoders, generateExternalEncoders, generateExternalDecoders, generateComposite, generateRecordDispatch, generateComponents, SchemaModules(..), generateDispatch)
 import qualified Stepladder.Express.Names as Names
 import Stepladder.Express.Layout
 
@@ -37,6 +37,7 @@ checkBenchmarkSchemas = forM_
           [(".hs", generateTypes "Stepladder.AP203" extracted),
            ("/Decode.hs", generateDecoders "Stepladder.AP203.Decode" "Stepladder.AP203" extracted),
            ("/Events.hs", generateEventDecoders "Stepladder.AP203.Events" "Stepladder.AP203" extracted),
+           ("/Components.hs", generateComponents "Stepladder.AP203.Components" "Stepladder.AP203" "Stepladder.AP203.Events" "Stepladder.AP203.Encode" extracted),
            ("/Encode.hs", generateEncoders "Stepladder.AP203.Encode" "Stepladder.AP203" extracted),
            ("/External.hs", generateExternalEncoders "Stepladder.AP203.External" "Stepladder.AP203" "Stepladder.AP203.Encode" extracted),
            ("/Records.hs", generateExternalDecoders "Stepladder.AP203.Records" "Stepladder.AP203" "Stepladder.AP203.Events" extracted),

@@ -12,7 +12,7 @@ import qualified Data.Map.Strict as Map
 import System.Environment (getArgs)
 import Stepladder.Express.Lexer (lexExpress)
 import Stepladder.Express.Extract (SchemaLayout(..), extractLayout)
-import Stepladder.Express.Haskell (generateTypes, generateDecoders, generateEventDecoders, generateEncoders, generateExternalEncoders, generateExternalDecoders, generateComposite, generateRecordDispatch, SchemaModules(..), generateDispatch)
+import Stepladder.Express.Haskell (generateTypes, generateDecoders, generateEventDecoders, generateEncoders, generateExternalEncoders, generateExternalDecoders, generateComposite, generateRecordDispatch, generateComponents, SchemaModules(..), generateDispatch)
 import Stepladder.Express.Type (TypeName(..))
 import Stepladder.Express.Schema
 import Stepladder.Express.Entity (entityExplicitAttributes, attributePresence, attributeType)
@@ -24,6 +24,10 @@ main :: IO ()
 main = do
   arguments <- getArgs
   case arguments of
+    ["components", source, target, moduleName, typesModule, eventsModule, writerModule] -> do
+      layout <- loadLayout source
+      output <- either fail pure (generateComponents moduleName typesModule eventsModule writerModule layout)
+      writeFile target output
     "record-dispatch" : source : target : moduleName : typesModule : eventsModule : writerModule : requested -> do
       layout <- loadLayout source
       selected <- case if null requested
@@ -115,6 +119,7 @@ main = do
       , "  external-encoders input.exp output.hs Module.Name Types.Module Writer.Module"
       , "  external-decoders input.exp output.hs Module.Name Types.Module Events.Module"
       , "  composite input.exp output.hs Module.Name Types.Module Events.Module Writer.Module Leaf..."
+      , "  components input.exp output.hs Module.Name Types.Module Events.Module Writer.Module"
       , "  record-dispatch input.exp output.hs Module.Name Types.Module Events.Module ExternalWriter.Module [Entity...] (default: all entities)"
       , "  dispatch input.exp output.hs Module.Name Types.Module Token.Module Event.Module Writer.Module"
       , "  compare-layouts source.exp target.exp"
