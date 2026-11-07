@@ -4,6 +4,12 @@
 set -euo pipefail
 baseline=${1:?Baseline Linux-local directory required}
 repository=${2:?Current repository required}
+sweep=${3:-wide}
+case "$sweep" in
+    wide) variants=(double phi-floor phi-ceiling e-floor e-ceiling triple) ;;
+    sub2) variants=(double 1.25 1.5 1.6 1.7 1.8 1.9) ;;
+    *) printf 'Unknown sweep: %s\n' "$sweep" >&2; exit 2 ;;
+esac
 run_dir=$(mktemp -d "$HOME/stepladder-growth-XXXXXXXX")
 printf 'Growth comparison directory: %s\n' "$run_dir"
 cp -a "$baseline/app" "$baseline/vendor" "$baseline/ralist" "$run_dir/"
@@ -16,7 +22,6 @@ arena=src/Stepladder/Internal/Arena.hs
 cp "$arena" policies/original.hs
 find src app vendor ralist -type f -print0 | sort -z | xargs -0 sha256sum > sources.sha256
 sha256sum "$baseline/input.step" "$baseline/scania.step" > inputs.sha256
-variants=(double phi-floor phi-ceiling e-floor e-ceiling triple)
 for variant in "${variants[@]}"; do
     case "$variant" in
         double) expression='2 * MV.length old' ;;
@@ -25,6 +30,7 @@ for variant in "${variants[@]}"; do
         phi-ceiling) expression='ceiling (((1 + sqrt 5) / 2 :: Double) * fromIntegral (MV.length old))' ;;
         e-floor) expression='floor ((exp 1 :: Double) * fromIntegral (MV.length old))' ;;
         e-ceiling) expression='ceiling ((exp 1 :: Double) * fromIntegral (MV.length old))' ;;
+        1.25|1.5|1.6|1.7|1.8|1.9) expression="floor (($variant :: Double) * fromIntegral (MV.length old))" ;;
     esac
     # Only the growth expression changes; starting capacity, copy, freeze and IO agree.
     test "$(grep -Fc 'grown <- MV.unsafeNew (2 * MV.length old)' policies/original.hs)" = 1
