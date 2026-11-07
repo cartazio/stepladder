@@ -1,0 +1,25 @@
+# Author: Carter Schonwald
+implementation_commit = "ce83958"
+tool_commit = "6f490c2"
+pipeline = "64 KiB reads -> specialized lexer with Int# cursor -> structural events -> mutable construction -> packed and fully forced generic Core; identical CPS name packing in both builds"
+input = "test/large/Voron_2.4r2_Assembly.step"
+input_bytes = 241522213
+compiler = "Native Windows GHC 9.14.1, non-profiled -O2"
+artifacts = "dist-reader-comparison/builds-20261107T0152091295568Z"
+method = "Five alternating fresh-process pairs, warm/uncontrolled cache, default RTS. No own build/test/profile jobs overlapped timing. Manifest retains input and binary hashes."
+baseline = "Ten MutVars; dist-layout-cells; -fseparate-construction-fields"
+candidate = "One SmallMutableArray payload; dist-name-cps; default flags"
+baseline_seconds = [5.956622, 5.743896, 6.066321, 5.739792, 6.008001]
+candidate_seconds = [5.719062, 6.029406, 5.889190, 5.814326, 5.924757]
+baseline_allocated_bytes = 9179852248
+candidate_allocated_bytes = 9238084192
+retained_bytes_both = 1221282568
+baseline_first_trial_gc_copied_during_load = 4886580336
+candidate_first_trial_gc_copied_during_load = 4890929472
+finding = "No demonstrated layout speed advantage: medians 5.957 versus 5.889 seconds, overlapping ranges. Single payload allocates 58231944 more bytes (0.634%). Retention identical. CPS packing win must not be attributed to layout."
+scope = "Allocation includes small harness overhead; final retention GC excluded from load timing. Retention is not peak storage. Generic Core only: not typed CAD, first paint or saving."
+correctness = "Both layouts pass core-laws corpus. Control full Voron direct/stream complete encoded content, source identities, ordering and sharing counts agree."
+logs = ["dist-reader-comparison/layout-array-tests.log", "dist-reader-comparison/layout-cells-tests.log", "dist-reader-comparison/layout-cells-Voron-check.log"]
+compiler_evidence = "Control final STG contains readMutVar#/writeMutVar#; candidate contains writeSmallArray#. Neither retains readField/readSlot calls. Control Cmm shows dirty_MUT_VAR barrier."
+profiling_driver = "Scanner defaults now match library defaults; storage layout has explicit control. All 27 PowerShell tools parse. Small NIST ticky capture with defaults completed at dist-ticky-full-specialized-unboxed/ticky-20261107T0149238897187Z; manifest confirms scanner flags enabled."
+remaining = "Attribute the 58.232 MB layout allocation difference; dominant inner Core.Build/Table and structural-state construction remain. No hardware branch counter evidence."
