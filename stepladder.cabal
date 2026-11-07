@@ -51,6 +51,7 @@ library
                    Stepladder.Core, Stepladder.Reader, Stepladder.Reader.Stream, Stepladder.Numeric,
                    Stepladder.Geometry, Stepladder.Geometry.Core, Stepladder.Geometry.Stream
   other-modules: Stepladder.Internal.Arena, Stepladder.Internal.Scanner,
+                 Stepladder.Internal.NumericAggregate,
                  Stepladder.Internal.Interpret, Stepladder.Internal.Table,
                  Stepladder.Internal.CodePage, Stepladder.Internal.Core,
                  Stepladder.Internal.Ryu.Arithmetic, Stepladder.Internal.Ryu.Double,
@@ -139,6 +140,7 @@ test-suite internal-laws
   hs-source-dirs: test-internal, src
   main-is: Main.hs
   other-modules: IncrementalLaws, StructureLaws, DocumentLaws, StateErrorLaws, CPSStateLaws, ScalarLaws,
+                 Stepladder.Internal.NumericAggregate, Stepladder.Internal.Decimal,
                  Stepladder.Internal.Scalar, Stepladder.Internal.Scalar.Decode,
                  Stepladder.Internal.StateError, Stepladder.Internal.CPSState,
                  Stepladder.Codec, Stepladder.Types,

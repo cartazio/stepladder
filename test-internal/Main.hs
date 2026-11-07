@@ -8,6 +8,7 @@ import qualified Data.ByteString as Bytes
 import Data.Primitive.PrimArray (primArrayToList)
 import qualified Stepladder.Internal.Arena as Arena
 import qualified Stepladder.Internal.Scanner as Scanner
+import qualified Stepladder.Internal.NumericAggregate as NumericAggregate
 import qualified Stepladder.Internal.Table as Table
 import Data.Foldable (toList)
 import Stepladder.Internal.CodePage (pageCharacter)
@@ -20,6 +21,30 @@ import ScalarLaws (checkScalar)
 
 main :: IO ()
 main = do
+  numericTape <- either (fail . show) pure (Scanner.scan "(1.,-2,3.5E1,9007199254740993) NEXT")
+  (numbers, next) <- either (fail . show) pure (NumericAggregate.realArrayAt numericTape 0)
+  unless (primArrayToList numbers == [1,-2,35,9007199254740992] && Scanner.tokenAt numericTape next == Just "NEXT")
+    (fail "packed REAL aggregate decoding or cursor differs")
+  forM_ [0, 1, 16, 17, 32, 33, 4096] $ \count -> do
+    tape <- either (fail . show) pure (Scanner.scan
+      ("(" <> Bytes.intercalate "," (replicate count "1.25") <> ")"))
+    (values, end) <- either (fail . show) pure (NumericAggregate.realArrayAt tape 0)
+    unless (primArrayToList values == replicate count 1.25 && end == Scanner.tokenCount tape)
+      (fail "packed REAL growth or empty aggregate differs")
+  let doubleSnapshots = handleSTE id $ do
+        buffer <- Arena.new
+        _ <- Arena.append buffer (1.25 :: Double)
+        before <- Arena.snapshot buffer
+        _ <- Arena.append buffer 2.5
+        after <- Arena.snapshot buffer
+        pure (primArrayToList before, primArrayToList after)
+  unless (doubleSnapshots == (Right ([1.25], [1.25,2.5]) :: Either Arena.Bounds ([Double],[Double])))
+    (fail "typed buffer snapshot changed after append")
+  forM_ ["(1.,)", "(1. 2.)", "((1.))", "(1.E+)", "(1."] $ \source -> do
+    tape <- either (fail . show) pure (Scanner.scan source)
+    case NumericAggregate.realArrayAt tape 0 of
+      Left _ -> pure ()
+      Right _ -> fail "accepted invalid packed REAL aggregate"
   let append value table = Table.appendWith value table (error "unexpected capacity") (,)
       (firstSlot, firstTable) = append (42 :: Int) Table.empty
       (secondSlot, secondTable) = append 42 firstTable

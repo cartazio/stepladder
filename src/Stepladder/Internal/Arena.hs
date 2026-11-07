@@ -4,39 +4,50 @@
 -- A growable flat arena. Mutable ownership remains inside the STE scope;
 -- freezing copies exactly the occupied prefix, so subsequent writes cannot
 -- mutate a previously returned snapshot.
-module Stepladder.Internal.Arena (Arena, build, new, append, snapshot, at, Bounds (..)) where
+module Stepladder.Internal.Arena (Arena, Buffer, build, buildWith, new, append, snapshot, at, Bounds (..)) where
 
 import Control.Monad.STE
 import Data.Primitive.PrimArray
 import Data.Primitive.MutVar
+import Data.Primitive.Types (Prim)
 
 data Bounds = BadIndex !Int !Int deriving (Eq, Show)
 -- The counter is unboxed mutable storage. Appending must not allocate a fresh
 -- boxed descriptor for every word; only growth replaces the buffer reference.
-data Arena s = Arena !(MutVar s (MutablePrimArray s Int)) !(MutablePrimArray s Int)
+data Buffer s a = Buffer !(MutVar s (MutablePrimArray s a)) !(MutablePrimArray s Int)
+type Arena s = Buffer s Int
 
 -- | Finalize an exclusively scoped builder without copying its occupied data.
 -- The callback cannot return the arena or perform writes after finalization.
 -- Snapshots taken inside it remain independent copies.
-build :: (forall s. Arena s -> STE e s ()) -> Either e (PrimArray Int)
-build populate = handleSTE id $ do
-  arena@(Arena ref counter) <- new
-  populate arena
+build :: Prim a => (forall s. Buffer s a -> STE e s ()) -> Either e (PrimArray a)
+build populate = fst <$> buildWith populate
+{-# INLINE build #-}
+
+-- | Return a parser cursor or other immutable result along with the packed
+-- output. Neither mutable storage nor its state token can escape the callback.
+buildWith :: Prim a => (forall s. Buffer s a -> STE e s b) -> Either e (PrimArray a, b)
+buildWith populate = handleSTE id $ do
+  arena@(Buffer ref counter) <- new
+  result <- populate arena
   buffer <- readMutVar ref
   used <- readPrimArray counter 0
   shrinkMutablePrimArray buffer used
-  unsafeFreezePrimArray buffer
+  frozen <- unsafeFreezePrimArray buffer
+  pure (frozen, result)
+{-# INLINE buildWith #-}
 
-new :: STE e s (Arena s)
+new :: Prim a => STE e s (Buffer s a)
 new = do
   a <- newPrimArray 16
   used <- newPrimArray 1
   writePrimArray used 0 0
   ref <- newMutVar a
-  pure (Arena ref used)
+  pure (Buffer ref used)
+{-# INLINE new #-}
 
-append :: Arena s -> Int -> STE e s Int
-append (Arena ref counter) !value = do
+append :: Prim a => Buffer s a -> a -> STE e s Int
+append (Buffer ref counter) !value = do
   old <- readMutVar ref
   used <- readPrimArray counter 0
   capacity <- getSizeofMutablePrimArray old
@@ -51,15 +62,16 @@ append (Arena ref counter) !value = do
   writePrimArray a used value
   writePrimArray counter 0 (used + 1)
   pure used
+{-# INLINE append #-}
 
-snapshot :: Arena s -> STE e s (PrimArray Int)
-snapshot (Arena ref counter) = do
+snapshot :: Prim a => Buffer s a -> STE e s (PrimArray a)
+snapshot (Buffer ref counter) = do
   a <- readMutVar ref
   used <- readPrimArray counter 0
   freezePrimArray a 0 used
 
-at :: Arena s -> Int -> STE Bounds s Int
-at (Arena ref counter) i = do
+at :: Prim a => Buffer s a -> Int -> STE Bounds s a
+at (Buffer ref counter) i = do
   a <- readMutVar ref
   used <- readPrimArray counter 0
   if i < 0 || i >= used
