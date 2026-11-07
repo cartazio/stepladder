@@ -228,3 +228,28 @@ retainer_leaders = "set262 unsafeIOToSTE30017352 bytes; SYSTEM13520880 bytes. La
 load_attribution = "matchRecord1 charges444305304 bytes at6206 entries, with145670 ordinary eventDecoder entries underneath. withEntity now charges4839568 bytes. Structure186151232, Document200920592, forwardParameter62349520, map worker144247216, atom86648224. Continuation attribution is not local allocation-site attribution."
 stg_evidence = "Unprofiled record-current.dump-stg-final matchRecord1 compares names then invokes accept; SelectRecord allocates Just name then recurses. It does not locally explain444MB. A separate profiled standalone inspection failed because cabal exec selected nonprofiling dependencies; full Cabal profiling build and all4 actual runs succeeded."
 next_evidence = "Need closure-site allocation accounting for consumer continuations, rather than optimizing based on the largest late cost-centre label. Save decimal/text encoding remains independently attributable work."
+
+[scoped_roots_ticky]
+source = "fc118a9; runtime unchanged from f054447"
+build = 'cabal build stepladder-ap214-measure --offline -O2 --builddir=dist-domain-ticky --ghc-options="-ticky -ticky-allocd -ticky-dyn-thunk -ddump-stg-final -ddump-to-file"'
+raw_report = "dist-domain-ticky/radial.ticky"
+largest_50_sites = "ap214-radial-ticky-sites.json"
+scope = "Full radial AP214 domain load, disk save, then verification reload/encode. Whole-process closure counters, not load-only; external prebuilt dependencies are not comprehensively instrumented."
+verification = "Canonical reread/write passes; saved SHA256 matches baseline078cdb4161dcac70ed69647974599e4d561de48d982a3a31401b88fd49d42859."
+named_thunk_bytes = 762569696
+global_thunk_bytes = 762569696
+named_constructor_bytes = 900770944
+global_constructor_bytes = 1513344848
+named_function_bytes = 1103625720
+other_named_bytes = 47777392
+global_function_bytes = 1151403112
+coverage = "Named thunk bytes equal global thunk bytes; named constructors do not exhaust global constructors. Function plus Other named bytes equal global function bytes. Do not equate named totals with total RTS allocation."
+stream_callback_bytes = 320512176
+stream_callback_entries = 3129710
+stream_callback_mechanism = "Model.Stream $s$wtoken_foldExchangeWithRecords_sat_s2JYH captures eight pointers: three roots plus decode, lookupEntity, records, consume, consumeComplex. STG places closure construction inside token handler.72-byte closure allocation total implies4451558 creations; entries differ because not every token emits a document event."
+lexer_integer_boxes_bytes = 142449856
+lexer_integer_boxes_mechanism = "Incremental $semit_$wdrive_sat_sIoU and sIoS each allocate71224928 bytes, boxing token length and start before the unknown consumer call."
+other_function_sites = "Document step callback118946960; lexer continuation106837392; packedArray continuation74878080 bytes"
+leading_thunks = "EventDecoder atom slice84442496; Document next171368176; Structure step59622816; Model.Encoder rest57697632 bytes"
+next_candidate = "Arrange event consumer construction outside the per-token handler; inspect optimized code and rerun full semantic load/save before keeping. No runtime change in this profiling commit."
+failed_invocation = "Unquoted -r report argument was split by PowerShell, rejected before program execution. Quoted argument succeeded."

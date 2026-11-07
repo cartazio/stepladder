@@ -1,0 +1,402 @@
+[
+  {
+    "Entries": 3129710,
+    "AllocatedBy": 97716816,
+    "AllocatedOf": 320512176,
+    "Kind": "Function",
+    "Family": "Function",
+    "Name": "$s$wtoken_foldExchangeWithRecords_sat_s2JYH{v} (Stepladder.Model.Stream) (fun) in s2JUs"
+  },
+  {
+    "Entries": 2973674,
+    "AllocatedBy": 71368176,
+    "AllocatedOf": 118946960,
+    "Kind": "Function",
+    "Family": "Function",
+    "Name": "$wstepC_sat_sRxe{v} (Stepladder.Internal.DocumentStream) (fun) in rRmP"
+  },
+  {
+    "Entries": 4451558,
+    "AllocatedBy": 0,
+    "AllocatedOf": 106837392,
+    "Kind": "Function",
+    "Family": "Function",
+    "Name": "$semit_$wdrive_sat_sIoV{v} (Stepladder.Internal.Incremental) (fun) in sInH"
+  },
+  {
+    "Entries": 1319414,
+    "AllocatedBy": 42221248,
+    "AllocatedOf": 84442496,
+    "Kind": "Thunk",
+    "Family": "Thunk",
+    "Name": "$watom_sat_s2uxo{v} (Stepladder.Internal.EventDecoder) (thk) in s2uxu"
+  },
+  {
+    "Entries": 779980,
+    "AllocatedBy": 37128720,
+    "AllocatedOf": 74878080,
+    "Kind": "Function",
+    "Family": "Function",
+    "Name": "$wmore_$wpackedArray_sat_s2uF1{v} (Stepladder.Internal.EventDecoder) (fun) in s2uEn"
+  },
+  {
+    "Entries": 297676,
+    "AllocatedBy": 4663520,
+    "AllocatedOf": 71368176,
+    "Kind": "Thunk",
+    "Family": "Thunk",
+    "Name": "next1{v sRwZ} (Stepladder.Internal.DocumentStream) (thk) in rRmP"
+  },
+  {
+    "Entries": 0,
+    "AllocatedBy": 0,
+    "AllocatedOf": 71224928,
+    "Kind": "Constructor",
+    "Family": "GHC.Internal.Types.I#",
+    "Name": "$semit_$wdrive_sat_sIoU{v} (Stepladder.Internal.Incremental) (con: GHC.Internal.Types.I#{(w) d 54_i}) in sInH"
+  },
+  {
+    "Entries": 4451558,
+    "AllocatedBy": 0,
+    "AllocatedOf": 71224928,
+    "Kind": "Function",
+    "Family": "Function",
+    "Name": "$s$wtoken_foldExchangeWithRecords_sat_s2JUG{v} (Stepladder.Model.Stream) (fun) in s2JUs"
+  },
+  {
+    "Entries": 0,
+    "AllocatedBy": 0,
+    "AllocatedOf": 71224928,
+    "Kind": "Constructor",
+    "Family": "GHC.Internal.Types.I#",
+    "Name": "$semit_$wdrive_sat_sIoS{v} (Stepladder.Internal.Incremental) (con: GHC.Internal.Types.I#{(w) d 54_i}) in sInH"
+  },
+  {
+    "Entries": 0,
+    "AllocatedBy": 0,
+    "AllocatedOf": 64223952,
+    "Kind": "Constructor",
+    "Family": "Stepladder.Internal.DocumentStream.RecordParameters",
+    "Name": "$wstepC_sat_sRx9{v} (Stepladder.Internal.DocumentStream) (con: Stepladder.Internal.DocumentStream.RecordParameters{d rQnJ}) in sRxe"
+  },
+  {
+    "Entries": 1242142,
+    "AllocatedBy": 49685680,
+    "AllocatedOf": 59622816,
+    "Kind": "Thunk",
+    "Family": "Thunk",
+    "Name": "$wstepC_sat_sMy5{v} (Stepladder.Internal.Structure) (thk) in rMmE"
+  },
+  {
+    "Entries": 0,
+    "AllocatedBy": 0,
+    "AllocatedOf": 59622816,
+    "Kind": "Constructor",
+    "Family": "Stepladder.Internal.Structure.Atom",
+    "Name": "$wstepC_sat_sMy2{v} (Stepladder.Internal.Structure) (con: Stepladder.Internal.Structure.Atom{d rLnK}) in rMmE"
+  },
+  {
+    "Entries": 0,
+    "AllocatedBy": 0,
+    "AllocatedOf": 59191104,
+    "Kind": "Constructor",
+    "Family": "Stepladder.Model.Stream.Reading",
+    "Name": "$s$wtoken_foldExchangeWithRecords_sat_s2JYq{v} (Stepladder.Model.Stream) (con: Stepladder.Model.Stream.Reading{d r2IY0}) in s2JYH"
+  },
+  {
+    "Entries": 1202034,
+    "AllocatedBy": 29060544,
+    "AllocatedOf": 57697632,
+    "Kind": "Thunk",
+    "Family": "Thunk",
+    "Name": "rest{v s16ML} (Stepladder.Model.Encoder) (thk) in s16Mp"
+  },
+  {
+    "Entries": 0,
+    "AllocatedBy": 0,
+    "AllocatedOf": 49685680,
+    "Kind": "Constructor",
+    "Family": "Stepladder.Internal.Structure.Reading",
+    "Name": "$wstepC_sat_sMy4{v} (Stepladder.Internal.Structure) (con: Stepladder.Internal.Structure.Reading{d rLnw}) in sMy5"
+  },
+  {
+    "Entries": 1948180,
+    "AllocatedBy": 0,
+    "AllocatedOf": 47578784,
+    "Kind": "Other",
+    "Family": "Other",
+    "Name": "$wstepC_sat_sRxf{v} (Stepladder.Internal.DocumentStream) (fun,se) in rRmP"
+  },
+  {
+    "Entries": 0,
+    "AllocatedBy": 0,
+    "AllocatedOf": 47578784,
+    "Kind": "Function",
+    "Family": "Function",
+    "Name": "$wstepC_sat_sRx3{v} (Stepladder.Internal.DocumentStream) (fun) in rRmP"
+  },
+  {
+    "Entries": 1319414,
+    "AllocatedBy": 84442496,
+    "AllocatedOf": 42221248,
+    "Kind": "Function",
+    "Family": "Function",
+    "Name": "$watom_sat_s2uxu{v} (Stepladder.Internal.EventDecoder) (fun) in r2upr"
+  },
+  {
+    "Entries": 0,
+    "AllocatedBy": 0,
+    "AllocatedOf": 41894496,
+    "Kind": "Constructor",
+    "Family": "GHC.Internal.Types.I#",
+    "Name": "$sbetween_$wdrive_sat_sIqj{v} (Stepladder.Internal.Incremental) (con: GHC.Internal.Types.I#{(w) d 54_i}) in sInJ"
+  },
+  {
+    "Entries": 0,
+    "AllocatedBy": 0,
+    "AllocatedOf": 41010320,
+    "Kind": "Constructor",
+    "Family": "Stepladder.Internal.Structure.Reading",
+    "Name": "$wstepC_sat_sMyF{v} (Stepladder.Internal.Structure) (con: Stepladder.Internal.Structure.Reading{d rLnw}) in rMmE"
+  },
+  {
+    "Entries": 616226,
+    "AllocatedBy": 14789424,
+    "AllocatedOf": 34508656,
+    "Kind": "Function",
+    "Family": "Function",
+    "Name": "$wmore_$wpackedArray_sat_s2uEN{v} (Stepladder.Internal.EventDecoder) (fun) in s2uF1"
+  },
+  {
+    "Entries": 0,
+    "AllocatedBy": 0,
+    "AllocatedOf": 31170880,
+    "Kind": "Constructor",
+    "Family": "Stepladder.Internal.DocumentStream.Parameter",
+    "Name": "forwardParameter_sat_sRqR{v} (Stepladder.Internal.DocumentStream) (con: Stepladder.Internal.DocumentStream.Parameter{d rQnW}) in rQo8"
+  },
+  {
+    "Entries": 965120,
+    "AllocatedBy": 15441920,
+    "AllocatedOf": 23162880,
+    "Kind": "Thunk",
+    "Family": "Thunk",
+    "Name": "array8_sat_s2uw9{v} (Stepladder.Internal.EventDecoder) (thk) in r2upl"
+  },
+  {
+    "Entries": 504468,
+    "AllocatedBy": 2724000,
+    "AllocatedOf": 20178720,
+    "Kind": "Thunk",
+    "Family": "Thunk",
+    "Name": "$wdecodeReal_sat_sbjB{v} (Stepladder.Internal.Decimal) (thk) in raYN"
+  },
+  {
+    "Entries": 0,
+    "AllocatedBy": 0,
+    "AllocatedOf": 19486080,
+    "Kind": "Constructor",
+    "Family": "GHC.Internal.Word.W64#",
+    "Name": "dquotRem10_sat_sgYI{v} (Stepladder.Internal.Ryu.Arithmetic) (con: GHC.Internal.Word.W64#{d raK}) in rfBf"
+  },
+  {
+    "Entries": 0,
+    "AllocatedBy": 0,
+    "AllocatedOf": 19486080,
+    "Kind": "Constructor",
+    "Family": "GHC.Internal.Word.W64#",
+    "Name": "dquotRem10_sat_sgYF{v} (Stepladder.Internal.Ryu.Arithmetic) (con: GHC.Internal.Word.W64#{d raK}) in rfBf"
+  },
+  {
+    "Entries": 335806,
+    "AllocatedBy": 18805136,
+    "AllocatedOf": 18805136,
+    "Kind": "Thunk",
+    "Family": "Thunk",
+    "Name": "closestCorrectlyRounded_sat_sgR5{v} (Stepladder.Internal.Ryu.Arithmetic) (thk) in rfBq"
+  },
+  {
+    "Entries": 335806,
+    "AllocatedBy": 28138752,
+    "AllocatedOf": 18805136,
+    "Kind": "Thunk",
+    "Family": "Thunk",
+    "Name": "closestCorrectlyRounded_sat_sgR4{v} (Stepladder.Internal.Ryu.Arithmetic) (thk) in sgR5"
+  },
+  {
+    "Entries": 232342,
+    "AllocatedBy": 11152416,
+    "AllocatedOf": 16419200,
+    "Kind": "Thunk",
+    "Family": "Thunk",
+    "Name": "$wtrimNoTrailing_sat_sgRS{v} (Stepladder.Internal.Ryu.Arithmetic) (thk) in rgLe"
+  },
+  {
+    "Entries": 325544,
+    "AllocatedBy": 13021760,
+    "AllocatedOf": 15626112,
+    "Kind": "Thunk",
+    "Family": "Thunk",
+    "Name": "multipleOfPowerOf2_sat_sgPE{v} (Stepladder.Internal.Ryu.Arithmetic) (thk) in rfBn"
+  },
+  {
+    "Entries": 319888,
+    "AllocatedBy": 17913728,
+    "AllocatedOf": 15354624,
+    "Kind": "Thunk",
+    "Family": "Thunk",
+    "Name": "$wtrimNoTrailing_sat_sgRq{v} (Stepladder.Internal.Ryu.Arithmetic) (thk) in rgLe"
+  },
+  {
+    "Entries": 0,
+    "AllocatedBy": 0,
+    "AllocatedOf": 14908928,
+    "Kind": "Constructor",
+    "Family": "GHC.Internal.Types.I#",
+    "Name": "$sbetween_$wdrive_sat_sIpW{v} (Stepladder.Internal.Incremental) (con: GHC.Internal.Types.I#{(w) d 54_i}) in sInJ"
+  },
+  {
+    "Entries": 616226,
+    "AllocatedBy": 9859616,
+    "AllocatedOf": 14789424,
+    "Kind": "Thunk",
+    "Family": "Thunk",
+    "Name": "$wmore_$wpackedArray_sat_s2uEM{v} (Stepladder.Internal.EventDecoder) (thk) in s2uEN"
+  },
+  {
+    "Entries": 411448,
+    "AllocatedBy": 47156640,
+    "AllocatedOf": 13166336,
+    "Kind": "Thunk",
+    "Family": "Thunk",
+    "Name": "ds1{v sqry} (Stepladder.Internal.Ryu.Double) (thk) in rmRY"
+  },
+  {
+    "Entries": 325544,
+    "AllocatedBy": 0,
+    "AllocatedOf": 13021760,
+    "Kind": "Thunk",
+    "Family": "Thunk",
+    "Name": "multipleOfPowerOf2_sat_sgPD{v} (Stepladder.Internal.Ryu.Arithmetic) (thk) in sgPE"
+  },
+  {
+    "Entries": 295538,
+    "AllocatedBy": 9457216,
+    "AllocatedOf": 11821520,
+    "Kind": "Thunk",
+    "Family": "Thunk",
+    "Name": "decodeScalarWith_sat_s2d7e{v} (Stepladder.Internal.Scalar.Decode) (thk) in r2ce9"
+  },
+  {
+    "Entries": 291464,
+    "AllocatedBy": 9326848,
+    "AllocatedOf": 11658560,
+    "Kind": "Function",
+    "Family": "Function",
+    "Name": "$s$wtoken_foldExchangeWithRecords_sat_s2JX3{v} (Stepladder.Model.Stream) (fun) in s2JYH"
+  },
+  {
+    "Entries": 232342,
+    "AllocatedBy": 9293680,
+    "AllocatedOf": 11152416,
+    "Kind": "Thunk",
+    "Family": "Thunk",
+    "Name": "$wtrimNoTrailing_sat_sgRR{v} (Stepladder.Internal.Ryu.Arithmetic) (thk) in sgRS"
+  },
+  {
+    "Entries": 453529,
+    "AllocatedBy": 0,
+    "AllocatedOf": 10884696,
+    "Kind": "Function",
+    "Family": "Function",
+    "Name": "$sgo_$waggregate_sat_s16Ll{v} (Stepladder.Model.Encoder) (fun) in s16L2"
+  },
+  {
+    "Entries": 0,
+    "AllocatedBy": 0,
+    "AllocatedOf": 10884696,
+    "Kind": "Constructor",
+    "Family": "Data.ByteString.Builder.Internal.BufferRange",
+    "Name": "$sgo_$waggregate_sat_s16Ln{v} (Stepladder.Model.Encoder) (con: Data.ByteString.Builder.Internal.BufferRange{d r13Tn}) in s16L2"
+  },
+  {
+    "Entries": 779980,
+    "AllocatedBy": 74878080,
+    "AllocatedOf": 10480256,
+    "Kind": "Function",
+    "Family": "Function",
+    "Name": "$wmore{v s2uEn} (Stepladder.Internal.EventDecoder) (fun) in s2uF6"
+  },
+  {
+    "Entries": 0,
+    "AllocatedBy": 0,
+    "AllocatedOf": 10478720,
+    "Kind": "Constructor",
+    "Family": "GHC.Internal.Int.I64#",
+    "Name": "$wdecimalLabelCases_sat_seOw{v} (Stepladder.Internal.Label) (con: GHC.Internal.Int.I64#{d r9W}) in reLR"
+  },
+  {
+    "Entries": 325544,
+    "AllocatedBy": 0,
+    "AllocatedOf": 10417408,
+    "Kind": "Thunk",
+    "Family": "Thunk",
+    "Name": "g{v sgPs} (Stepladder.Internal.Ryu.Arithmetic) (thk) in rfAN"
+  },
+  {
+    "Entries": 325544,
+    "AllocatedBy": 10417408,
+    "AllocatedOf": 10417408,
+    "Kind": "Function",
+    "Family": "Function",
+    "Name": "mask_sat_sgPv{v} (Stepladder.Internal.Ryu.Arithmetic) (fun) in rfAN"
+  },
+  {
+    "Entries": 325544,
+    "AllocatedBy": 0,
+    "AllocatedOf": 10417408,
+    "Kind": "Thunk",
+    "Family": "Thunk",
+    "Name": "mask_sat_sgPu{v} (Stepladder.Internal.Ryu.Arithmetic) (thk) in sgPv"
+  },
+  {
+    "Entries": 411448,
+    "AllocatedBy": 6583168,
+    "AllocatedOf": 9874752,
+    "Kind": "Thunk",
+    "Family": "Thunk",
+    "Name": "$wd2s'_sat_sqtZ{v} (Stepladder.Internal.Ryu.Double) (thk) in rmRY"
+  },
+  {
+    "Entries": 411448,
+    "AllocatedBy": 6583168,
+    "AllocatedOf": 9874752,
+    "Kind": "Thunk",
+    "Family": "Thunk",
+    "Name": "$wd2s'_sat_squ3{v} (Stepladder.Internal.Ryu.Double) (thk) in rmRY"
+  },
+  {
+    "Entries": 411448,
+    "AllocatedBy": 9881152,
+    "AllocatedOf": 9874752,
+    "Kind": "Function",
+    "Family": "Function",
+    "Name": "$seta{v s15Ic} (Stepladder.Numeric) (fun) in r15I1"
+  },
+  {
+    "Entries": 411448,
+    "AllocatedBy": 27272,
+    "AllocatedOf": 9874752,
+    "Kind": "Function",
+    "Family": "Function",
+    "Name": "$weta{v s15IH} (Stepladder.Numeric) (fun) in r15I1"
+  },
+  {
+    "Entries": 0,
+    "AllocatedBy": 0,
+    "AllocatedOf": 9859616,
+    "Kind": "Constructor",
+    "Family": "GHC.Internal.Types.I#",
+    "Name": "$wappend_sat_s4c3{v} (Stepladder.Internal.Arena) (con: GHC.Internal.Types.I#{(w) d 54_i}) in r43m"
+  }
+]
