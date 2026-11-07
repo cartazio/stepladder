@@ -7,6 +7,7 @@ import Control.Monad (foldM)
 import Control.Monad.STE
 import qualified Data.ByteString as B
 import Data.Int (Int64)
+import Data.Primitive.MutVar
 import qualified Stepladder.Internal.DocumentStream as D
 import qualified Stepladder.Internal.EventDecoder as E
 import qualified Stepladder.Internal.Incremental as I
@@ -29,6 +30,11 @@ data Construction s tag c where
   Between :: {-# UNPACK #-} !Int64 -> !(R.Step s c) -> Construction s tag c
   Component :: {-# UNPACK #-} !Int64 -> !(E.Progress s field)
             -> !(field -> STE E.DecodeError s (R.Step s c)) -> Construction s tag c
+
+-- Private roots share the decoder's STE lifetime. No snapshots or mutable
+-- construction state escape; completed entities still go through the fold.
+data Build s tag c b = Build
+  !(MutVar s (Construction s tag c)) !(MutVar s HeaderState) !(MutVar s b)
 
 -- | Fold complete named DATA entities into caller-chosen storage. The schema's
 -- result-indexed constructor arrows select concrete domain values directly.
@@ -76,9 +82,16 @@ foldExchangeWithRecords
   -> (b -> Int64 -> c -> b)
   -> b -> [B.ByteString] -> Either E.DecodeError (H.Header, b)
 foldExchangeWithRecords lookupEntity decode records consume consumeComplex initial chunks = handleSTE id $ do
-  (lexer, state) <- foldM chunk (I.initial, (D.initial, Outside, NeedDescription, initial)) chunks
-  (document, construction, header, result) <- I.finishSpansWith token state lexer >>= checked
+  constructionRoot <- newMutVar Outside
+  headerRoot <- newMutVar NeedDescription
+  resultRoot <- newMutVar initial
+  let live = Build constructionRoot headerRoot resultRoot
+  (lexer, state) <- foldM (chunk live) (I.initial, D.initial) chunks
+  document <- I.finishSpansWith (token live) state lexer >>= checked
   checked (D.finish 0 document)
+  construction <- readMutVar constructionRoot
+  header <- readMutVar headerRoot
+  result <- readMutVar resultRoot
   case (construction, header) of
     (Outside, Complete metadata) -> pure (metadata, result)
     _ -> throwSTE (E.Expected "completed entity construction")
@@ -86,79 +99,87 @@ foldExchangeWithRecords lookupEntity decode records consume consumeComplex initi
     checked :: Show e => Either e a -> STE E.DecodeError s a
     checked = either (throwSTE . E.Expected . show) pure
 
-    chunk :: (I.Lexer, (D.Document, Construction s tag c, HeaderState, b)) -> B.ByteString
-          -> STE E.DecodeError s (I.Lexer, (D.Document, Construction s tag c, HeaderState, b))
-    chunk (lexer, state) bytes = I.feedSpansWith token state lexer bytes >>= checked
+    chunk :: Build s tag c b -> (I.Lexer, D.Document) -> B.ByteString
+          -> STE E.DecodeError s (I.Lexer, D.Document)
+    chunk live (lexer, state) bytes = I.feedSpansWith (token live) state lexer bytes >>= checked
 
-    token :: (D.Document, Construction s tag c, HeaderState, b) -> Int -> B.ByteString -> Int -> Int
-          -> ((D.Document, Construction s tag c, HeaderState, b) -> STE E.DecodeError s r)
+    token :: Build s tag c b -> D.Document -> Int -> B.ByteString -> Int -> Int
+          -> (D.Document -> STE E.DecodeError s r)
           -> STE E.DecodeError s r
-    token (document, construction, header, result) offset bytes begin count continue =
+    token live document offset bytes begin count continue =
       D.stepC (throwSTE . E.Expected . show)
-        (\ !next (!pending, !metadata, !updated) -> continue (next, pending, metadata, updated))
-        event (construction, header, result) document offset bytes begin count
+        (\ !next () -> continue next)
+        (event live) () document offset bytes begin count
 
-    event :: forall s r. (Construction s tag c, HeaderState, b) -> D.Event
-          -> ((Construction s tag c, HeaderState, b) -> STE E.DecodeError s r)
+    event :: forall s r. Build s tag c b -> () -> D.Event
+          -> (() -> STE E.DecodeError s r)
           -> STE E.DecodeError s r
-    event (!construction, !header, !result) item continue = case item of
-      D.BeginData -> case header of
-        Complete _ -> keep construction
-        _ -> bad "FILE_DESCRIPTION, FILE_NAME and FILE_SCHEMA before DATA"
-      D.BeginDataParameters -> bad "parameterized DATA section retention is not implemented"
-      D.BeginEntityLabel (SmallLabel identity) | identity > 0 -> keep (Awaiting identity)
-      D.BeginEntityLabel _ -> bad "positive entity identity within Int64"
-      D.BeginRecord D.HeaderRecord name -> case (header, name) of
-        (NeedDescription, "FILE_DESCRIPTION") -> beginHeader H.decodeDescription NeedName
-        (NeedName description, "FILE_NAME") -> beginHeader H.decodeName (NeedSchema description)
-        (NeedSchema description file, "FILE_SCHEMA") ->
-          beginHeader H.decodeSchema (Complete . H.Header description file)
-        _ -> bad ("unexpected or unsupported header record " ++ show name)
-      D.BeginRecord D.ComplexRecord name -> case construction of
-        Awaiting identity -> R.start records >>= beginComponent identity name
-        Between identity pending -> beginComponent identity name pending
-        _ -> bad "component boundary before external record"
-      D.BeginRecord D.SimpleRecord name -> case construction of
-        Awaiting identity -> lookupEntity name (bad ("unknown entity " ++ show name)) $ \tag -> do
-          progress <- E.start (decode tag)
-          keep (Reading identity tag progress)
-        _ -> bad "entity identity before record"
-      D.Parameter parameter -> case construction of
-        Reading identity tag progress -> do
-          next <- E.feed progress parameter
-          keep (Reading identity tag next)
-        Header progress complete -> do
-          next <- E.feed progress parameter
-          keep (Header next complete)
-        Component identity progress next -> do
-          updated <- E.feed progress parameter
-          keep (Component identity updated next)
-        _ -> bad "active constructor before parameter"
-      D.EndRecord -> case construction of
-        Reading identity tag progress -> do
-          !value <- E.finish progress
-          keep (Ready identity tag value)
-        Header progress complete -> do
-          value <- E.finish progress
-          let !metadata = complete value
-          continue (Outside, metadata, result)
-        Component identity progress next -> do
-          !value <- E.finish progress
-          following <- next value
-          keep (Between identity following)
-        _ -> bad "active constructor before record end"
-      D.EndEntity -> case construction of
-        Ready identity tag value -> let !updated = consume result identity tag value
-          in continue (Outside, header, updated)
-        Between identity pending -> do
-          !value <- R.finishRecords pending
-          let !updated = consumeComplex result identity value
-          continue (Outside, header, updated)
-        _ -> bad "complete constructor before entity end"
-      _ -> keep construction
+    event (Build constructionRoot headerRoot resultRoot) () item continue = do
+      !construction <- readMutVar constructionRoot
+      !header <- readMutVar headerRoot
+      !result <- readMutVar resultRoot
+      case item of
+        D.BeginData -> case header of
+          Complete _ -> keep construction
+          _ -> bad "FILE_DESCRIPTION, FILE_NAME and FILE_SCHEMA before DATA"
+        D.BeginDataParameters -> bad "parameterized DATA section retention is not implemented"
+        D.BeginEntityLabel (SmallLabel identity) | identity > 0 -> keep (Awaiting identity)
+        D.BeginEntityLabel _ -> bad "positive entity identity within Int64"
+        D.BeginRecord D.HeaderRecord name -> case (header, name) of
+          (NeedDescription, "FILE_DESCRIPTION") -> beginHeader H.decodeDescription NeedName
+          (NeedName description, "FILE_NAME") -> beginHeader H.decodeName (NeedSchema description)
+          (NeedSchema description file, "FILE_SCHEMA") ->
+            beginHeader H.decodeSchema (Complete . H.Header description file)
+          _ -> bad ("unexpected or unsupported header record " ++ show name)
+        D.BeginRecord D.ComplexRecord name -> case construction of
+          Awaiting identity -> R.start records >>= beginComponent identity name
+          Between identity pending -> beginComponent identity name pending
+          _ -> bad "component boundary before external record"
+        D.BeginRecord D.SimpleRecord name -> case construction of
+          Awaiting identity -> lookupEntity name (bad ("unknown entity " ++ show name)) $ \tag -> do
+            progress <- E.start (decode tag)
+            keep (Reading identity tag progress)
+          _ -> bad "entity identity before record"
+        D.Parameter parameter -> case construction of
+          Reading identity tag progress -> do
+            next <- E.feed progress parameter
+            keep (Reading identity tag next)
+          Header progress complete -> do
+            next <- E.feed progress parameter
+            keep (Header next complete)
+          Component identity progress next -> do
+            updated <- E.feed progress parameter
+            keep (Component identity updated next)
+          _ -> bad "active constructor before parameter"
+        D.EndRecord -> case construction of
+          Reading identity tag progress -> do
+            !value <- E.finish progress
+            keep (Ready identity tag value)
+          Header progress complete -> do
+            value <- E.finish progress
+            let !metadata = complete value
+            writeMutVar headerRoot metadata
+            keep Outside
+          Component identity progress next -> do
+            !value <- E.finish progress
+            following <- next value
+            keep (Between identity following)
+          _ -> bad "active constructor before record end"
+        D.EndEntity -> case construction of
+          Ready identity tag value -> do
+            let !updated = consume result identity tag value
+            writeMutVar resultRoot updated
+            keep Outside
+          Between identity pending -> do
+            !value <- R.finishRecords pending
+            let !updated = consumeComplex result identity value
+            writeMutVar resultRoot updated
+            keep Outside
+          _ -> bad "complete constructor before entity end"
+        _ -> keep construction
       where
         bad = throwSTE . E.Expected
-        keep !next = continue (next, header, result)
+        keep !next = writeMutVar constructionRoot next >> continue ()
         beginComponent identity name pending = R.matchRecord name pending $ \arguments next -> do
           progress <- E.start arguments
           keep (Component identity progress next)

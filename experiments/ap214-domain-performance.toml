@@ -177,3 +177,25 @@ checks = "Native O2 internal-laws/ap214-laws and all4 full canonical reread/rewr
 stg = "document-events-before has updateable Parameter wrappers in both forwarding paths; document-events-strict has evaluated Parameter construction in forwardParameter."
 decision = "Keep:34.04MB less radial load allocation and7.37MB less fractal allocation than a079be8. Sequential timing samples suggest improvement; no randomized speedup claim."
 failed_attempt = "Local parameter helper failed rank-polymorphic type inference; resolved with explicit rank-polymorphic top-level helper, then build/tests passed."
+
+[mutable_construction_roots_experiment]
+source_base = "af9b140"
+change = "Three private MutVar roots inside the decoder STE scope hold construction, header and result; document state alone travels through token continuations."
+strategy = "Whole file read -> incremental events -> typed AP214 simple records and external components -> source-ID map; separate Builder disk save through handle close, no durability flush"
+compiler = "Native GHC 9.14.1 O2, unprofiled, +RTS -T"
+radial_load_seconds = [0.4168015, 0.4202048, 0.4220807]
+radial_load_allocated_bytes = [1574367496, 1574367496, 1574367496]
+radial_load_live_bytes = 30247248
+radial_save_seconds = [0.2036364, 0.2393569, 0.2049396]
+radial_save_allocated_bytes = 484260752
+fractal_load_seconds = 0.0648924
+fractal_load_allocated_bytes = 308128248
+fractal_load_live_bytes = 6349208
+fractal_save_seconds = 0.039442
+fractal_save_allocated_bytes = 93582128
+checks = "Recovered native O2 internal-laws/ap214-laws logs PASS; four newly executed canonical reread/write comparisons pass; SHA256 of each output matches original baseline."
+raw_outputs = "dist-event-construction/radial-roots-recovered-{1,2,3}.step and fractal-roots-recovered.step"
+stg = "stream-mutable-roots.dump-stg-final shows three newMutVar# roots and direct readMutVar#/writeMutVar# operations; construction/header/result tuple transport removed. Existing construction states and decoder continuations still allocate."
+decision = "Keep: radial load allocation reduced by51265968 bytes (3.15percent); fractal by11083136 bytes. Sequential timing samples are modestly lower, not a randomized speedup estimate. Retained heap essentially unchanged."
+limitations = "Still reads all three roots on each event and writes construction on unchanged events. Full large models and direct-reader comparison remain unfinished. Live bytes are whole RTS post-GC, not exact model-only size or process peak."
+recovery = "Earlier candidate outputs existed but stdout was lost across compaction; timings above are new executions, not inferred from saved files. No live benchmark/build process remained. Isolated STG invocation initially failed because PowerShell split unquoted GHC arguments; quoted invocation passed."
