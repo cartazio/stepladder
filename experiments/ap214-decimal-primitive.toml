@@ -8,6 +8,13 @@ validation = "numeric-laws and ap214-laws PASS; numeric suite includes100000 bin
 inspection = "Isolated O2 decimal-primitive-inspect/src/Stepladder/Numeric.dump-stg-final: $wdecimalPrimitive line70 takes raw Word64#/Int32#; $wdecimal line194 tests34bytes; no tuple constructors survive in this formatting path."
 limits = "Latency mixed: first radial mean improves, repeated radial and both fractal means worsen. Save timing has pronounced alternating modes. Retained for allocation, not asserted faster. No load or peak-memory claim."
 
+[cross_schema_validation]
+runtime = "a65ca6b"
+build = "Native O2 ap203-laws and ap242-model-laws, session56390 completed exit0; both PASS."
+ap203_real_files = ["fms-web-steering-frame.stp:48423", "theo-jansen.step:17323", "moon-buggy.stp:4933"]
+ap242_real_files = ["fractal-vise.step:31006", "nist-stc06-ap242.stp:11780", "nist-ftc08-tessellated.stp:12630"]
+result = "All six full typed file roundtrips PASS; AP242 real-file probes also compare direct and evented canonical model output. Correctness verification only, not additional timing evidence."
+
 [first]
 radial_results = "ap214-decimal-primitive-radial.json"
 fractal_results = "ap214-decimal-primitive-fractal.json"
