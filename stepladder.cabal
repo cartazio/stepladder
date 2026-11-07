@@ -51,7 +51,7 @@ library
   exposed-modules: Stepladder, Stepladder.Types, Stepladder.Graph, Stepladder.Codec,
                    Stepladder.Core, Stepladder.Reader, Stepladder.Reader.Stream, Stepladder.Numeric,
                    Stepladder.Geometry, Stepladder.Geometry.Core, Stepladder.Geometry.Stream,
-                   Stepladder.Model.Types, Stepladder.Model.Decoder
+                   Stepladder.Model.Types, Stepladder.Model.Decoder, Stepladder.Model.Encoder
   other-modules: Stepladder.Internal.Arena, Stepladder.Internal.Scanner,
                  Stepladder.Internal.NumericAggregate,
                  Stepladder.Internal.TypedDecoder,
@@ -90,7 +90,7 @@ library ap242
   import: settings
   visibility: public
   hs-source-dirs: schema-ap242
-  exposed-modules: Stepladder.AP242, Stepladder.AP242.Decode
+  exposed-modules: Stepladder.AP242, Stepladder.AP242.Decode, Stepladder.AP242.Encode
   build-depends: stepladder, primitive >=0.9 && <0.10, vector >=0.13 && <0.14
 
 test-suite ap242-laws

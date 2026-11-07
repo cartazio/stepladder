@@ -5,44 +5,48 @@ module Main (main) where
 
 import Control.Monad (unless)
 import qualified Data.ByteString.Short as Short
+import qualified Data.ByteString.Builder as Builder
+import qualified Data.ByteString.Lazy as Lazy
 import Data.Primitive.PrimArray (primArrayToList)
 import qualified Data.Vector.Unboxed as U
 import Foreign.Marshal.Alloc (alloca)
 import Foreign.Storable (peek, poke, sizeOf)
 import qualified Stepladder.AP242 as Model
 import qualified Stepladder.AP242.Decode as Read
+import qualified Stepladder.AP242.Encode as Write
+import qualified Stepladder.Model.Encoder as E
 import qualified Stepladder.Model.Decoder as D
 import Stepladder.Model.Types
 
 main :: IO ()
 main = do
-  point <- decoded Read.decodeCartesianPoint "('point',(1.,-2.,3.5))"
+  point <- roundTripped Read.decodeCartesianPoint Write.encodeCartesianPoint "('point',(1.,-2.,3.5))"
   unless (point.name == Model.Label "point" &&
       primArrayToList point.coordinates == map Model.LengthMeasure [1,-2,3.5])
     (fail "Cartesian point did not construct semantic numeric fields")
-  curve <- decoded Read.decodeBSplineCurveWithKnots
+  curve <- roundTripped Read.decodeBSplineCurveWithKnots Write.encodeBSplineCurveWithKnots
     "('curve',3,(#11,#12,#13,#14),.UNSPECIFIED.,.F.,.U.,(4,4),(0.,1.),.UNSPECIFIED.)"
   unless (curve.degree == 3 && primArrayToList curve.controlPointsList == map Ref [11,12,13,14]
       && primArrayToList curve.knotMultiplicities == [4,4]
       && primArrayToList curve.knots == map Model.ParameterValue [0,1]
       && curve.closedCurve == FalseValue && curve.selfIntersect == UnknownValue)
     (fail "spline fields, reference packing or logical values differ")
-  measure <- decoded Read.decodeMeasureValue "LENGTH_MEASURE(1.25)"
+  measure <- roundTripped Read.decodeMeasureValue Write.encodeMeasureValue "LENGTH_MEASURE(1.25)"
   unless (measure == Model.MeasureValueLengthMeasure (Model.LengthMeasure 1.25))
     (fail "SELECT lost numeric semantic alternative")
   case D.decodeBytes Read.decodeMeasureValue "#123" of
     Left _ -> pure ()
     Right _ -> fail "numeric-only SELECT accepted an entity reference"
-  occurrence <- decoded Read.decodeNextAssemblyUsageOccurrence "('id','motor',$,#5,#7,$)"
+  occurrence <- roundTripped Read.decodeNextAssemblyUsageOccurrence Write.encodeNextAssemblyUsageOccurrence "('id','motor',$,#5,#7,$)"
   unless (occurrence.relatingProductDefinition == Model.ProductDefinitionOrReferenceReference (Ref 5)
       && occurrence.relatedProductDefinition == Model.ProductDefinitionOrReferenceReference (Ref 7))
     (fail "assembly occurrence source/target identities differ")
   -- KINEMATIC_PAIR redeclares only ITEM_DEFINED_TRANSFORMATION.NAME as DERIVE.
   -- The inherited representation-item NAME remains supplied.
-  pair <- decoded Read.decodeKinematicPair "('pair',*,$,#1,#2,#3)"
+  pair <- roundTripped Read.decodeKinematicPair Write.encodeKinematicPair "('pair',*,$,#1,#2,#3)"
   unless (pair.name == Model.Label "pair" && pair.joint == Ref 3)
     (fail "derived redeclaration shifted constructor parameters")
-  ranged <- decoded Read.decodeLowOrderKinematicPairWithRange
+  ranged <- roundTripped Read.decodeLowOrderKinematicPairWithRange Write.encodeLowOrderKinematicPairWithRange
     "('ranged',*,$,#1,#2,#3,.T.,.F.,.T.,.F.,.T.,.F.,0.,1.,2.,3.,4.,5.,6.,7.,8.,9.,10.,11.)"
   unless (ranged.lowOrderKinematicPair.name == Model.Label "ranged" &&
       ranged.lowOrderKinematicPair.joint == Ref 3 &&
@@ -59,6 +63,16 @@ main = do
   unless (integer == IntegralNumber 9007199254740993) (fail "NUMBER lost exact Int64 value")
   bits <- decoded D.binary "\"31\""
   unless (bits == Binary 1 (Short.pack [1])) (fail "binary bit length or packing differs")
+  mapM_ (\source -> do
+      original <- decoded D.binary source
+      restored <- roundTripped D.binary E.binary source
+      unless (restored == original && Lazy.toStrict (Builder.toLazyByteString (E.binary original)) == source)
+        (fail "binary writer changed bit count, bytes or canonical spelling"))
+    ["\"0\"", "\"31\"", "\"1123\"", "\"0ABCD\""]
+  label <- roundTripped Read.decodeLabel Write.encodeLabel "'quote'' slash\\\\ unicode\\X4\\0001F409\\X0\\'"
+  unless (label == Model.Label "quote' slash\\ unicode\x1F409") (fail "semantic text writer changed Unicode or escapes")
+  precise <- roundTripped D.number E.number "9007199254740993"
+  unless (precise == IntegralNumber 9007199254740993) (fail "semantic writer rounded integer NUMBER")
   case D.decodeBytes D.binary "\"3A\"" of
     Left _ -> pure ()
     Right _ -> fail "binary accepted nonzero unused bits"
@@ -74,4 +88,11 @@ main = do
     unless (value == Model.LengthMeasure 3.5) (fail "Storable measure round trip differs")
   putStrLn "AP242 constructors: numeric points, spline fields, typed SELECT, assembly identities, derived slots and packed storage passed"
   where
-    decoded decoder source = either (fail . show) pure (D.decodeBytes decoder source)
+    decoded decoder source = either (\err -> fail (show source ++ ": " ++ show err)) pure (D.decodeBytes decoder source)
+    roundTripped decoder encoder source = do
+      original <- decoded decoder source
+      let bytes = Lazy.toStrict (Builder.toLazyByteString (encoder original))
+      restored <- decoded decoder bytes
+      unless (Lazy.toStrict (Builder.toLazyByteString (encoder restored)) == bytes)
+        (fail "semantic encoding changed on the second round trip")
+      pure restored
