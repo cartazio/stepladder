@@ -2,11 +2,12 @@
 -- Author: Carter Schonwald
 -- Scalar decoding shared by tape and incremental readers. Input is one
 -- committed logical token; aggregate and typed construction belongs upstream.
-module Stepladder.Internal.Scalar.Decode (decodeScalar, decodeScalarWith, decodeReference64With) where
+module Stepladder.Internal.Scalar.Decode (decodeScalar, decodeScalarWith, decodeReference64With, decodeStringWith) where
 
 import qualified Data.ByteString as B
 import qualified Data.Text.Encoding as T
 import Data.Int (Int64)
+import Data.Text (Text)
 import Stepladder.Codec (parseStepValue)
 import Stepladder.Internal.Scalar (Scalar, ScalarCases(..), scalarCases)
 import Stepladder.Internal.Label (decimalLabelCases)
@@ -23,6 +24,25 @@ decodeReference64With failure success token = case B.uncons token of
     (\n -> if n > 0 then success n else failure) (const failure) digits
   _ -> failure
 
+decodeStringWith :: (String -> r) -> (Text -> r) -> B.ByteString -> r
+decodeStringWith failure success token = case B.uncons token of
+  Just (39, _) | B.length token >= 2 && B.last token == 39 ->
+    let body = B.drop 1 (B.init token)
+    in if B.all (\c -> c >= 32 && c <= 126 && c /= 39 && c /= 92) body
+       then success (T.decodeLatin1 body)
+       else literalWith failure string token
+  _ -> failure "expected STRING"
+  where
+    string (Surface.StringValue value) = success value
+    string _ = failure "expected STRING"
+
+literalWith :: (String -> r) -> (Surface.Value -> r) -> B.ByteString -> r
+literalWith failure success token = case T.decodeUtf8' token of
+  Left err -> failure (show err)
+  Right text -> case parseStepValue "literal" text of
+    Left err -> failure (show err)
+    Right value -> success value
+
 decodeScalarWith :: (String -> r) -> ScalarCases r -> B.ByteString -> r
 decodeScalarWith failure cases token = case B.uncons token of
   Just (36, rest) | B.null rest -> omittedCase cases
@@ -34,10 +54,7 @@ decodeScalarWith failure cases token = case B.uncons token of
     let name = B.init rest
     in if upper (B.head name) && B.all (\c -> upper c || digit c) name
        then enumerationCase cases (T.decodeLatin1 name) else failure "enumeration name"
-  Just (39, _) | B.length token >= 2 && B.last token == 39 ->
-    let body = B.drop 1 (B.init token)
-    in if B.all (\c -> c >= 32 && c <= 126 && c /= 39 && c /= 92) body
-       then stringCase cases (T.decodeLatin1 body) else literal
+  Just (39, _) -> decodeStringWith failure (stringCase cases) token
   Just (34, _) -> literal
   Just (c, _) | c == 43 || c == 45 || digit c ->
     if B.elem 46 token then
@@ -45,13 +62,10 @@ decodeScalarWith failure cases token = case B.uncons token of
     else integer token
   _ -> failure "scalar parameter"
   where
-    literal = case T.decodeUtf8' token of
-      Left err -> failure (show err)
-      Right text -> case parseStepValue "literal" text of
-        Left err -> failure (show err)
-        Right (Surface.StringValue string) -> stringCase cases string
-        Right (Surface.BinaryValue bits) -> binaryCase cases bits
-        Right _ -> failure "string or binary literal"
+    literal = literalWith failure literalValue token
+    literalValue (Surface.StringValue string) = stringCase cases string
+    literalValue (Surface.BinaryValue bits) = binaryCase cases bits
+    literalValue _ = failure "string or binary literal"
     integer bytes = case B.uncons bytes of
       Just (45, digits) -> decimalLabelCases (failure "integer")
         (integer64Case cases . negate)

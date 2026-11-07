@@ -27,7 +27,7 @@ import Stepladder.Internal.Decimal (decodeReal, decodeIntegralReal)
 import Stepladder.Internal.Binary (packBinary)
 import Stepladder.Internal.NumericAggregate
 import Stepladder.Internal.Scalar (ScalarCases(..))
-import Stepladder.Internal.Scalar.Decode (decodeScalarWith, decodeReference64With)
+import Stepladder.Internal.Scalar.Decode (decodeScalarWith, decodeReference64With, decodeStringWith)
 import qualified Stepladder.Internal.Scanner as L
 import qualified Stepladder.Model.Types as Model
 
@@ -124,7 +124,12 @@ reject failure = ScalarCases (const failure) (const failure) (const failure)
   (const failure) failure failure
 
 text :: Decoder Text
-text = scalar "STRING" $ \failure success -> (reject failure) {stringCase = success}
+text = Decoder $ C.StateC $ \(Cursor tape index) success ->
+  let invalid = throwSTE (Expected index "STRING")
+  in case L.tokenAt tape index of
+    Nothing -> invalid
+    Just token -> decodeStringWith (const invalid)
+      (\ !value -> success value (Cursor tape (index+1))) token
 
 integer64 :: Decoder Int64
 integer64 = scalar "INTEGER within Int64" $ \failure success ->

@@ -23,7 +23,7 @@ import qualified Stepladder.Internal.Arena as A
 import Stepladder.Internal.Decimal (decodeReal, decodeIntegralReal)
 import Stepladder.Internal.Binary (packBinary)
 import Stepladder.Internal.Scalar (ScalarCases(..))
-import Stepladder.Internal.Scalar.Decode (decodeScalarWith, decodeReference64With)
+import Stepladder.Internal.Scalar.Decode (decodeScalarWith, decodeReference64With, decodeStringWith)
 import qualified Stepladder.Internal.Structure as S
 import Stepladder.Model.Types (Ref(..))
 import qualified Stepladder.Model.Types as Model
@@ -96,8 +96,7 @@ reject no = ScalarCases (const no) (const no) (const no) (const no)
   (const no) (const no) (const no) (const no) no no
 
 text :: Decoder s Text
-text = atom "STRING" $ decodeScalarWith Left
-  ((reject (Left "expected STRING")) { stringCase = Right })
+text = atom "STRING" $ decodeStringWith Left Right
 
 integer64 :: Decoder s Int64
 integer64 = atom "INTEGER within Int64" $ decodeScalarWith Left

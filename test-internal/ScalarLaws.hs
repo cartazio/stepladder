@@ -6,11 +6,21 @@ import Control.Monad (forM_, unless)
 import qualified Data.ByteString.Char8 as B
 import qualified Data.Text.Encoding as T
 import Stepladder.Codec (parseStepValue)
+import qualified Stepladder.Types as Surface
 import Stepladder.Internal.Scalar (Scalar(..), ScalarCases(..), scalarCases, toValue)
-import Stepladder.Internal.Scalar.Decode (decodeScalar, decodeScalarWith, decodeReference64With)
+import Stepladder.Internal.Scalar.Decode (decodeScalar, decodeScalarWith, decodeReference64With, decodeStringWith)
 
 checkScalar :: IO ()
 checkScalar = do
+  forM_ ([B.pack ['\'', c, '\''] | c <- [' '..'~']] ++
+      ["''", "'it''s a name'", "'\\X2\\03BB\\X0\\'", "'\\X4\\0001F600\\X0\\'",
+       "'\\S\\D'", "'\\PA\\\\S\\D'", "'\\\\'", "'unterminated", "'a' 'b'",
+       "'\\X2\\D800\\X0\\'", "\"0F\"", "#1", "1.0", ".T.", "$", "*"]) $ \token -> do
+    let expected = case parseStepValue "selected string oracle" (T.decodeUtf8 token) of
+          Right (Surface.StringValue value) -> Just value
+          _ -> Nothing
+    unless (decodeStringWith (const Nothing) Just token == expected)
+      (fail ("selected string decoder differs: " ++ show token))
   forM_ ([B.pack ('#' : show n) | n <- [-512..512 :: Integer]] ++
       ["#9223372036854775807", "#9223372036854775808", "#0000000000000000000001",
        "#", "#+1", "#1x", "#1.0", "'x'", ".T.", "$", "*", "42", "#1 #2"]) $ \token -> do
