@@ -49,3 +49,24 @@ cause = "First field absent; pinned AP214 and AP238 both declare item_defined_tr
 offset_space = "Logical token buffer after removing physical controls, not physical file byte offset"
 completed_load = false
 completed_save = false
+
+[[failures]]
+input = "test/large/Scania-Engine-V8-XT-Turbo.step"
+input_bytes = 374345560
+input_sha256 = "3b02d0b151aa393db2a9c741b243ca34b05b973619cbe638f9a1d00cffede818"
+error = "InvalidScalar: expected STRING at Root argument 0 (token buffer byte 108516)"
+entity = "#32=ITEM_DEFINED_TRANSFORMATION($,$,#716275,#718838);"
+cause = "First field absent; pinned AP214 declares required name:label. Explicit AP214 probe despite AP203 header; not schema conformance."
+completed_load = false
+completed_save = false
+
+[missing_field_census]
+artifact = "large-cad-missing-fields.json"
+scope = "Lexical count of top-level record arguments equal to $, excluding quoted strings/comments and nested aggregate omissions; not full validation or decoding."
+schema = "test/upstream/express/ap214e3.exp"
+required_missing_attributes = ["ITEM_DEFINED_TRANSFORMATION.name", "REPRESENTATION_RELATIONSHIP.name", "PROPERTY_DEFINITION.name inherited by PRODUCT_DEFINITION_SHAPE"]
+voron_each_attribute = 1551
+scania_each_attribute = 726
+other_observed_top_level_omissions = "Optional descriptions and SI_UNIT.prefix; inspected against bound schema attributes and external own-field layout."
+next_design = "General preservation of missing required fields, separate completeness check; representation under interactive review. No placeholders or per-file exceptions implemented."
+standard_reference = "https://steptools.com/stds/step/IS_final_p21e3.html (12.2.1-12.2.2)"

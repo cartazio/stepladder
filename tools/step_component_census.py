@@ -3,6 +3,8 @@
 Inspect real inputs without constructing a generic model. Strings, binary
 literals and comments are opaque; component names are collected only at the
 outer depth of a complex DATA instance. No line-layout assumptions are made.
+Missing-attribute counts cover only whole record arguments, not nested aggregate
+elements, and do not classify whether the schema permits their absence.
 """
 
 from __future__ import annotations
@@ -16,7 +18,7 @@ from collections import Counter
 from pathlib import Path
 
 TOKENS = re.compile(
-    rb"'(?:''|[^'])*'|/\*[\s\S]*?\*/|\"[^\"]*\"|#[0-9]+|!?[A-Z_][A-Z_0-9]*|[()=;]"
+    rb"'(?:''|[^'])*'|/\*[\s\S]*?\*/|\"[^\"]*\"|#[0-9]+|!?[A-Z_][A-Z_0-9]*|[()=;,$]"
 )
 
 
@@ -25,6 +27,10 @@ def census(source: bytes | mmap.mmap) -> dict[str, object]:
     simple: Counter[str] = Counter()
     complex_counts: Counter[tuple[str, ...]] = Counter()
     examples: dict[tuple[str, ...], int] = {}
+    missing: Counter[tuple[str, str, int]] = Counter()
+    missing_examples: dict[tuple[str, str, int], int] = {}
+    record = ""
+    argument = 0
     state = "outside"
     identity = 0
     depth = 0
@@ -53,10 +59,21 @@ def census(source: bytes | mmap.mmap) -> dict[str, object]:
             if token == b"(":
                 state, depth, names = "complex", 1, []
             else:
-                simple[token.decode("ascii")] += 1
-                state = "simple"
+                record = token.decode("ascii")
+                simple[record] += 1
+                state, depth, argument = "simple", 0, 0
         elif state == "simple":
-            if token == b";":
+            if token == b"(":
+                depth += 1
+            elif token == b")":
+                depth -= 1
+            elif token == b"," and depth == 1:
+                argument += 1
+            elif token == b"$" and depth == 1:
+                key = ("internal", record, argument)
+                missing[key] += 1
+                missing_examples.setdefault(key, identity)
+            elif token == b";":
                 state = "entity"
         elif state == "complex":
             if token == b"(":
@@ -68,8 +85,15 @@ def census(source: bytes | mmap.mmap) -> dict[str, object]:
                     complex_counts[signature] += 1
                     examples.setdefault(signature, identity)
                     state = "terminator"
+            elif token == b"," and depth == 2:
+                argument += 1
+            elif token == b"$" and depth == 2:
+                key = ("external", record, argument)
+                missing[key] += 1
+                missing_examples.setdefault(key, identity)
             elif depth == 1:
-                names.append(token.decode("ascii"))
+                record, argument = token.decode("ascii"), 0
+                names.append(record)
         elif state == "terminator":
             if token != b";":
                 raise ValueError(f"expected entity terminator at byte {match.start()}")
@@ -80,6 +104,11 @@ def census(source: bytes | mmap.mmap) -> dict[str, object]:
         "simple_instances": sum(simple.values()),
         "complex_instances": sum(complex_counts.values()),
         "simple_types": dict(sorted(simple.items())),
+        "missing_record_attributes": [
+            {"mapping": mapping, "record": record_name, "argument_zero_based": index,
+             "count": count, "example_id": missing_examples[(mapping, record_name, index)]}
+            for (mapping, record_name, index), count in sorted(missing.items())
+        ],
         "complex_signatures": [
             {"components": list(signature), "count": count, "example_id": examples[signature]}
             for signature, count in sorted(complex_counts.items(), key=lambda item: (-item[1], item[0]))
@@ -98,6 +127,13 @@ ENDSEC;DATA;
     assert result["complex_instances"] == 2
     assert result["complex_signatures"] == [
         {"components": ["A", "B"], "count": 2, "example_id": 1}
+    ]
+    missing = census(b"DATA;#1=A($,'$,',($,$),$);#2=(B($)C(1,$));ENDSEC;")
+    assert missing["missing_record_attributes"] == [
+        {"mapping": "external", "record": "B", "argument_zero_based": 0, "count": 1, "example_id": 2},
+        {"mapping": "external", "record": "C", "argument_zero_based": 1, "count": 1, "example_id": 2},
+        {"mapping": "internal", "record": "A", "argument_zero_based": 0, "count": 1, "example_id": 1},
+        {"mapping": "internal", "record": "A", "argument_zero_based": 3, "count": 1, "example_id": 1},
     ]
 
 

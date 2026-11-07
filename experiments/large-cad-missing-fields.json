@@ -1,0 +1,458 @@
+{
+  "scope": "lexical census, not semantic validation",
+  "files": [
+    {
+      "path": "test\\large\\Voron_2.4r2_Assembly.step",
+      "bytes": 241522213,
+      "sha256": "06b372e40217caa1a7d1f516cb74887247f809e41e1e389f740f290e98441b55",
+      "simple_instances": 3638856,
+      "complex_instances": 6317,
+      "simple_types": {
+        "ADVANCED_BREP_SHAPE_REPRESENTATION": 1314,
+        "ADVANCED_FACE": 100800,
+        "APPLICATION_CONTEXT": 1,
+        "APPLICATION_PROTOCOL_DEFINITION": 1,
+        "AXIS2_PLACEMENT_3D": 170912,
+        "BREP_WITH_VOIDS": 3,
+        "B_SPLINE_CURVE_WITH_KNOTS": 38332,
+        "B_SPLINE_SURFACE_WITH_KNOTS": 11657,
+        "CARTESIAN_POINT": 1121632,
+        "CIRCLE": 75192,
+        "CLOSED_SHELL": 1574,
+        "COLOUR_RGB": 118,
+        "CONICAL_SURFACE": 9543,
+        "CONTEXT_DEPENDENT_OVER_RIDING_STYLED_ITEM": 26,
+        "CONTEXT_DEPENDENT_SHAPE_REPRESENTATION": 1551,
+        "CYLINDRICAL_SURFACE": 28043,
+        "DERIVED_UNIT": 1181,
+        "DERIVED_UNIT_ELEMENT": 2362,
+        "DESCRIPTIVE_REPRESENTATION_ITEM": 1181,
+        "DIRECTION": 489966,
+        "EDGE_CURVE": 268575,
+        "EDGE_LOOP": 109967,
+        "ELLIPSE": 4104,
+        "FACE_BOUND": 9167,
+        "FACE_OUTER_BOUND": 100800,
+        "FILL_AREA_STYLE": 118,
+        "FILL_AREA_STYLE_COLOUR": 118,
+        "ITEM_DEFINED_TRANSFORMATION": 1551,
+        "LINE": 148142,
+        "MANIFOLD_SOLID_BREP": 1560,
+        "MAPPED_ITEM": 1,
+        "MEASURE_REPRESENTATION_ITEM": 1181,
+        "MECHANICAL_DESIGN_GEOMETRIC_PRESENTATION_REPRESENTATION": 1,
+        "NEXT_ASSEMBLY_USAGE_OCCURRENCE": 1551,
+        "ORIENTED_CLOSED_SHELL": 11,
+        "ORIENTED_EDGE": 537150,
+        "PLANE": 48125,
+        "PRESENTATION_STYLE_ASSIGNMENT": 119,
+        "PRODUCT": 1438,
+        "PRODUCT_CONTEXT": 1,
+        "PRODUCT_DEFINITION": 1438,
+        "PRODUCT_DEFINITION_CONTEXT": 1,
+        "PRODUCT_DEFINITION_FORMATION": 1438,
+        "PRODUCT_DEFINITION_SHAPE": 2989,
+        "PRODUCT_RELATED_PRODUCT_CATEGORY": 1438,
+        "PROPERTY_DEFINITION": 2362,
+        "PROPERTY_DEFINITION_REPRESENTATION": 2362,
+        "REPRESENTATION": 2362,
+        "REPRESENTATION_MAP": 1,
+        "SHAPE_DEFINITION_REPRESENTATION": 1438,
+        "SHAPE_REPRESENTATION": 1438,
+        "SHAPE_REPRESENTATION_RELATIONSHIP": 1314,
+        "SPHERICAL_SURFACE": 683,
+        "STYLED_ITEM": 7193,
+        "SURFACE_SIDE_STYLE": 118,
+        "SURFACE_STYLE_FILL_AREA": 118,
+        "SURFACE_STYLE_USAGE": 118,
+        "TOROIDAL_SURFACE": 2232,
+        "UNCERTAINTY_MEASURE_WITH_UNIT": 1439,
+        "VECTOR": 148142,
+        "VERTEX_POINT": 171163
+      },
+      "missing_record_attributes": [
+        {
+          "mapping": "external",
+          "record": "REPRESENTATION_RELATIONSHIP",
+          "argument_zero_based": 0,
+          "count": 1551,
+          "example_id": 2287
+        },
+        {
+          "mapping": "external",
+          "record": "REPRESENTATION_RELATIONSHIP",
+          "argument_zero_based": 1,
+          "count": 1551,
+          "example_id": 2287
+        },
+        {
+          "mapping": "external",
+          "record": "SI_UNIT",
+          "argument_zero_based": 0,
+          "count": 3,
+          "example_id": 3632732
+        },
+        {
+          "mapping": "internal",
+          "record": "ITEM_DEFINED_TRANSFORMATION",
+          "argument_zero_based": 0,
+          "count": 1551,
+          "example_id": 736
+        },
+        {
+          "mapping": "internal",
+          "record": "ITEM_DEFINED_TRANSFORMATION",
+          "argument_zero_based": 1,
+          "count": 1551,
+          "example_id": 736
+        },
+        {
+          "mapping": "internal",
+          "record": "PRODUCT",
+          "argument_zero_based": 2,
+          "count": 1438,
+          "example_id": 3642918
+        },
+        {
+          "mapping": "internal",
+          "record": "PRODUCT_DEFINITION_FORMATION",
+          "argument_zero_based": 1,
+          "count": 1438,
+          "example_id": 3640039
+        },
+        {
+          "mapping": "internal",
+          "record": "PRODUCT_DEFINITION_SHAPE",
+          "argument_zero_based": 0,
+          "count": 1551,
+          "example_id": 3634187
+        },
+        {
+          "mapping": "internal",
+          "record": "PRODUCT_DEFINITION_SHAPE",
+          "argument_zero_based": 1,
+          "count": 2989,
+          "example_id": 3634173
+        }
+      ],
+      "complex_signatures": [
+        {
+          "components": [
+            "BOUNDED_CURVE",
+            "B_SPLINE_CURVE",
+            "B_SPLINE_CURVE_WITH_KNOTS",
+            "CURVE",
+            "GEOMETRIC_REPRESENTATION_ITEM",
+            "RATIONAL_B_SPLINE_CURVE",
+            "REPRESENTATION_ITEM"
+          ],
+          "count": 2805,
+          "example_id": 6940
+        },
+        {
+          "components": [
+            "REPRESENTATION_RELATIONSHIP",
+            "REPRESENTATION_RELATIONSHIP_WITH_TRANSFORMATION",
+            "SHAPE_REPRESENTATION_RELATIONSHIP"
+          ],
+          "count": 1551,
+          "example_id": 2287
+        },
+        {
+          "components": [
+            "GEOMETRIC_REPRESENTATION_CONTEXT",
+            "GLOBAL_UNCERTAINTY_ASSIGNED_CONTEXT",
+            "GLOBAL_UNIT_ASSIGNED_CONTEXT",
+            "REPRESENTATION_CONTEXT"
+          ],
+          "count": 1439,
+          "example_id": 3631292
+        },
+        {
+          "components": [
+            "BOUNDED_SURFACE",
+            "B_SPLINE_SURFACE",
+            "B_SPLINE_SURFACE_WITH_KNOTS",
+            "GEOMETRIC_REPRESENTATION_ITEM",
+            "RATIONAL_B_SPLINE_SURFACE",
+            "REPRESENTATION_ITEM",
+            "SURFACE"
+          ],
+          "count": 517,
+          "example_id": 21126
+        },
+        {
+          "components": [
+            "LENGTH_UNIT",
+            "NAMED_UNIT",
+            "SI_UNIT"
+          ],
+          "count": 2,
+          "example_id": 3632731
+        },
+        {
+          "components": [
+            "MASS_UNIT",
+            "NAMED_UNIT",
+            "SI_UNIT"
+          ],
+          "count": 1,
+          "example_id": 1836713
+        },
+        {
+          "components": [
+            "NAMED_UNIT",
+            "PLANE_ANGLE_UNIT",
+            "SI_UNIT"
+          ],
+          "count": 1,
+          "example_id": 3632733
+        },
+        {
+          "components": [
+            "NAMED_UNIT",
+            "SI_UNIT",
+            "SOLID_ANGLE_UNIT"
+          ],
+          "count": 1,
+          "example_id": 3632734
+        }
+      ]
+    },
+    {
+      "path": "test\\large\\Scania-Engine-V8-XT-Turbo.step",
+      "bytes": 374345560,
+      "sha256": "3b02d0b151aa393db2a9c741b243ca34b05b973619cbe638f9a1d00cffede818",
+      "simple_instances": 3851335,
+      "complex_instances": 7140,
+      "simple_types": {
+        "ADVANCED_BREP_SHAPE_REPRESENTATION": 158,
+        "ADVANCED_FACE": 39159,
+        "APPLICATION_CONTEXT": 1,
+        "APPLICATION_PROTOCOL_DEFINITION": 1,
+        "AXIS2_PLACEMENT_3D": 76055,
+        "BREP_WITH_VOIDS": 6,
+        "B_SPLINE_CURVE_WITH_KNOTS": 20150,
+        "B_SPLINE_SURFACE_WITH_KNOTS": 3312,
+        "CALENDAR_DATE": 180,
+        "CARTESIAN_POINT": 2901368,
+        "CC_DESIGN_DATE_AND_TIME_ASSIGNMENT": 180,
+        "CIRCLE": 41049,
+        "CLOSED_SHELL": 267,
+        "COLOUR_RGB": 21,
+        "CONICAL_SURFACE": 2676,
+        "CONTEXT_DEPENDENT_OVER_RIDING_STYLED_ITEM": 16,
+        "CONTEXT_DEPENDENT_SHAPE_REPRESENTATION": 726,
+        "COORDINATED_UNIVERSAL_TIME_OFFSET": 180,
+        "CYLINDRICAL_SURFACE": 11550,
+        "DATE_AND_TIME": 180,
+        "DATE_TIME_ROLE": 180,
+        "DERIVED_UNIT": 159,
+        "DERIVED_UNIT_ELEMENT": 318,
+        "DESCRIPTIVE_REPRESENTATION_ITEM": 159,
+        "DESIGN_CONTEXT": 1,
+        "DIMENSIONAL_EXPONENTS": 1,
+        "DIRECTION": 188017,
+        "EDGE_CURVE": 101585,
+        "EDGE_LOOP": 41980,
+        "ELLIPSE": 3011,
+        "FACE_BOUND": 2821,
+        "FACE_OUTER_BOUND": 39159,
+        "FILL_AREA_STYLE": 21,
+        "FILL_AREA_STYLE_COLOUR": 21,
+        "ITEM_DEFINED_TRANSFORMATION": 726,
+        "LENGTH_MEASURE_WITH_UNIT": 1,
+        "LINE": 35907,
+        "LOCAL_TIME": 180,
+        "MANIFOLD_SOLID_BREP": 248,
+        "MAPPED_ITEM": 1,
+        "MEASURE_REPRESENTATION_ITEM": 159,
+        "MECHANICAL_CONTEXT": 1,
+        "MECHANICAL_DESIGN_GEOMETRIC_PRESENTATION_REPRESENTATION": 1,
+        "NEXT_ASSEMBLY_USAGE_OCCURRENCE": 726,
+        "ORIENTED_CLOSED_SHELL": 13,
+        "ORIENTED_EDGE": 203170,
+        "PLANE": 11059,
+        "PRESENTATION_STYLE_ASSIGNMENT": 22,
+        "PRODUCT": 180,
+        "PRODUCT_DEFINITION": 180,
+        "PRODUCT_DEFINITION_FORMATION": 180,
+        "PRODUCT_DEFINITION_SHAPE": 906,
+        "PRODUCT_RELATED_PRODUCT_CATEGORY": 180,
+        "PROPERTY_DEFINITION": 318,
+        "PROPERTY_DEFINITION_REPRESENTATION": 318,
+        "REPRESENTATION": 318,
+        "REPRESENTATION_MAP": 1,
+        "SHAPE_DEFINITION_REPRESENTATION": 180,
+        "SHAPE_REPRESENTATION": 180,
+        "SHAPE_REPRESENTATION_RELATIONSHIP": 158,
+        "SPHERICAL_SURFACE": 544,
+        "STYLED_ITEM": 15176,
+        "SURFACE_SIDE_STYLE": 21,
+        "SURFACE_STYLE_FILL_AREA": 21,
+        "SURFACE_STYLE_USAGE": 21,
+        "TOROIDAL_SURFACE": 5259,
+        "UNCERTAINTY_MEASURE_WITH_UNIT": 181,
+        "VECTOR": 35907,
+        "VERTEX_POINT": 64224
+      },
+      "missing_record_attributes": [
+        {
+          "mapping": "external",
+          "record": "REPRESENTATION_RELATIONSHIP",
+          "argument_zero_based": 0,
+          "count": 726,
+          "example_id": 758
+        },
+        {
+          "mapping": "external",
+          "record": "REPRESENTATION_RELATIONSHIP",
+          "argument_zero_based": 1,
+          "count": 726,
+          "example_id": 758
+        },
+        {
+          "mapping": "external",
+          "record": "SI_UNIT",
+          "argument_zero_based": 0,
+          "count": 3,
+          "example_id": 688029
+        },
+        {
+          "mapping": "internal",
+          "record": "ITEM_DEFINED_TRANSFORMATION",
+          "argument_zero_based": 0,
+          "count": 726,
+          "example_id": 32
+        },
+        {
+          "mapping": "internal",
+          "record": "ITEM_DEFINED_TRANSFORMATION",
+          "argument_zero_based": 1,
+          "count": 726,
+          "example_id": 32
+        },
+        {
+          "mapping": "internal",
+          "record": "PRODUCT",
+          "argument_zero_based": 2,
+          "count": 33,
+          "example_id": 3858157
+        },
+        {
+          "mapping": "internal",
+          "record": "PRODUCT_DEFINITION_FORMATION",
+          "argument_zero_based": 1,
+          "count": 180,
+          "example_id": 3857794
+        },
+        {
+          "mapping": "internal",
+          "record": "PRODUCT_DEFINITION_SHAPE",
+          "argument_zero_based": 0,
+          "count": 726,
+          "example_id": 3856588
+        },
+        {
+          "mapping": "internal",
+          "record": "PRODUCT_DEFINITION_SHAPE",
+          "argument_zero_based": 1,
+          "count": 906,
+          "example_id": 3856527
+        }
+      ],
+      "complex_signatures": [
+        {
+          "components": [
+            "BOUNDED_SURFACE",
+            "B_SPLINE_SURFACE",
+            "B_SPLINE_SURFACE_WITH_KNOTS",
+            "GEOMETRIC_REPRESENTATION_ITEM",
+            "RATIONAL_B_SPLINE_SURFACE",
+            "REPRESENTATION_ITEM",
+            "SURFACE"
+          ],
+          "count": 4759,
+          "example_id": 4063
+        },
+        {
+          "components": [
+            "BOUNDED_CURVE",
+            "B_SPLINE_CURVE",
+            "B_SPLINE_CURVE_WITH_KNOTS",
+            "CURVE",
+            "GEOMETRIC_REPRESENTATION_ITEM",
+            "RATIONAL_B_SPLINE_CURVE",
+            "REPRESENTATION_ITEM"
+          ],
+          "count": 1468,
+          "example_id": 26674
+        },
+        {
+          "components": [
+            "REPRESENTATION_RELATIONSHIP",
+            "REPRESENTATION_RELATIONSHIP_WITH_TRANSFORMATION",
+            "SHAPE_REPRESENTATION_RELATIONSHIP"
+          ],
+          "count": 726,
+          "example_id": 758
+        },
+        {
+          "components": [
+            "GEOMETRIC_REPRESENTATION_CONTEXT",
+            "GLOBAL_UNCERTAINTY_ASSIGNED_CONTEXT",
+            "GLOBAL_UNIT_ASSIGNED_CONTEXT",
+            "REPRESENTATION_CONTEXT"
+          ],
+          "count": 181,
+          "example_id": 3856162
+        },
+        {
+          "components": [
+            "LENGTH_UNIT",
+            "NAMED_UNIT",
+            "SI_UNIT"
+          ],
+          "count": 2,
+          "example_id": 3856343
+        },
+        {
+          "components": [
+            "CONVERSION_BASED_UNIT",
+            "LENGTH_UNIT",
+            "NAMED_UNIT"
+          ],
+          "count": 1,
+          "example_id": 30
+        },
+        {
+          "components": [
+            "MASS_UNIT",
+            "NAMED_UNIT",
+            "SI_UNIT"
+          ],
+          "count": 1,
+          "example_id": 688029
+        },
+        {
+          "components": [
+            "NAMED_UNIT",
+            "PLANE_ANGLE_UNIT",
+            "SI_UNIT"
+          ],
+          "count": 1,
+          "example_id": 3856346
+        },
+        {
+          "components": [
+            "NAMED_UNIT",
+            "SI_UNIT",
+            "SOLID_ANGLE_UNIT"
+          ],
+          "count": 1,
+          "example_id": 3856345
+        }
+      ]
+    }
+  ]
+}

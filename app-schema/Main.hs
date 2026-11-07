@@ -24,6 +24,17 @@ main :: IO ()
 main = do
   arguments <- getArgs
   case arguments of
+    ["attributes", source, entity] -> do
+      layout <- loadLayout source
+      schema <- bindLayout layout
+      declaration <- maybe (fail "unknown entity") pure
+        (lookupDeclaration (TypeName (C.pack entity)) schema)
+      slots <- either (fail . show) (pure . toList) (entityParameterSlots declaration)
+      putStrLn "Zero-based internal-mapping slots; effective attributes, not a validation result."
+      forM_ (zip [0 :: Int ..] slots) $ \(index, slot) ->
+        print (index, declarationName (slotOrigin slot), slotOriginalName slot,
+          attributePresence (slotAttribute slot),
+          fmap declarationName (attributeType (slotAttribute slot)), slotMode slot)
     ["components", source, target, moduleName, typesModule, eventsModule, writerModule] -> do
       layout <- loadLayout source
       output <- either fail pure (generateComponents moduleName typesModule eventsModule writerModule layout)
@@ -123,6 +134,7 @@ main = do
       , "  record-dispatch input.exp output.hs Module.Name Types.Module Events.Module ExternalWriter.Module [Entity...] (default: all entities)"
       , "  dispatch input.exp output.hs Module.Name Types.Module Token.Module Event.Module Writer.Module"
       , "  compare-layouts source.exp target.exp"
+      , "  attributes input.exp entity_name"
       , "  external-prefixes input.exp"
       ]
   where
