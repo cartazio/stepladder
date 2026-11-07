@@ -1,0 +1,56 @@
+{
+  "File": "dist-domain-profile/radial-string-profiles/type/profile.hp",
+  "Samples": 389,
+  "PeakLiveBytes": 43631976,
+  "PeakSampleSeconds": 1.203125,
+  "LeadingBandsAtPeak": [
+    {
+      "Band": "ARR_WORDS",
+      "Bytes": 20741968
+    },
+    {
+      "Band": "Map",
+      "Bytes": 7125456
+    },
+    {
+      "Band": "Text",
+      "Bytes": 4726304
+    },
+    {
+      "Band": "Entity",
+      "Bytes": 3496992
+    },
+    {
+      "Band": "Int64",
+      "Bytes": 2618864
+    },
+    {
+      "Band": "CartesianPoint",
+      "Bytes": 1202616
+    },
+    {
+      "Band": "OrientedEdge",
+      "Bytes": 618176
+    },
+    {
+      "Band": "Direction",
+      "Bytes": 503472
+    },
+    {
+      "Band": "EdgeCurve",
+      "Bytes": 463632
+    },
+    {
+      "Band": "Axis2Placement3D",
+      "Bytes": 338800
+    },
+    {
+      "Band": "Maybe",
+      "Bytes": 293344
+    },
+    {
+      "Band": "Circle",
+      "Bytes": 155456
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "File": "dist-domain-profile/radial-string-profiles/retainer/profile.hp",
+  "Samples": 368,
+  "PeakLiveBytes": 43394800,
+  "PeakSampleSeconds": 1.328125,
+  "LeadingBandsAtPeak": [
+    {
+      "Band": "(261)unsafeIOToSTE",
+      "Bytes": 29847872
+    },
+    {
+      "Band": "(2)SYSTEM",
+      "Bytes": 13520696
+    },
+    {
+      "Band": "(70)$wmkHandleMVar",
+      "Bytes": 25344
+    },
+    {
+      "Band": "(229)SYSTEM,CAF",
+      "Bytes": 216
+    },
+    {
+      "Band": "(269)runMainIO1,SYSTEM",
+      "Bytes": 200
+    },
+    {
+      "Band": "(94)$wmkHandleMVar,mkGlobal",
+      "Bytes": 120
+    },
+    {
+      "Band": "MANY",
+      "Bytes": 112
+    },
+    {
+      "Band": "(282)stdout",
+      "Bytes": 64
+    },
+    {
+      "Band": "(182)SYSTEM,CAF,CAF",
+      "Bytes": 56
+    },
+    {
+      "Band": "(283)stdout,SYSTEM,CAF",
+      "Bytes": 32
+    },
+    {
+      "Band": "(11)collectExceptionAnnotationMechanismRef",
+      "Bytes": 32
+    },
+    {
+      "Band": "(154)SYSTEM,CAF",
+      "Bytes": 24
+    }
+  ]
+}

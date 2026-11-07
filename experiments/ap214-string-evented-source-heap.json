@@ -1,0 +1,56 @@
+{
+  "File": "dist-domain-profile/radial-string-profiles/source/profile.hp",
+  "Samples": 356,
+  "PeakLiveBytes": 43435288,
+  "PeakSampleSeconds": 1.09375,
+  "LeadingBandsAtPeak": [
+    {
+      "Band": "(2022)$wlogicalChunk/$wfeedSpansWith#/unsafeIOToSTE/foldExchangeWithRecords/load/load_phase/measure/ma...",
+      "Bytes": 13389952
+    },
+    {
+      "Band": "(2204)balanceR_/$sgo8_$s$sgo8/$sgo8/readChunks2/withEntity/$wdecimalLabelCases/forwardParameter/$wstep...",
+      "Bytes": 6744912
+    },
+    {
+      "Band": "(2188)readChunks2/withEntity/$wdecimalLabelCases/forwardParameter/$wstepC/$wstepC/token/$wdrive/$wfeed...",
+      "Bytes": 3476976
+    },
+    {
+      "Band": "(2191)$sgo8_$s$sgo8/$sgo8/readChunks2/withEntity/$wdecimalLabelCases/forwardParameter/$wstepC/$wstepC/...",
+      "Bytes": 2521680
+    },
+    {
+      "Band": "(2183)$wsnapshotPrim/derivedOr9/$wpackedArray/$watom/decodeCartesianPoint1/eventDecoder1/withEntity/$w...",
+      "Bytes": 1995000
+    },
+    {
+      "Band": "(2111)decodeStringWith/text2/$watom/decodeCartesianPoint1/eventDecoder1/withEntity/$wdecimalLabelCases...",
+      "Bytes": 1596000
+    },
+    {
+      "Band": "(2148)derivedOr9/$wpackedArray/$watom/decodeCartesianPoint1/eventDecoder1/withEntity/$wdecimalLabelCas...",
+      "Bytes": 1197000
+    },
+    {
+      "Band": "(2113)$wdecodeLatin1/decodeStringWith/text2/$watom/decodeCartesianPoint1/eventDecoder1/withEntity/$wde...",
+      "Bytes": 1197000
+    },
+    {
+      "Band": "(2296)$wsnapshotPrim/derivedOr9/$wpackedArray/$watom/decodeDirection1/eventDecoder1/withEntity/$wdecim...",
+      "Bytes": 835120
+    },
+    {
+      "Band": "(2246)decodeStringWith/text2/$watom/decodeDirection1/eventDecoder1/withEntity/$wdecimalLabelCases/forw...",
+      "Bytes": 668096
+    },
+    {
+      "Band": "(2209)decodeStringWith/text2/$watom/decodeOrientedEdge2/decodeOrientedEdge1/eventDecoder1/withEntity/$...",
+      "Bytes": 615296
+    },
+    {
+      "Band": "(2215)symbol1/decodeMechanismBasePlacement3/$watom/decodeOrientedEdge2/decodeOrientedEdge1/eventDecode...",
+      "Bytes": 615296
+    }
+  ]
+}

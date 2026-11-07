@@ -598,3 +598,27 @@ evented_fractal_candidate_load_seconds = 0.061579949999999994
 evented_fractal_candidate_save_seconds = 0.035754233333333336
 evented_fractal_candidate_load_allocated_bytes = 233328896
 evented_fractal_candidate_save_allocated_bytes = 85980488
+
+[current_evented_profile]
+runtime_source = "bc76010"
+workload = "13,389,913-byte radial engine: strict file read, evented full typed AP214/source-ID Map load; separate Builder disk save through close; canonical reload/reencode outside both phases"
+compiler = "Native GHC9.14.1 O2, profiling-detail=late, library-profiling-detail=late"
+raw_directory = "dist-domain-profile/radial-string-profiles"
+executable_sha256 = "aa72708d773699e9578f56fc259c2af2ae346bbcc50f524821a7dacd9d62cced"
+output_sha256 = "078cdb4161dcac70ed69647974599e4d561de48d982a3a31401b88fd49d42859"
+verification = "All four time/type/source/retainer executions canonical verified, output hashes agree. Phase analyzer sums individual tree bytes and checks against reported whole-process total."
+allocation_artifact = "ap214-string-evented-allocation.json"
+total_allocated_bytes_excluding_profiler_overhead = 3269182760
+load_allocated_bytes = 1242662264
+save_allocated_bytes = 406779320
+verification_allocated_bytes = 1617075736
+outside_phases_allocated_bytes = 2665440
+time_ticks = 172
+time_scope = "Whole process sparse samples including verification, not a replacement for unprofiled wall-clock phase timings"
+type_peak_live_bytes = 43631976
+source_peak_live_bytes = 43435288
+retainer_peak_live_bytes = 43394800
+heap_scope = "Separate sampled whole-run live-heap profiles, not exact peak RSS or model-only retention. Source peak includes13,389,952-byte normalized input buffer. Type peak includes20,741,968 bytes ARR_WORDS and7,125,456 Map."
+retainer_observation = "Retainer peak:29,847,872 bytes under unsafeIOToSTE and13,520,696 SYSTEM. This attribution does not establish a thunk leak or a unique source-level owner."
+next_investigation = "Load dispatch/continuation165,979,560; document stepping151,009,328; map insertion144,247,216; structure stepping133,318,920. Cost-centre allocation is not necessarily the intrinsic work of the named function: withEntity invokes caller continuation."
+forwarding_constraint = "EventDecoder.forward rejects a decoder completing without consuming the supplied event. Naive continuation composition may instead let the following decoder consume it; existing array(pure()) tests cover rejection. No forwarding rewrite implemented."
