@@ -117,3 +117,25 @@ retainer_leading = "SYSTEM 29804800 bytes; retainer set (262) $wstepC 13390528 b
 heap_scope = "Whole run, including verification; sampled live heap, not peak RSS or solely retained model size."
 dispatch_attribution = "withEntity total load520642784 bytes:504570112 at145732 entries plus16072672 at zero-entry continuation node. Source calls supplied found continuation; inspect generated code before attributing all bytes to lookup."
 scalar_stg_evidence = "Unprofiled events-current.dump-stg-final $watom has an updateable ByteString slice thunk capturing buffer and bounds, passed to the decoder. Candidate strictness improvement, not yet changed or measured."
+
+[strict_slice_experiment]
+source_base = "f7074a4"
+candidate_patch = "In EventDecoder.atom: let !spelling = B.take count (B.drop offset buffer), then decode spelling instead of decode (B.take count (B.drop offset buffer))."
+strategy = "Whole file read -> evented typed AP214 -> source-ID map; separate Builder disk save"
+radial_load_seconds = [0.4397707, 0.4399402, 0.4401475]
+radial_load_allocated_bytes = [1704738696, 1704738696, 1704738696]
+radial_save_seconds = [0.2068378, 0.2293289, 0.2052485]
+radial_save_allocated_bytes = [484260560, 484260560, 484260560]
+fractal_load_seconds = 0.069028
+fractal_load_allocated_bytes = 336418456
+fractal_save_seconds = 0.0398915
+fractal_save_allocated_bytes = 93581936
+checks = "Native O2 internal-laws/ap214-laws and all four full canonical reread/rewrite comparisons passed."
+stg = "Slice thunk removed in isolated optimized module, but decode-empty thunk floated out. Dumps events-current and events-strict-slice under dist-event-construction."
+decision = "Rejected and runtime edit reverted: no end-to-end allocation improvement (radial +48 bytes harness-scale difference), no demonstrated speedup. Isolated module STG is insufficient to establish a whole-program optimization."
+
+[dispatch_inspection]
+source_base = "f7074a4"
+artifact = "dist-event-construction/dispatch-current.dump-stg-final"
+findings = "entities is a top-level updateable CAF, not a map rebuilt per lookup. withEntity unpacks the input ByteString, calls map-search worker $wgo13, unpacks SomeEntity, and calls found. Search worker compares keys and allocates Just on success. This source-level worker does not explain 3.46KB per entered withEntity in the profile; caller/continuation and comparison implementation remain to inspect."
+compiler_invocation_note = "cabal exec standalone ghc needs -package-id stepladder-0.1.0.0-inplace as well as -this-unit-id stepladder-0.1.0.0-inplace-ap214 and the AP214 interface directory; initial invocation without explicit package exposure failed."
