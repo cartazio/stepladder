@@ -1,3 +1,4 @@
+{-# LANGUAGE BangPatterns #-}
 -- Author: Carter Schonwald
 -- Generation-time grouping of the effective serialized attribute layout.
 module Stepladder.Express.Layout
@@ -5,11 +6,15 @@ module Stepladder.Express.Layout
   , ParentView(..), FieldView(..), immediateParentViews
   , Extent(..), aggregateExtent
   , ExternalComponent(..), externalComponents
+  , CompositeLayout(..), composeLayout
   ) where
 
+import Control.Monad (foldM)
 import Data.Foldable (toList)
 import Data.List (sortOn)
+import Data.List.NonEmpty (NonEmpty)
 import qualified Data.Map.Strict as Map
+import qualified Data.Set as Set
 import Stepladder.Express.Entity (Attribute, entitySupertypes)
 import Stepladder.Express.Schema
 import Stepladder.Express.Type (TypeName, TypeExpr(..), Bounds(..), BoundExpr(..))
@@ -97,6 +102,57 @@ componentParameters declaration = do
 -- These are generation-time lists; no per-instance mapping is implied.
 data ExternalComponent = ExternalComponent !Declaration ![(Int, AttributeSlot)]
   deriving Show
+
+-- | A schema-owned intersection of entity interfaces. Leaves are irredundant
+-- and sorted. Each inherited field occurs once. Composite parameter positions
+-- follow external component order; no named leaf's internal order is implied.
+-- This calculates storage/wire correspondence, not EXPRESS constraint validity.
+data CompositeLayout = CompositeLayout
+  { compositeLeaves :: ![Declaration]
+  , compositeRecords :: ![ExternalComponent]
+  } deriving Show
+
+composeLayout :: Schema -> NonEmpty TypeName -> Either String CompositeLayout
+composeLayout schema requested = do
+  selected <- traverse resolve (toList requested)
+  families <- traverse lineage selected
+  let declarations = Map.fromList [(declarationName owner, owner) | family <- families, owner <- family]
+      ancestors = Set.fromList [declarationName owner | (leaf, family) <- zip selected families,
+                                owner <- family, declarationName owner /= declarationName leaf]
+      leaves = Map.elems (Map.fromList [(declarationName owner, owner) | owner <- selected,
+                              Set.notMember (declarationName owner) ancestors])
+  inherited <- traverse parameters leaves
+  effective <- foldM insert Map.empty (concat inherited)
+  components <- traverse (component effective) (Map.elems declarations)
+  let numbered = snd (foldl' number (0, []) components)
+  pure (CompositeLayout leaves (reverse numbered))
+  where
+    resolve name = maybe (Left ("unknown composite entity " ++ show name)) Right (lookupDeclaration name schema)
+    lineage = either (Left . show) (Right . toList) . entityLineage
+    parameters = either (Left . show) (Right . toList) . entityParameterSlots
+    identity slot = (declarationName (slotOrigin slot), slotOriginalName slot)
+    insert fields slot = case Map.lookup (identity slot) fields of
+      Nothing -> Right (Map.insert (identity slot) slot fields)
+      Just prior -> do
+        chosen <- specific prior slot
+        pure (Map.insert (identity slot) chosen fields)
+    specific prior current
+      | declarationName (slotDeclaration prior) == declarationName (slotDeclaration current) = Right prior
+      | otherwise = do
+          priorAncestors <- map declarationName <$> lineage (slotDeclaration prior)
+          currentAncestors <- map declarationName <$> lineage (slotDeclaration current)
+          if declarationName (slotDeclaration prior) `elem` currentAncestors then Right current
+          else if declarationName (slotDeclaration current) `elem` priorAncestors then Right prior
+          else Left ("incomparable redeclarations of " ++ show (identity current) ++ " by " ++
+            show (declarationName (slotDeclaration prior), declarationName (slotDeclaration current)))
+    component effective owner = do
+      declared <- componentParameters owner
+      fields <- traverse (\slot -> maybe (Left "missing composite field") Right
+        (Map.lookup (identity slot) effective)) declared
+      pure (owner, fields)
+    number (!offset, records) (owner, fields) =
+      let !next = offset + length fields
+      in (next, ExternalComponent owner (zip [offset..] fields) : records)
 
 -- | Part 21 external mapping for the ancestry of one named entity. Preserve
 -- empty components and sort by canonical entity name, not inheritance order.

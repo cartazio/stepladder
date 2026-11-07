@@ -6,6 +6,7 @@ import qualified Data.ByteString.Char8 as B
 import Data.Char (toUpper)
 import Data.Foldable (toList)
 import Data.List (sort, sortOn)
+import Data.List.NonEmpty (NonEmpty(..))
 import Data.Primitive.SmallArray (smallArrayFromList)
 import qualified Stepladder.Express.Lexer as L
 import Stepladder.Express.Type
@@ -30,6 +31,7 @@ checkBenchmarkSchemas = forM_
       (fail ("wrong benchmark schema: " ++ file))
     let declarations = toList (schemaLayoutDeclarations extracted)
     schema <- either (fail . show) pure (bindSchema declarations)
+    checkCommonCompositions schema
     forM_ declarations $ \(name, body) -> case body of
       DefinedType _ -> pure ()
       EntityType _ -> do
@@ -60,6 +62,23 @@ checkExternalMapping declaration = do
     declared <- either fail pure (componentParameters owner)
     unless (map (slotOriginalName . snd) fields == map slotOriginalName declared)
       (fail ("external component changed original field order: " ++ show owner))
+
+-- Combinations found in the real machine files; these exercise the general
+-- merger and are not a registry of hard-coded supported runtime shapes.
+checkCommonCompositions :: Schema -> IO ()
+checkCommonCompositions schema = forM_
+  ["RATIONAL_B_SPLINE_CURVE" :| ["B_SPLINE_CURVE_WITH_KNOTS"],
+   "RATIONAL_B_SPLINE_SURFACE" :| ["B_SPLINE_SURFACE_WITH_KNOTS"],
+   "REPRESENTATION_RELATIONSHIP_WITH_TRANSFORMATION" :| ["SHAPE_REPRESENTATION_RELATIONSHIP"],
+   "GEOMETRIC_REPRESENTATION_CONTEXT" :| ["GLOBAL_UNIT_ASSIGNED_CONTEXT", "GLOBAL_UNCERTAINTY_ASSIGNED_CONTEXT"],
+   "SI_UNIT" :| ["LENGTH_UNIT"],
+   "CONVERSION_BASED_UNIT" :| ["PLANE_ANGLE_UNIT"]] $ \names -> do
+    layout <- either fail pure (composeLayout schema (fmap TypeName names))
+    let fields = concat [parameters | ExternalComponent _ parameters <- compositeRecords layout]
+        identities = [(declarationName (slotOrigin slot), slotOriginalName slot) | (_,slot) <- fields]
+    unless (map fst fields == [0 .. length fields - 1] &&
+            and (zipWith (/=) (sort identities) (drop 1 (sort identities))))
+      (fail "machine composite has duplicated field identity or noncontiguous positions")
 
 checkSchema :: L.Tokens -> IO ()
 checkSchema tokens = do
@@ -104,6 +123,7 @@ checkSchema tokens = do
     (fail "checked-in AP242 types/decoders/encoders differ from schema generator output")
   schema <- either (fail . show) pure (bindSchema declarations)
   unless (schemaSize schema == 2935) (fail "AP242 declaration environment is incomplete")
+  checkCommonCompositions schema
   forM_ declarations $ \(name, body) -> case body of
     DefinedType _ -> pure ()
     EntityType _ -> do
@@ -163,6 +183,25 @@ checkSchema tokens = do
     unless (map slotOriginalName slots == map TypeName fields)
       (fail ("external component layout differs for " ++ show name))
   pointPlan <- either (fail . show) (pure . toList) (compileEntityLayout pointDeclaration)
+  composedCurve <- either fail pure (composeLayout schema
+    (TypeName "RATIONAL_B_SPLINE_CURVE" :| [TypeName "B_SPLINE_CURVE_WITH_KNOTS"]))
+  reorderedCurve <- either fail pure (composeLayout schema
+    (TypeName "B_SPLINE_CURVE_WITH_KNOTS" :| [TypeName "RATIONAL_B_SPLINE_CURVE", TypeName "B_SPLINE_CURVE"]))
+  let componentSignature (CompositeLayout leaves records) =
+        (map declarationName leaves,
+         [(declarationName owner, [(position, declarationName (slotOrigin slot), slotOriginalName slot,
+            declarationName (slotDeclaration slot), slotMode slot) | (position,slot) <- fields])
+          | ExternalComponent owner fields <- records])
+      curveFields = [slotOriginalName slot | ExternalComponent _ fields <- compositeRecords composedCurve,
+                     (_,slot) <- fields]
+  unless (componentSignature composedCurve == componentSignature reorderedCurve &&
+          length curveFields == 10 && length (filter (== TypeName "CONTROL_POINTS_LIST") curveFields) == 1 &&
+          TypeName "WEIGHTS_DATA" `elem` curveFields && TypeName "KNOTS" `elem` curveFields)
+    (fail "multi-leaf curve composition duplicated shared fields or depended on leaf order")
+  composedUnit <- either fail pure (composeLayout schema (TypeName "LENGTH_UNIT" :| [TypeName "SI_UNIT"]))
+  unless ([slotMode slot | ExternalComponent _ fields <- compositeRecords composedUnit,
+                          (_,slot) <- fields, slotOriginalName slot == TypeName "DIMENSIONS"] == [Computed])
+    (fail "SI unit composition lost derived dimensions inherited through the other leaf")
   case map parameterType pointPlan of
     [StringType Nothing, ListType _ Repeated (RealType Nothing)] -> pure ()
     result -> fail ("point reader plan did not resolve numeric element type: " ++ show result)
@@ -252,6 +291,20 @@ checkSchema tokens = do
     [entityWith "ROOT" [] [field "X"], entityWith "LEFT" ["ROOT"] [field "L"],
      entityWith "RIGHT" ["ROOT"] [field "R"], entityWith "TIP" ["RIGHT", "LEFT"] [field "T"]])
   fieldTip <- lookupRequired fieldDiamond (TypeName "TIP")
+  siblingFields <- either fail pure (composeLayout fieldDiamond (TypeName "RIGHT" :| [TypeName "LEFT", TypeName "ROOT", TypeName "RIGHT"]))
+  unless (map declarationName (compositeLeaves siblingFields) == map TypeName ["LEFT","RIGHT"] &&
+          [slotOriginalName slot | ExternalComponent _ fields <- compositeRecords siblingFields, (_,slot) <- fields] ==
+            map TypeName ["L","R","X"])
+    (fail "composite diamond duplicated an ancestor or retained redundant leaves")
+  let redeclared target valueType = Attribute (RedeclaredAttribute (TypeName target) (TypeName "X") Nothing) Required valueType
+  conflictingSchema <- either (fail . show) pure (bindSchema
+    [entityWith "BASE" [] [field "X"],
+     entityWith "LEFT" ["BASE"] [redeclared "BASE" IntegerType],
+     entityWith "RIGHT" ["BASE"] [redeclared "BASE" (RealType Nothing)]])
+  forM_ [TypeName "LEFT" :| [TypeName "RIGHT"], TypeName "RIGHT" :| [TypeName "LEFT"]] $ \leaves ->
+    case composeLayout conflictingSchema leaves of
+      Left _ -> pure ()
+      Right _ -> fail "composite silently chose an incomparable redeclaration"
   diamondViews <- either fail pure (immediateParentViews fieldTip)
   let viewIdentity (ParentView parent fields) =
         (declarationName parent, [(declarationName (slotOrigin effective), slotOriginalName effective)
