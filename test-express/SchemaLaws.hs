@@ -77,7 +77,12 @@ checkSchema tokens = do
   unless (map slotOriginalName pointComponent == [TypeName "COORDINATES"])
     (fail "external Cartesian point component repeated inherited name")
   forM_ [("representation_item", ["NAME"]), ("named_unit", ["DIMENSIONS"]),
-         ("si_unit", ["PREFIX", "NAME"]), ("length_unit", [])] $ \(name, fields) -> do
+         ("si_unit", ["PREFIX", "NAME"]), ("length_unit", []),
+         -- Component shapes present in the real Voron and Scania files.
+         ("representation_relationship", ["NAME", "DESCRIPTION", "REP_1", "REP_2"]),
+         ("representation_relationship_with_transformation", ["TRANSFORMATION_OPERATOR"]),
+         ("shape_representation_relationship", []),
+         ("conversion_based_unit", ["NAME", "CONVERSION_FACTOR"])] $ \(name, fields) -> do
     component <- lookupRequired schema (TypeName name)
     slots <- either fail pure (componentParameters component)
     unless (map slotOriginalName slots == map TypeName fields)
