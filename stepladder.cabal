@@ -190,8 +190,33 @@ library ap242
   import: settings
   visibility: public
   hs-source-dirs: schema-ap242
-  exposed-modules: Stepladder.AP242, Stepladder.AP242.Decode, Stepladder.AP242.Events, Stepladder.AP242.Encode, Stepladder.AP242.Dispatch, Stepladder.AP242.External, Stepladder.AP242.Records
+  exposed-modules: Stepladder.AP242, Stepladder.AP242.Decode, Stepladder.AP242.Events, Stepladder.AP242.Encode, Stepladder.AP242.Dispatch, Stepladder.AP242.External, Stepladder.AP242.Records,
+                   Stepladder.AP242.Components, Stepladder.AP242.ComponentDecode, Stepladder.AP242.Model
   build-depends: stepladder, bytestring >=0.12 && <0.13, primitive >=0.9 && <0.10, vector >=0.13 && <0.14
+
+executable stepladder-ap242-measure
+  import: settings
+  hs-source-dirs: app-ap203-measure
+  main-is: Main.hs
+  cpp-options: -DUSE_AP242
+  ghc-options: -rtsopts
+  build-depends: stepladder:ap242, bytestring, directory
+
+executable stepladder-ap242-direct-measure
+  import: settings
+  hs-source-dirs: app-ap203-measure
+  main-is: Main.hs
+  cpp-options: -DUSE_AP242 -DDIRECT_READER
+  ghc-options: -rtsopts
+  build-depends: stepladder:ap242, bytestring, directory
+
+test-suite ap242-model-laws
+  import: settings
+  type: exitcode-stdio-1.0
+  hs-source-dirs: test-ap203
+  main-is: Main.hs
+  cpp-options: -DUSE_AP242
+  build-depends: stepladder, stepladder:ap242, bytestring, primitive
 
 test-suite ap242-laws
   import: settings

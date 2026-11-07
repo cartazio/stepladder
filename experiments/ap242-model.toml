@@ -1,0 +1,45 @@
+# Author: Carter Schonwald
+schema = "test/upstream/express/ap242.exp"
+schema_sha256 = "e7e93cf97880fd87d634e4b9ee58400da0a1be6c06a1de76ec13807ecdc15ccb"
+schema_document = "WG12 N11521, as identified in the pinned schema header"
+compiler = "Native Windows GHC 9.14.1, O2"
+baseline = "Strict file read -> token tape -> direct typed AP242 model/source-ID map"
+candidate = "Strict file read -> lexer/structure events -> typed AP242 model/source-ID map"
+save = "Same model -> continuation-based Builder -> file close; separately timed, without validation traversal or durable flush"
+method = "One warmup per strategy then six alternating pairs per file. All 42 complete executions verified canonical reread/write equality, output hash and entity count."
+tests = "ap242-model-laws, existing ap242-laws, ap214-laws and ap203-laws pass. Three real files also pass direct/evented canonical agreement."
+limitations = "Parsing does not validate EXPRESS constraints, reference targets or subtype combinations. Duplicate source IDs retain the last definition. Missing required attributes still fail. Results are warm-cache observations; post-GC heap is not model-only retained size or peak RSS."
+
+[[files]]
+path = "test/corpus/fractal-vise.step"
+bytes = 1845084
+entities = 31006
+results = "ap242-model-fractal.json"
+load_seconds_direct_evented = [0.041929400000000006, 0.061789683333333324]
+load_allocated_bytes_direct_evented = [125186432, 187627352]
+save_seconds_direct_evented = [0.017934566666666665, 0.01894111666666667]
+save_allocated_bytes_direct_evented = [45561936, 45561880]
+post_gc_live_bytes_direct_evented = [6511784, 6513664]
+note = "Evented load includes one 71.94ms observation; remaining five are 59.32-60.02ms. Every observation retained."
+
+[[files]]
+path = "test/corpus/nist-stc06-ap242.stp"
+bytes = 1006401
+entities = 11780
+results = "ap242-model-stc06.json"
+load_seconds_direct_evented = [0.028868933333333333, 0.04000013333333333]
+load_allocated_bytes_direct_evented = [91816712, 125145752]
+save_seconds_direct_evented = [0.012307366666666666, 0.01231425]
+save_allocated_bytes_direct_evented = [34437920, 34433968]
+post_gc_live_bytes_direct_evented = [3550472, 3551472]
+
+[[files]]
+path = "test/corpus/nist-ftc08-tessellated.stp"
+bytes = 2120356
+entities = 12630
+results = "ap242-model-ftc08.json"
+load_seconds_direct_evented = [0.04960018333333333, 0.06813181666666666]
+load_allocated_bytes_direct_evented = [207274360, 259721184]
+save_seconds_direct_evented = [0.027236116666666668, 0.026901566666666665]
+save_allocated_bytes_direct_evented = [93471776, 93471720]
+post_gc_live_bytes_direct_evented = [5749848, 5750640]

@@ -9,7 +9,7 @@ import qualified Data.ByteString.Builder as Builder
 import qualified Data.ByteString.Lazy as Lazy
 import Data.Foldable (toList)
 import Data.List.NonEmpty (NonEmpty(..))
-#ifdef USE_AP214
+#if defined(USE_AP214) || defined(USE_AP242)
 import Data.List (permutations)
 import qualified Data.ByteString.Char8 as BC
 #endif
@@ -21,7 +21,15 @@ import qualified Data.Text.Encoding as Text
 import qualified Stepladder.Reader as Raw
 import qualified Stepladder.Codec as Raw
 import qualified Stepladder.Types as Raw
-#ifdef USE_AP214
+#ifdef USE_AP242
+import qualified Stepladder.AP242 as Domain
+import qualified Stepladder.AP242.Dispatch as Simple
+import qualified Stepladder.AP242.Components as Parts
+import qualified Stepladder.AP242.ComponentDecode as ComponentRead
+import qualified Stepladder.Model.Decoder as Direct
+import Stepladder.AP242.Model (Entity(..))
+import qualified Stepladder.AP242.Model as Model
+#elif defined(USE_AP214)
 import qualified Stepladder.AP214 as Domain
 import qualified Stepladder.AP214.Dispatch as Simple
 import qualified Stepladder.AP214.Components as Parts
@@ -64,7 +72,7 @@ locateFailure bytes = case Raw.readStepBytes bytes of
 
 main :: IO ()
 main = do
-#ifdef USE_AP214
+#if defined(USE_AP214) || defined(USE_AP242)
   forM_ [("EDGE", "(*,*)"), ("EDGE", "(#4,#5)"),
          ("TOPOLOGICAL_REPRESENTATION_ITEM", "()"),
          ("REPRESENTATION_ITEM", "('it''s a name')")] $ \(name, arguments) ->
@@ -79,7 +87,9 @@ main = do
 #endif
   let source = "ISO-10303-21;HEADER;FILE_DESCRIPTION(('typed construction'),'2;1');" <>
         "FILE_NAME('model','2026-11-07',('Carter'),(''),'stepladder','','');" <>
-#ifdef USE_AP214
+#ifdef USE_AP242
+        "FILE_SCHEMA(('AP242_MANAGED_MODEL_BASED_3D_ENGINEERING_MIM_LF'));ENDSEC;DATA;" <>
+#elif defined(USE_AP214)
         "FILE_SCHEMA(('AUTOMOTIVE_DESIGN'));ENDSEC;DATA;" <>
 #else
         "FILE_SCHEMA(('CONFIG_CONTROL_DESIGN'));ENDSEC;DATA;" <>
@@ -92,7 +102,7 @@ main = do
         "B_SPLINE_CURVE_WITH_KNOTS((3,3),(0.,1.),.UNSPECIFIED.)CURVE()" <>
         "GEOMETRIC_REPRESENTATION_ITEM()RATIONAL_B_SPLINE_CURVE((1.,2.,1.))REPRESENTATION_ITEM('spline'));" <>
         "ENDSEC;END-ISO-10303-21;"
-#ifdef USE_AP214
+#if defined(USE_AP214) || defined(USE_AP242)
   direct <- either (fail . show) pure (Model.readBytesDirect source)
   evented <- either fail pure (load [source])
   unless (save direct == save evented) (fail "direct/evented complete models differ")
@@ -195,7 +205,9 @@ main = do
           [B.take split invalid, B.empty, B.drop split invalid] of
         Left _ -> pure ()
         Right _ -> fail ("accepted malformed external components: " ++ show invalid)
-#ifdef USE_AP214
+#ifdef USE_AP242
+  putStrLn "AP242 typed simple/composite exchange read/write and malformed component tests passed"
+#elif defined(USE_AP214)
   putStrLn "AP214 typed simple/composite exchange read/write and malformed component tests passed"
 #else
   putStrLn "AP203 typed simple/composite exchange read/write and malformed component tests passed"
@@ -214,6 +226,10 @@ main = do
         if diagnose then locateFailure bytes else pure ()
         fail (path ++ ": " ++ problem)
     let output = save model
+#if defined(USE_AP214) || defined(USE_AP242)
+    directModel <- either (fail . show) pure (Model.readBytesDirect bytes)
+    unless (save directModel == output) (fail (path ++ ": direct/evented semantic models differ"))
+#endif
     restored <- either fail pure (load [output])
     unless (save restored == output) (fail (path ++ ": semantic roundtrip changed"))
     putStrLn (path ++ ": " ++ show (Map.size (snd model)) ++ " typed entities roundtripped")
