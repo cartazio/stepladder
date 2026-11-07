@@ -26,3 +26,33 @@ results = "ap214-recognizer-strict-fractal.json"
 load_seconds_baseline_candidate = [0.056002783333333334, 0.06824803333333333]
 load_bytes_baseline_candidate = [185173328, 266832240]
 save_seconds_baseline_candidate = [0.018759150000000002, 0.017821883333333333]
+
+[allocation_attribution]
+report = "ap214-recognizer-strict-allocation.json"
+baseline_report = "ap214-current-writer-allocation.json"
+method = "NativeO2 late profiling, full radial typed load, separate save and verification; -P. Extractor verifies sum of individual allocation tree against total."
+raw_profile = "dist-domain-profile/recognizer-strict-profile.prof"
+restoration = "Checked reverse patch restored source; baseline profiling rebuild exit0. Ordinary production executable untouched."
+executable_sha256 = "0ef4b812e1d70b5459365f5d6803fca894897e02e47c9ce9b3a4b290bbb8cd55"
+retained_executable = "dist-domain-profile/recognizer-strict-profile.exe"
+verification = "Exit0;146543entities; canonical reread/write equal; outputSHA256078cdb4161dcac70ed69647974599e4d561de48d982a3a31401b88fd49d42859"
+total_allocated = 3493858960
+load_baseline_candidate = [1058841544,1563158992]
+save_baseline_candidate = [224608336,224603520]
+verification_candidate = 1703494960
+document_baseline_candidate = [111753144,361541744]
+structure_baseline_candidate = [163296000,239551288]
+structure_adapter_candidate = 107052264
+model_token_candidate = 106837392
+document_tokens = 2225779
+parameter_tokens = 1486837
+model_token_bytes_per_document_token = 48
+structure_adapter_bytes_per_parameter_token = 72
+interpretation = "Main increases in document/structure/adapters. Scalar atom119600664, packedArray58753208, map worker52788960, CartesianPoint45699408 essentially unchanged. Profile allocation excludes profiler overhead; differs from RTS phase totals.137 ticks insufficient precise time attribution."
+
+[outer_calling_convention]
+directory = "dist-event-construction/recognizer-strict-full-inspect/src/Stepladder"
+status = "Isolated nativeO2 whole Model.Stream dependency inspection build exit0."
+evidence = "Model.Stream STG token near634-692 boxes begin/count with I# and creates continuation before calling Document.stepParametersWith. Document.STG5635-5684 stepParametersSTE simply passes Structure.stepSTE1 to generic stepParametersWith; structural stepper remains a runtime function argument."
+scope = "Unprofiled generated code identifies boxes/callbacks; profile supplies per-token allocation rates. Not claiming an exact closure-by-closure reconciliation across profiled and unprofiled layouts."
+next = "Carry state/result representation through document framing too, retaining direct known structural call; avoid runtime stepper abstraction on each token."
