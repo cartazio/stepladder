@@ -520,3 +520,26 @@ fractal_load_seconds = 0.048936
 fractal_save_seconds = 0.0346479
 fractal_save_allocated_bytes = 92468352
 scope = "Correctness fix, single real-file verification runs; no performance improvement claim. This changes decimal tie preference, not observed binary64 roundtrip correctness."
+
+[save_rounding_branch]
+source_base = "0d2a97a"
+change = "closestCorrectlyRounded matches strict BoundsState fields once; explicit increment branch returns existing significand otherwise, replacing value plus boolToWord"
+workload = "Full token-tape typed AP214 load/source-ID Map; separate domain model -> Builder -> disk save including close. No durability flush."
+method = "Native unprofiled O2, one warmup each followed by six alternating pairs per real file; canonical reload/reencode outside timed phases"
+radial_results = "ap214-round-branch-radial.json"
+fractal_results = "ap214-round-branch-fractal.json"
+radial_before_save_mean_seconds = 0.21397548333333336
+radial_after_save_mean_seconds = 0.20729328333333333
+radial_before_save_allocated_bytes = 437340064
+radial_after_save_allocated_bytes = 404823920
+fractal_before_save_mean_seconds = 0.037282083333333334
+fractal_after_save_mean_seconds = 0.03616643333333334
+fractal_before_save_allocated_bytes = 92472512
+fractal_after_save_allocated_bytes = 85980480
+radial_before_load_mean_seconds = 0.31590881666666665
+radial_after_load_mean_seconds = 0.3183498333333334
+fractal_before_load_mean_seconds = 0.04819765
+fractal_after_load_mean_seconds = 0.04861716666666668
+generated_code = "Isolated native O2 STG/Cmm before in dist-event-construction/ryu-before-strict and after in ryu-after-round-branch. Before: whole-state selector thunks and nested Boolean/numeric conversion thunk passed to plus. After: worker receives strict lower/value/removed/zero fields and no-round branch directly returns value. Literal fromInteger and typeclass dispatch remain. Trimming counter already unboxed, no speculative bang-pattern change made there."
+verification = "Native O2 numeric-laws including tie-to-even regression,100000 pseudorandom bit patterns, exponent boundaries and small buffers PASS; ap214-laws PASS. Both production executables rebuilt. All28 real-file executions canonical/hash/strategy/count verified."
+decision = "Keep: save allocation down32.52MB radial(7.43percent),6.49MB fractal(7.02percent); save means improve3.12/2.99percent. Load allocation unchanged; measured load means0.77/0.87percent slower despite unchanged load implementation. No peak-memory claim; alternating save latency pattern remains visible in raw runs."

@@ -517,7 +517,8 @@ trimNoTrailing !(BoundsState u v w ld _ _) =
 -- we need to round up (next decimal place >= 5) or if we are outside the
 -- bounds
 closestCorrectlyRounded :: Mantissa a => Bool -> BoundsState a -> a
-closestCorrectlyRounded acceptBound s = vv s + boolToWord roundUp
+closestCorrectlyRounded acceptBound (BoundsState lower value _ removed lowerZeros _) =
+  if roundUp then value + 1 else value
   where
-    outsideBounds = not (vuIsTrailingZeros s) || not acceptBound
-    roundUp = (vv s == vu s && outsideBounds) || lastRemovedDigit s >= 5
+    outsideBounds = not lowerZeros || not acceptBound
+    roundUp = (value == lower && outsideBounds) || removed >= 5
