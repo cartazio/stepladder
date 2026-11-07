@@ -12,7 +12,10 @@ and canonical reread/write verification. They are not syntax-only benchmarks.
 * `progress-cps-radial.json`, `progress-cps.patch`: replace the suspension sum
   with its rank-2 eliminator. Four alternating measured pairs follow one warmup
   per executable. This does not add monadic composition to Progress or generalize
-  the underlying effect. The patch remains in the working source.
+  the underlying effect. This intermediate representation was superseded.
+* `integrated-cps.toml`: suspension handled inside Decoder; no Progress wrapper.
+  Source and measured binary are identified explicitly. Includes a full Voron
+  typed load/save/reread, not just the smaller radial model.
 
 JSON includes input/executable hashes, individual timings, allocation, live bytes,
 entity counts, and output hashes. Patches are relative to main at `27bb47f`.

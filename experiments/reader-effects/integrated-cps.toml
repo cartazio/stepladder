@@ -1,0 +1,28 @@
+# Author: Carter Schonwald
+source_revision = "22252eb"
+executable_sha256 = "9EE04B21EC7866580205DBB7831B33AB7FD1DC536CCB8198EEF3213F5D6C77BE"
+strategy = "Native Windows GHC 9.14.1 -O2; file-read/evented-typed-AP214/source-ID-map; save=Builder/file-close"
+rts = ["-T"]
+method = "Sequential runs with no concurrent compiler. Current measurements, not an alternating comparison. Verification rereads and canonically rewrites saved output outside measured phases."
+validation = "internal-laws, generated-laws, ap214-laws passed. Real radial-engine and fractal-vise direct/evented full typed models agree. Full Voron canonical disk roundtrip passed."
+
+[radial]
+input_sha256 = "50E2D7946E1EBED4848549798CDAEFDDB5C3E8FB7F4F625C06358F4A8C0AEBC0"
+entities = 146543
+load_seconds = [0.3578595, 0.3579338]
+save_seconds = [0.10719, 0.1073304]
+load_allocated_bytes = [964133496, 964133504]
+load_live_after_gc_bytes = [30247784, 30247832]
+load_gc_elapsed_ns = [45217700, 45247400]
+save_allocated_bytes = [188648976, 188649104]
+
+[voron]
+input_sha256 = "06B372E40217CAA1A7D1F516CB74887247F809E41E1E389F740F290E98441B55"
+entities = 3645173
+load_seconds = 6.5798591
+save_seconds = 2.6770493
+load_allocated_bytes = 20094214344
+load_live_after_gc_bytes = 720993400
+load_gc_elapsed_ns = 1251322900
+load_copied_bytes = 2436171904
+save_allocated_bytes = 4507076688
