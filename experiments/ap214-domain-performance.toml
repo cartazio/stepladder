@@ -1175,3 +1175,20 @@ fractal_baseline_major_collections = 3
 fractal_candidate_major_collections = 3
 fractal_baseline_copied_bytes = 21024416
 fractal_candidate_copied_bytes = 18799448
+
+[stream_driver_inspection]
+date = "2026-11-07"
+source_commit = "56eb215"
+command = "cabal exec --builddir=dist-event-construction -- ghc --make -no-link -O2 src/Stepladder/Model/Stream.hs -isrc -outputdir dist-event-construction/stream-boundary-inspect -ddump-stg-final -ddump-cmm -ddump-to-file"
+build = "Native GHC9.14.1 all23 modules completed exit0; standalone inspection, not a timed production executable"
+stg_path = "dist-event-construction/stream-boundary-inspect/src/Stepladder/Model/Stream.dump-stg-final"
+stg_sha256 = "C123926EC46ABC52072BDD4B798D7F23D0BBB382BCED2B37F8F94EFCAE6E5D5E"
+cmm_path = "dist-event-construction/stream-boundary-inspect/src/Stepladder/Model/Stream.dump-cmm"
+cmm_sha256 = "D30AF3E2DB2129E0288F0765C30F6604BF9DCB01902BA18D0441586EC8125EAD"
+outer_fold = "STG lines2310-2431: foldM becomes let-no-escape recursive joins go1/$wgo1, worker takes remaining chunks, Lexer, Document, State#. No generic bind dispatch in this outer loop. A per-chunk token-consumer closure and checked Either return remain; do not infer per-token allocation from them."
+feeder = "STG calls Incremental.$wfeedSpansWith# with $fMonadSTE. Source Incremental.drive uses pure at suspension/error returns and CPS consume at token emission; dictionary presence alone is not evidence of per-token binds."
+abort_boundary = "STG ends in catch# using Control.Monad.STE.Internal.handleSTE_handler; Cmm emits stg_catch#. Internal unsafeSTEToIO only coerces the state transformer and does not install this handler."
+ste_source = "../upstream/monad-ste-0.1.0.0/src/Control/Monad/STE/Internal.hs"
+ste_source_sha256 = "97E0E29DB2C2C31AEB0486AB0D5AFAA796F0A46B0E7E6A96D2507741DCC95F19"
+design_constraint = "An explicit IO chunk supplier must execute under an IO runner that preserves the STE abort handler and whole-builder lifetime. Do not add IO effects to the pure runRW#/handleSTE API or move individual suspended actions outside the abort scope. Public runner design not implemented."
+limitations = "No runtime change, speedup, closure-frequency census or machine-event attribution. Dumps reproducible from command and source commit; retained locally, hashes recorded here."
