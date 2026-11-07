@@ -138,6 +138,14 @@ executable stepladder-ap214-measure
   ghc-options: -rtsopts
   build-depends: stepladder:ap214, bytestring, directory
 
+executable stepladder-ap214-chunked-measure
+  import: settings
+  hs-source-dirs: app-ap203-measure
+  main-is: Main.hs
+  cpp-options: -DUSE_AP214 -DCHUNKED_INPUT
+  ghc-options: -rtsopts
+  build-depends: stepladder:ap214, bytestring, directory
+
 executable stepladder-ap214-direct-measure
   import: settings
   hs-source-dirs: app-ap203-measure

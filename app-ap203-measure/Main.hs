@@ -6,7 +6,9 @@ module Main (main) where
 
 import Control.Exception (evaluate)
 import Control.Monad (unless)
+#ifndef CHUNKED_INPUT
 import qualified Data.ByteString as B
+#endif
 import qualified Data.ByteString.Builder as Builder
 import qualified Data.ByteString.Lazy as Lazy
 import qualified Data.Map.Strict as Map
@@ -23,6 +25,11 @@ import qualified Stepladder.AP203.Model as Model
 #endif
 
 load :: FilePath -> IO Model.Model
+#ifdef CHUNKED_INPUT
+load path = withBinaryFile path ReadMode $ \handle -> do
+  bytes <- Lazy.hGetContents handle
+  model <- either (fail . show) pure (Model.readChunks (Lazy.toChunks bytes))
+#else
 load path = do
   bytes <- B.readFile path
 #ifdef DIRECT_READER
@@ -30,7 +37,8 @@ load path = do
 #else
   model <- either (fail . show) pure (Model.readChunks [bytes])
 #endif
-  -- Completion consumes the exchange and strictly inserts constructed values.
+#endif
+  -- Force the complete exchange and final entity map before closing the handle.
   -- Strict generated fields and packed arrays are built before insertion.
   _ <- evaluate (Map.size (snd model))
   pure model
@@ -65,6 +73,8 @@ main = do
 #ifdef USE_AP214
 #ifdef DIRECT_READER
       putStrLn "strategy=file-read/token-tape/direct-typed-AP214/source-ID-map; save=Builder/file-close"
+#elif defined(CHUNKED_INPUT)
+      putStrLn "strategy=chunked-handle-read/evented-typed-AP214/source-ID-map; save=Builder/file-close"
 #else
       putStrLn "strategy=file-read/evented-typed-AP214/source-ID-map; save=Builder/file-close"
 #endif
