@@ -25,8 +25,12 @@ import qualified Stepladder.AP203.Model as Model
 load :: FilePath -> IO Model.Model
 load path = do
   bytes <- B.readFile path
+#ifdef DIRECT_READER
+  model <- either (fail . show) pure (Model.readBytesDirect bytes)
+#else
   model <- either (fail . show) pure (Model.readChunks [bytes])
-  -- Completion consumes every event and strictly inserts constructed values.
+#endif
+  -- Completion consumes the exchange and strictly inserts constructed values.
   -- Strict generated fields and packed arrays are built before insertion.
   _ <- evaluate (Map.size (snd model))
   pure model
@@ -59,7 +63,11 @@ main = do
       exists <- doesPathExist output
       unless (not exists) (fail "measurement output must be a new file")
 #ifdef USE_AP214
+#ifdef DIRECT_READER
+      putStrLn "strategy=file-read/token-tape/direct-typed-AP214/source-ID-map; save=Builder/file-close"
+#else
       putStrLn "strategy=file-read/evented-typed-AP214/source-ID-map; save=Builder/file-close"
+#endif
 #else
       putStrLn "strategy=file-read/evented-typed-AP203/source-ID-map; save=Builder/file-close"
 #endif

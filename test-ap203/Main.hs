@@ -88,6 +88,32 @@ main = do
         "B_SPLINE_CURVE_WITH_KNOTS((3,3),(0.,1.),.UNSPECIFIED.)CURVE()" <>
         "GEOMETRIC_REPRESENTATION_ITEM()RATIONAL_B_SPLINE_CURVE((1.,2.,1.))REPRESENTATION_ITEM('spline'));" <>
         "ENDSEC;END-ISO-10303-21;"
+#ifdef USE_AP214
+  direct <- either (fail . show) pure (Model.readBytesDirect source)
+  evented <- either fail pure (load [source])
+  unless (save direct == save evented) (fail "direct/evented complete models differ")
+  let (header, _) = B.breakSubstring "DATA;" source
+      ending = "ENDSEC;END-ISO-10303-21;"
+  forM_ [header <> "DATA;" <> ending,
+         header <> "DATA;ENDSEC;DATA;#1=CARTESIAN_POINT('',(1.,2.,3.));" <> ending] $ \valid -> do
+    directModel <- either (fail . show) pure (Model.readBytesDirect valid)
+    eventModel <- either fail pure (load [valid])
+    unless (save directModel == save eventModel) (fail "direct/evented section framing differs")
+  forM_ [source <> "junk", B.drop 1 source, B.take (B.length source - 1) source,
+         header <> "DATA;#0=CARTESIAN_POINT('',(1.,2.,3.));" <> ending,
+         header <> "DATA;#1=UNKNOWN_ENTITY();" <> ending,
+         header <> "DATA;ENDSEC ;END-ISO-10303-21;"] $ \invalid ->
+    case Model.readBytesDirect invalid of
+      Left _ -> pure ()
+      Right _ -> fail "direct reader accepted malformed exchange framing"
+  forM_ ["()", "(LENGTH_UNIT()LENGTH_UNIT())", "(SI_UNIT($,.METRE.)NAMED_UNIT(*))",
+          "(UNKNOWN_COMPONENT())", "(LENGTH_UNIT(1))", "(SI_UNIT($))"] $ \invalid -> do
+    let (header, _) = B.breakSubstring "DATA;" source
+        malformed = header <> "DATA;#1=" <> invalid <> ";ENDSEC;END-ISO-10303-21;"
+    case Model.readBytesDirect malformed of
+      Left _ -> pure ()
+      Right _ -> fail "direct reader accepted malformed complex entity"
+#endif
   forM_ [0 .. B.length source] $ \split -> do
     model@(_, entities) <- either fail pure (load [B.take split source, B.empty, B.drop split source])
     unless (Map.keys entities == [1,2,3,6,8,9]) (fail "source identities changed")

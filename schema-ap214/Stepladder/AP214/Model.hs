@@ -1,7 +1,7 @@
 {-# LANGUAGE GADTs, OverloadedStrings #-}
 -- Author: Carter Schonwald
 -- AP214 construction policy; validation remains a separate operation.
-module Stepladder.AP214.Model (Entity(..), Model, readChunks, encode) where
+module Stepladder.AP214.Model (Entity(..), Model, readChunks, readBytesDirect, encode) where
 
 import qualified Data.ByteString as B
 import Data.Int (Int64)
@@ -9,6 +9,9 @@ import qualified Data.Map.Strict as Map
 import Data.Primitive.SmallArray (SmallArray)
 import qualified Stepladder.AP214.Dispatch as Simple
 import qualified Stepladder.AP214.Components as Parts
+import qualified Stepladder.AP214.ComponentDecode as DirectParts
+import qualified Stepladder.Model.Direct as Direct
+import qualified Stepladder.Model.Decoder as Decoder
 import qualified Stepladder.Model.Component as C
 import qualified Stepladder.Model.Encoder as E
 import qualified Stepladder.Model.Header as H
@@ -20,6 +23,12 @@ data Entity where
   External :: !(SmallArray (C.Component Parts.Tag)) -> Entity
 
 type Model = (H.Header, Map.Map Int64 Entity)
+
+readBytesDirect :: B.ByteString -> Either Decoder.ValueError Model
+readBytesDirect = Direct.readExchange
+  (\name -> Simple.withEntity name Nothing (\tag -> Just (Simple tag <$> Simple.decoder tag)))
+  (\name -> Parts.withComponent name Nothing (\tag -> Just (C.Component tag <$> DirectParts.decode tag)))
+  External (\entities identity value -> Map.insert identity value entities) Map.empty
 
 -- Caller selects AP214 explicitly. This does not assert validity of schema
 -- combinations or references. Repeated source IDs currently retain the last

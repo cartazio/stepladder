@@ -9,6 +9,7 @@ module Stepladder.Internal.TypedDecoder
   , integer64, integralNumber, reference64, optional, derivedOr
   , packedArray, array
   , enumeration, select, reference, boolean, logical, number, binary
+  , peek, name, failure, special, records
   ) where
 
 import Control.Monad.STE
@@ -59,6 +60,54 @@ symbol expected = Decoder $ C.StateC $ \(Cursor tape index) success ->
         else L.tokenAt tape index == Just expected
   in if matches then success () (Cursor tape (index+1))
   else throwSTE (Expected index (show expected))
+
+peek :: Decoder (Maybe B.ByteString)
+peek = Decoder $ C.StateC $ \cursor@(Cursor tape index) success ->
+  success (L.tokenAt tape index) cursor
+
+failure :: String -> Decoder a
+failure message = Decoder $ C.StateC $ \(Cursor _ index) _ -> throwSTE (Expected index message)
+
+name :: Decoder B.ByteString
+name = Decoder $ C.StateC $ \(Cursor tape index) success ->
+  case L.tokenAt tape index of
+    Just token | valid token -> success token (Cursor tape (index+1))
+    _ -> throwSTE (Expected index "entity or component name")
+  where
+    upper c = c >= 65 && c <= 90 || c == 95
+    valid token = case B.uncons (if B.take 1 token == "!" then B.drop 1 token else token) of
+      Just (first, rest) -> upper first && B.all (\c -> upper c || c >= 48 && c <= 57) rest
+      Nothing -> False
+
+-- Section keywords and their semicolons form adjacent special tokens.
+special :: B.ByteString -> Decoder ()
+special expected = Decoder $ C.StateC $ \(Cursor tape index) success ->
+  if L.tokenAt tape index == Just expected && L.tokenIsByte tape (index+1) 59 && L.tokensAdjacent tape index
+    then success () (Cursor tape (index+2))
+    else throwSTE (Expected index (show expected ++ ";"))
+
+-- Adjacent external records are nonempty and strictly ordered by source name.
+records :: (B.ByteString -> Decoder a) -> Decoder (SmallArray a)
+records choose = Decoder $ C.StateC $ \cursor success -> do
+  buffer <- newSmallArray 4 (error "uninitialized component")
+  let begin = symbol "("
+      more !target !used previous current@(Cursor tape index)
+        | L.tokenIsByte tape index 41 =
+            if used == 0 then throwSTE (Expected index "nonempty external components")
+            else freezeSmallArray target 0 used >>= \values -> success values (Cursor tape (index+1))
+        | otherwise = case name of
+          Decoder readName -> C.runStateC readName current $ \recordName arguments ->
+            if maybe False (>= recordName) previous then throwSTE (Expected index "ordered unique components")
+            else case choose recordName of
+              Decoder readFields -> C.runStateC readFields arguments $ \ !value next -> do
+                  capacity <- getSizeofSmallMutableArray target
+                  grown <- if used < capacity then pure target else do
+                    expanded <- newSmallArray (capacity*2) (error "uninitialized component")
+                    copySmallMutableArray expanded 0 target 0 used
+                    pure expanded
+                  writeSmallArray grown used value
+                  more grown (used+1) (Just recordName) next
+  case begin of Decoder opening -> C.runStateC opening cursor (\() -> more buffer 0 Nothing)
 
 -- | Select scalar continuations without allocating a generic scalar node.
 scalar :: String -> (forall r. r -> (a -> r) -> ScalarCases r) -> Decoder a
