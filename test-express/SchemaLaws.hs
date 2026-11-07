@@ -19,6 +19,7 @@ checkSchema tokens = do
     EntityType _ -> do
       declaration <- lookupRequired schema name
       _ <- either (fail . show) pure (explicitAttributeSlots declaration)
+      _ <- either (fail . show) pure (entityParameterSlots declaration)
       ancestors <- either (fail . show) (pure . toList) (entityLineage declaration)
       let check seen [] = unless (take 1 seen == [declarationName declaration])
             (fail "lineage does not end with requested entity")
@@ -31,13 +32,20 @@ checkSchema tokens = do
               check (declarationName ancestor:seen) rest
       check [] ancestors
   point <- entity schema (TypeName "cartesian_point")
+  pair <- lookupRequired schema (TypeName "KINEMATIC_PAIR")
+  pairSlots <- either (fail . show) (pure . toList) (entityParameterSlots pair)
+  let pairNames = [(declarationName (slotOrigin slot), slotMode slot)
+                  | slot <- pairSlots, slotOriginalName slot == TypeName "NAME"]
+  unless (pairNames == [(TypeName "REPRESENTATION_ITEM", Supplied),
+                       (TypeName "ITEM_DEFINED_TRANSFORMATION", Computed)])
+    (fail "kinematic pair merged qualified NAME fields or marked the wrong one computed")
   pointDeclaration <- lookupRequired schema (TypeName "cartesian_point")
   pointSlots <- either (fail . show) (pure . toList) (explicitAttributeSlots pointDeclaration)
   unless (map slotOriginalName pointSlots == map TypeName ["NAME", "COORDINATES"])
     (fail "Cartesian point inherited parameter slots differ")
   let entityWith name parents attributes = (TypeName name, EntityType
         (EntityLayout (TypeName name) Concrete Nothing
-          (smallArrayFromList (map TypeName parents)) (smallArrayFromList attributes)))
+          (smallArrayFromList (map TypeName parents)) (smallArrayFromList attributes) (smallArrayFromList [])))
       field name = Attribute (DeclaredAttribute (TypeName name)) Required IntegerType
       replacement = Attribute (RedeclaredAttribute (TypeName "MIDDLE") (TypeName "X")
         (Just (TypeName "Y"))) Required (RealType Nothing)
@@ -65,13 +73,26 @@ checkSchema tokens = do
   case explicitAttributeSlots unrelatedLeaf of
     Left (InvalidAttributeTarget (TypeName "LEAF") (TypeName "MIDDLE") (TypeName "X")) -> pure ()
     result -> fail ("unrelated qualified attribute accepted: " ++ show result)
+  let derivedOwner = TypeName "DERIVED"
+      derivedBody = EntityLayout derivedOwner Concrete Nothing
+        (smallArrayFromList [TypeName "BASE"]) (smallArrayFromList []) (smallArrayFromList [])
+      headers = smallArrayFromList
+        [DerivedHeader (RedeclaredAttribute (TypeName "BASE") (TypeName "X") Nothing) IntegerType,
+         DerivedHeader (DeclaredAttribute (TypeName "VIRTUAL")) (RealType Nothing)]
+  derivedSchema <- either (fail . show) pure (bindSchema
+    [entityWith "BASE" [] [field "X"],
+     (derivedOwner, EntityType (derivedBody {entityDerivedHeaders = headers}))])
+  derivedLeaf <- lookupRequired derivedSchema derivedOwner
+  derivedSlots <- either (fail . show) (pure . toList) (entityParameterSlots derivedLeaf)
+  unless (map slotMode derivedSlots == [Computed] && map slotOriginalName derivedSlots == [TypeName "X"])
+    (fail "derived redeclaration moved a parameter or added a virtual field")
   pointLineage <- either (fail . show) pure (entityLineage pointDeclaration)
   unless (map declarationName (toList pointLineage) == map TypeName
     ["REPRESENTATION_ITEM", "GEOMETRIC_REPRESENTATION_ITEM", "POINT", "CARTESIAN_POINT"])
     (fail "Cartesian point inherited layout order differs")
   let definition name parents = (TypeName name, EntityType
         (EntityLayout (TypeName name) Concrete Nothing
-          (smallArrayFromList (map TypeName parents)) (smallArrayFromList [])))
+          (smallArrayFromList (map TypeName parents)) (smallArrayFromList []) (smallArrayFromList [])))
   diamond <- either (fail . show) pure (bindSchema
     [definition "ROOT" [], definition "LEFT" ["ROOT"],
      definition "RIGHT" ["ROOT"], definition "LEAF" ["RIGHT", "LEFT"]])
@@ -132,7 +153,7 @@ checkSchema tokens = do
   rejected (UnknownDeclaration (TypeName "A") (TypeName "MISSING"))
     [(TypeName "A",DefinedType (NamedType (TypeName "missing")))]
   let child = EntityLayout (TypeName "CHILD") Concrete Nothing
-        (smallArrayFromList [TypeName "NUMBER"]) (smallArrayFromList [])
+        (smallArrayFromList [TypeName "NUMBER"]) (smallArrayFromList []) (smallArrayFromList [])
   rejected (ExpectedEntityDeclaration (TypeName "CHILD") (TypeName "NUMBER"))
     [(TypeName "CHILD",EntityType child),(TypeName "NUMBER",DefinedType IntegerType)]
   putStrLn "EXPRESS binding: all 2935 AP242 declarations; coordinates, placements, representations, occurrences, aliases and errors passed"
@@ -148,8 +169,24 @@ checkSchema tokens = do
         _ -> fail "invalid AP242 type header"
       Just (L.Name,_, "ENTITY") -> do
         (body,end) <- either (fail . show) pure (parseEntityLayoutAt tokens i)
-        collect end ((entityTypeName body,EntityType body):reversed)
+        (headers, afterDerived) <- case L.tokenAt tokens end of
+          Just (L.Name,_,"DERIVE") -> collectDerived (end+1) []
+          _ -> pure (smallArrayFromList [], end)
+        collect afterDerived ((entityTypeName body,EntityType (body {entityDerivedHeaders = headers})):reversed)
       Just _ -> collect (i+1) reversed
+    collectDerived i reversed = case L.tokenAt tokens i of
+      Just (L.Name,_,marker) | marker `elem` ["INVERSE","UNIQUE","WHERE","END_ENTITY"] ->
+        pure (smallArrayFromList (reverse reversed), i)
+      Nothing -> fail "unterminated AP242 derived section"
+      _ -> do
+        (header, expressionStart) <- either (fail . show) pure (parseDerivedHeaderAt tokens i)
+        -- Fixture traversal only; no expression validation claim.
+        end <- expressionEnd expressionStart
+        collectDerived end (header:reversed)
+    expressionEnd i = case L.tokenAt tokens i of
+      Just (L.Symbol,_,";") -> pure (i+1)
+      Just _ -> expressionEnd (i+1)
+      Nothing -> fail "unterminated AP242 derived expression"
     rejected expected definitions = case bindSchema definitions of
       Left actual | actual == expected -> pure ()
       Left actual -> fail ("wrong binding diagnostic: " ++ show actual)

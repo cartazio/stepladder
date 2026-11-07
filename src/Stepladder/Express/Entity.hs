@@ -57,6 +57,9 @@ data EntityLayout reference = EntityLayout
   , entitySubtypeConstraint :: !(Maybe (SubtypeConstraint reference))
   , entitySupertypes :: !(SmallArray reference)
   , entityExplicitAttributes :: !(SmallArray (Attribute reference))
+  -- | Supplied by the containing schema reader after parsing DERIVE headers.
+  -- 'parseEntityLayoutAt' stops before DERIVE and leaves this empty.
+  , entityDerivedHeaders :: !(SmallArray (DerivedHeader reference))
   } deriving (Eq, Show, Functor, Foldable, Traversable)
 
 parseEntityLayoutAt :: L.Tokens -> Int -> Either ParseError (EntityLayout TypeName, Int)
@@ -78,7 +81,7 @@ entityLayout = do
     else pure (smallArrayFromList [])
   expect ";"
   attributes <- explicitAttributes []
-  pure (EntityLayout label (if abstract then Abstract else Concrete) constraint parents attributes)
+  pure (EntityLayout label (if abstract then Abstract else Concrete) constraint parents attributes (smallArrayFromList []))
 
 explicitAttributes :: [Attribute TypeName] -> Parser (SmallArray (Attribute TypeName))
 explicitAttributes reversed = do

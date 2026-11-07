@@ -1,12 +1,13 @@
 {-# LANGUAGE DeriveTraversable #-}
 -- | Bind the type and entity-layout declarations of one EXPRESS schema.
 -- This is a declaration environment, not validation of a complete schema:
--- bound expressions, DERIVE/INVERSE/WHERE and imported scopes are separate.
+-- derived expressions, INVERSE/WHERE and imported scopes are separate.
 module Stepladder.Express.Schema
   ( Schema, Declaration, DeclarationBody(..), BindingError(..), AliasError(..)
   , bindSchema, schemaSize, lookupDeclaration, declarationName, declarationBody
   , resolveAlias, LineageError(..), entityLineage
   , AttributeSlot(..), LayoutError(..), explicitAttributeSlots
+  , SlotMode(..), entityParameterSlots
   ) where
 
 import Control.Monad (foldM)
@@ -49,14 +50,18 @@ data LineageError
   | InheritanceCycle ![TypeName]
   deriving (Eq, Show)
 
--- | Stable storage identity and the most recent explicit declaration of a field.
+-- | Stable storage identity and the most recent declaration of a field.
 -- Renaming or narrowing its type does not change its original identity.
 data AttributeSlot = AttributeSlot
   { slotOrigin :: !Declaration
   , slotOriginalName :: !TypeName
   , slotDeclaration :: !Declaration
   , slotAttribute :: !(Attribute Declaration)
+  , slotMode :: !SlotMode
   } deriving (Show)
+
+-- | Computed inherited fields occupy a '*' parameter, not a supplied value.
+data SlotMode = Supplied | Computed deriving (Eq, Show)
 
 data LayoutError
   = LayoutLineage !LineageError
@@ -67,11 +72,20 @@ data LayoutError
 
 -- | Flatten explicit declarations in inherited parameter order. A qualified
 -- redeclaration resolves in the named ancestor's scope, including inherited or
--- renamed fields. It replaces the slot, never appends one. Derived declarations
--- are not present in 'EntityLayout'; this operation does not mark '*' slots or
--- claim to produce a complete Part 21 decoding plan.
+-- renamed fields. It replaces the slot, never appends one. This view ignores
+-- derived headers; use 'entityParameterSlots' to mark computed '*' positions.
 explicitAttributeSlots :: Declaration -> Either LayoutError (SmallArray AttributeSlot)
-explicitAttributeSlots declaration = do
+explicitAttributeSlots = attributeSlots False
+
+-- | Include the schema's derived headers when assigning serialized slots.
+-- Newly derived attributes have no slot; redeclared explicit attributes keep
+-- their position, marked 'Computed'. The caller must have supplied the complete
+-- derived headers in each 'EntityLayout'; expressions are not evaluated here.
+entityParameterSlots :: Declaration -> Either LayoutError (SmallArray AttributeSlot)
+entityParameterSlots = attributeSlots True
+
+attributeSlots :: Bool -> Declaration -> Either LayoutError (SmallArray AttributeSlot)
+attributeSlots includeDerived declaration = do
   lineage <- either (Left . LayoutLineage) Right (entityLineage declaration)
   (_, _, slots, order) <- foldM addEntity (Map.empty, Map.empty, Map.empty, []) lineage
   pure (smallArrayFromList [slots Map.! key | key <- reverse order])
@@ -83,10 +97,15 @@ explicitAttributeSlots declaration = do
             parents = map declarationName (toList (entitySupertypes entity))
             inherited = Map.unionsWith Set.union [scopes Map.! parent | parent <- parents]
             ancestors = Set.unions [Set.insert parent (ancestry Map.! parent) | parent <- parents]
-        (scope, updated, ordered) <- foldM (addAttribute owner scopes ancestors)
+        explicit <- foldM (addAttribute Supplied owner scopes ancestors)
           (inherited, slots, order) (entityExplicitAttributes entity)
+        (scope, updated, ordered) <- if includeDerived
+          then foldM (\state (DerivedHeader label valueType) ->
+            addAttribute Computed owner scopes ancestors state (Attribute label Required valueType))
+            explicit (entityDerivedHeaders entity)
+          else Right explicit
         pure (Map.insert name scope scopes, Map.insert name ancestors ancestry, updated, ordered)
-    addAttribute owner scopes ancestors (scope, slots, order) attribute =
+    addAttribute mode owner scopes ancestors (scope, slots, order) attribute =
       let ownerName = declarationName owner in
       case attributeName attribute of
         DeclaredAttribute rawName ->
@@ -94,7 +113,8 @@ explicitAttributeSlots declaration = do
               key = (ownerName, name)
           in if Map.member name scope then Left (DuplicateAttribute ownerName name)
              else Right (Map.insert name (Set.singleton key) scope,
-               Map.insert key (AttributeSlot owner name owner attribute) slots, key:order)
+               Map.insert key (AttributeSlot owner name owner attribute mode) slots,
+               if mode == Supplied then key:order else order)
         RedeclaredAttribute target rawName renamed -> do
           let targetName = declarationName target
               name = canonical rawName
@@ -109,10 +129,8 @@ explicitAttributeSlots declaration = do
           let newName = maybe name canonical renamed
               withoutOld = Map.mapMaybe (\values ->
                 let rest = Set.delete key values in if Set.null rest then Nothing else Just rest) scope
-          if maybe False (not . Set.null) (Map.lookup newName withoutOld)
-            then Left (DuplicateAttribute ownerName newName)
-            else Right (Map.insert newName (Set.singleton key) withoutOld,
-              Map.insert key (previous {slotDeclaration = owner, slotAttribute = attribute}) slots, order)
+          Right (Map.insertWith Set.union newName (Set.singleton key) withoutOld,
+            Map.insert key (previous {slotDeclaration = owner, slotAttribute = attribute, slotMode = mode}) slots, order)
 
 -- | Ancestors before descendants, visiting parents in SUBTYPE OF order.
 -- A shared ancestor contributes once, at its first visit. This is the entity
@@ -198,7 +216,8 @@ checkEntityReferences :: Schema -> (TypeName, DeclarationBody Binding) -> Either
 checkEntityReferences schema (owner, EntityType entity) =
   mapM_ requireEntity (toList (entitySupertypes entity)
     ++ maybe [] toList (entitySubtypeConstraint entity)
-    ++ concatMap (toList . attributeName) (toList (entityExplicitAttributes entity)))
+    ++ concatMap (toList . attributeName) (toList (entityExplicitAttributes entity))
+    ++ concatMap (toList . derivedName) (toList (entityDerivedHeaders entity)))
   where
     requireEntity binding = case entryAt schema binding of
       (_, EntityType _) -> Right ()
