@@ -27,11 +27,14 @@ pattern BeginEntity n <- BeginEntityLabel (labelInteger -> n) where
   BeginEntity n = BeginEntityLabel (fromIntegerLabel n)
 {-# COMPLETE BeginData, BeginDataParameters, EndData, BeginEntity, EndEntity, BeginRecord, EndRecord, Parameter, EndDocument #-}
 
+-- Record mode stays in the constructor tag throughout parameter parsing, rather
+-- than occupying a field in every state and transition continuation.
 data Document
   = Magic | Header | Headers | FirstData | DataSuffix | Entities | AfterData
   | SpecialSemi !Int !Document | EntityEquals | EntityBody
   | ComplexFirst | ComplexMore | EntitySemi
-  | RecordOpen !RecordKind | RecordParameters !RecordKind !S.Structure
+  | RecordOpen !RecordKind
+  | HeaderParameters !S.Structure | SimpleParameters !S.Structure | ComplexParameters !S.Structure
   | RecordSemi !RecordKind | DataParameters !S.Structure | DataSemi | Done
 
 data Error = FramingError !Int !String | ParameterError !S.StructureError
@@ -110,16 +113,14 @@ stepParametersC failure success consume consumeParameter !acc state offset buffe
         | token == ";" -> emit EndEntity Entities
         | otherwise -> bad "expected entity terminator"
       RecordOpen kind
-        | token == "(" -> accept (RecordParameters kind S.initial)
+        | token == "(" -> accept $ case kind of
+            HeaderRecord -> HeaderParameters S.initial
+            SimpleRecord -> SimpleParameters S.initial
+            ComplexRecord -> ComplexParameters S.initial
         | otherwise -> bad "expected record opening parenthesis"
-      RecordParameters kind arguments ->
-        S.stepC (failure . ParameterError)
-          (\next updated -> if S.complete next then case kind of
-              HeaderRecord -> consume updated EndRecord (continue (RecordSemi HeaderRecord))
-              SimpleRecord -> consume updated EndRecord (continue (RecordSemi SimpleRecord))
-              ComplexRecord -> consume updated EndRecord (continue ComplexMore)
-            else continue (RecordParameters kind next) updated)
-          consumeParameter acc arguments offset buffer start count
+      HeaderParameters arguments -> recordParameters arguments HeaderParameters (RecordSemi HeaderRecord)
+      SimpleParameters arguments -> recordParameters arguments SimpleParameters (RecordSemi SimpleRecord)
+      ComplexParameters arguments -> recordParameters arguments ComplexParameters ComplexMore
       RecordSemi kind
         | token == ";" -> case kind of
             HeaderRecord -> accept Headers
@@ -150,6 +151,12 @@ stepParametersC failure success consume consumeParameter !acc state offset buffe
     parameters arguments resume next =
       S.stepC (failure . ParameterError)
         (\updated output -> continue (if S.complete updated then next else resume updated) output)
+        consumeParameter acc arguments offset buffer start count
+    recordParameters arguments resume next =
+      S.stepC (failure . ParameterError)
+        (\updated output -> if S.complete updated
+          then consume output EndRecord (continue next)
+          else continue (resume updated) output)
         consumeParameter acc arguments offset buffer start count
 
 forwardParameter :: (forall q. a -> Event -> (a -> m q) -> m q)
