@@ -1,0 +1,26 @@
+# Author: Carter Schonwald
+source = "3d74413; retained bounded decimal writer from a65ca6b"
+executable_sha256 = "f6d22e2cbf0904e7c10928fa61063ac23b16787032166e3bdf79c6ae831ef2eb"
+input_sha256 = "50e2d7946e1ebed4848549798cdaefddb5c3e8fb7f4f625c06358f4a8c0aebc0"
+output_sha256 = "078cdb4161dcac70ed69647974599e4d561de48d982a3a31401b88fd49d42859"
+strategy = "Strict file read -> evented complete typed AP214/source-ID map; separate Builder disk save through close; canonical verification separately attributed."
+build = "cabal build --builddir=dist-domain-profile -O2 --enable-profiling --profiling-detail=late stepladder-ap214-measure; native Windows GHC 9.14.1"
+command = "tools/Profile-Ap203.ps1 with stepladder-ap214-measure, test/corpus/radial-engine.step and dist-domain-profile/bounded-writer-radial"
+validation = "All four time/type/source/retainer runs exit 0 and canonical reread/write verified. Allocation extractor checks the sum of individual tree charges against the reported total."
+allocation_total_bytes = 2342038784
+load_bytes = 997070904
+save_bytes = 214742240
+verification_bytes = 1127540720
+previous_profile = "ap214-retained-transition-profile.toml"
+previous_load_bytes = 997070904
+previous_save_bytes = 224608080
+save_reduction_bytes = 9865840
+allocation_results = "ap214-bounded-writer-allocation.json"
+type_results = "ap214-bounded-writer-type.json"
+source_results = "ap214-bounded-writer-source.json"
+retainer_results = "ap214-bounded-writer-retainer.json"
+time_ticks = 98
+time_limit = "Insufficient samples for reliable function-time ranking. Ordinary timing comparison remains in ap214-decimal-primitive.toml; no new speed claim."
+heap_limit = "Separate whole-process sampled heap runs, including verification. Neither RSS nor model-only retained storage. Differences between peaks do not establish a memory improvement."
+attribution_limit = "Cost-centre charges can include continuation work. Ryu d2s and record emission are leading save charges, not yet proven local allocation causes. Broad unsafeIOToSTE retainers do not establish a thunk leak."
+next = "Inspect ordinary generated code at the remaining Ryu formatter and record-emission boundaries before choosing a source change. Prior packed Ryu state experiment was rejected; do not repeat it without new evidence."

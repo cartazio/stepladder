@@ -1,0 +1,56 @@
+{
+  "File": "dist-domain-profile/bounded-writer-radial/source/profile.hp",
+  "Samples": 214,
+  "PeakLiveBytes": 42459040,
+  "PeakSampleSeconds": 0.984375,
+  "LeadingBandsAtPeak": [
+    {
+      "Band": "(2023)$wlogicalChunk/$wfeedSpansWith#/unsafeIOToSTE/foldExchangeWithRecords/readChunks/load/load_phase...",
+      "Bytes": 13389952
+    },
+    {
+      "Band": "(2885)balanceR_/$w$sgo13/merge/readChunks2/$wpoly_parameter/$wstepParametersC/token/$wdrive/$wfeedSpan...",
+      "Bytes": 5722704
+    },
+    {
+      "Band": "(2165)readChunks2/$wpoly_parameter/$wstepParametersC/token/$wdrive/$wfeedSpansWith#/unsafeIOToSTE/fold...",
+      "Bytes": 3368792
+    },
+    {
+      "Band": "(2037)$wpoly_parameter/$wstepParametersC/token/$wdrive/$wfeedSpansWith#/unsafeIOToSTE/foldExchangeWith...",
+      "Bytes": 2184336
+    },
+    {
+      "Band": "(2160)$wsnapshotPrim/decodeCartesianPoint3/packedArray1/atom1/decodeCartesianPoint2/arguments1/eventDe...",
+      "Bytes": 1930200
+    },
+    {
+      "Band": "(2116)decodeStringWith/text2/atom1/decodeCartesianPoint2/arguments1/eventDecoder1/start_typed_decoder/...",
+      "Bytes": 1544160
+    },
+    {
+      "Band": "(2118)$wdecodeLatin1/decodeStringWith/text2/atom1/decodeCartesianPoint2/arguments1/eventDecoder1/start...",
+      "Bytes": 1158120
+    },
+    {
+      "Band": "(2126)decodeCartesianPoint3/packedArray1/atom1/decodeCartesianPoint2/arguments1/eventDecoder1/start_ty...",
+      "Bytes": 1158120
+    },
+    {
+      "Band": "(2240)$wsnapshotPrim/packedArray1/atom1/decodeDirection2/arguments1/eventDecoder1/start_typed_decoder/...",
+      "Bytes": 808200
+    },
+    {
+      "Band": "(2219)decodeStringWith/text2/atom1/decodeDirection2/arguments1/eventDecoder1/start_typed_decoder/withE...",
+      "Bytes": 646560
+    },
+    {
+      "Band": "(2178)atom1/decodeOrientedEdge2/arguments1/eventDecoder1/start_typed_decoder/withEntity/$wpoly_paramet...",
+      "Bytes": 594632
+    },
+    {
+      "Band": "(2180)decodeStringWith/text2/atom1/decodeOrientedEdge2/arguments1/eventDecoder1/start_typed_decoder/wi...",
+      "Bytes": 594576
+    }
+  ]
+}

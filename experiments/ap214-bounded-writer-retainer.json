@@ -1,0 +1,56 @@
+{
+  "File": "dist-domain-profile/bounded-writer-radial/retainer/profile.hp",
+  "Samples": 239,
+  "PeakLiveBytes": 43556600,
+  "PeakSampleSeconds": 0.78125,
+  "LeadingBandsAtPeak": [
+    {
+      "Band": "(269)unsafeIOToSTE",
+      "Bytes": 30009376
+    },
+    {
+      "Band": "(2)SYSTEM",
+      "Bytes": 13520992
+    },
+    {
+      "Band": "(70)$wmkHandleMVar",
+      "Bytes": 25344
+    },
+    {
+      "Band": "(235)SYSTEM,CAF",
+      "Bytes": 216
+    },
+    {
+      "Band": "(277)runMainIO1,SYSTEM",
+      "Bytes": 200
+    },
+    {
+      "Band": "(94)$wmkHandleMVar,mkGlobal",
+      "Bytes": 120
+    },
+    {
+      "Band": "MANY",
+      "Bytes": 112
+    },
+    {
+      "Band": "(290)stdout",
+      "Bytes": 64
+    },
+    {
+      "Band": "(182)SYSTEM,CAF,CAF",
+      "Bytes": 56
+    },
+    {
+      "Band": "(11)collectExceptionAnnotationMechanismRef",
+      "Bytes": 32
+    },
+    {
+      "Band": "(291)stdout,SYSTEM,CAF",
+      "Bytes": 32
+    },
+    {
+      "Band": "(154)SYSTEM,CAF",
+      "Bytes": 24
+    }
+  ]
+}
