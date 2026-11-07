@@ -158,3 +158,22 @@ checks = "Native O2 internal-laws/ap214-laws passed; all4 full canonical reread/
 mechanism = "Before: stream-current STG parameter path allocates updateable Reading thunk. After: stream-strict-state STG forces Progress then allocates evaluated Reading directly. No INLINE pragmas or representation changes."
 decision = "Keep: approximately45.1MB/2.64percent lower radial load allocation and9.84MB lower fractal load allocation. Sequential timing samples suggest a small radial improvement, not a randomized speedup estimate. Retained heap unchanged."
 dispatch_followup = "Profile key comparison $wcompareBytes reports0 allocated bytes across1346518 calls; search worker allocates2331712. Model passes shared stream driver directly. Large withEntity allocation attribution includes work through supplied continuations; not name-map rebuilding."
+
+[strict_document_events_experiment]
+source_base = "a079be8"
+change = "DocumentStream emits evaluated events; both structural parameter paths use a shared rank-polymorphic forwardParameter helper."
+strategy = "Whole file read -> evented typed AP214 -> source-ID map; separate Builder disk save"
+radial_load_seconds = [0.4238261, 0.4221139, 0.4254071]
+radial_load_allocated_bytes = [1625633464, 1625633464, 1625633464]
+radial_load_live_bytes = 30247200
+radial_save_seconds = [0.2391932, 0.2352862, 0.2058216]
+radial_save_allocated_bytes = 484260624
+fractal_load_seconds = 0.0660113
+fractal_load_allocated_bytes = 319211384
+fractal_load_live_bytes = 6349160
+fractal_save_seconds = 0.0410255
+fractal_save_allocated_bytes = 93582000
+checks = "Native O2 internal-laws/ap214-laws and all4 full canonical reread/rewrite comparisons pass; output hashes match original samples."
+stg = "document-events-before has updateable Parameter wrappers in both forwarding paths; document-events-strict has evaluated Parameter construction in forwardParameter."
+decision = "Keep:34.04MB less radial load allocation and7.37MB less fractal allocation than a079be8. Sequential timing samples suggest improvement; no randomized speedup claim."
+failed_attempt = "Local parameter helper failed rank-polymorphic type inference; resolved with explicit rank-polymorphic top-level helper, then build/tests passed."

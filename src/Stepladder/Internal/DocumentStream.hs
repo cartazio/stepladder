@@ -108,7 +108,7 @@ stepC failure success consume !acc state offset buffer start count
           (\next updated -> if S.complete next then
               consume updated EndRecord (continue (case kind of ComplexRecord -> ComplexMore; _ -> RecordSemi kind))
             else continue (RecordParameters kind next) updated)
-          (\a event next -> consume a (Parameter event) next) acc arguments offset buffer start count
+          (forwardParameter consume) acc arguments offset buffer start count
       RecordSemi kind
         | token == ";" -> case kind of
             HeaderRecord -> accept Headers
@@ -126,7 +126,7 @@ stepC failure success consume !acc state offset buffer start count
     continue !next !updated = success next updated
     accept next = continue next acc
     bad message = failure (FramingError offset message)
-    emit event !next = consume acc event (continue next)
+    emit !event !next = consume acc event (continue next)
     special name next
       | token == name = accept (SpecialSemi (offset+count) next)
       | otherwise = bad "unexpected section delimiter"
@@ -139,7 +139,12 @@ stepC failure success consume !acc state offset buffer start count
     parameters arguments resume next =
       S.stepC (failure . ParameterError)
         (\updated output -> continue (if S.complete updated then next else resume updated) output)
-        (\a event nextEvent -> consume a (Parameter event) nextEvent) acc arguments offset buffer start count
+        (forwardParameter consume) acc arguments offset buffer start count
+
+forwardParameter :: (forall q. a -> Event -> (a -> m q) -> m q)
+                 -> a -> S.Event -> (a -> m r) -> m r
+forwardParameter consume acc event next =
+  let !wrapped = Parameter event in consume acc wrapped next
 
 validName :: B.ByteString -> Bool
 validName spelling = case B.uncons body of
