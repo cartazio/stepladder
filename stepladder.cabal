@@ -14,6 +14,8 @@ extra-source-files: test/upstream/unicode/*.TXT,
                     tools/Generate-CodePages.py, tools/Check-CodePages.hs,
                     vendor/ryu/LICENSE, vendor/ryu/provenance.toml,
                     test/upstream/express/ap242.exp, test/upstream/express/COPYING,
+                    test/upstream/express/ap203.exp, test/upstream/express/ap214e3.exp,
+                    test/upstream/express/ap238.exp,
                     test/upstream/express/provenance.toml,
                     test/upstream/express/naming.exp,
                     test-geometry/*.step

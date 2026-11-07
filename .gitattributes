@@ -1,2 +1,6 @@
 # Keep archived experiments directly applicable with git apply on Windows.
 *.patch text eol=lf
+# Preserve newly pinned upstream schema bytes, including original line endings.
+test/upstream/express/ap203.exp -text
+test/upstream/express/ap214e3.exp -text
+test/upstream/express/ap238.exp -text

@@ -15,8 +15,33 @@ import Stepladder.Express.Haskell (generateTypes, generateDecoders, generateEven
 import qualified Stepladder.Express.Names as Names
 import Stepladder.Express.Layout
 
+-- These are the schema names declared by the large Voron/Scania inputs.
+-- Successful layout binding is not instance validation or rule evaluation.
+checkBenchmarkSchemas :: IO ()
+checkBenchmarkSchemas = forM_
+  [("ap203.exp", "CONFIG_CONTROL_DESIGN"),
+   ("ap214e3.exp", "AUTOMOTIVE_DESIGN"),
+   ("ap238.exp", "INTEGRATED_CNC_SCHEMA")] $ \(file, expectedName) -> do
+    bytes <- B.readFile ("test/upstream/express/" ++ file)
+    tokens <- either (fail . show) pure (L.lexExpress bytes)
+    extracted <- either (fail . show) pure (extractLayout tokens)
+    unless (schemaLayoutName extracted == TypeName expectedName)
+      (fail ("wrong benchmark schema: " ++ file))
+    let declarations = toList (schemaLayoutDeclarations extracted)
+    schema <- either (fail . show) pure (bindSchema declarations)
+    forM_ declarations $ \(name, body) -> case body of
+      DefinedType _ -> pure ()
+      EntityType _ -> do
+        declaration <- lookupRequired schema name
+        _ <- either (fail . show) pure (compileEntityLayout declaration)
+        _ <- either fail pure (componentParameters declaration)
+        _ <- either fail pure (immediateParentViews declaration)
+        pure ()
+    putStrLn (file ++ ": " ++ show (length declarations) ++ " declarations bound; entity layouts compiled")
+
 checkSchema :: L.Tokens -> IO ()
 checkSchema tokens = do
+  checkBenchmarkSchemas
   declarations <- collect 0 []
   extracted <- either (fail . show) pure (extractLayout tokens)
   let canonical (TypeName name, body) = (TypeName (B.map toUpper name), body)

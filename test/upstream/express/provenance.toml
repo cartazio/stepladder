@@ -31,3 +31,36 @@ direction = "SUBTYPE OF geometric_representation_item; direction_ratios : LIST [
 b_spline_curve = "control_points_list : LIST [2:?] OF cartesian_point; entity references, not a numeric coordinate array"
 b_spline_curve_with_knots = "knot_multiplicities : LIST [2:?] OF INTEGER; knots : LIST [2:?] OF parameter_value"
 rational_b_spline_curve = "weights_data : LIST [2:?] OF REAL; same count as control_points_list; positive weights"
+
+[[files]]
+path = "ap203.exp"
+upstream_path = "data/ap203/ap203.exp"
+url = "https://raw.githubusercontent.com/stepcode/stepcode/24783b448511b8f6bce2829286a3f00015430236/data/ap203/ap203.exp"
+retrieved = "2026-11-07"
+bytes = 208521
+git_blob = "b7fa02566d82407bb7319ce2c0cd7a2d7db57b79"
+sha256 = "020b4d25dbd0b6ee7d15099b978e3448f6699a72cb862d381e416e32187562f1"
+schema = "config_control_design"
+status = "Upstream identifies a modified AP203 amendment 1 schema, based on WG3 N916. Not an unmodified normative publication."
+
+[[files]]
+path = "ap214e3.exp"
+upstream_path = "data/ap214e3/AP214E3_2010.exp"
+url = "https://raw.githubusercontent.com/stepcode/stepcode/24783b448511b8f6bce2829286a3f00015430236/data/ap214e3/AP214E3_2010.exp"
+retrieved = "2026-11-07"
+bytes = 860508
+git_blob = "28d88fc90b55313bf67df27f92e04b2f00b6084b"
+sha256 = "71ab140fe7f774321beee6a31e6fee2afc3973fd60350ae2018c74c211fb4295"
+schema = "AUTOMOTIVE_DESIGN"
+status = "Header identifies AIM longform ISO/DIS 10303-214:2007, dated 2009-06-30, version-3 schema OID. Original CRLF bytes preserved."
+
+[[files]]
+path = "ap238.exp"
+upstream_path = "data/ap238/ap238-aim-long.exp"
+url = "https://raw.githubusercontent.com/stepcode/stepcode/24783b448511b8f6bce2829286a3f00015430236/data/ap238/ap238-aim-long.exp"
+retrieved = "2026-11-07"
+bytes = 616136
+git_blob = "3ed2f2d1aef3dbe644be13a348d23a3290ce63f4"
+sha256 = "1a2c3884135c098102e9b19d81b39c90403d9973f2513800be6db6a0d1afa600"
+schema = "integrated_cnc_schema"
+status = "Pinned upstream schema input; not independently certified against a normative edition."
