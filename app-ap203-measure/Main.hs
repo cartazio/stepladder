@@ -6,12 +6,12 @@ module Main (main) where
 
 import Control.Exception (evaluate)
 import Control.Monad (unless)
-#if !defined(CHUNKED_INPUT) || defined(TRACE_INPUT)
+#if !defined(CHUNKED_INPUT) || defined(TRACE_INPUT) || defined(BATCHED_INPUT)
 import qualified Data.ByteString as B
 #endif
 import qualified Data.ByteString.Builder as Builder
 import qualified Data.ByteString.Lazy as Lazy
-#if defined(SLICED_INPUT) || defined(TRACE_INPUT)
+#if defined(SLICED_INPUT) || defined(TRACE_INPUT) || defined(BATCHED_INPUT)
 import Data.ByteString.Lazy.Internal (defaultChunkSize)
 #endif
 #ifdef TRACE_INPUT
@@ -46,7 +46,11 @@ load path = withBinaryFile path ReadMode $ \handle -> do
   -- Control read/parse interleaving; file IO remains inside the load phase.
   _ <- evaluate (Lazy.length bytes)
 #endif
+#ifdef BATCHED_INPUT
+  model <- either (fail . show) pure (Model.readChunks (prefetchChunks bytes))
+#else
   model <- either (fail . show) pure (Model.readChunks (Lazy.toChunks bytes))
+#endif
 #endif
 #else
 load path = do
@@ -90,6 +94,17 @@ slices bytes
                 in first : slices rest
 #endif
 
+#ifdef BATCHED_INPUT
+-- Read one bounded batch before exposing its original chunks to the parser.
+-- No payload concatenation; the next batch is demanded only after this one.
+prefetchChunks :: Lazy.ByteString -> [B.ByteString]
+prefetchChunks bytes
+  | Lazy.null bytes = []
+  | otherwise =
+      let (batch, rest) = Lazy.splitAt (32 * fromIntegral defaultChunkSize) bytes
+      in Lazy.length batch `seq` (Lazy.toChunks batch ++ prefetchChunks rest)
+#endif
+
 measure :: String -> IO a -> IO a
 measure name action = do
   performGC
@@ -131,6 +146,8 @@ main = do
       putStrLn "strategy=timed-chunked-handle-read/evented-typed-AP214/source-ID-map; save=Builder/file-close"
 #elif defined(PREFETCH_INPUT)
       putStrLn "strategy=prefetched-chunked-handle-read/evented-typed-AP214/source-ID-map; save=Builder/file-close"
+#elif defined(BATCHED_INPUT)
+      putStrLn "strategy=batch32-chunked-handle-read/evented-typed-AP214/source-ID-map; save=Builder/file-close"
 #elif defined(CHUNKED_INPUT)
       putStrLn "strategy=chunked-handle-read/evented-typed-AP214/source-ID-map; save=Builder/file-close"
 #elif defined(SLICED_INPUT)
