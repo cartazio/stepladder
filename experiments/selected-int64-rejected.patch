@@ -1,0 +1,43 @@
+diff --git a/src/Stepladder/Internal/EventDecoder.hs b/src/Stepladder/Internal/EventDecoder.hs
+index 5f9dd4f..11afa5f 100644
+--- a/src/Stepladder/Internal/EventDecoder.hs
++++ b/src/Stepladder/Internal/EventDecoder.hs
+@@ -107,15 +107,15 @@ text :: Decoder s Text
+ text = atom "STRING" $ decodeStringWith Left Right
+ 
+ integer64 :: Decoder s Int64
+-integer64 = atom "INTEGER within Int64" $ decodeScalarWith Left
+-  ((reject (Left "expected INTEGER within Int64")) { integer64Case = Right })
++integer64 = atom "INTEGER within Int64" $ decodeIntegerWith
++  (Left "expected INTEGER within Int64") Right (const (Left "expected INTEGER within Int64"))
+ 
+ integralNumber :: Decoder s Int64
+ integralNumber = atom "integral NUMBER within Int64" $ \spelling ->
+   if B.elem 46 spelling then maybe (Left "expected integral NUMBER within Int64") Right
+     (decodeIntegralReal spelling)
+-  else decodeScalarWith Left
+-    ((reject (Left "expected INTEGER within Int64")) { integer64Case = Right }) spelling
++  else decodeIntegerWith (Left "expected INTEGER within Int64")
++    Right (const (Left "expected INTEGER within Int64")) spelling
+ 
+ reference :: Decoder s (Ref entity)
+ reference = atom "entity reference within Int64" $
+diff --git a/src/Stepladder/Internal/TypedDecoder.hs b/src/Stepladder/Internal/TypedDecoder.hs
+index b8bc863..f68edb0 100644
+--- a/src/Stepladder/Internal/TypedDecoder.hs
++++ b/src/Stepladder/Internal/TypedDecoder.hs
+@@ -132,8 +132,12 @@ text = Decoder $ C.StateC $ \(Cursor tape index) success ->
+       (\ !value -> success value (Cursor tape (index+1))) token
+ 
+ integer64 :: Decoder Int64
+-integer64 = scalar "INTEGER within Int64" $ \failure success ->
+-  (reject failure) {integer64Case = success}
++integer64 = Decoder $ C.StateC $ \(Cursor tape index) success ->
++  let invalid = throwSTE (Expected index "INTEGER within Int64")
++  in case L.tokenAt tape index of
++    Nothing -> invalid
++    Just token -> decodeIntegerWith invalid
++      (\ !value -> success value (Cursor tape (index+1))) (const invalid) token
+ 
+ -- NUMBER wire encoding with an exact INTEGER domain value (redeclared field).
+ integralNumber :: Decoder Int64
