@@ -13,9 +13,18 @@ import Stepladder.Types
 import qualified Stepladder.Internal.DocumentStream as D
 import qualified Stepladder.Internal.Incremental as I
 import qualified Stepladder.Internal.Structure as S
+import Stepladder.Internal.Label (Label(..), decimalLabel)
 
 checkDocument :: IO ()
 checkDocument = do
+  forM_ [0, 1, 9223372036854775807] $ \n ->
+    forM_ [0, 30] $ \zeros ->
+      unless (decimalLabel (B.replicate zeros 48 <> C.pack (show n)) == Just (SmallLabel n))
+        (fail "machine-sized label allocated a large-number representation")
+  forM_ ["", "-1", "+1", "1a", "1.0"] $ \bad ->
+    unless (decimalLabel bad == Nothing) (fail "invalid unsigned label accepted")
+  unless (decimalLabel "9223372036854775808" == Just (LargeLabel 9223372036854775808))
+    (fail "label overflow lost precision")
   forM_ [(B.empty,0,1), ("x",-1,1), ("x",1,1), ("x",0,0), ("x",0,2)] $ \(buffer,start,count) ->
     case runIdentity (D.step (\() _ -> error "invalid document span emitted an event") () D.initial 7 buffer start count) of
       Left (D.FramingError 7 "invalid token span") -> pure ()

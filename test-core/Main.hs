@@ -12,6 +12,8 @@ import Data.Int (Int64)
 import Data.List.NonEmpty (NonEmpty (..))
 import qualified Data.Map.Strict as Map
 import qualified Data.ByteString as Bytes
+import qualified Data.ByteString.Lazy as LazyBytes
+import qualified Data.ByteString.Builder as Builder
 import qualified Data.Text.Encoding as Encoding
 import qualified Data.Text as Text
 import Text.Read (readMaybe)
@@ -48,10 +50,12 @@ checkLaws = do
         ,Entity (EntityId 4) (Record "LINK" [Reference (EntityId 2)] :| [])] :| [])
   core <- either (fail . show) pure (share document)
   unless (expand core == document) (fail "expansion law failed")
+  unless (storedNames (coreStats core) == 2)
+    (fail "repeated long names must be stored as separate occurrences")
   unless (storedComplexPayloads (coreStats core) == 0) (fail "singleton component lists entered intern table")
-  unless (sort (map sort (payloadClasses core)) == [[EntityId 1,EntityId 2],[EntityId 3],[EntityId 4]])
+  unless (sort (map sort (payloadClasses core)) == map (:[]) [EntityId 1,EntityId 2,EntityId 3,EntityId 4])
     (fail "identity/payload partition incorrect")
-  unless (distinctValues (coreStats core) == 1) (fail "only the nonempty aggregate should enter the value table")
+  unless (storedValues (coreStats core) == 2) (fail "equal aggregate occurrences must be stored without interning")
   let mixed = StepFile [] (DataSection Nothing
         [Entity (EntityId 1) (Record "A" [] :| []), Entity (EntityId 2) (Record "A" [] :| [])
         ,Entity (EntityId 3) (Record "A" [] :| [Record "B" []])
@@ -59,8 +63,8 @@ checkLaws = do
         ,Entity (EntityId 5) (Record "B" [] :| [])] :| [])
   mixedCore <- either (fail . show) pure (share mixed)
   unless (expand mixedCore == mixed) (fail "direct/complex binding expansion changed meaning")
-  unless (storedComplexPayloads (coreStats mixedCore) == 1) (fail "complex component lists not shared")
-  unless (sort (map sort (payloadClasses mixedCore)) == [[EntityId 1,EntityId 2],[EntityId 3,EntityId 4],[EntityId 5]])
+  unless (storedComplexPayloads (coreStats mixedCore) == 2) (fail "complex occurrences must not be interned")
+  unless (sort (map sort (payloadClasses mixedCore)) == map (:[]) [EntityId 1,EntityId 2,EntityId 3,EntityId 4,EntityId 5])
     (fail "direct record and complex payload handles collided")
   let lower = toInteger (minBound :: Int64)
       upper = toInteger (maxBound :: Int64)
@@ -73,10 +77,20 @@ checkLaws = do
       largeDocument = withValues (map IntegerValue [lower-1, upper+1] ++ [Reference (EntityId (upper+1))])
   inlineCore <- either (fail . show) pure (share inlineDocument)
   unless (expand inlineCore == inlineDocument) (fail "inline scalar changed meaning")
-  unless (distinctValues (coreStats inlineCore) == 0) (fail "small values entered intern table")
+  unless (storedValues (coreStats inlineCore) == 0) (fail "small values entered intern table")
   largeCore <- either (fail . show) pure (share largeDocument)
   unless (expand largeCore == largeDocument) (fail "large scalar lost precision")
-  unless (distinctValues (coreStats largeCore) == 3) (fail "large scalar fallback missing")
+  unless (storedValues (coreStats largeCore) == 3) (fail "large scalar fallback missing")
+  forM_ [1, upper, upper+1, 2^(100 :: Int)] $ \label -> do
+    let identifier = EntityId label
+        bindingDocument = StepFile [] (DataSection Nothing
+          [Entity identifier (Record "A" [Reference identifier] :| [])
+          ,Entity (EntityId (label+1)) (Record "A" [] :| [Record "B" []])] :| [])
+    bindingCore <- either (fail . show) pure (share bindingDocument)
+    unless (expand bindingCore == bindingDocument) (fail "binding label packing lost precision")
+    decoded <- either (fail . show) pure (readCoreBytes
+      (LazyBytes.toStrict (Builder.toLazyByteString (encodeCore bindingCore))))
+    unless (expand decoded == bindingDocument) (fail "binding label encoding lost precision")
   let shortText = ["", "12345678", "\NULa\NUL", "éééé", "😀😀"]
       shortDocument = withValues (map StringValue shortText
         ++ [RealValue "1.234567", BinaryValue "0ABCDEF0", Enumeration "ABCDEFGH"])
@@ -84,11 +98,11 @@ checkLaws = do
         , RealValue "1.2345678", BinaryValue "0ABCDEF00", Enumeration "ABCDEFGHI"]
   shortCore <- either (fail . show) pure (share shortDocument)
   unless (expand shortCore == shortDocument) (fail "short UTF-8/text payload changed")
-  unless (distinctValues (coreStats shortCore) == 0 && distinctNames (coreStats shortCore) == 0)
+  unless (storedValues (coreStats shortCore) == 0 && storedNames (coreStats shortCore) == 0)
     (fail "short text or names entered intern tables")
   longCore <- either (fail . show) pure (share longDocument)
   unless (expand longCore == longDocument) (fail "long text fallback changed")
-  unless (distinctValues (coreStats longCore) == 4 && distinctNames (coreStats longCore) == 1)
+  unless (storedValues (coreStats longCore) == 4 && storedNames (coreStats longCore) == 1)
     (fail "long text/name fallback missing")
   -- Exercise nonzero UTF-8 byte offsets and both sides of the inline limit.
   -- The expected byte length uses the public encoder, independent of packing.
@@ -99,7 +113,7 @@ checkLaws = do
           expectedShared = if Bytes.length (Encoding.encodeUtf8 text) > 8 then 1 else 0
       slicedCore <- either (fail . show) pure (share slicedDocument)
       unless (expand slicedCore == withValues [StringValue text]
-           && distinctValues (coreStats slicedCore) == expectedShared)
+           && storedValues (coreStats slicedCore) == expectedShared)
         (fail "UTF-8 slice offset or inline byte boundary changed")
   emptyBuilder <- either (fail . show) pure (beginCore [] Nothing)
   firstBatch <- either (fail . show) pure (appendEntities (take 2 (entities document)) emptyBuilder)

@@ -1,19 +1,24 @@
 {-# LANGUAGE CPP #-}
+{-# LANGUAGE BangPatterns #-}
+{-# LANGUAGE RankNTypes #-}
 {-# LANGUAGE OverloadedStrings #-}
+{-# LANGUAGE PatternSynonyms #-}
+{-# LANGUAGE ViewPatterns #-}
 #include "MachDeps.h"
 #if WORD_SIZE_IN_BITS != 64
 #error stepladder requires a 64-bit host
 #endif
--- | A shared representation of an exchange document. Identity is carried by
--- entity bindings; equality of immutable payloads only affects storage.
+-- | Packed occurrence storage for an exchange document. Identity is carried
+-- by entity bindings; equal payloads are not implicitly deduplicated.
 -- Constructors and table indices are private. All indices originate in the
--- interning builder and refer to their owning Core.
+-- document builder and refer to their owning Core.
 module Stepladder.Internal.Core
-  ( Core, CoreBuilder, CoreStats (..), CapacityError (..)
+  ( Core, CoreBuilder, CoreStats (..), CapacityError (..), LoadFailure(..)
   , beginCore, appendEntities, beginSection, freezeCore
   , share, expand, coreStats, payloadClasses
-  , Build, Builder, emptyBuild, assembleCore
-  , internValue, internName, internAggregate, internTyped, internRecordIds, internEntityIds
+  , Build, Builder, runBuilderWith, emptyBuild, assembleCore
+  , Symbol, ValueId, RecordId, Binding
+  , storeValue, storeScalar, coreScalarCases, storeName, storeAggregate, storeTyped, storeRecordIds, storeEntityIds, storeEntityLabel
   , encodeCore
   , CoreRecord, CoreValue, CoreValues, RecordForm(..), ValueView(..)
   , foldCoreRecords, foldCoreRecordsM, coreRecordName, coreRecordForm, coreRecordValues
@@ -21,15 +26,16 @@ module Stepladder.Internal.Core
   , coreValuesLength, coreValueAt, viewCoreValue
   ) where
 
-import Control.Monad.Trans.State.Strict (StateT, get, put, runStateT)
-import Control.Monad.Trans.Class (lift)
+import Control.Monad.STE (STE, handleSTE, throwSTE)
+import Stepladder.Internal.CPSState (StateC(..), runStateC)
+import Stepladder.Internal.Diagnostic (LoadFailure(..))
 import Control.DeepSeq (NFData (..))
 import Control.Monad.ST (runST)
 import Data.Foldable (toList)
 import Data.Functor.Identity (Identity(..))
 import Data.Int (Int64)
 import Data.Word (Word8, Word64)
-import Data.Bits ((.|.), shiftL, shiftR, complement)
+import Data.Bits ((.|.), unsafeShiftL, shiftR, complement)
 import qualified Data.ByteString.Builder as Encoding
 import qualified Data.ByteString.Builder.Internal as EncodingInternal
 import qualified Data.Text as TextValue
@@ -47,7 +53,10 @@ import Data.Primitive.SmallArray
 import Data.Primitive.ByteArray
 import Data.Text (Text)
 import qualified Stepladder.Types as Surface
-import Stepladder.Internal.Pool (Pool, CapacityError (..), emptyPool, intern, poolEntries)
+import qualified Stepladder.Internal.Scalar as Scalar
+import Stepladder.Internal.Table (CapacityError (..))
+import qualified Stepladder.Internal.Table as Table
+import Stepladder.Internal.Label (Label(..), fromIntegerLabel)
 
 -- Name tag 0..8 is an inline UTF-8 byte count; 9 is a table index.
 data Symbol = Symbol !Word8 !Int64 deriving (Eq, Ord)
@@ -62,31 +71,33 @@ data ValueId = ValueId !Word8 !Int64 deriving (Eq, Ord)
 newtype ValueIds = ValueIds ByteArray
 newtype RecordId = RecordId Int64 deriving (Eq, Ord)
 
--- Builder keys compare children by canonical handle, never by expanded trees.
-data ValueKey
-  = IntegerKey !Integer | RealKey !Text | StringKey !Text
-  | BinaryKey !Text | ReferenceKey !Surface.EntityId
-  | AggregateKey [ValueId] | TypedKey !Symbol !ValueId
-  deriving (Eq, Ord)
-
-data RecordKey = RecordKey !Symbol [ValueId] deriving (Eq, Ord)
-
 -- Frozen child lists contain flat payloads and tags. Names are unpacked.
-data SharedValue
+data StoredValue
   = SharedInteger !Integer | SharedReal !Text | SharedString !Text
   | SharedBinary !Text
   | SharedReference !Surface.EntityId
   | SharedAggregate !ValueIds
   | SharedTyped {-# UNPACK #-} !Symbol !ValueId
 
-data SharedRecord = SharedRecord {-# UNPACK #-} !Symbol !ValueIds
+data StoredRecord = StoredRecord {-# UNPACK #-} !Symbol !ValueIds
 -- Negative payload slots encode a direct record handle by bitwise complement.
--- Nonnegative slots index complex component lists. Pool handles are always
+-- Nonnegative slots index complex component lists. Table handles are always
 -- nonnegative, so the two cases are disjoint without narrowing their domain.
-data Binding = Binding !Surface.EntityId {-# UNPACK #-} !Int64
+data Binding
+  = SmallBinding {-# UNPACK #-} !Int64 {-# UNPACK #-} !Int64
+  | LargeBinding !Integer {-# UNPACK #-} !Int64
+
+pattern Binding :: Surface.EntityId -> Int64 -> Binding
+pattern Binding identifier payload <- (bindingView -> (identifier, payload))
+{-# COMPLETE Binding #-}
+
+bindingView :: Binding -> (Surface.EntityId, Int64)
+bindingView (SmallBinding identifier payload) = (Surface.EntityId (toInteger identifier), payload)
+bindingView (LargeBinding identifier payload) = (Surface.EntityId identifier, payload)
+{-# INLINE bindingView #-}
 data Section = Section !(Maybe ValueIds) !(SmallArray Binding)
 data Core = Core
-  !(SmallArray Text) !(SmallArray SharedValue) !(SmallArray SharedRecord)
+  !(SmallArray Text) !(SmallArray StoredValue) !(SmallArray StoredRecord)
   !(SmallArray (NonEmpty RecordId)) !(PrimArray Int64) !(NonEmpty Section)
 
 -- | Simple records include inherited explicit attributes. Complex components
@@ -96,7 +107,7 @@ data RecordForm = SimpleRecord | ComplexComponent deriving (Eq, Show)
 
 -- | Read-only views keep their owning document alive. No public table index can
 -- be combined with another Core. Holding a view therefore retains its Core.
-data CoreRecord = CoreRecord !Core !RecordForm !SharedRecord
+data CoreRecord = CoreRecord !Core !RecordForm !StoredRecord
 data CoreValue = CoreValue !Core !ValueId
 data CoreValues = CoreValues !Core !ValueIds
 
@@ -140,7 +151,7 @@ foldCoreRecordsM visit initial core@(Core _ _ records payloads _ sections) =
 {-# INLINE foldCoreRecordsM #-}
 
 coreRecordName :: CoreRecord -> Text
-coreRecordName (CoreRecord core _ (SharedRecord name _)) = coreName core name
+coreRecordName (CoreRecord core _ (StoredRecord name _)) = coreName core name
 
 -- | Exact stored-name equality without allocating Text for inline symbols.
 -- Partially applying the predicate prepares the short query's packed bytes.
@@ -148,9 +159,9 @@ coreRecordName (CoreRecord core _ (SharedRecord name _)) = coreName core name
 coreRecordHasName :: Text -> CoreRecord -> Bool
 coreRecordHasName expected = case packShortText expected of
   Just (tag, payload) ->
-    \(CoreRecord _ _ (SharedRecord actual _)) -> actual == Symbol tag payload
+    \(CoreRecord _ _ (StoredRecord actual _)) -> actual == Symbol tag payload
   Nothing ->
-    \(CoreRecord (Core names _ _ _ _ _) _ (SharedRecord (Symbol tag payload) _)) ->
+    \(CoreRecord (Core names _ _ _ _ _) _ (StoredRecord (Symbol tag payload) _)) ->
       tag == 9 && indexSmallArray names (fromIntegral payload) == expected
 {-# INLINE coreRecordHasName #-}
 
@@ -158,7 +169,7 @@ coreRecordForm :: CoreRecord -> RecordForm
 coreRecordForm (CoreRecord _ form _) = form
 
 coreRecordValues :: CoreRecord -> CoreValues
-coreRecordValues (CoreRecord core _ (SharedRecord _ fields)) = CoreValues core fields
+coreRecordValues (CoreRecord core _ (StoredRecord _ fields)) = CoreValues core fields
 
 coreValuesLength :: CoreValues -> Int
 coreValuesLength (CoreValues _ (ValueIds packed)) = sizeofByteArray packed `quot` 9
@@ -203,7 +214,7 @@ viewCoreValue (CoreValue core@(Core _ values _ _ _ _) (ValueId tag payload)) = c
 emptyValueIds :: ValueIds
 emptyValueIds = ValueIds (runST (newByteArray 0 >>= unsafeFreezeByteArray))
 
--- Force each canonical table entry once, without expanding shared payloads.
+-- Force each stored table entry once, without following entity references.
 instance NFData Core where
   rnf (Core names values records payloads headers sections) =
     forceEach rnf names `seq`
@@ -220,38 +231,46 @@ forceEach :: Foldable collection => (element -> ()) -> collection element -> ()
 forceEach forceElement = foldr (\element remaining -> forceElement element `seq` remaining) ()
 
 data CoreStats = CoreStats
-  { distinctNames :: !Int, distinctValues :: !Int, distinctRecords :: !Int
+  { storedNames :: !Int, storedValues :: !Int, storedRecords :: !Int
   , storedComplexPayloads :: !Int, entityBindings :: !Int
   } deriving (Eq, Show)
 
-data Build = Build !(Pool Text) !(Pool ValueKey) !(Pool RecordKey) !(Pool (NonEmpty RecordId))
-type Builder = StateT Build (Either CapacityError)
+data Build = Build !(Table.Table Text) !(Table.Table StoredValue) !(Table.Table StoredRecord) !(Table.Table (NonEmpty RecordId))
+type Builder s = StateC Build (STE LoadFailure s)
+
+runBuilderWith :: Builder s a -> Build -> (a -> Build -> STE LoadFailure s r) -> STE LoadFailure s r
+runBuilderWith action initial success =
+  runStateC action initial $ \ !value !final -> success value final
+{-# INLINE runBuilderWith #-}
+
+runBuilder :: (forall s. Builder s a) -> Build -> Either LoadFailure (a, Build)
+runBuilder action initial = handleSTE id (runBuilderWith action initial (\value final -> pure (value, final)))
 
 emptyBuild :: Build
-emptyBuild = Build emptyPool emptyPool emptyPool emptyPool
+emptyBuild = Build Table.empty Table.empty Table.empty Table.empty
 
 -- A builder denotes one exchange document. Persistent maps and reversed
 -- binding lists let successive batches reuse prior work without mutation.
 data CoreBuilder = CoreBuilder !Build !(PrimArray Int64) [Section]
   !(Maybe ValueIds) [Binding]
 
-beginCore :: [Surface.Record] -> Maybe [Surface.Value] -> Either CapacityError CoreBuilder
+beginCore :: [Surface.Record] -> Maybe [Surface.Value] -> Either LoadFailure CoreBuilder
 beginCore headers parameters = do
-  ((headerIds, parameterIds), tables) <- runStateT
-    ((,) <$> traverse internRecord headers <*> traverse (fmap valueIds . traverse internValue) parameters)
+  ((headerIds, parameterIds), tables) <- runBuilder
+    ((,) <$> traverse storeRecord headers <*> traverse (fmap valueIds . traverse storeValue) parameters)
     emptyBuild
   pure (CoreBuilder tables (primArrayFromList [identifier | RecordId identifier <- headerIds]) [] parameterIds [])
 
-appendEntities :: Foldable batch => batch Surface.Entity -> CoreBuilder -> Either CapacityError CoreBuilder
+appendEntities :: Foldable batch => batch Surface.Entity -> CoreBuilder -> Either LoadFailure CoreBuilder
 appendEntities batch (CoreBuilder tables headers sections parameters reversedBindings) = do
-  (updatedBindings, updatedTables) <- runStateT
-    (foldM (\bindings entity -> (:bindings) <$> internEntity entity) reversedBindings batch) tables
+  (updatedBindings, updatedTables) <- runBuilder
+    (foldM (\bindings entity -> (:bindings) <$> storeEntity entity) reversedBindings batch) tables
   pure (CoreBuilder updatedTables headers sections parameters updatedBindings)
 {-# INLINE appendEntities #-}
 
-beginSection :: Maybe [Surface.Value] -> CoreBuilder -> Either CapacityError CoreBuilder
+beginSection :: Maybe [Surface.Value] -> CoreBuilder -> Either LoadFailure CoreBuilder
 beginSection parameters (CoreBuilder tables headers reversedSections previousParameters reversedBindings) = do
-  (parameterIds, updatedTables) <- runStateT (traverse (fmap valueIds . traverse internValue) parameters) tables
+  (parameterIds, updatedTables) <- runBuilder (traverse (fmap valueIds . traverse storeValue) parameters) tables
   let previous = Section previousParameters (smallArrayFromList (reverse reversedBindings))
   pure (CoreBuilder updatedTables headers (previous:reversedSections) parameterIds [])
 
@@ -272,43 +291,37 @@ assembleCore tables headers sections =
 
 freezeTables :: Build -> PrimArray Int64 -> NonEmpty Section -> Core
 freezeTables (Build names values records payloads) headers sections =
-  Core (smallArrayFromList (poolEntries names))
-       (smallArrayFromList (map freezeValue (poolEntries values)))
-       (smallArrayFromList (map freezeRecord (poolEntries records)))
-       (smallArrayFromList (poolEntries payloads)) headers sections
-  where
-    freezeRecord (RecordKey name recordParameters) = SharedRecord name (valueIds recordParameters)
-    freezeValue key = case key of
-      IntegerKey number -> SharedInteger number
-      RealKey spelling -> SharedReal spelling
-      StringKey text -> SharedString text
-      BinaryKey bits -> SharedBinary bits
-      ReferenceKey entityId -> SharedReference entityId
-      AggregateKey children -> SharedAggregate (valueIds children)
-      TypedKey name parameterId -> SharedTyped name parameterId
+  Core (Table.freeze names)
+       (Table.freeze values) (Table.freeze records)
+       (Table.freeze payloads) headers sections
 
-internName :: Text -> Builder Symbol
-internName name = case packShortText name of
-  Just (lengthTag, payload) -> pure (Symbol lengthTag payload)
-  Nothing -> do
-    Build names values records payloads <- get
-    (identifier, updated) <- lift (intern name names)
-    put (Build updated values records payloads)
-    pure (Symbol 9 identifier)
+storeName :: Text -> Builder s Symbol
+storeName name = packShortTextWith long (\lengthTag payload -> pure (Symbol lengthTag payload)) name
+  where
+    long = StateC $ \(Build names values records payloads) success ->
+      Table.appendWith name names (throwSTE (StorageFailure TableCapacityExceeded)) $ \identifier updated ->
+        success (Symbol 9 identifier) (Build updated values records payloads)
+{-# INLINE storeName #-}
 
 packShortText :: Text -> Maybe (Word8, Int64)
-packShortText (TextInternal.Text bytes offset byteCount)
-  | byteCount <= 8 = Just (fromIntegral byteCount, fromIntegral (pack 0))
-  | otherwise = Nothing
+packShortText = packShortTextWith Nothing (\tag payload -> Just (tag, payload))
+{-# INLINE packShortText #-}
+
+packShortTextWith :: r -> (Word8 -> Int64 -> r) -> Text -> r
+packShortTextWith long short (TextInternal.Text bytes offset byteCount)
+  | byteCount <= 8 = short (fromIntegral byteCount) (fromIntegral (pack 0 0))
+  | otherwise = long
   where
     -- text-2.1 stores UTF-8 already. Read only this slice's bytes, without
     -- allocating an encoded ByteString merely to test or pack its length.
     -- Valid Text guarantees offset + index is in bounds for index < byteCount.
-    pack :: Int -> Word64
-    pack index
-      | index == byteCount = 0
-      | otherwise = fromIntegral (TextArray.unsafeIndex bytes (offset + index))
-                 .|. shiftL (pack (index + 1)) 8
+    -- Here 0 <= index < byteCount <= 8, so the shift is in [0,56].
+    pack :: Int -> Word64 -> Word64
+    pack !index !payload
+      | index == byteCount = payload
+      | otherwise = pack (index + 1)
+          (payload .|. unsafeShiftL (fromIntegral (TextArray.unsafeIndex bytes (offset + index))) (8 * index))
+{-# INLINE packShortTextWith #-}
 
 unpackShortText :: Word8 -> Int64 -> Text
 unpackShortText 0 _ = TextValue.empty
@@ -328,83 +341,109 @@ unpackShortText byteCount payload = TextInternal.Text bytes 0 count
                 fill (offset + 1)
       fill 0
 
-internTextValue :: Word8 -> (Text -> ValueKey) -> Text -> Builder ValueId
-internTextValue baseTag makeKey text = case packShortText text of
-  Just (lengthTag, payload) -> pure (ValueId (baseTag + lengthTag) payload)
-  Nothing -> internLargeValue (makeKey text)
+storeTextValue :: Word8 -> (Text -> StoredValue) -> Text -> Builder s ValueId
+storeTextValue baseTag makeKey text = packShortTextWith
+  (storeLargeValue (makeKey text))
+  (\lengthTag payload -> pure (ValueId (baseTag + lengthTag) payload)) text
+{-# INLINE storeTextValue #-}
 
-internValue :: Surface.Value -> Builder ValueId
-internValue value = case value of
-  Surface.IntegerValue number | fitsInt64 number -> pure (ValueId 1 (fromInteger number))
-  Surface.Reference (Surface.EntityId number) | fitsInt64 number -> pure (ValueId 2 (fromInteger number))
-  Surface.Enumeration name -> do
-    Symbol nameTag payload <- internName name
-    pure (ValueId (if nameTag == 9 then 3 else 64 + nameTag) payload)
-  Surface.Omitted -> pure (ValueId 4 0)
-  Surface.Derived -> pure (ValueId 5 0)
-  Surface.Aggregate [] -> internAggregate []
-  Surface.IntegerValue number -> internLargeValue (IntegerKey number)
-  Surface.Reference entityId -> internLargeValue (ReferenceKey entityId)
-  Surface.RealValue spelling -> internTextValue 16 RealKey spelling
-  Surface.StringValue text -> internTextValue 32 StringKey text
-  Surface.BinaryValue bits -> internTextValue 48 BinaryKey bits
-  Surface.Aggregate children -> traverse internValue children >>= internAggregate
+storeValue :: Surface.Value -> Builder s ValueId
+storeValue value = case value of
+  Surface.IntegerValue number -> storeScalar (Scalar.IntegerValue number)
+  Surface.Reference identifier -> storeScalar (Scalar.Reference identifier)
+  Surface.Enumeration name -> storeScalar (Scalar.Enumeration name)
+  Surface.Omitted -> storeScalar Scalar.Omitted
+  Surface.Derived -> storeScalar Scalar.Derived
+  Surface.RealValue spelling -> storeScalar (Scalar.RealValue spelling)
+  Surface.StringValue text -> storeScalar (Scalar.StringValue text)
+  Surface.BinaryValue bits -> storeScalar (Scalar.BinaryValue bits)
+  Surface.Aggregate children -> traverse storeValue children >>= storeAggregate
   Surface.Typed name parameter -> do
-    symbol <- internName name
-    parameterId <- internValue parameter
-    internTyped symbol parameterId
+    symbol <- storeName name
+    parameterId <- storeValue parameter
+    storeTyped symbol parameterId
 
--- These operations consume canonical child handles. The AST adapter above
+-- Nonrecursive: readers already know where aggregates and typed values begin
+-- and end. Inline scalar dispatch into their success continuation.
+storeScalar :: Scalar.Scalar -> Builder s ValueId
+storeScalar = Scalar.eliminateScalar coreScalarCases
+{-# INLINE storeScalar #-}
+
+coreScalarCases :: Scalar.ScalarCases (Builder s ValueId)
+coreScalarCases = Scalar.ScalarCases
+  { Scalar.integerCase = \number -> if fitsInt64 number
+      then pure (ValueId 1 (fromInteger number))
+      else storeLargeValue (SharedInteger number)
+  , Scalar.integer64Case = \number -> pure (ValueId 1 number)
+  , Scalar.realCase = storeTextValue 16 SharedReal
+  , Scalar.stringCase = storeTextValue 32 SharedString
+  , Scalar.binaryCase = storeTextValue 48 SharedBinary
+  , Scalar.referenceCase = \number -> pure (ValueId 2 number)
+  , Scalar.largeReferenceCase = \number -> if fitsInt64 number
+      then pure (ValueId 2 (fromInteger number))
+      else storeLargeValue (SharedReference (Surface.EntityId number))
+  , Scalar.enumerationCase = \name -> do
+      Symbol nameTag payload <- storeName name
+      pure (ValueId (if nameTag == 9 then 3 else 64 + nameTag) payload)
+  , Scalar.omittedCase = pure (ValueId 4 0)
+  , Scalar.derivedCase = pure (ValueId 5 0)
+  }
+{-# INLINE coreScalarCases #-}
+
+-- These operations consume document-local child handles. The AST adapter above
 -- supplies them recursively; a parser can supply them as children finish.
-internAggregate :: [ValueId] -> Builder ValueId
-internAggregate [] = pure (ValueId 6 0)
-internAggregate children = internLargeValue (AggregateKey children)
-{-# INLINE internAggregate #-}
+storeAggregate :: [ValueId] -> Builder s ValueId
+storeAggregate [] = pure (ValueId 6 0)
+storeAggregate children = storeLargeValue (SharedAggregate (valueIds children))
+{-# INLINE storeAggregate #-}
 
-internTyped :: Symbol -> ValueId -> Builder ValueId
-internTyped symbol parameter = internLargeValue (TypedKey symbol parameter)
-{-# INLINE internTyped #-}
+storeTyped :: Symbol -> ValueId -> Builder s ValueId
+storeTyped symbol parameter = storeLargeValue (SharedTyped symbol parameter)
+{-# INLINE storeTyped #-}
 
 fitsInt64 :: Integer -> Bool
 fitsInt64 number = number >= toInteger (minBound :: Int64) && number <= toInteger (maxBound :: Int64)
 
-internLargeValue :: ValueKey -> Builder ValueId
-internLargeValue key = do
-  Build names values records payloads <- get
-  (identifier, updated) <- lift (intern key values)
-  put (Build names updated records payloads)
-  pure (ValueId 0 identifier)
+storeLargeValue :: StoredValue -> Builder s ValueId
+storeLargeValue key = StateC $ \(Build names values records payloads) success ->
+  Table.appendWith key values (throwSTE (StorageFailure TableCapacityExceeded)) $ \identifier updated ->
+    success (ValueId 0 identifier) (Build names updated records payloads)
+{-# INLINE storeLargeValue #-}
 
-internRecord :: Surface.Record -> Builder RecordId
-internRecord (Surface.Record name parameters) = do
-  symbol <- internName name
-  identifiers <- traverse internValue parameters
-  internRecordIds symbol identifiers
+storeRecord :: Surface.Record -> Builder s RecordId
+storeRecord (Surface.Record name parameters) = do
+  symbol <- storeName name
+  identifiers <- traverse storeValue parameters
+  storeRecordIds symbol identifiers
 
-internRecordIds :: Symbol -> [ValueId] -> Builder RecordId
-internRecordIds symbol parameters = do
-  let key = RecordKey symbol parameters
-  Build names values records payloads <- get
-  (identifier, updated) <- lift (intern key records)
-  put (Build names values updated payloads)
-  pure (RecordId identifier)
-{-# INLINE internRecordIds #-}
+storeRecordIds :: Symbol -> [ValueId] -> Builder s RecordId
+storeRecordIds symbol parameters = StateC $ \(Build names values records payloads) success ->
+  let record = StoredRecord symbol (valueIds parameters)
+  in Table.appendWith record records (throwSTE (StorageFailure TableCapacityExceeded)) $ \identifier updated ->
+    success (RecordId identifier) (Build names values updated payloads)
+{-# INLINE storeRecordIds #-}
 
-internEntity :: Surface.Entity -> Builder Binding
-internEntity (Surface.Entity entityId components) = do
-  componentIds <- traverse internRecord components
-  internEntityIds entityId componentIds
+storeEntity :: Surface.Entity -> Builder s Binding
+storeEntity (Surface.Entity entityId components) = do
+  componentIds <- traverse storeRecord components
+  storeEntityIds entityId componentIds
 
-internEntityIds :: Surface.EntityId -> NonEmpty RecordId -> Builder Binding
-internEntityIds entityId componentIds =
+storeEntityIds :: Surface.EntityId -> NonEmpty RecordId -> Builder s Binding
+storeEntityIds (Surface.EntityId entityId) = storeEntityLabel (fromIntegerLabel entityId)
+{-# INLINE storeEntityIds #-}
+
+storeEntityLabel :: Label -> NonEmpty RecordId -> Builder s Binding
+storeEntityLabel label componentIds =
   case componentIds of
-    RecordId identifier NonEmpty.:| [] -> pure (Binding entityId (complement identifier))
-    _ -> do
-      Build names values records payloads <- get
-      (identifier, updated) <- lift (intern componentIds payloads)
-      put (Build names values records updated)
-      pure (Binding entityId identifier)
-{-# INLINE internEntityIds #-}
+    RecordId identifier NonEmpty.:| [] -> pure (binding (complement identifier))
+    _ -> StateC $ \(Build names values records payloads) success ->
+      Table.appendWith componentIds payloads (throwSTE (StorageFailure TableCapacityExceeded)) $ \identifier updated ->
+        success (binding identifier) (Build names values records updated)
+  where
+    binding payload = case label of
+      SmallLabel identifier -> SmallBinding identifier payload
+      LargeLabel identifier -> LargeBinding identifier payload
+{-# INLINE storeEntityLabel #-}
 
 valueIds :: [ValueId] -> ValueIds
 valueIds values = ValueIds $ runST $ do
@@ -424,9 +463,9 @@ valueIdList (ValueIds packed) =
     count = sizeofByteArray packed `quot` 9
     tagOffset = 8 * count
 
--- | The builder uses structural interning (ordered keys), with exact equality.
--- Replacing its search structure with hashing cannot change the sharing law.
-share :: Surface.StepFile -> Either CapacityError Core
+-- | Store an exchange document. Repeated payload occurrences are appended;
+-- explicit references retain their source identities. Names also retain occurrences.
+share :: Surface.StepFile -> Either LoadFailure Core
 share (Surface.StepFile headers sections) = do
   let Surface.DataSection parameters entities = NonEmpty.head sections
   initial <- beginCore headers parameters >>= appendEntities entities
@@ -463,7 +502,7 @@ expand (Core names values records payloads headers sections) =
       SharedAggregate children -> Surface.Aggregate (map expandValue (valueIdList children))
       SharedTyped nameId parameterId -> Surface.Typed (nameAt nameId) (expandValue parameterId)
     expandRecord identifier = case indexSmallArray records (fromIntegral identifier) of
-      SharedRecord nameId parameters -> Surface.Record (nameAt nameId) (map expandValue (valueIdList parameters))
+      StoredRecord nameId parameters -> Surface.Record (nameAt nameId) (map expandValue (valueIdList parameters))
     expandBinding (Binding entityId payloadId) = Surface.Entity entityId $
       if payloadId < 0
       then expandRecord (complement payloadId) NonEmpty.:| []
@@ -499,7 +538,7 @@ encodeCore (Core names values records payloads headers sections) =
             | otherwise = EncodingInternal.runBuilderWith (element i) (go (i+1)) buffer
       in go 0
     text = Encoding.byteString . Text.encodeUtf8
-    -- Reuse encoded bytes per interned name, not executable builder closures.
+    -- Prepare encoded bytes per stored name, not executable builder closures.
     -- This save-local cache scales with the name table, not entity occurrences.
     encodedNames = fmap Text.encodeUtf8 names
     name (Symbol tag payload)
@@ -542,8 +581,11 @@ encodeCore (Core names values records payloads headers sections) =
       SharedAggregate children -> parameters children
       SharedTyped label child -> name label <> ascii '(' <> value child <> ascii ')'
     record identifier = case indexSmallArray records (fromIntegral identifier) of
-      SharedRecord label children -> name label <> parameters children
-    binding (Binding identifier payload) = reference identifier <> ascii '=' <> body <> terminator
+      StoredRecord label children -> name label <> parameters children
+    binding entry = case entry of
+      SmallBinding identifier payload -> bindingBody (Encoding.int64Dec identifier) payload
+      LargeBinding identifier payload -> bindingBody (Encoding.integerDec identifier) payload
+    bindingBody identifier payload = ascii '#' <> identifier <> ascii '=' <> body <> terminator
       where
         body | payload < 0 = record (complement payload)
              | otherwise = ascii '(' <> components (indexSmallArray payloads (fromIntegral payload)) <> ascii ')'
@@ -552,7 +594,8 @@ encodeCore (Core names values records payloads headers sections) =
     section (Section arguments bindings) = Encoding.byteString "DATA" <> maybe mempty parameters arguments
       <> terminator <> indexed (sizeofSmallArray bindings) (binding . indexSmallArray bindings) <> Encoding.byteString "ENDSEC;\n"
 
--- | Equivalence classes of equal payloads, not merged entity identities.
+-- | Classes sharing a stored payload slot. Content equality does not merge
+-- occurrences; detecting equal geometry is a separate analysis pass.
 payloadClasses :: Core -> [[Surface.EntityId]]
 payloadClasses (Core _ _ _ _ _ sections) = IntMap.elems $ IntMap.fromListWith (++)
   [(fromIntegral payloadId, [entityId]) | Section _ bindings <- toList sections, Binding entityId payloadId <- toList bindings]

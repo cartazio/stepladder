@@ -1,4 +1,6 @@
 {-# LANGUAGE BangPatterns #-}
+{-# LANGUAGE CPP #-}
+{-# LANGUAGE MagicHash #-}
 -- Author: Carter Schonwald
 -- Incremental lexical boundaries for Part 21. Like Scanner, this deliberately
 -- leaves token validity to the grammar. Offsets count logical bytes (physical
@@ -13,6 +15,9 @@ import qualified Data.ByteString as B
 import qualified Data.ByteString.Internal as BI
 import Data.Word (Word8)
 import Foreign.Storable (pokeByteOff)
+#ifdef UNBOX_BYTE_CURSOR
+import GHC.Exts (Int(I#), (+#), (>=#), isTrue#)
+#endif
 import Stepladder.Internal.Scanner (ScanError (..))
 
 data Token = Token { tokenOffset :: !Int, tokenBytes :: !B.ByteString }
@@ -162,13 +167,35 @@ drive eof consume accumulator (Lexer mode base fragments pending) chunk =
       in if end == size && not eof
          then suspend (suspended start) pieces begin end acc
          else emit start pieces begin end acc
+#ifdef SPECIALIZE_BYTE_SCANS
+    {-# INLINE scanRun #-}
+#endif
     -- Scan a run in a tight pure loop; carry the monadic consumer and token
     -- assembly state only at token/chunk boundaries, never at every byte.
+#ifdef UNBOX_BYTE_CURSOR
+    advance predicate (I# start#) = case size of
+      I# limit# ->
+        let go cursor#
+              | isTrue# (cursor# >=# limit#) = cursor#
+              | otherwise =
+                  let !currentByte = byte (I# cursor#)
+                  in if predicate currentByte then go (cursor# +# 1#) else cursor#
+        in I# (go start#)
+#else
     advance predicate = go
       where
         go !cursor
-          | cursor < size && predicate (byte cursor) = go (cursor+1)
-          | otherwise = cursor
+          | cursor >= size = cursor
+          | otherwise =
+              -- The predicate may remain an indirect call after specialization.
+              -- Force the byte here so that call cannot allocate a lookup thunk
+              -- for each character. Keep the bounds guard before the lookup.
+              let !currentByte = byte cursor
+              in if predicate currentByte then go (cursor+1) else cursor
+#endif
+#ifdef SPECIALIZE_BYTE_SCANS
+    {-# INLINE advance #-}
+#endif
     escapeWidth cursor
       | cursor+1 < size && byte (cursor+1) == 92 = 2
       | cursor+3 < size && byte (cursor+1) == 83 && byte (cursor+2) == 92 = 4

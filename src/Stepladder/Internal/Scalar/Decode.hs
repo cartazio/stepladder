@@ -1,0 +1,70 @@
+{-# LANGUAGE OverloadedStrings #-}
+-- Author: Carter Schonwald
+-- Scalar decoding shared by tape and incremental readers. Input is one
+-- committed logical token; aggregate and typed construction belongs upstream.
+module Stepladder.Internal.Scalar.Decode (decodeScalar, decodeScalarWith) where
+
+import qualified Data.ByteString as B
+import qualified Data.Text.Encoding as T
+import Stepladder.Codec (parseStepValue)
+import Stepladder.Internal.Scalar (Scalar, ScalarCases(..), scalarCases)
+import Stepladder.Internal.Label (decimalLabelCases)
+import qualified Stepladder.Types as Surface
+
+decodeScalar :: B.ByteString -> Either String Scalar
+decodeScalar = decodeScalarWith Left (fmap Right scalarCases)
+
+decodeScalarWith :: (String -> r) -> ScalarCases r -> B.ByteString -> r
+decodeScalarWith failure cases token = case B.uncons token of
+  Just (36, rest) | B.null rest -> omittedCase cases
+  Just (42, rest) | B.null rest -> derivedCase cases
+  Just (35, rest) -> decimalLabelCases (failure "positive entity reference")
+    (\n -> if n > 0 then referenceCase cases n else failure "positive entity reference")
+    (largeReferenceCase cases) rest
+  Just (46, rest) | B.length rest >= 2 && B.last rest == 46 ->
+    let name = B.init rest
+    in if upper (B.head name) && B.all (\c -> upper c || digit c) name
+       then enumerationCase cases (T.decodeLatin1 name) else failure "enumeration name"
+  Just (39, _) | B.length token >= 2 && B.last token == 39 ->
+    let body = B.drop 1 (B.init token)
+    in if B.all (\c -> c >= 32 && c <= 126 && c /= 39 && c /= 92) body
+       then stringCase cases (T.decodeLatin1 body) else literal
+  Just (34, _) -> literal
+  Just (c, _) | c == 43 || c == 45 || digit c ->
+    if B.elem 46 token then
+      if validReal token then realCase cases (T.decodeLatin1 token) else failure "real"
+    else integer token
+  _ -> failure "scalar parameter"
+  where
+    literal = case T.decodeUtf8' token of
+      Left err -> failure (show err)
+      Right text -> case parseStepValue "literal" text of
+        Left err -> failure (show err)
+        Right (Surface.StringValue string) -> stringCase cases string
+        Right (Surface.BinaryValue bits) -> binaryCase cases bits
+        Right _ -> failure "string or binary literal"
+    integer bytes = case B.uncons bytes of
+      Just (45, digits) -> decimalLabelCases (failure "integer")
+        (integer64Case cases . negate)
+        (\n -> if n == 9223372036854775808
+          then integer64Case cases minBound
+          else integerCase cases (negate n)) digits
+      Just (43, digits) -> positiveInteger digits
+      _ -> positiveInteger bytes
+    positiveInteger = decimalLabelCases (failure "integer")
+      (integer64Case cases) (integerCase cases)
+    digit c = c >= 48 && c <= 57
+    upper c = c >= 65 && c <= 90 || c == 95
+    signed bytes = case B.uncons bytes of
+      Just (c, rest) | c == 43 || c == 45 -> rest
+      _ -> bytes
+    validReal bytes =
+      let (whole, rest) = B.span digit (signed bytes)
+          exponentOK suffix = case B.uncons suffix of
+            Nothing -> True
+            Just (69, digits) -> let ds = signed digits in not (B.null ds) && B.all digit ds
+            _ -> False
+      in not (B.null whole) && case B.uncons rest of
+        Just (46, fraction) -> exponentOK (B.dropWhile digit fraction)
+        _ -> False
+{-# INLINE decodeScalarWith #-}

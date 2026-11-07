@@ -2,21 +2,34 @@
 -- Author: Carter Schonwald
 module Main (main) where
 
-import Control.Monad (foldM, forM_, unless)
-import qualified Data.Map.Strict as Map
+import Control.Monad (forM_, unless)
 import Control.Monad.STE
 import qualified Data.ByteString as Bytes
 import Data.Primitive.PrimArray (primArrayToList)
 import qualified Stepladder.Internal.Arena as Arena
 import qualified Stepladder.Internal.Scanner as Scanner
-import qualified Stepladder.Internal.Pool as Pool
+import qualified Stepladder.Internal.Table as Table
+import Data.Foldable (toList)
 import Stepladder.Internal.CodePage (pageCharacter)
 import IncrementalLaws (checkIncremental)
 import StructureLaws (checkStructure)
 import DocumentLaws (checkDocument)
+import StateErrorLaws (checkStateError)
+import CPSStateLaws (checkCPSState)
+import ScalarLaws (checkScalar)
 
 main :: IO ()
 main = do
+  let append value table = Table.appendWith value table (error "unexpected capacity") (,)
+      (firstSlot, firstTable) = append (42 :: Int) Table.empty
+      (secondSlot, secondTable) = append 42 firstTable
+  unless (firstSlot == 0 && secondSlot == 1 &&
+          toList (Table.freeze firstTable) == [42] &&
+          toList (Table.freeze secondTable) == [42,42])
+    (fail "occurrence table merged equal values or mutated an earlier version")
+  checkScalar
+  checkStateError
+  checkCPSState
   checkIncremental
   checkStructure
   checkDocument
@@ -26,38 +39,6 @@ main = do
     assert "code page payload bounds" (pageCharacter 1 payload == Nothing)
   assert "assigned page position" (pageCharacter 2 33 == Just '\x0104')
   assert "unassigned page position" (pageCharacter 6 33 == Nothing)
-  let empty = Pool.emptyPoolWithCapacity 2 :: Pool.Pool String
-  (firstId, first) <- either (fail . show) pure (Pool.intern "first" empty)
-  (secondId, full) <- either (fail . show) pure (Pool.intern "second" first)
-  (reusedId, reused) <- either (fail . show) pure (Pool.intern "first" full)
-  assert "dense stable handles" (firstId == 0 && secondId == 1 && reusedId == firstId)
-  assert "pool persistence" (Pool.poolEntries empty == [] && Pool.poolEntries first == ["first"])
-  assert "full pool reuses existing keys" (Pool.poolEntries reused == ["first", "second"])
-  case Pool.intern "third" full of
-    Left diagnostic -> assert "pool exhaustion" (diagnostic == Pool.TableCapacityExceeded)
-    Right _ -> fail "pool exceeded capacity"
-  (stillPresent, unchanged) <- either (fail . show) pure (Pool.intern "second" full)
-  assert "failed insertion preserves pool" (stillPresent == secondId && Pool.poolEntries unchanged == ["first", "second"])
-  forM_ [0, -1] $ \capacity -> case Pool.intern ("first" :: String) (Pool.emptyPoolWithCapacity capacity) of
-    Left diagnostic -> assert "nonpositive capacity" (diagnostic == Pool.TableCapacityExceeded)
-    Right _ -> fail "nonpositive capacity accepted an entry"
-  (defaultId, defaultPool) <- either (fail . show) pure (Pool.intern ("first" :: String) Pool.emptyPool)
-  assert "production capacity" (defaultId == 0 && Pool.poolEntries defaultPool == ["first"])
-  -- Long ascending, descending and permuted insertion paths exercise both
-  -- balancing directions. Reusing all keys must preserve their first IDs.
-  forM_ [[0..4095], reverse [0..4095], [i * 4051 `mod` 4096 | i <- [0..4095]]] $ \order -> do
-    let expected = Map.fromList (zip (order :: [Int]) [0..])
-        add pool key = do
-          (identifier, updated) <- either (fail . show) pure (Pool.intern key pool)
-          assert "bulk dense identity" (Map.lookup key expected == Just identifier)
-          pure updated
-    fullPool <- foldM add (Pool.emptyPoolWithCapacity 4096) order
-    repeated <- foldM add fullPool [0..4095]
-    assert "bulk pool order and persistence"
-      (Pool.poolEntries fullPool == order && Pool.poolEntries repeated == order)
-    case Pool.intern 4096 repeated of
-      Left Pool.TableCapacityExceeded -> pure ()
-      Right _ -> fail "bulk pool exceeded capacity"
   -- Exercise both sides of every growth boundary, including an empty arena.
   forM_ [0, 1, 15, 16, 17, 31, 32, 33, 1024] $ \count -> do
     let expected = take count (cycle [minBound, -1, 0, 1, maxBound :: Int])

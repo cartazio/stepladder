@@ -6,6 +6,7 @@ import Control.DeepSeq (force)
 import Control.Exception (evaluate)
 import Data.List (isInfixOf)
 import Data.Char (chr)
+import Data.IORef
 import qualified Data.Text as Unicode
 import Data.List.NonEmpty (NonEmpty (..))
 import qualified Data.ByteString as Bytes
@@ -18,9 +19,23 @@ import Stepladder
 import Stepladder.Core
 import Stepladder.Codec (parseStepValue)
 import Stepladder.Reader
+import Stepladder.Reader.Stream (readCoreChunks, readCoreFrom)
 
 checkExamples :: IO ()
 checkExamples = do
+  let input = wrap "#1=A('a''b',(1.,2.,3.));"
+      expectedInput = fmap expand (readCoreChunks [input])
+  forM_ [1,7,64,1024] $ \width -> do
+    let pieces bytes | Bytes.null bytes = [Just Bytes.empty, Nothing]
+                     | otherwise = Just Bytes.empty : Just (Bytes.take width bytes) : pieces (Bytes.drop width bytes)
+    pending <- newIORef (pieces input)
+    let next = do
+          items <- readIORef pending
+          case items of
+            [] -> fail "reader requested input after EOF"
+            item:rest -> writeIORef pending rest >> pure item
+    actual <- readCoreFrom next
+    unless (fmap expand actual == expectedInput) (fail "effectful source changed model across chunk boundaries")
   checkPackedEncoding
   checkCodePages
   checkCommentBoundaries
@@ -99,6 +114,9 @@ checkExamples = do
     case readCoreBytes source of
       Left diagnostic -> checkDiagnostic diagnostic
       Right _ -> fail "malformed document accepted by core reader"
+    case readCoreChunks [source] of
+      Left diagnostic -> checkDiagnostic diagnostic
+      Right _ -> fail "malformed document accepted by streaming core reader"
   putStrLn (show (length examples + 6 + length validBinaries) ++ " library differential/expansion examples and " ++ show (length malformedDocuments) ++ " malformed examples passed")
   where
     -- Checking only the first character leaves token positions and grammar
@@ -116,8 +134,17 @@ checkExamples = do
       core <- either (fail . show) pure (readCoreBytes source)
       _ <- evaluate (force core)
       unless (expand core == reference) (fail "shared core changed document meaning")
+      forM_ [1, 7, 64, max 1 (Bytes.length source)] $ \size -> do
+        streamed <- either (fail . show) pure (readCoreChunks (chunks size source))
+        _ <- evaluate (force streamed)
+        unless (expand streamed == reference && coreStats streamed == coreStats core)
+          (fail "streaming Core changed document content or sharing")
       unless (Lazy.toStrict (Builder.toLazyByteString (encodeCore core)) == Text.encodeUtf8 encoded)
         (fail "Core builder differs from surface encoding")
+    chunks size source
+      | Bytes.null source = []
+      | otherwise = let (prefix, suffix) = Bytes.splitAt size source
+                    in prefix : chunks size suffix
 
 -- Compare encoding independently of format validation: even raw spellings
 -- containing zero/high bytes must survive the packed storage path unchanged.

@@ -1,23 +1,30 @@
 {-# LANGUAGE OverloadedStrings #-}
 {-# LANGUAGE BangPatterns #-}
+{-# LANGUAGE PatternSynonyms #-}
+{-# LANGUAGE ViewPatterns #-}
 -- Author: Carter Schonwald
 -- Part 21 document framing over committed lexical spans. Scalar spelling and
 -- schema checking are consumer responsibilities. This covers the same section
 -- forms as Reader; it does not add Edition 3 anchors, references or signatures.
 module Stepladder.Internal.DocumentStream
-  ( Document, initial, step, stepWith, finish, Event(..), RecordKind(..), Error(..) ) where
+  ( Document, initial, step, stepWith, finish, Event(..), pattern BeginEntity, RecordKind(..), Error(..) ) where
 
 import qualified Data.ByteString as B
-import Data.Word (Word64)
+import Stepladder.Internal.Label
 import qualified Stepladder.Internal.Structure as S
 
 data RecordKind = HeaderRecord | SimpleRecord | ComplexRecord deriving (Eq, Show)
 data Event
   = BeginData | BeginDataParameters | EndData
-  | BeginEntity !Integer | EndEntity
+  | BeginEntityLabel !Label | EndEntity
   | BeginRecord !RecordKind !B.ByteString | EndRecord
   | Parameter !S.Event | EndDocument
   deriving (Eq, Show)
+
+pattern BeginEntity :: Integer -> Event
+pattern BeginEntity n <- BeginEntityLabel (labelInteger -> n) where
+  BeginEntity n = BeginEntityLabel (fromIntegerLabel n)
+{-# COMPLETE BeginData, BeginDataParameters, EndData, BeginEntity, EndEntity, BeginRecord, EndRecord, Parameter, EndDocument #-}
 
 data Document
   = Magic | Header | Headers | FirstData | DataSuffix | Entities | AfterData
@@ -71,8 +78,8 @@ stepWith failure success consume !acc state offset buffer start count
         | otherwise -> bad "expected semicolon after DATA parameters"
       Entities
         | token == "ENDSEC" -> emit EndData (SpecialSemi (offset+count) AfterData)
-        | B.head token == 35 && count > 1 && B.all digit (B.tail token) ->
-            emit (BeginEntity (decimalLabel (B.tail token))) EntityEquals
+        | B.head token == 35 -> decimalLabelWith (bad "expected entity instance or ENDSEC")
+            (\label -> emit (BeginEntityLabel label) EntityEquals) (B.tail token)
         | otherwise -> bad "expected entity instance or ENDSEC"
       EntityEquals
         | token == "=" -> accept EntityBody
@@ -130,18 +137,7 @@ stepWith failure success consume !acc state offset buffer start count
       S.stepWith (failure . ParameterError)
         (\updated output -> continue (if S.complete updated then next else resume updated) output)
         (\a event -> consume a (Parameter event)) acc arguments offset buffer start count
-    digit c = c >= 48 && c <= 57
 {-# INLINE stepWith #-}
-
--- Digits have already been checked. Eighteen decimal digits fit in Word64;
--- convert once rather than allocating Integer arithmetic at every digit.
--- Longer source labels remain arbitrary precision, including leading zeros.
-decimalLabel :: B.ByteString -> Integer
-decimalLabel digits
-  | B.length digits <= 18 = toInteger (B.foldl' stepDigit (0 :: Word64) digits)
-  | otherwise = B.foldl' stepDigit 0 digits
-  where
-    stepDigit n b = n*10 + fromIntegral (b-48)
 
 validName :: B.ByteString -> Bool
 validName spelling = case B.uncons body of
