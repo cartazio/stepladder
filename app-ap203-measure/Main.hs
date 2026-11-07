@@ -42,6 +42,10 @@ load path = withBinaryFile path ReadMode $ \handle -> do
   model <- either (fail . show) pure (Model.readChunks chunks)
 #else
   bytes <- Lazy.hGetContents handle
+#ifdef PREFETCH_INPUT
+  -- Control read/parse interleaving; file IO remains inside the load phase.
+  _ <- evaluate (Lazy.length bytes)
+#endif
   model <- either (fail . show) pure (Model.readChunks (Lazy.toChunks bytes))
 #endif
 #else
@@ -125,6 +129,8 @@ main = do
       putStrLn "strategy=file-read/token-tape/direct-typed-AP214/source-ID-map; save=Builder/file-close"
 #elif defined(TRACE_INPUT)
       putStrLn "strategy=timed-chunked-handle-read/evented-typed-AP214/source-ID-map; save=Builder/file-close"
+#elif defined(PREFETCH_INPUT)
+      putStrLn "strategy=prefetched-chunked-handle-read/evented-typed-AP214/source-ID-map; save=Builder/file-close"
 #elif defined(CHUNKED_INPUT)
       putStrLn "strategy=chunked-handle-read/evented-typed-AP214/source-ID-map; save=Builder/file-close"
 #elif defined(SLICED_INPUT)
