@@ -1,0 +1,29 @@
+# Author: Carter Schonwald
+baseline = "c962fbf (runtime01eb463)"
+decision = "Reject: both full typed loads slower and allocate more. Exact checked reverse restores baseline."
+patch = "direct-atom-rejected.patch"
+change = "Separate scalar callback through Structure, DocumentStream and Model.Stream; AwaitAtom suspension receives path/index/buffer/span directly, general Await fallback reconstructs event. Existing sum-event interface remains a wrapper."
+strategy = "Strict file read -> evented complete typed AP214/source-ID map; separate same-model Builder disk save through file close"
+method = "Native Windows GHC9.14.1 O2; six alternating pairs plus one warmup each per input. All28 executions canonical/hash/count verified."
+tests = "Candidate internal-laws/AP214-laws pass; additional structure callback-versus-event equivalence at every split and bytewise chunks passes. Candidate-specific test preserved in rejected patch."
+restoration = "Checked reverse applied; nativeO2 production/test rebuild20908 exit0. Restored internal-laws and AP214-laws pass. No runtime change retained."
+limits = "Fractal is AP242-declared; this uses its common supported AP214 layouts identically in both runs, not a claim of AP242 schema validation. No save improvement or peak-memory claim."
+
+[inspection]
+directory = "dist-event-construction/direct-atom-inspect/src/Stepladder"
+command = "cabal exec --builddir=dist-event-construction -- ghc --make -no-link -O2 src/Stepladder/Model/Stream.hs -isrc -outputdir dist-event-construction/direct-atom-inspect -ddump-stg-final -ddump-cmm -ddump-to-file"
+status = "Completed exit0 (session68780)."
+finding = "Structure STG near3597 boxes argument index with I# before unknown consumeAtom callback. EventDecoder.feedAtom1 STG near1420 creates a five-capture updateable thunk around $WAtom in general Await fallback. AwaitAtom branch calls direct scalar continuation. These are concrete extra costs, not an exhaustive attribution of total regression."
+next_constraint = "Any corrected callback experiment must preserve unboxed scalar indices across boundaries and avoid lazy fallback event reconstruction; constructor elimination alone is insufficient."
+
+[radial]
+results = "ap214-direct-atom-radial.json"
+load_seconds_baseline_candidate = [0.34644049999999993, 0.3801839333333334]
+load_allocated_bytes_baseline_candidate = [1015293800, 1150319984]
+save_seconds_baseline_candidate = [0.1190812, 0.11660609999999999]
+
+[fractal]
+results = "ap214-direct-atom-fractal.json"
+load_seconds_baseline_candidate = [0.0555612, 0.061822883333333335]
+load_allocated_bytes_baseline_candidate = [185177080, 213205648]
+save_seconds_baseline_candidate = [0.018344416666666665, 0.0176056]
