@@ -711,3 +711,13 @@ fractal_candidate_load_seconds = 0.059946016666666664
 fractal_candidate_save_seconds = 0.035113149999999996
 fractal_candidate_load_allocated_bytes = 223026080
 fractal_candidate_save_allocated_bytes = 85980424
+
+[pending_input_generated_code]
+runtime_source = "f5d4561"
+inspection = "Isolated native O2 source dependency graph, no linking or production-binary changes"
+command = "cabal exec --builddir=dist-event-construction -- ghc --make -no-link -O2 src/Stepladder/Internal/EventDecoder.hs -isrc -outputdir dist-event-construction/pending-inspect -ddump-stg-final -ddump-cmm -ddump-to-file"
+stg = "dist-event-construction/pending-inspect/src/Stepladder/Internal/EventDecoder.dump-stg-final"
+cmm = "dist-event-construction/pending-inspect/src/Stepladder/Internal/EventDecoder.dump-cmm"
+observations = "atom1 STG lines1758-1795 cases on Input: Consumed builds consumer closure then updateable thunk producing Await; Pending directly calls selected scalar handler. Cmm atom entry passes arguments R2-R5; Consumed is static closure. Optional forwarding Cmm lines7835-7853 allocates40bytes:16byte Pending and24byte continuation. Therefore CPS source does not imply allocation-free event forwarding."
+next_experiment = "Force Await constructor at dispatch return before STE.pure; current updateable thunk is concrete target. Must compare full CAD load/save allocation and timing; earlier strict scalar slice experiment shifted allocation rather than saving it, so do not assume success."
+limits = "Isolated generated-code evidence, not dynamic allocation counts; no new timing or peak measurements. Initial standalone hidden-module/ghc-pkg attempts failed; compiling local source graph succeeded."
