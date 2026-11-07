@@ -1,0 +1,60 @@
+# Author: Carter Schonwald
+# Alternate order for complete semantic load/save executables; retain every run.
+[CmdletBinding()]
+param(
+    [Parameter(Mandatory)][string]$Baseline,
+    [Parameter(Mandatory)][string]$Candidate,
+    [Parameter(Mandatory)][string]$InputFile,
+    [Parameter(Mandatory)][string]$OutputDirectory,
+    [ValidateRange(2,30)][int]$Pairs = 6
+)
+Set-StrictMode -Version Latest
+$ErrorActionPreference = 'Stop'
+$executables = @{
+    baseline = (Resolve-Path -LiteralPath $Baseline).ProviderPath
+    candidate = (Resolve-Path -LiteralPath $Candidate).ProviderPath
+}
+$source = (Resolve-Path -LiteralPath $InputFile).ProviderPath
+$destination = [IO.Path]::GetFullPath($OutputDirectory)
+if (Test-Path -LiteralPath $destination) { throw 'Use a new output directory' }
+$null = [IO.Directory]::CreateDirectory($destination)
+$rows = [Collections.Generic.List[object]]::new()
+$expectedHash = $null
+$expectedStrategy = $null
+$expectedEntities = $null
+for ($pair = 0; $pair -le $Pairs; $pair++) {
+    $order = if ($pair % 2 -eq 0) { @('baseline','candidate') } else { @('candidate','baseline') }
+    foreach ($variant in $order) {
+        $stem = Join-Path $destination "$pair-$variant"
+        $output = $stem + '.step'
+        $lines = @(& $executables[$variant] $source $output '+RTS' '-T' 2>&1)
+        $exitCode = $LASTEXITCODE
+        $lines | Set-Content -LiteralPath ($stem + '.log')
+        if ($exitCode -ne 0) { throw "$variant pair $pair failed: $exitCode" }
+        $fields = @{}
+        foreach ($line in $lines) {
+            if ($line -match '^([^=]+)=(.*)$') { $fields[$Matches[1]] = $Matches[2] }
+        }
+        if ($fields['verification'] -ne 'canonical-reread-write-equal') { throw 'Missing canonical verification' }
+        $hash = (Get-FileHash -LiteralPath $output -Algorithm SHA256).Hash
+        if ($null -eq $expectedHash) {
+            $expectedHash = $hash
+            $expectedStrategy = $fields['strategy']
+            $expectedEntities = $fields['entities']
+        }
+        if ($hash -ne $expectedHash -or $fields['strategy'] -ne $expectedStrategy -or
+            $fields['entities'] -ne $expectedEntities) { throw 'Models or workload differ' }
+        $rows.Add([pscustomobject]@{
+            Pair = $pair; Variant = $variant; Warmup = ($pair -eq 0)
+            Fields = $fields; OutputSHA256 = $hash
+        })
+        Write-Output "$pair $variant load=$($fields['load_seconds']) save=$($fields['save_seconds'])"
+    }
+}
+[pscustomobject]@{
+    InputSHA256 = (Get-FileHash -LiteralPath $source).Hash
+    BaselineSHA256 = (Get-FileHash -LiteralPath $executables.baseline).Hash
+    CandidateSHA256 = (Get-FileHash -LiteralPath $executables.candidate).Hash
+    Order = 'One warmup each, then alternating candidate/baseline and baseline/candidate pairs'
+    Runs = $rows
+} | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath (Join-Path $destination 'results.json')

@@ -372,3 +372,21 @@ ticky_global_thunk_bytes = 545806112
 ticky_global_function_bytes = 842003368
 ticky_global_constructor_bytes = 1337170928
 mechanism = "Global constructor allocation falls142449856 bytes, exactly the two identified token-coordinate box sites across two loads. Thunks unchanged; functions differ by64 bytes."
+
+[span_boundary_paired_timing]
+baseline_source = "2eb1cdf"
+candidate_source = "4ea74b6"
+strategy = "Whole file read -> evented typed AP214 domain model -> source-ID map; separate Builder disk save"
+method = "Native unprofiled O2 executables, one warmup each then6 paired repetitions with alternating order; verification and saved hash check on every run. Sequential cached-input experiment, not cold-cache or randomized."
+radial_results = "ap214-span-paired-radial.json"
+fractal_results = "ap214-span-paired-fractal.json"
+radial_baseline_mean_load_seconds = 0.39451815
+radial_candidate_mean_load_seconds = 0.39766521666666665
+fractal_baseline_mean_load_seconds = 0.06143065
+fractal_candidate_mean_load_seconds = 0.06167093333333333
+radial_baseline_mean_save_seconds = 0.21910958333333333
+radial_candidate_mean_save_seconds = 0.21551386666666666
+fractal_baseline_mean_save_seconds = 0.038034566666666665
+fractal_candidate_mean_save_seconds = 0.03772275
+verification = "All28 executions including warmups canonical verified, identical strategy/entity counts/output hashes within each model. Current sources restored and current production executable rebuilt after baseline capture."
+decision = "Retain5.44percent radial load-allocation reduction, explicitly accepting measured0.8percent mean load-time loss in this comparison (fractal0.4percent). No speedup claim. Save code is unchanged; alternating save-time variation does not establish a writer improvement."
