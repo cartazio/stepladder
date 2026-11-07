@@ -1,0 +1,27 @@
+# Author: Carter Schonwald
+baseline = "ef3ef7d (runtime01eb463)"
+decision = "Reject boxed transition version: full typed loading slower and allocates more than production."
+patch = "transition-result-rejected.patch"
+change = "Concrete strict transition sums replace result-polymorphic callback families in both recognizers. Generic/STE entry points case on result and sequence events. One parser implementation; no inlining pragmas."
+strategy = "Strict file read -> evented complete typed AP214/source-ID map; separately timed same-model Builder disk save through close."
+method = "Native Windows GHC9.14.1 O2; warmup pair plus six alternating pairs per real input; all28 canonical/hash/count verified."
+tests = "Candidate internal-laws/AP214-laws PASS; checked reverse restored production and nativeO2 rebuild exit0."
+limits = "Fractal AP242-declared file uses supported common AP214 layouts. No peak-memory or save speedup claim. Prior candidate timings are separate experiments, not paired candidate-to-candidate comparisons."
+
+[inspection]
+directory = "dist-event-construction/transition-result-inspect/src/Stepladder/Internal"
+result = "Isolated nativeO2 DocumentStream dependency build exit0. Dynamic transition constructors survive: Structure STG4406/4508/4536/4564/4632 Emitted; Document4992/4995 and5044/5047 ParameterEmitted/RecordClosed."
+interpretation = "Returning a transition removes callback families but ordinary sum wrappers remain heap results at these sites. Their dynamic contribution to total allocation has not been attributed."
+next = "Test explicit unboxed transition result while preserving readable cases and event sequencing; do not assume it removes the whole regression."
+
+[radial]
+results = "ap214-transition-result-radial.json"
+load_seconds_baseline_candidate = [0.349831,0.3986712]
+load_bytes_baseline_candidate = [1015290032,1491053256]
+save_seconds_baseline_candidate = [0.11843648333333333,0.11737634999999999]
+
+[fractal]
+results = "ap214-transition-result-fractal.json"
+load_seconds_baseline_candidate = [0.05582575,0.06454958333333333]
+load_bytes_baseline_candidate = [185173328,287079080]
+save_seconds_baseline_candidate = [0.018304966666666665,0.0176982]
