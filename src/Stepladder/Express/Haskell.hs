@@ -240,16 +240,33 @@ emitDecoder input names declaration = do
 -- narrows it. An INTEGER domain field inherited from NUMBER accepts exact
 -- integral REAL spellings as well as INTEGER tokens.
 fieldDecoder :: N.Names -> AttributeSlot -> Either String String
-fieldDecoder names slot = case attributeType (slotAttribute slot) of
-  IntegerType -> case declarationBody (slotOrigin slot) of
+fieldDecoder names slot = do
+  original <- case declarationBody (slotOrigin slot) of
     EntityType entity -> case [attributeType attribute
         | attribute <- toList (entityExplicitAttributes entity)
         , DeclaredAttribute name <- [attributeName attribute]
         , name == slotOriginalName slot] of
-      [NumberType] -> Right "D.integralNumber"
-      _ -> decoderFor names IntegerType
+      [expression] -> Right expression
+      _ -> Left "attribute origin does not introduce exactly one matching field"
     _ -> Left "attribute origin is not an entity"
-  expression -> decoderFor names expression
+  (wire, _) <- aliases Set.empty original
+  (domain, wrappers) <- aliases Set.empty (attributeType (slotAttribute slot))
+  case (wire, domain) of
+    (NumberType, IntegerType) -> Right (foldr wrap "D.integralNumber" wrappers)
+    _ -> decoderFor names (attributeType (slotAttribute slot))
+  where
+    wrap name inner = "Domain." ++ N.constructorName names (N.ValueConstructor name)
+      ++ " <$> (" ++ inner ++ ")"
+    -- Follow named aliases only. Aggregate and SELECT structure stays intact.
+    -- Retain the domain chain so each semantic newtype is reconstructed.
+    aliases seen expression@(NamedType target)
+      | Set.member (declarationName target) seen = Left "cyclic field type alias"
+      | otherwise = case declarationBody target of
+          DefinedType body -> do
+            (base, wrappers) <- aliases (Set.insert (declarationName target) seen) body
+            pure (base, declarationName target : wrappers)
+          EntityType _ -> Right (expression, [])
+    aliases _ expression = Right (expression, [])
 
 definedDecoder :: N.Names -> TypeName -> TypeExpr Declaration -> Either String String
 definedDecoder names source expression = case expression of

@@ -16,6 +16,17 @@ import Stepladder.Model.Types (Ref(..))
 
 main :: IO ()
 main = do
+  let exact = Names.WholeAlias (Names.WholeValue 9007199254740993)
+      integerSource = "(9007199254740993.0)"
+  directInteger <- either (fail . show) pure (decodeBytes Read.decodeIntegerChild integerSource)
+  unless (directInteger.value == exact) (fail "aliased NUMBER narrowing lost exact integer")
+  forM_ [0 .. Bytes.length integerSource] $ \split -> do
+    streamedInteger <- either (fail . show) pure (Event.decodeArgumentChunks Events.decodeIntegerChild
+      [Bytes.take split integerSource, Bytes.empty, Bytes.drop split integerSource])
+    unless (streamedInteger.value == exact) (fail "event aliased NUMBER narrowing lost exact integer")
+    let saved = L.toStrict (B.toLazyByteString (Write.encodeIntegerChild streamedInteger))
+    restored <- either (fail . show) pure (decodeBytes Read.decodeIntegerChild saved)
+    unless (restored.value == exact) (fail "aliased integer writer changed value")
   let arguments = "(2.5,3.5,42)"
   forM_ [0 .. Bytes.length arguments] $ \split -> do
     streamed <- either (fail . show) pure (Event.decodeArgumentChunks Events.decodeVector
@@ -56,4 +67,4 @@ main = do
       Left _ -> pure ()
       Right _ -> fail "SELECT accepted a tag for an entity or nested SELECT")
     ["VECTOR(#7)", "INNER_CHOICE(DISTANCE(2.))"]
-  putStrLn "Generated naming: reserved fields, type collisions, constructor collisions and CAD Vector exports passed"
+  putStrLn "Generated constructors: names, SELECT paths and exact alias-preserving NUMBER narrowing passed"

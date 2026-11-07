@@ -1,4 +1,4 @@
-(* Author: Carter Schonwald. Deliberate target-language name collisions. *)
+(* Author: Carter Schonwald. Name collisions and alias-preserving redeclarations. *)
 SCHEMA naming;
 TYPE choice = ENUMERATION OF (item); END_TYPE;
 TYPE choice_item = REAL; END_TYPE;
@@ -14,4 +14,14 @@ TYPE inner_choice = SELECT (distance, vector); END_TYPE;
 TYPE outer_choice = SELECT (inner_choice, distance); END_TYPE;
 TYPE alias_choice = inner_choice; END_TYPE;
 TYPE wrapped_choice = SELECT (alias_choice); END_TYPE;
+TYPE numeric_value = NUMBER; END_TYPE;
+TYPE numeric_alias = numeric_value; END_TYPE;
+TYPE whole_value = INTEGER; END_TYPE;
+TYPE whole_alias = whole_value; END_TYPE;
+ENTITY numeric_parent;
+  value : numeric_alias;
+END_ENTITY;
+ENTITY integer_child SUBTYPE OF (numeric_parent);
+  SELF\numeric_parent.value : whole_alias;
+END_ENTITY;
 END_SCHEMA;
