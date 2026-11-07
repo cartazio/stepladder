@@ -93,10 +93,17 @@ measure name action = do
   start <- getMonotonicTimeNSec
   !result <- action
   stop <- getMonotonicTimeNSec
+  -- Attribute collections during the action, excluding the accounting GC below.
+  completed <- getRTSStats
   -- Flush nursery allocation counters after stopping the phase clock.
   performGC
   after <- getRTSStats
   putStrLn (name ++ "_seconds=" ++ show (fromIntegral (stop - start) / 1e9 :: Double))
+  putStrLn (name ++ "_gc_elapsed_ns=" ++ show (gc_elapsed_ns completed - gc_elapsed_ns before))
+  putStrLn (name ++ "_gc_cpu_ns=" ++ show (gc_cpu_ns completed - gc_cpu_ns before))
+  putStrLn (name ++ "_collections=" ++ show (gcs completed - gcs before))
+  putStrLn (name ++ "_major_collections=" ++ show (major_gcs completed - major_gcs before))
+  putStrLn (name ++ "_copied_bytes=" ++ show (copied_bytes completed - copied_bytes before))
   putStrLn (name ++ "_allocated_bytes=" ++ show (allocated_bytes after - allocated_bytes before))
   putStrLn (name ++ "_live_bytes_after_gc=" ++ show (gcdetails_live_bytes (gc after)))
   pure result
