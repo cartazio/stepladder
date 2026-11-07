@@ -1,0 +1,18 @@
+diff --git a/src/Stepladder/Internal/EventDecoder.hs b/src/Stepladder/Internal/EventDecoder.hs
+index 93c2cb4..fa89dc7 100644
+--- a/src/Stepladder/Internal/EventDecoder.hs
++++ b/src/Stepladder/Internal/EventDecoder.hs
+@@ -93,10 +93,11 @@ failure = effect . throwSTE . Expected
+ atom :: String -> (B.ByteString -> Either String a) -> Decoder s a
+ atom expected decode = dispatch $ \event -> case event of
+   S.Atom path index buffer offset count ->
+-    either (\message -> effect $ throwSTE $ InvalidScalar $
++    let !spelling = B.take count (B.drop offset buffer)
++    in either (\message -> effect $ throwSTE $ InvalidScalar $
+       message ++ " at " ++ show path ++ " argument " ++ show index
+         ++ " (token buffer byte " ++ show offset ++ ")")
+-      pure (decode (B.take count (B.drop offset buffer)))
++      pure (decode spelling)
+   _ -> failure expected
+ 
+ reject :: r -> ScalarCases r
