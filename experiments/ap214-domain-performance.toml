@@ -721,3 +721,14 @@ cmm = "dist-event-construction/pending-inspect/src/Stepladder/Internal/EventDeco
 observations = "atom1 STG lines1758-1795 cases on Input: Consumed builds consumer closure then updateable thunk producing Await; Pending directly calls selected scalar handler. Cmm atom entry passes arguments R2-R5; Consumed is static closure. Optional forwarding Cmm lines7835-7853 allocates40bytes:16byte Pending and24byte continuation. Therefore CPS source does not imply allocation-free event forwarding."
 next_experiment = "Force Await constructor at dispatch return before STE.pure; current updateable thunk is concrete target. Must compare full CAD load/save allocation and timing; earlier strict scalar slice experiment shifted allocation rather than saving it, so do not assume success."
 limits = "Isolated generated-code evidence, not dynamic allocation counts; no new timing or peak measurements. Initial standalone hidden-module/ghc-pkg attempts failed; compiling local source graph succeeded."
+
+[strict_suspension_experiment]
+source_base = "85b84ee (runtime f5d4561)"
+location = "Internal.EventDecoder.dispatch, Consumed branch"
+before = "pure (Await consume)"
+candidate = "let !waiting = Await consume in pure waiting"
+verification = "Native O2 internal-laws and ap214-laws pass; isolated STG/Cmm rebuilt. STG still constructs updateable thunk producing Await. Production cabal build succeeds with no executable relink; executable hash exactly equals saved baseline."
+both_executable_sha256 = "5a52fd0562f3717cd25a5177ff5c872b0ab8c11168aa47a965aec33b2aca0e0a"
+decision = "Reject and restore original source. No before-after timings: executables identical, so timing them cannot establish an implementation improvement. Strict source binding did not remove generated suspension thunk."
+before_stg = "dist-event-construction/pending-before-strict.dump-stg-final"
+candidate_stg = "dist-event-construction/pending-inspect/src/Stepladder/Internal/EventDecoder.dump-stg-final"
