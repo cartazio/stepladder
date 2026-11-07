@@ -27,7 +27,7 @@ import Stepladder.Internal.Decimal (decodeReal, decodeIntegralReal)
 import Stepladder.Internal.Binary (packBinary)
 import Stepladder.Internal.NumericAggregate
 import Stepladder.Internal.Scalar (ScalarCases(..))
-import Stepladder.Internal.Scalar.Decode (decodeScalarWith, decodeReference64With, decodeStringWith)
+import Stepladder.Internal.Scalar.Decode (decodeScalarWith, decodeIntegerWith, decodeReference64With, decodeStringWith)
 import qualified Stepladder.Internal.Scanner as L
 import qualified Stepladder.Model.Types as Model
 
@@ -160,8 +160,7 @@ real = Decoder $ C.StateC $ \(Cursor tape index) success ->
     Just token | B.elem 46 token -> case decodeReal token of
       Left _ -> failure
       Right value -> consume value
-    Just token -> decodeScalarWith (const failure)
-      ((reject failure) {integer64Case = consume . fromIntegral, integerCase = consume . fromInteger}) token
+    Just token -> decodeIntegerWith failure (consume . fromIntegral) (consume . fromInteger) token
     Nothing -> failure
 
 realArray :: Decoder (PrimArray Double)

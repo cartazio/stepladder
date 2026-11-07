@@ -23,7 +23,7 @@ import qualified Stepladder.Internal.Arena as A
 import Stepladder.Internal.Decimal (decodeReal, decodeIntegralReal)
 import Stepladder.Internal.Binary (packBinary)
 import Stepladder.Internal.Scalar (ScalarCases(..))
-import Stepladder.Internal.Scalar.Decode (decodeScalarWith, decodeReference64With, decodeStringWith)
+import Stepladder.Internal.Scalar.Decode (decodeScalarWith, decodeIntegerWith, decodeReference64With, decodeStringWith)
 import qualified Stepladder.Internal.Structure as S
 import Stepladder.Model.Types (Ref(..))
 import qualified Stepladder.Model.Types as Model
@@ -128,8 +128,8 @@ binary = atom "BINARY" $ decodeScalarWith Left
 real :: Decoder s Double
 real = atom "REAL or INTEGER" $ \spelling ->
   if B.elem 46 spelling then either (Left . show) Right (decodeReal spelling) else
-    decodeScalarWith Left ((reject (Left "expected REAL or INTEGER"))
-      { integer64Case = Right . fromIntegral, integerCase = Right . fromInteger }) spelling
+    decodeIntegerWith (Left "expected REAL or INTEGER")
+      (Right . fromIntegral) (Right . fromInteger) spelling
 
 optional :: Decoder s a -> Decoder s (Maybe a)
 optional present = dispatch $ \event -> case event of

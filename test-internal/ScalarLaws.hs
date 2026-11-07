@@ -8,10 +8,23 @@ import qualified Data.Text.Encoding as T
 import Stepladder.Codec (parseStepValue)
 import qualified Stepladder.Types as Surface
 import Stepladder.Internal.Scalar (Scalar(..), ScalarCases(..), scalarCases, toValue)
-import Stepladder.Internal.Scalar.Decode (decodeScalar, decodeScalarWith, decodeReference64With, decodeStringWith)
+import Stepladder.Internal.Scalar.Decode (decodeScalar, decodeScalarWith, decodeIntegerWith, decodeReference64With, decodeStringWith)
 
 checkScalar :: IO ()
 checkScalar = do
+  forM_ (map (B.pack . show) ([-512..512] :: [Integer]) ++
+      ["+0", "-0", "+00042", "-00042", "9223372036854775807",
+       "9223372036854775808", "-9223372036854775808", "-9223372036854775809",
+       "18446744073709551616", "", "+", "--1", "1x", "1.0", "1E3",
+       "#1", ".T.", "$", "*", "'x'", "(1)", "1 2"]) $ \token -> do
+    let expected = case parseStepValue "selected integer oracle" (T.decodeUtf8 token) of
+          Right (Surface.IntegerValue value) -> Just value
+          _ -> Nothing
+        small value = Just (toInteger value)
+    unless (decodeIntegerWith Nothing small Just token == expected)
+      (fail ("selected integer decoder differs: " ++ show token))
+  unless (decodeIntegerWith False (== minBound) (const False) "-9223372036854775808")
+    (fail "selected integer minimum did not use the Int64 continuation")
   forM_ ([B.pack ['\'', c, '\''] | c <- [' '..'~']] ++
       ["''", "'it''s a name'", "'\\X2\\03BB\\X0\\'", "'\\X4\\0001F600\\X0\\'",
        "'\\S\\D'", "'\\PA\\\\S\\D'", "'\\\\'", "'unterminated", "'a' 'b'",

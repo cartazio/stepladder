@@ -2,7 +2,7 @@
 -- Author: Carter Schonwald
 -- Scalar decoding shared by tape and incremental readers. Input is one
 -- committed logical token; aggregate and typed construction belongs upstream.
-module Stepladder.Internal.Scalar.Decode (decodeScalar, decodeScalarWith, decodeReference64With, decodeStringWith) where
+module Stepladder.Internal.Scalar.Decode (decodeScalar, decodeScalarWith, decodeIntegerWith, decodeReference64With, decodeStringWith) where
 
 import qualified Data.ByteString as B
 import qualified Data.Text.Encoding as T
@@ -15,6 +15,16 @@ import qualified Stepladder.Types as Surface
 
 decodeScalar :: B.ByteString -> Either String Scalar
 decodeScalar = decodeScalarWith Left (fmap Right scalarCases)
+
+-- | Decode only signed integer syntax, preserving the machine/large split.
+-- Schema-selected consumers need no handlers for unrelated scalar categories.
+decodeIntegerWith :: r -> (Int64 -> r) -> (Integer -> r) -> B.ByteString -> r
+decodeIntegerWith failure small large bytes = case B.uncons bytes of
+  Just (45, digits) -> decimalLabelCases failure (small . negate)
+    (\n -> if n == 9223372036854775808 then small minBound else large (negate n)) digits
+  Just (43, digits) -> positive digits
+  _ -> positive bytes
+  where positive = decimalLabelCases failure small large
 
 -- | Schema-selected reference decoding avoids constructing unrelated scalar
 -- handlers. Decimal syntax and overflow detection remain shared with labels.
@@ -59,23 +69,13 @@ decodeScalarWith failure cases token = case B.uncons token of
   Just (c, _) | c == 43 || c == 45 || digit c ->
     if B.elem 46 token then
       if validReal token then realCase cases (T.decodeLatin1 token) else failure "real"
-    else integer token
+    else decodeIntegerWith (failure "integer") (integer64Case cases) (integerCase cases) token
   _ -> failure "scalar parameter"
   where
     literal = literalWith failure literalValue token
     literalValue (Surface.StringValue string) = stringCase cases string
     literalValue (Surface.BinaryValue bits) = binaryCase cases bits
     literalValue _ = failure "string or binary literal"
-    integer bytes = case B.uncons bytes of
-      Just (45, digits) -> decimalLabelCases (failure "integer")
-        (integer64Case cases . negate)
-        (\n -> if n == 9223372036854775808
-          then integer64Case cases minBound
-          else integerCase cases (negate n)) digits
-      Just (43, digits) -> positiveInteger digits
-      _ -> positiveInteger bytes
-    positiveInteger = decimalLabelCases (failure "integer")
-      (integer64Case cases) (integerCase cases)
     digit c = c >= 48 && c <= 57
     upper c = c >= 65 && c <= 90 || c == 95
     signed bytes = case B.uncons bytes of
