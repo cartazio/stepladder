@@ -296,11 +296,13 @@ freezeTables (Build names values records payloads) headers sections =
        (Table.freeze payloads) headers sections
 
 storeName :: Text -> Builder s Symbol
-storeName name = packShortTextWith long (\lengthTag payload -> pure (Symbol lengthTag payload)) name
-  where
-    long = StateC $ \(Build names values records payloads) success ->
-      Table.appendWith name names (throwSTE (StorageFailure TableCapacityExceeded)) $ \identifier updated ->
-        success (Symbol 9 identifier) (Build updated values records payloads)
+storeName name = StateC $ \state@(Build names values records payloads) success ->
+  -- Dispatch inside the active continuation: returning a builder action from
+  -- the packer lets a deferred Symbol retain the input slice across that boundary.
+  packShortTextWith
+    (Table.appendWith name names (throwSTE (StorageFailure TableCapacityExceeded)) $ \identifier updated ->
+      success (Symbol 9 identifier) (Build updated values records payloads))
+    (\ !lengthTag !payload -> success (Symbol lengthTag payload) state) name
 {-# INLINE storeName #-}
 
 packShortText :: Text -> Maybe (Word8, Int64)
