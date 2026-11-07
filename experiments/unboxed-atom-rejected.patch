@@ -1,0 +1,297 @@
+diff --git a/src/Stepladder/Internal/DocumentStream.hs b/src/Stepladder/Internal/DocumentStream.hs
+index f12a9e6..740aab1 100644
+--- a/src/Stepladder/Internal/DocumentStream.hs
++++ b/src/Stepladder/Internal/DocumentStream.hs
+@@ -3,14 +3,16 @@
+ {-# LANGUAGE PatternSynonyms #-}
+ {-# LANGUAGE ViewPatterns #-}
+ {-# LANGUAGE RankNTypes #-}
++{-# LANGUAGE MagicHash #-}
+ -- Author: Carter Schonwald
+ -- Part 21 document framing over committed lexical spans. Scalar spelling and
+ -- schema checking are consumer responsibilities. This covers the same section
+ -- forms as Reader; it does not add Edition 3 anchors, references or signatures.
+ module Stepladder.Internal.DocumentStream
+-  ( Document, initial, step, stepWith, stepC, stepParametersC, finish, Event(..), pattern BeginEntity, RecordKind(..), Error(..) ) where
++  ( Document, initial, step, stepWith, stepC, stepParametersC, stepAtomsC, finish, Event(..), pattern BeginEntity, RecordKind(..), Error(..) ) where
+ 
+ import qualified Data.ByteString as B
++import GHC.Exts (Int(I#))
+ import Stepladder.Internal.Label
+ import qualified Stepladder.Internal.Structure as S
+ 
+@@ -72,7 +74,15 @@ stepParametersC :: (Error -> m r) -> (Document -> a -> m r)
+                 -> (forall q. a -> Event -> (a -> m q) -> m q)
+                 -> (forall q. a -> S.Event -> (a -> m q) -> m q)
+                 -> a -> Document -> Int -> B.ByteString -> Int -> Int -> m r
+-stepParametersC failure success consume consumeParameter !acc state offset buffer start count
++stepParametersC failure success consume consumeParameter = stepAtomsC failure success consume consumeParameter
++  (\acc path index bytes start count next -> consumeParameter acc (S.Atom path (I# index) bytes (I# start) (I# count)) next)
++
++stepAtomsC :: (Error -> m r) -> (Document -> a -> m r)
++           -> (forall q. a -> Event -> (a -> m q) -> m q)
++           -> (forall q. a -> S.Event -> (a -> m q) -> m q)
++           -> S.AtomConsumer a m
++           -> a -> Document -> Int -> B.ByteString -> Int -> Int -> m r
++stepAtomsC failure success consume consumeParameter consumeAtom !acc state offset buffer start count
+   | start < 0 || count <= 0 || start > B.length buffer - count = bad "invalid token span"
+   | otherwise = case state of
+       Magic -> special "ISO-10303-21" Header
+@@ -149,15 +159,15 @@ stepParametersC failure success consume consumeParameter !acc state offset buffe
+       | validName token = emit (BeginRecord kind (B.copy token)) (RecordOpen kind)
+       | otherwise = bad "expected record name"
+     parameters arguments resume next =
+-      S.stepC (failure . ParameterError)
++      S.stepAtomsC (failure . ParameterError)
+         (\updated output -> continue (if S.complete updated then next else resume updated) output)
+-        consumeParameter acc arguments offset buffer start count
++        consumeParameter consumeAtom acc arguments offset buffer start count
+     recordParameters arguments resume next =
+-      S.stepC (failure . ParameterError)
++      S.stepAtomsC (failure . ParameterError)
+         (\updated output -> if S.complete updated
+           then consume output EndRecord (continue next)
+           else continue (resume updated) output)
+-        consumeParameter acc arguments offset buffer start count
++        consumeParameter consumeAtom acc arguments offset buffer start count
+ 
+ forwardParameter :: (forall q. a -> Event -> (a -> m q) -> m q)
+                  -> a -> S.Event -> (a -> m r) -> m r
+diff --git a/src/Stepladder/Internal/EventDecoder.hs b/src/Stepladder/Internal/EventDecoder.hs
+index 5f9dd4f..9fe7f5f 100644
+--- a/src/Stepladder/Internal/EventDecoder.hs
++++ b/src/Stepladder/Internal/EventDecoder.hs
+@@ -1,9 +1,10 @@
+ {-# LANGUAGE BangPatterns, RankNTypes, OverloadedStrings, DerivingVia #-}
++{-# LANGUAGE MagicHash #-}
+ -- Author: Carter Schonwald
+ -- Schema-selected construction from committed structure events. A suspension
+ -- owns only unfinished typed construction; it does not buffer tokens or values.
+ module Stepladder.Internal.EventDecoder
+-  ( Decoder, Progress, DecodeError(..), start, feed, finish
++  ( Decoder, Progress, DecodeError(..), start, feed, feedAtom, finish
+   , atom, text, real, integer64, integralNumber, reference, optional, derivedOr, packedArray, array, arguments
+   , symbol, enumeration, select, boolean, logical, number, binary, real1To3
+   ) where
+@@ -19,6 +20,7 @@ import Data.Primitive.SmallArray
+ import Data.Primitive.MutVar
+ import Data.Primitive.Types (Prim)
+ import Foreign.Storable (Storable)
++import GHC.Exts (Int(I#), Int#)
+ import qualified Stepladder.Internal.Arena as A
+ import Stepladder.Internal.Decimal (decodeReal, decodeIntegralReal)
+ import Stepladder.Internal.Binary (packBinary)
+@@ -35,6 +37,7 @@ data DecodeError = Expected !String | InvalidScalar !String
+ -- defer Await construction in an updateable thunk; keep this field lazy.
+ data Progress s a
+   = Await (S.Event -> STE DecodeError s (Progress s a))
++  | AwaitAtom (S.Path -> Int# -> B.ByteString -> Int# -> Int# -> STE DecodeError s (Progress s a))
+   | Done !a
+ 
+ -- A forwarded event stays local until the first consuming operation. Threading
+@@ -63,11 +66,20 @@ start (Decoder action) = action complete Consumed
+ 
+ feed :: Progress s a -> S.Event -> STE DecodeError s (Progress s a)
+ feed (Await consume) event = consume event
++feed (AwaitAtom consume) (S.Atom path (I# index) bytes (I# begin) (I# count)) = consume path index bytes begin count
++feed (AwaitAtom _) _ = throwSTE (Expected "scalar parameter")
+ feed (Done _) _ = throwSTE (Expected "end of decoded value")
+ 
++feedAtom :: Progress s a -> S.Path -> Int# -> B.ByteString -> Int# -> Int# -> STE DecodeError s (Progress s a)
++feedAtom (AwaitAtom consume) path index bytes begin count = consume path index bytes begin count
++feedAtom progress path index bytes begin count =
++  let !event = S.Atom path (I# index) bytes (I# begin) (I# count)
++  in feed progress event
++
+ finish :: Progress s a -> STE DecodeError s a
+ finish (Done value) = pure value
+ finish (Await _) = throwSTE (Expected "remaining fields or closing event")
++finish (AwaitAtom _) = throwSTE (Expected "remaining scalar parameter")
+ 
+ effect :: STE DecodeError s a -> Decoder s a
+ effect action = Decoder $ \next !input -> action >>= \ !value -> next value input
+@@ -91,13 +103,16 @@ failure :: String -> Decoder s a
+ failure = effect . throwSTE . Expected
+ 
+ atom :: String -> (B.ByteString -> Either String a) -> Decoder s a
+-atom expected decode = dispatch $ \event -> case event of
+-  S.Atom path index buffer offset count ->
+-    either (\message -> effect $ throwSTE $ InvalidScalar $
+-      message ++ " at " ++ show path ++ " argument " ++ show index
+-        ++ " (token buffer byte " ++ show offset ++ ")")
+-      pure (decode (B.take count (B.drop offset buffer)))
+-  _ -> failure expected
++atom expected decode = Decoder $ \next !input ->
++  let consume path index buffer offset count =
++        either (\message -> throwSTE $ InvalidScalar $
++          message ++ " at " ++ show path ++ " argument " ++ show (I# index)
++            ++ " (token buffer byte " ++ show (I# offset) ++ ")")
++          (\ !value -> next value Consumed) (decode (B.take (I# count) (B.drop (I# offset) buffer)))
++  in case input of
++    Consumed -> pure (AwaitAtom consume)
++    Pending (S.Atom path (I# index) buffer (I# offset) (I# count)) -> consume path index buffer offset count
++    Pending _ -> throwSTE (Expected expected)
+ 
+ reject :: r -> ScalarCases r
+ reject no = ScalarCases (const no) (const no) (const no) (const no)
+diff --git a/src/Stepladder/Internal/Structure.hs b/src/Stepladder/Internal/Structure.hs
+index 5762737..37f642a 100644
+--- a/src/Stepladder/Internal/Structure.hs
++++ b/src/Stepladder/Internal/Structure.hs
+@@ -1,17 +1,19 @@
+ {-# LANGUAGE BangPatterns #-}
+ {-# LANGUAGE Strict #-}
+ {-# LANGUAGE RankNTypes #-}
++{-# LANGUAGE MagicHash #-}
+ -- Author: Carter Schonwald
+ -- Incremental parameter structure after a record's opening parenthesis.
+ -- The document driver owns entity/record framing. Scalar interpretation belongs
+ -- to the consumer: schema-directed builders need not construct generic Values.
+ module Stepladder.Internal.Structure
+-  ( Structure, initial, complete, finish, step, stepWith, stepC
++  ( Structure, initial, complete, finish, step, stepWith, stepC, stepAtomsC, AtomConsumer
+   , Path(..), Event(..), StructureError(..)
+   ) where
+ 
+ import qualified Data.ByteString as B
+ import Data.Word (Word8)
++import GHC.Exts (Int(I#), Int#)
+ 
+ -- | Shared prefixes. Siblings use the same Path and distinct argument indices;
+ -- a path node is allocated only when entering an aggregate or typed parameter.
+@@ -27,6 +29,9 @@ data Event
+   | EndArguments !Int
+   deriving (Eq, Show)
+ 
++type AtomConsumer a m = forall q. a -> Path -> Int# -> B.ByteString -> Int# -> Int#
++  -> (a -> m q) -> m q
++
+ -- A completed nested value always resumes at a separator.
+ data Frame = Frame !Path !Int !Parent
+ data Parent
+@@ -76,16 +81,23 @@ stepWith failure success consume = stepC failure success
+ stepC :: (StructureError -> m r) -> (Structure -> a -> m r)
+       -> (forall q. a -> Event -> (a -> m q) -> m q)
+       -> a -> Structure -> Int -> B.ByteString -> Int -> Int -> m r
+-stepC failure success consume !acc structure offset buffer start count
++stepC failure success consume = stepAtomsC failure success consume
++  (\acc path index bytes start count next -> consume acc (Atom path (I# index) bytes (I# start) (I# count)) next)
++
++stepAtomsC :: (StructureError -> m r) -> (Structure -> a -> m r)
++           -> (forall q. a -> Event -> (a -> m q) -> m q)
++           -> AtomConsumer a m
++           -> a -> Structure -> Int -> B.ByteString -> Int -> Int -> m r
++stepAtomsC failure success consume consumeAtom !acc structure offset buffer start count
+   | start < 0 || count <= 0 || start > B.length buffer - count =
+       failure (StructureError offset "invalid token span")
+-  | otherwise = stepValid failure success consume acc structure offset buffer start count (B.index buffer start)
++  | otherwise = stepValid failure success consume consumeAtom acc structure offset buffer start count (B.index buffer start)
+ 
+ -- The entry point checks the span before this strict byte argument is evaluated.
+ stepValid :: (StructureError -> m r) -> (Structure -> a -> m r)
+-          -> (forall q. a -> Event -> (a -> m q) -> m q) -> a -> Structure
++          -> (forall q. a -> Event -> (a -> m q) -> m q) -> AtomConsumer a m -> a -> Structure
+           -> Int -> B.ByteString -> Int -> Int -> Word8 -> m r
+-stepValid failure success consume acc structure offset buffer start count byte = case structure of
++stepValid failure success consume consumeAtom acc structure offset buffer start count byte = case structure of
+       Complete -> bad "token after closed record arguments"
+       TypedOpening frame@(Frame path index _) name
+         | singleton 40 -> emit (OpenTyped path index name)
+@@ -117,7 +129,9 @@ stepValid failure success consume acc structure offset buffer start count byte =
+               success (TypedOpening (Frame path index parent) (B.copy name)) acc
+             _ -> bad "invalid typed parameter name"
+       | byte `elem` [35,64,39,34,46,43,45] || digit byte || singleton 36 || singleton 42 =
+-          emit (Atom path index buffer start count) (Separator path (index+1) parent)
++          case (index, start, count) of
++            (I# argument, I# begin, I# size) -> consumeAtom acc path argument buffer begin size
++              (\updated -> success (Separator path (index+1) parent) updated)
+       | otherwise = bad "expected parameter"
+     close count' parent = case parent of
+       Top -> emit (EndArguments count') Complete
+diff --git a/src/Stepladder/Model/Stream.hs b/src/Stepladder/Model/Stream.hs
+index 8f767d9..bc327fd 100644
+--- a/src/Stepladder/Model/Stream.hs
++++ b/src/Stepladder/Model/Stream.hs
+@@ -99,8 +99,10 @@ foldExchangeWithRecords lookupEntity decode records consume consumeComplex initi
+       onEvent = event live
+       onParameter :: ParameterConsumer s
+       onParameter = parameter constructionRoot
+-  (lexer, state) <- foldM (chunk onEvent onParameter) (I.initial, D.initial) chunks
+-  document <- I.finishSpansWith# (token onEvent onParameter) state lexer >>= checked
++      onAtom :: S.AtomConsumer () (STE E.DecodeError s)
++      onAtom = atom constructionRoot
++  (lexer, state) <- foldM (chunk onEvent onParameter onAtom) (I.initial, D.initial) chunks
++  document <- I.finishSpansWith# (token onEvent onParameter onAtom) state lexer >>= checked
+   checked (D.finish 0 document)
+   construction <- readMutVar constructionRoot
+   header <- readMutVar headerRoot
+@@ -112,17 +114,33 @@ foldExchangeWithRecords lookupEntity decode records consume consumeComplex initi
+     checked :: Show e => Either e a -> STE E.DecodeError s a
+     checked = either (throwSTE . E.Expected . show) pure
+ 
+-    chunk :: EventConsumer s -> ParameterConsumer s -> (I.Lexer, D.Document) -> B.ByteString
++    chunk :: EventConsumer s -> ParameterConsumer s -> S.AtomConsumer () (STE E.DecodeError s) -> (I.Lexer, D.Document) -> B.ByteString
+           -> STE E.DecodeError s (I.Lexer, D.Document)
+-    chunk onEvent onParameter (lexer, state) bytes = I.feedSpansWith# (token onEvent onParameter) state lexer bytes >>= checked
++    chunk onEvent onParameter onAtom (lexer, state) bytes = I.feedSpansWith# (token onEvent onParameter onAtom) state lexer bytes >>= checked
+ 
+-    token :: EventConsumer s -> ParameterConsumer s -> D.Document -> Int -> B.ByteString -> Int# -> Int#
++    token :: EventConsumer s -> ParameterConsumer s -> S.AtomConsumer () (STE E.DecodeError s) -> D.Document -> Int -> B.ByteString -> Int# -> Int#
+           -> (D.Document -> STE E.DecodeError s r)
+           -> STE E.DecodeError s r
+-    token onEvent onParameter document offset bytes begin count continue =
+-      D.stepParametersC (throwSTE . E.Expected . show)
++    token onEvent onParameter onAtom document offset bytes begin count continue =
++      D.stepAtomsC (throwSTE . E.Expected . show)
+         (\ !next () -> continue next)
+-        onEvent onParameter () document offset bytes (I# begin) (I# count)
++        onEvent onParameter onAtom () document offset bytes (I# begin) (I# count)
++
++    atom :: MutVar s (Construction s tag c) -> S.AtomConsumer () (STE E.DecodeError s)
++    atom root () path index bytes start count continue = do
++      construction <- readMutVar root
++      let keep !next = writeMutVar root next >> continue ()
++      case construction of
++        Reading identity tag progress -> do
++          next <- E.feedAtom progress path index bytes start count
++          keep (Reading identity tag next)
++        Header progress complete -> do
++          next <- E.feedAtom progress path index bytes start count
++          keep (Header next complete)
++        Component identity progress next -> do
++          updated <- E.feedAtom progress path index bytes start count
++          keep (Component identity updated next)
++        _ -> throwSTE (E.Expected "active constructor before scalar parameter")
+ 
+     parameter :: MutVar s (Construction s tag c) -> ParameterConsumer s
+     parameter root () item continue = do
+diff --git a/test-internal/StructureLaws.hs b/test-internal/StructureLaws.hs
+index 1f361a6..bf2d02f 100644
+--- a/test-internal/StructureLaws.hs
++++ b/test-internal/StructureLaws.hs
+@@ -1,10 +1,12 @@
+ {-# LANGUAGE OverloadedStrings #-}
++{-# LANGUAGE MagicHash #-}
+ -- Author: Carter Schonwald
+ module StructureLaws (checkStructure) where
+ 
+ import Control.Monad (foldM, forM_, unless)
+ import qualified Data.ByteString as B
+ import Data.Functor.Identity (runIdentity)
++import GHC.Exts (Int(I#))
+ import qualified Stepladder.Internal.Scanner as L
+ import qualified Stepladder.Internal.Incremental as I
+ import Stepladder.Internal.Structure
+@@ -63,7 +65,11 @@ parseChunks :: [B.ByteString] -> Either String [Event]
+ parseChunks chunks = do
+   let consume (state, events) offset buffer start count =
+         either (Left . show) Right $ runIdentity $
+-          step (\es event -> pure (normalize event : es)) events state offset buffer start count
++          stepAtomsC (pure . Left) (\next es -> pure (Right (next, es)))
++            (\es event next -> next (normalize event : es))
++            (\es path index bytes begin size next ->
++              next (normalize (Atom path (I# index) bytes (I# begin) (I# size)) : es))
++            events state offset buffer start count
+       feed (lexer, state) chunk = do
+         result <- I.feedSpansM consume state lexer chunk
+         either (Left . show) Right result

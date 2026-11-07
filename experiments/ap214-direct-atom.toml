@@ -11,6 +11,7 @@ limits = "Fractal is AP242-declared; this uses its common supported AP214 layout
 
 [inspection]
 directory = "dist-event-construction/direct-atom-inspect/src/Stepladder"
+preservation = "Before the unboxed follow-up reused this build directory, original Structure and EventDecoder STG copied to dist-event-construction/direct-atom-boxed-structure.stg and direct-atom-boxed-decoder.stg. The directory now contains the unboxed follow-up, not this candidate."
 command = "cabal exec --builddir=dist-event-construction -- ghc --make -no-link -O2 src/Stepladder/Model/Stream.hs -isrc -outputdir dist-event-construction/direct-atom-inspect -ddump-stg-final -ddump-cmm -ddump-to-file"
 status = "Completed exit0 (session68780)."
 finding = "Structure STG near3597 boxes argument index with I# before unknown consumeAtom callback. EventDecoder.feedAtom1 STG near1420 creates a five-capture updateable thunk around $WAtom in general Await fallback. AwaitAtom branch calls direct scalar continuation. These are concrete extra costs, not an exhaustive attribution of total regression."

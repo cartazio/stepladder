@@ -1,0 +1,28 @@
+# Author: Carter Schonwald
+baseline = "34e3891 (runtime01eb463)"
+decision = "Reject: correcting observed boxing and fallback thunk still regresses both complete typed loads. No third callback variant without broader attribution."
+patch = "unboxed-atom-rejected.patch"
+change = "Follow up direct-atom-rejected.patch with Int# argument index/offset/count throughout AtomConsumer and AwaitAtom; force reconstructed fallback event before feed."
+strategy = "Strict file read -> evented complete typed AP214/source-ID map; separately measured same-model Builder disk save through file close"
+method = "Native Windows GHC9.14.1 O2; six alternating pairs plus warmup pair on each real input. All28 executions canonical/hash/count verified."
+tests = "Candidate internal-laws/AP214-laws pass, including direct callback versus event path split equivalence."
+restoration = "Checked reverse patch; baseline nativeO2 rebuild24381 exit0; restored internal-laws and AP214-laws pass. Runtime source unchanged."
+limits = "Fractal AP242-declared file uses common supported AP214 layouts in both runs. No save speedup claim; no peak-memory measurement."
+
+[inspection]
+directory = "dist-event-construction/direct-atom-inspect/src/Stepladder"
+status = "Isolated nativeO2 --make -no-link -ddump-stg-final -ddump-cmm rebuild77455 exit0."
+verified = "Structure STG3572 calls consumeAtom with raw argument/offset/count; feedAtom1 signature1372 uses Int# and generalAwait branch1404 builds Atom directly, not an updateable thunk."
+interpretation = "The two intended generated-code corrections landed, but were not sufficient to fix the full-load regression. No claim that these sites explain total additional allocation."
+
+[radial]
+results = "ap214-unboxed-atom-radial.json"
+load_seconds_baseline_candidate = [0.3483911333333334, 0.38761346666666663]
+load_bytes_baseline_candidate = [1015293800, 1195216744]
+save_seconds_baseline_candidate = [0.11786414999999999, 0.11660718333333335]
+
+[fractal]
+results = "ap214-unboxed-atom-fractal.json"
+load_seconds_baseline_candidate = [0.0556276, 0.06275771666666667]
+load_bytes_baseline_candidate = [185177080, 222595360]
+save_seconds_baseline_candidate = [0.018229350000000002, 0.017803199999999998]
