@@ -6,7 +6,8 @@ param(
     [Parameter(Mandatory)][string]$Candidate,
     [Parameter(Mandatory)][string]$InputFile,
     [Parameter(Mandatory)][string]$OutputDirectory,
-    [ValidateRange(2,30)][int]$Pairs = 6
+    [ValidateRange(2,30)][int]$Pairs = 6,
+    [switch]$CompareReaderStrategies
 )
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
@@ -21,6 +22,7 @@ $null = [IO.Directory]::CreateDirectory($destination)
 $rows = [Collections.Generic.List[object]]::new()
 $expectedHash = $null
 $expectedStrategy = $null
+$strategies = @{}
 $expectedEntities = $null
 for ($pair = 0; $pair -le $Pairs; $pair++) {
     $order = if ($pair % 2 -eq 0) { @('baseline','candidate') } else { @('candidate','baseline') }
@@ -42,7 +44,12 @@ for ($pair = 0; $pair -le $Pairs; $pair++) {
             $expectedStrategy = $fields['strategy']
             $expectedEntities = $fields['entities']
         }
-        if ($hash -ne $expectedHash -or $fields['strategy'] -ne $expectedStrategy -or
+        if (-not $strategies.ContainsKey($variant)) { $strategies[$variant] = $fields['strategy'] }
+        if ($fields['strategy'] -ne $strategies[$variant]) { throw 'Reader strategy changed between repetitions' }
+        if (-not $CompareReaderStrategies -and $fields['strategy'] -ne $expectedStrategy) {
+            throw 'Different strategies require explicit -CompareReaderStrategies'
+        }
+        if ($hash -ne $expectedHash -or
             $fields['entities'] -ne $expectedEntities) { throw 'Models or workload differ' }
         $rows.Add([pscustomobject]@{
             Pair = $pair; Variant = $variant; Warmup = ($pair -eq 0)
@@ -55,6 +62,7 @@ for ($pair = 0; $pair -le $Pairs; $pair++) {
     InputSHA256 = (Get-FileHash -LiteralPath $source).Hash
     BaselineSHA256 = (Get-FileHash -LiteralPath $executables.baseline).Hash
     CandidateSHA256 = (Get-FileHash -LiteralPath $executables.candidate).Hash
+    Strategies = $strategies
     Order = 'One warmup each, then alternating candidate/baseline and baseline/candidate pairs'
     Runs = $rows
 } | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath (Join-Path $destination 'results.json')

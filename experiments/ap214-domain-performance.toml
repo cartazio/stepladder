@@ -1,6 +1,8 @@
 # Author: Carter Schonwald
 # First real-file coverage probe, not a statistically controlled speed comparison.
+# Later tables identify their own comparison protocols and scope.
 date = "2026-11-07"
+
 compiler = "GHC 9.14.1 native Windows, -O2, unprofiled, +RTS -T"
 source_base = "0de3fb4"
 source_changes = "AP214 generated library and shared measurement executable"
@@ -390,3 +392,29 @@ fractal_baseline_mean_save_seconds = 0.038034566666666665
 fractal_candidate_mean_save_seconds = 0.03772275
 verification = "All28 executions including warmups canonical verified, identical strategy/entity counts/output hashes within each model. Current sources restored and current production executable rebuilt after baseline capture."
 decision = "Retain5.44percent radial load-allocation reduction, explicitly accepting measured0.8percent mean load-time loss in this comparison (fractal0.4percent). No speedup claim. Save code is unchanged; alternating save-time variation does not establish a writer improvement."
+
+[direct_evented_full_model]
+source_base = "66112bc"
+source_changes = "Complete direct exchange framing and AP214 Model.readBytesDirect; shared model, component records, packed fields, source-ID Map and writer"
+baseline = "strict file read -> incremental lexer/document events -> typed AP214 model"
+candidate = "strict file read -> token tape -> direct typed AP214 model"
+method = "Native unprofiled GHC9.14.1 O2; one warmup each, six alternating pairs per input; cached input, not randomized or cold cache. Save separately timed through file close, no durability flush."
+radial_results = "ap214-direct-evented-radial.json"
+fractal_results = "ap214-direct-evented-fractal.json"
+radial_evented_mean_load_seconds = 0.40326296666666667
+radial_direct_mean_load_seconds = 0.32836333333333334
+radial_evented_load_allocated_bytes = 1238957864
+radial_direct_load_allocated_bytes = 1272864656
+radial_evented_live_bytes_after_gc = 30248760
+radial_direct_live_bytes_after_gc = 30243016
+radial_evented_mean_save_seconds = 0.21636088333333334
+radial_direct_mean_save_seconds = 0.21765748333333332
+fractal_evented_mean_load_seconds = 0.06229584999999999
+fractal_direct_mean_load_seconds = 0.05038336666666666
+fractal_evented_load_allocated_bytes = 236184880
+fractal_direct_load_allocated_bytes = 229667496
+fractal_evented_mean_save_seconds = 0.03727503333333333
+fractal_direct_mean_save_seconds = 0.037529216666666664
+verification = "O2 ap214-laws/internal-laws pass. Direct/evented fixtures agree including derived and supplied fields, packed spline arrays, multiple DATA sections; malformed framing/components rejected. All28 measured/warmup executions pass canonical reread/write and matching saved hashes/entity counts."
+interpretation = "Direct full loading is18.6percent faster on radial and19.1percent on fractal. Allocation rises2.74percent on radial and falls2.76percent on fractal. Shared writer unchanged; no save speedup claim. Retain both readers; this does not evaluate progressive IO or first paint."
+limitations = "Post-GC live bytes are whole RTS heap, not peak storage. No greater-than100MB successful typed load yet; required missing fields remain unresolved. External mapping retains typed component contributions, not assembled leaf views. Duplicate IDs overwrite; reference/WHERE validation not performed."
