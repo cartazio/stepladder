@@ -29,3 +29,11 @@ radial_save_bytes = [212788856, 182436760]
 fractal_save_bytes = [43557192, 37377736]
 radial_load_seconds = [0.3414365583333333, 0.340263675]
 fractal_load_seconds = [0.05371540833333333, 0.0534637]
+
+[cross_schema_validation]
+source = "b31078d; retained runtime change 9a88dc0"
+build = "Native Windows GHC 9.14.1 -O2, dist-event-construction"
+ap203 = "ap203-laws PASS with full real inputs: fms-web-steering-frame.stp 48423 entities, theo-jansen.step 17323, moon-buggy.stp 4933."
+ap242 = "ap242-model-laws PASS with full real inputs: fractal-vise.step 31006 entities, nist-stc06-ap242.stp 11780, nist-ftc08-tessellated.stp 12630."
+verification = "Complete typed load, canonical encode, typed reread and identical re-encode on all six files. AP242 additionally checks direct-reader and evented-reader canonical output equality. No entity skipping or diagnostic fallback used."
+limits = "Correctness checks only; no new AP203/AP242 timing or allocation comparison. Does not establish support for the large files with missing required attributes."
