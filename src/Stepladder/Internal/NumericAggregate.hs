@@ -22,7 +22,7 @@ data AggregateError = ExpectedOpen !Int | ExpectedNumber !Int | ExpectedSeparato
 -- Empty aggregates are syntactically valid; schema cardinality and finite-value
 -- checks are separate. Construction aborts on the first invalid token.
 realArrayAt :: L.TokenTape -> Int -> Either AggregateError (PrimArray Double, Int)
-realArrayAt tape start = A.buildWith $ \buffer ->
+realArrayAt tape start = A.buildPrimWith $ \buffer ->
   if L.tokenAt tape start /= Just "(" then throwSTE (ExpectedOpen start)
   else if L.tokenAt tape (start+1) == Just ")" then pure (start+2)
   else numbers buffer (start+1)

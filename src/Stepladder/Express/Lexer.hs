@@ -11,7 +11,7 @@ module Stepladder.Express.Lexer
 import Control.Monad (void)
 import Control.Monad.STE (STE, throwSTE)
 import qualified Data.ByteString as B
-import Data.Primitive.PrimArray
+import qualified Data.Vector.Storable as V
 import Data.Word (Word8)
 import qualified Stepladder.Internal.Arena as Arena
 
@@ -32,23 +32,23 @@ data LexError
 -- Three machine words per token: kind, start, exclusive end. The source is
 -- owned once, and slices returned by tokenAt share it. Offsets are physical
 -- byte offsets, including comments and CRLFs, for subsequent diagnostics.
-data Tokens = Tokens !B.ByteString !(PrimArray Int)
+data Tokens = Tokens !B.ByteString !(V.Vector Int)
 
 sourceLength :: Tokens -> Int
 sourceLength (Tokens source _) = B.length source
 
 tokenCount :: Tokens -> Int
-tokenCount (Tokens _ spans) = sizeofPrimArray spans `quot` 3
+tokenCount (Tokens _ spans) = V.length spans `quot` 3
 
 tokenAt :: Tokens -> Int -> Maybe (TokenKind, Int, B.ByteString)
 tokenAt tape@(Tokens source spans) index
   | index < 0 || index >= tokenCount tape = Nothing
-  | otherwise = Just (toEnum (indexPrimArray spans slot), start,
+  | otherwise = Just (toEnum (V.unsafeIndex spans slot), start,
       B.take (end-start) (B.drop start source))
   where
     slot = 3*index
-    start = indexPrimArray spans (slot+1)
-    end = indexPrimArray spans (slot+2)
+    start = V.unsafeIndex spans (slot+1)
+    end = V.unsafeIndex spans (slot+2)
 
 lexExpress :: B.ByteString -> Either LexError Tokens
 lexExpress source = Tokens source <$> Arena.build (\arena -> go arena 0)

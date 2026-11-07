@@ -11,27 +11,27 @@ import Control.Monad (void)
 import Control.Monad.STE
 import qualified Data.ByteString as B
 import qualified Data.ByteString.Unsafe as BU
-import Data.Primitive.PrimArray
+import qualified Data.Vector.Storable as V
 import Data.Word (Word8)
 
 data ScanError = Unterminated !Int | Unexpected !Int !Word8 deriving (Eq, Show)
-data TokenTape = TokenTape !B.ByteString !(PrimArray Int)
+data TokenTape = TokenTape !B.ByteString !(V.Vector Int)
 
 tokenCount :: TokenTape -> Int
-tokenCount (TokenTape _ a) = sizeofPrimArray a `quot` 2
+tokenCount (TokenTape _ a) = V.length a `quot` 2
 
 -- | Start in logical bytes, after physical control removal.
 tokenOffsetAt :: TokenTape -> Int -> Maybe Int
 tokenOffsetAt tape@(TokenTape _ spans) i
   | i < 0 || i >= tokenCount tape = Nothing
-  | otherwise = Just (indexPrimArray spans (2*i))
+  | otherwise = Just (V.unsafeIndex spans (2*i))
 
 tokenAt :: TokenTape -> Int -> Maybe B.ByteString
 tokenAt tape@(TokenTape source a) i
   | i < 0 || i >= tokenCount tape = Nothing
   -- TokenTape is abstract: scan records only spans within its retained source.
   -- The public index check above is still required; slice clamping is not.
-  | otherwise = Just (BU.unsafeTake (indexPrimArray a (2*i+1)) (BU.unsafeDrop (indexPrimArray a (2*i)) source))
+  | otherwise = Just (BU.unsafeTake (V.unsafeIndex a (2*i+1)) (BU.unsafeDrop (V.unsafeIndex a (2*i)) source))
 
 -- | Recognise an entire one-byte token without constructing a ByteString slice.
 -- Abstract tapes contain only valid source spans; check the public token index
@@ -39,8 +39,8 @@ tokenAt tape@(TokenTape source a) i
 tokenIsByte :: TokenTape -> Int -> Word8 -> Bool
 tokenIsByte tape@(TokenTape source spans) index expected
   | index < 0 || index >= tokenCount tape = False
-  | indexPrimArray spans (2*index+1) /= 1 = False
-  | otherwise = BU.unsafeIndex source (indexPrimArray spans (2*index)) == expected
+  | V.unsafeIndex spans (2*index+1) /= 1 = False
+  | otherwise = BU.unsafeIndex source (V.unsafeIndex spans (2*index)) == expected
 
 -- | Whether a token touches its successor in the logical source. Physical
 -- controls have already been removed; spaces, comments and print directives
@@ -49,8 +49,8 @@ tokenIsByte tape@(TokenTape source spans) index expected
 tokensAdjacent :: TokenTape -> Int -> Bool
 tokensAdjacent tape@(TokenTape _ spans) i
   | i < 0 || i >= tokenCount tape - 1 = False
-  | otherwise = indexPrimArray spans (2*i) + indexPrimArray spans (2*i+1)
-             == indexPrimArray spans (2*i+2)
+  | otherwise = V.unsafeIndex spans (2*i) + V.unsafeIndex spans (2*i+1)
+             == V.unsafeIndex spans (2*i+2)
 
 scan :: B.ByteString -> Either ScanError TokenTape
 scan source

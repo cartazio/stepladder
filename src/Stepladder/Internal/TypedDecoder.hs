@@ -21,6 +21,7 @@ import Data.Int (Int64)
 import Data.Primitive.PrimArray (PrimArray)
 import Data.Primitive.SmallArray
 import Data.Primitive.Types (Prim)
+import Foreign.Storable (Storable)
 import Data.Text (Text)
 import qualified Stepladder.Internal.CPSState as C
 import qualified Stepladder.Internal.Arena as A
@@ -106,9 +107,9 @@ realArray = Decoder $ C.StateC $ \(Cursor tape index) success ->
 
 -- | A homogeneous aggregate stored without per-element boxes. The element
 -- decoder is selected once by the enclosing field's type.
-packedArray :: Prim a => Decoder a -> Decoder (PrimArray a)
+packedArray :: (Prim a, Storable a) => Decoder a -> Decoder (PrimArray a)
 packedArray (Decoder element) = Decoder $ C.StateC $ \cursor success ->
-  case A.buildWith (\buffer ->
+  case A.buildPrimWith (\buffer ->
       let consume value = A.append buffer value >> pure ()
       in aggregateInto element consume cursor pure) of
     Left failure -> throwSTE failure

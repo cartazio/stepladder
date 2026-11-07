@@ -5,6 +5,7 @@ module Main (main) where
 import Control.Monad (forM_, unless)
 import Control.Monad.STE
 import qualified Data.ByteString as Bytes
+import qualified Data.Vector.Storable as V
 import Data.Primitive.PrimArray (primArrayToList)
 import Data.Primitive.SmallArray (indexSmallArray, sizeofSmallArray)
 import qualified Stepladder.Internal.Arena as Arena
@@ -91,7 +92,7 @@ main = do
         before <- Arena.snapshot buffer
         _ <- Arena.append buffer 2.5
         after <- Arena.snapshot buffer
-        pure (primArrayToList before, primArrayToList after)
+        pure (V.toList before, V.toList after)
   unless (doubleSnapshots == (Right ([1.25], [1.25,2.5]) :: Either Arena.Bounds ([Double],[Double])))
     (fail "typed buffer snapshot changed after append")
   forM_ ["(1.,)", "(1. 2.)", "((1.))", "(1.E+)", "(1."] $ \source -> do
@@ -129,10 +130,10 @@ main = do
           _ <- traverse (Arena.append arena) [42..74]
           after <- Arena.snapshot arena
           values <- traverse (Arena.at arena) [0 .. count - 1]
-          pure (indices, primArrayToList before, primArrayToList after, values)
+          pure (indices, V.toList before, V.toList after, values)
     assert "arena growth/snapshot/index law"
       (result == Right ([0 .. count - 1], expected, expected ++ [42..74], expected))
-    assert "scoped arena finalization" (fmap primArrayToList scoped == (Right expected :: Either Arena.Bounds [Int]))
+    assert "scoped arena finalization" (fmap V.toList scoped == (Right expected :: Either Arena.Bounds [Int]))
     forM_ [-1, count, count + 1] $ \index -> do
       let resultAt = handleSTE id $ do
             arena <- Arena.new
