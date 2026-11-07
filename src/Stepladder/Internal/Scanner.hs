@@ -7,7 +7,6 @@
 module Stepladder.Internal.Scanner (scan, TokenTape, tokenCount, tokenAt, tokenIsByte, tokenOffsetAt, tokensAdjacent, ScanError (..)) where
 
 import qualified Stepladder.Internal.Arena as Arena
-import Control.Monad (void)
 import Control.Monad.STE
 import qualified Data.ByteString as B
 import qualified Data.ByteString.Unsafe as BU
@@ -89,8 +88,7 @@ scanLogical source = TokenTape source <$> Arena.build (\arena -> loop arena 0)
                   | otherwise = i
     emit :: Arena.Arena s -> Int -> Int -> STE ScanError s ()
     emit arena !start !end = do
-      void (Arena.append arena start)
-      void (Arena.append arena (end-start))
+      Arena.appendPair arena start (end-start)
       loop arena end
     loop :: Arena.Arena s -> Int -> STE ScanError s ()
     loop arena !i

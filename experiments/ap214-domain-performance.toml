@@ -443,3 +443,39 @@ normalized_input_live_at_source_peak = 13087888
 retainer_sample_peak_bytes = 112643448
 retainer_samples = 394
 interpretation = "Source peak occurs during load scanner growth, before model construction dominates. Append live payload matches64MiB plus32MiB with96B headers, consistent with old/new doubling buffers coexisting. Retainer peak mostly SYSTEM and does not isolate a unique source root. Timing samples sparse; append cost centre is attribution, not proof that all bytes are backing arrays."
+
+[direct_reader_phase_allocation]
+source = "6b3c4ca"
+report = "dist-domain-profile/radial-direct-profiles/time/profile.prof"
+extraction = "Read-PhaseAllocation.ps1 completed exit0; sum of every individual tree allocation equals report total3408252960. Profiling overhead excluded by GHC report; not ordinary unprofiled RTS allocation."
+load_bytes = 1281239856
+save_bytes = 439295528
+verification_bytes = 1685050392
+load_append_bytes = 289027776
+load_scalar_bytes = 193893432
+load_model_go_bytes = 144247216
+load_real_bytes = 105418216
+load_unsafe_io_to_ste_bytes = 83526008
+save_ryu_d2s_bytes = 59693504
+save_ryu_trim_no_trailing_bytes = 41464584
+save_ryu_closest_correctly_rounded_bytes = 36904184
+save_ryu_quotrem10_bytes = 34100640
+
+[paired_token_append]
+baseline_source = "6b3c4ca"
+change = "Scanner emits start/length with one Arena.appendPair; same flat tape and doubling storage, single descriptor/counter read and count update"
+workload = "Whole file -> token tape -> full typed AP214 model/source-ID Map; separately timed same Builder disk save"
+method = "Native unprofiled O2; one warmup each then six alternating pairs per model; source/profile extraction finished before timed runs"
+radial_results = "ap214-paired-append-radial.json"
+fractal_results = "ap214-paired-append-fractal.json"
+radial_baseline_load_mean_seconds = 0.3288505
+radial_candidate_load_mean_seconds = 0.32467470000000004
+radial_baseline_load_allocated_bytes = 1272868432
+radial_candidate_load_allocated_bytes = 1237256000
+fractal_baseline_load_mean_seconds = 0.05034121666666667
+fractal_candidate_load_mean_seconds = 0.05047625
+fractal_baseline_load_allocated_bytes = 229671320
+fractal_candidate_load_allocated_bytes = 222034520
+verification = "New paired-append growth/snapshot test first failed missing API, then passed for every prefix0..65 including odd boundaries. O2 internal-laws/ap214-laws pass. All28 runs canonical verify with identical hashes, strategies and entity counts."
+generated_code = "Isolated native O2 Arena STG/Cmm in dist-event-construction/paired-append-inspect. appendPair worker reads root/count once, shares one boxed Ptr across two dictionary pokeElemOff calls and updates count once; old append makes boxed Ptr each call. Two index boxes and Storable dispatch remain. No INLINE pragmas added."
+decision = "Keep allocation reduction35.61MB radial/7.64MB fractal. Radial mean1.27percent faster; fractal0.27percent slower, so no broad speedup claim. This does not reduce buffer growth overlap or prove a peak-memory improvement."

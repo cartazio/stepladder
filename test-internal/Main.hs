@@ -25,6 +25,18 @@ import EventDecoderLaws (checkEventDecoder)
 
 main :: IO ()
 main = do
+  forM_ [0..65] $ \prefix -> do
+    let result = handleSTE id $ do
+          buffer <- Arena.new
+          _ <- traverse (Arena.append buffer) ([0..prefix-1] :: [Int])
+          before <- Arena.snapshot buffer
+          Arena.appendPair buffer 101 102
+          Arena.appendPair buffer 103 104
+          after <- Arena.snapshot buffer
+          pure (V.toList before, V.toList after)
+        expected = [0..prefix-1]
+    unless (result == (Right (expected, expected ++ [101,102,103,104]) :: Either Arena.Bounds ([Int],[Int])))
+      (fail "paired append growth or snapshot isolation differs")
   forM_ [minBound, minBound + 1, -9007199254740993, -1, 0, 1,
          9007199254740993, maxBound - 1, maxBound] $ \value ->
     forM_ [0,1,20,100] $ \zeros -> do

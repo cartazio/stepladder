@@ -3,7 +3,7 @@
 {-# LANGUAGE ScopedTypeVariables #-}
 -- Author: Carter Schonwald
 -- A flat doubling buffer. Snapshots copy; scoped finalization transfers ownership.
-module Stepladder.Internal.Arena (Arena, Buffer, build, buildWith, buildPrimWith, new, append, snapshot, snapshotPrim, at, Bounds (..)) where
+module Stepladder.Internal.Arena (Arena, Buffer, build, buildWith, buildPrimWith, new, append, appendPair, snapshot, snapshotPrim, at, Bounds (..)) where
 
 import Control.Monad.STE
 import Data.Primitive.PrimArray
@@ -85,6 +85,24 @@ append (Buffer ref counter) !value = do
   MV.write buffer used value
   writePrimArray counter 0 (used + 1)
   pure used
+
+-- | Publish two adjacent elements with one descriptor/counter read and update.
+-- This also supports an odd occupied prefix, with only one free slot remaining.
+appendPair :: Storable a => Buffer s a -> a -> a -> STE e s ()
+appendPair (Buffer ref counter) !first !second = do
+  old <- readMutVar ref
+  used <- readPrimArray counter 0
+  buffer <- if MV.length old - used < 2
+    then do
+      grown <- MV.unsafeNew (2 * MV.length old)
+      source <- V.unsafeFreeze (MV.slice 0 used old)
+      copyPacked (MV.slice 0 used grown) source
+      writeMutVar ref grown
+      pure grown
+    else pure old
+  MV.write buffer used first
+  MV.write buffer (used + 1) second
+  writePrimArray counter 0 (used + 2)
 
 -- | Immutable snapshots remain valid after subsequent appends.
 snapshot :: Storable a => Buffer s a -> STE e s (V.Vector a)
