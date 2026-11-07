@@ -17,6 +17,7 @@ import qualified Stepladder.AP242 as Model
 import qualified Stepladder.AP242.Decode as Read
 import qualified Stepladder.AP242.Encode as Write
 import qualified Stepladder.AP242.Events as Events
+import qualified Stepladder.AP242.Dispatch as Dispatch
 import qualified Stepladder.Model.EventDecoder as Event
 import qualified Stepladder.Model.Encoder as E
 import qualified Stepladder.Model.Decoder as D
@@ -24,6 +25,18 @@ import Stepladder.Model.Types
 
 main :: IO ()
 main = do
+  forM_ [("CARTESIAN_POINT", "('point',(1.,-2.,3.5))"),
+         ("NEXT_ASSEMBLY_USAGE_OCCURRENCE", "('id','motor',$,#5,#7,$)"),
+         ("INT_LITERAL", "(9007199254740993.0)")] $ \(name, source) -> do
+    let roundTrip = Dispatch.withEntity name (Left "unknown entity") $ \tag -> do
+          direct <- either (Left . show) Right (D.decodeBytes (Dispatch.decoder tag) source)
+          streamed <- either (Left . show) Right (Event.decodeArgumentChunks
+            (Dispatch.eventDecoder tag) (map Bytes.singleton (Bytes.unpack source)))
+          let save = Lazy.toStrict . Builder.toLazyByteString . Dispatch.encodeRecord tag
+          pure (Dispatch.entityName tag == name && save direct == save streamed)
+    unless (roundTrip == Right True) (fail ("schema dispatch changed constructor: " ++ show roundTrip))
+  unless (Dispatch.withEntity "NOT_AN_ENTITY" True (\_ -> False))
+    (fail "schema dispatch accepted an unknown entity")
   forM_ ["(1.0)", "(9007199254740993.0)", "(9223372036854775807.)",
          "(-9223372036854775808.)", "(12300.E-2)"] $
     checkEventRoundTrip Read.decodeIntLiteral Events.decodeIntLiteral Write.encodeIntLiteral

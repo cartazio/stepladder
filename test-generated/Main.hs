@@ -7,6 +7,7 @@ import qualified GeneratedNaming as Names
 import qualified GeneratedNamingDecode as Read
 import qualified GeneratedNamingEncode as Write
 import qualified GeneratedNamingEvents as Events
+import qualified GeneratedNamingDispatch as Dispatch
 import qualified Stepladder.Model.EventDecoder as Event
 import qualified Data.ByteString as Bytes
 import qualified Data.ByteString.Builder as B
@@ -16,6 +17,14 @@ import Stepladder.Model.Types (Ref(..))
 
 main :: IO ()
 main = do
+  let fromName = Dispatch.withEntity "INTEGER_CHILD" (Left "unknown entity") $ \tag -> do
+        value <- either (Left . show) Right
+          (Event.decodeArgumentChunks (Dispatch.eventDecoder tag) ["(9007199254740993.0)"])
+        pure (L.toStrict (B.toLazyByteString (Dispatch.encodeRecord tag value)))
+  unless (fromName == Right "INTEGER_CHILD(9007199254740993)")
+    (fail "result-indexed name dispatch lost the concrete constructor or encoder")
+  unless (Dispatch.withEntity "UNKNOWN_ENTITY" True (\_ -> False))
+    (fail "unknown entity selected a constructor")
   let exact = Names.WholeAlias (Names.WholeValue 9007199254740993)
       integerSource = "(9007199254740993.0)"
   directInteger <- either (fail . show) pure (decodeBytes Read.decodeIntegerChild integerSource)

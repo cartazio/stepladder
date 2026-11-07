@@ -11,7 +11,7 @@ import Stepladder.Express.Type
 import Stepladder.Express.Entity
 import Stepladder.Express.Schema
 import Stepladder.Express.Extract
-import Stepladder.Express.Haskell (generateTypes, generateDecoders, generateEventDecoders, generateEncoders)
+import Stepladder.Express.Haskell (generateTypes, generateDecoders, generateEventDecoders, generateEncoders, SchemaModules(..), generateDispatch)
 import qualified Stepladder.Express.Names as Names
 import Stepladder.Express.Layout
 
@@ -69,7 +69,10 @@ checkSchema tokens = do
   actualEncoders <- readFile "schema-ap242/Stepladder/AP242/Encode.hs"
   expectedEvents <- either fail pure (generateEventDecoders "Stepladder.AP242.Events" "Stepladder.AP242" extracted)
   actualEvents <- readFile "schema-ap242/Stepladder/AP242/Events.hs"
-  unless (actualTypes == expectedTypes && actualDecoders == expectedDecoders && actualEncoders == expectedEncoders && actualEvents == expectedEvents)
+  expectedDispatch <- either fail pure (generateDispatch "Stepladder.AP242.Dispatch"
+    (SchemaModules "Stepladder.AP242" "Stepladder.AP242.Decode" "Stepladder.AP242.Events" "Stepladder.AP242.Encode") extracted)
+  actualDispatch <- readFile "schema-ap242/Stepladder/AP242/Dispatch.hs"
+  unless (actualTypes == expectedTypes && actualDecoders == expectedDecoders && actualEncoders == expectedEncoders && actualEvents == expectedEvents && actualDispatch == expectedDispatch)
     (fail "checked-in AP242 types/decoders/encoders differ from schema generator output")
   schema <- either (fail . show) pure (bindSchema declarations)
   unless (schemaSize schema == 2935) (fail "AP242 declaration environment is incomplete")
