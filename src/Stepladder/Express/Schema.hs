@@ -6,6 +6,7 @@ module Stepladder.Express.Schema
   ( Schema, Declaration, DeclarationBody(..), BindingError(..), AliasError(..)
   , bindSchema, schemaSize, lookupDeclaration, declarationName, declarationBody
   , resolveAlias, LineageError(..), entityLineage
+  , AttributeSlot(..), LayoutError(..), explicitAttributeSlots
   ) where
 
 import Control.Monad (foldM)
@@ -47,6 +48,71 @@ data LineageError
   = NotEntity !TypeName
   | InheritanceCycle ![TypeName]
   deriving (Eq, Show)
+
+-- | Stable storage identity and the most recent explicit declaration of a field.
+-- Renaming or narrowing its type does not change its original identity.
+data AttributeSlot = AttributeSlot
+  { slotOrigin :: !Declaration
+  , slotOriginalName :: !TypeName
+  , slotDeclaration :: !Declaration
+  , slotAttribute :: !(Attribute Declaration)
+  } deriving (Show)
+
+data LayoutError
+  = LayoutLineage !LineageError
+  | InvalidAttributeTarget !TypeName !TypeName !TypeName
+  | AmbiguousAttributeTarget !TypeName !TypeName !TypeName
+  | DuplicateAttribute !TypeName !TypeName
+  deriving (Eq, Show)
+
+-- | Flatten explicit declarations in inherited parameter order. A qualified
+-- redeclaration resolves in the named ancestor's scope, including inherited or
+-- renamed fields. It replaces the slot, never appends one. Derived declarations
+-- are not present in 'EntityLayout'; this operation does not mark '*' slots or
+-- claim to produce a complete Part 21 decoding plan.
+explicitAttributeSlots :: Declaration -> Either LayoutError (SmallArray AttributeSlot)
+explicitAttributeSlots declaration = do
+  lineage <- either (Left . LayoutLineage) Right (entityLineage declaration)
+  (_, _, slots, order) <- foldM addEntity (Map.empty, Map.empty, Map.empty, []) lineage
+  pure (smallArrayFromList [slots Map.! key | key <- reverse order])
+  where
+    addEntity (scopes, ancestry, slots, order) owner = case declarationBody owner of
+      DefinedType _ -> Left (LayoutLineage (NotEntity (declarationName owner)))
+      EntityType entity -> do
+        let name = declarationName owner
+            parents = map declarationName (toList (entitySupertypes entity))
+            inherited = Map.unionsWith Set.union [scopes Map.! parent | parent <- parents]
+            ancestors = Set.unions [Set.insert parent (ancestry Map.! parent) | parent <- parents]
+        (scope, updated, ordered) <- foldM (addAttribute owner scopes ancestors)
+          (inherited, slots, order) (entityExplicitAttributes entity)
+        pure (Map.insert name scope scopes, Map.insert name ancestors ancestry, updated, ordered)
+    addAttribute owner scopes ancestors (scope, slots, order) attribute =
+      let ownerName = declarationName owner in
+      case attributeName attribute of
+        DeclaredAttribute rawName ->
+          let name = canonical rawName
+              key = (ownerName, name)
+          in if Map.member name scope then Left (DuplicateAttribute ownerName name)
+             else Right (Map.insert name (Set.singleton key) scope,
+               Map.insert key (AttributeSlot owner name owner attribute) slots, key:order)
+        RedeclaredAttribute target rawName renamed -> do
+          let targetName = declarationName target
+              name = canonical rawName
+              bad = InvalidAttributeTarget ownerName targetName name
+          keys <- if Set.member targetName ancestors
+            then maybe (Left bad) Right (Map.lookup targetName scopes >>= Map.lookup name)
+            else Left bad
+          key <- case Set.toList keys of
+            [one] -> Right one
+            _ -> Left (AmbiguousAttributeTarget ownerName targetName name)
+          previous <- maybe (Left bad) Right (Map.lookup key slots)
+          let newName = maybe name canonical renamed
+              withoutOld = Map.mapMaybe (\values ->
+                let rest = Set.delete key values in if Set.null rest then Nothing else Just rest) scope
+          if maybe False (not . Set.null) (Map.lookup newName withoutOld)
+            then Left (DuplicateAttribute ownerName newName)
+            else Right (Map.insert newName (Set.singleton key) withoutOld,
+              Map.insert key (previous {slotDeclaration = owner, slotAttribute = attribute}) slots, order)
 
 -- | Ancestors before descendants, visiting parents in SUBTYPE OF order.
 -- A shared ancestor contributes once, at its first visit. This is the entity

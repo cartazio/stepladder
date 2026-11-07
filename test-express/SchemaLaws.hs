@@ -18,6 +18,7 @@ checkSchema tokens = do
     DefinedType _ -> pure ()
     EntityType _ -> do
       declaration <- lookupRequired schema name
+      _ <- either (fail . show) pure (explicitAttributeSlots declaration)
       ancestors <- either (fail . show) (pure . toList) (entityLineage declaration)
       let check seen [] = unless (take 1 seen == [declarationName declaration])
             (fail "lineage does not end with requested entity")
@@ -31,6 +32,39 @@ checkSchema tokens = do
       check [] ancestors
   point <- entity schema (TypeName "cartesian_point")
   pointDeclaration <- lookupRequired schema (TypeName "cartesian_point")
+  pointSlots <- either (fail . show) (pure . toList) (explicitAttributeSlots pointDeclaration)
+  unless (map slotOriginalName pointSlots == map TypeName ["NAME", "COORDINATES"])
+    (fail "Cartesian point inherited parameter slots differ")
+  let entityWith name parents attributes = (TypeName name, EntityType
+        (EntityLayout (TypeName name) Concrete Nothing
+          (smallArrayFromList (map TypeName parents)) (smallArrayFromList attributes)))
+      field name = Attribute (DeclaredAttribute (TypeName name)) Required IntegerType
+      replacement = Attribute (RedeclaredAttribute (TypeName "MIDDLE") (TypeName "X")
+        (Just (TypeName "Y"))) Required (RealType Nothing)
+  renamedSchema <- either (fail . show) pure (bindSchema
+    [entityWith "BASE" [] [field "X"], entityWith "MIDDLE" ["BASE"] [],
+     entityWith "LEAF" ["MIDDLE"] [replacement, field "Z"]])
+  renamedLeaf <- lookupRequired renamedSchema (TypeName "LEAF")
+  renamedSlots <- either (fail . show) (pure . toList) (explicitAttributeSlots renamedLeaf)
+  case renamedSlots of
+    [first, second] -> do
+      unless
+        (declarationName (slotOrigin first) == TypeName "BASE" &&
+         slotOriginalName first == TypeName "X" &&
+         declarationName (slotDeclaration first) == TypeName "LEAF" &&
+         slotOriginalName second == TypeName "Z")
+        (fail "redeclared inherited field lost storage identity or position")
+      case slotAttribute first of
+        Attribute (RedeclaredAttribute _ (TypeName "X") (Just (TypeName "Y")))
+          Required (RealType Nothing) -> pure ()
+        _ -> fail "redeclared field did not retain its effective type and name"
+    _ -> fail "redeclaration added an extra parameter"
+  unrelatedSchema <- either (fail . show) pure (bindSchema
+    [entityWith "MIDDLE" [] [field "X"], entityWith "LEAF" [] [replacement]])
+  unrelatedLeaf <- lookupRequired unrelatedSchema (TypeName "LEAF")
+  case explicitAttributeSlots unrelatedLeaf of
+    Left (InvalidAttributeTarget (TypeName "LEAF") (TypeName "MIDDLE") (TypeName "X")) -> pure ()
+    result -> fail ("unrelated qualified attribute accepted: " ++ show result)
   pointLineage <- either (fail . show) pure (entityLineage pointDeclaration)
   unless (map declarationName (toList pointLineage) == map TypeName
     ["REPRESENTATION_ITEM", "GEOMETRIC_REPRESENTATION_ITEM", "POINT", "CARTESIAN_POINT"])
