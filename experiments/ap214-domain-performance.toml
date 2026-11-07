@@ -1622,3 +1622,21 @@ fractal_candidate_load_seconds = 0.05519566666666667
 fractal_candidate_save_seconds = 0.021138133333333337
 fractal_candidate_load_allocated_bytes = 185177080
 fractal_candidate_save_allocated_bytes = 48614848
+
+[dispatch_allocation_attribution]
+date = "2026-11-07"
+source = "b95bafc"
+profile_source = "cb59295"
+profile = "dist-domain-profile/radial-evented-current-profiles/time/profile.prof"
+ordinary_stg = "dist-event-construction/schema-dispatch-inspect/schema-ap214/Stepladder/AP214/Dispatch.dump-stg-final"
+profiling_stg = "dist-domain-profile/dispatch-attribution-inspect/schema-ap214/Stepladder/AP214/Dispatch.p.dump-stg-final"
+evidence = "Both STGs show shared entities map, lookup, existential unpacking and callback invocation. No decoder construction in withEntity body. Profiling body adds scctick<withEntity> enclosing callback invocation."
+lookup_calls = 145732
+lookup_worker_entries = 1346518
+lookup_worker_allocated_bytes = 2331712
+comparison_entries = 1346518
+comparison_allocated_bytes = 0
+lookup_accounting = "Main load stack reports exactly16 bytes per successful lookup in $wgo13, matching one Just. ByteString comparison worker reports zero allocation and its installed interface uses direct memcmp and touch# operations."
+main_withEntity_stack_bytes = 97322896
+interpretation = "Do not label all101362928 bytes attributed across withEntity stacks as map/name-lookup allocation. Inspect executed callback and cost-centre propagation next; the lookup worker accounts for only2331712 bytes on the main load stack."
+runtime_change = "None; no lookup-table replacement justified by this attribution."
