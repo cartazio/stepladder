@@ -139,3 +139,22 @@ source_base = "f7074a4"
 artifact = "dist-event-construction/dispatch-current.dump-stg-final"
 findings = "entities is a top-level updateable CAF, not a map rebuilt per lookup. withEntity unpacks the input ByteString, calls map-search worker $wgo13, unpacks SomeEntity, and calls found. Search worker compares keys and allocates Just on success. This source-level worker does not explain 3.46KB per entered withEntity in the profile; caller/continuation and comparison implementation remain to inspect."
 compiler_invocation_note = "cabal exec standalone ghc needs -package-id stepladder-0.1.0.0-inplace as well as -this-unit-id stepladder-0.1.0.0-inplace-ap214 and the AP214 interface directory; initial invocation without explicit package exposure failed."
+
+[strict_construction_state_experiment]
+source_base = "9b02c04"
+change = "Model.Stream local keep helper forces next construction state before passing tuple to continuation; scalar-slice candidate remains reverted."
+strategy = "Whole file read -> evented typed AP214 -> source-ID map; separate Builder disk save"
+radial_load_seconds = [0.4292128, 0.4281448, 0.4335973]
+radial_load_allocated_bytes = [1659672880, 1659672880, 1659672880]
+radial_load_live_bytes = 30247176
+radial_save_seconds = [0.2067403, 0.24059, 0.2080383]
+radial_save_allocated_bytes = 484260560
+fractal_load_seconds = 0.0694871
+fractal_load_allocated_bytes = 326582464
+fractal_load_live_bytes = 6349136
+fractal_save_seconds = 0.0407962
+fractal_save_allocated_bytes = 93581936
+checks = "Native O2 internal-laws/ap214-laws passed; all4 full canonical reread/rewrite comparisons passed; radial and fractal output hashes unchanged from original samples."
+mechanism = "Before: stream-current STG parameter path allocates updateable Reading thunk. After: stream-strict-state STG forces Progress then allocates evaluated Reading directly. No INLINE pragmas or representation changes."
+decision = "Keep: approximately45.1MB/2.64percent lower radial load allocation and9.84MB lower fractal load allocation. Sequential timing samples suggest a small radial improvement, not a randomized speedup estimate. Retained heap unchanged."
+dispatch_followup = "Profile key comparison $wcompareBytes reports0 allocated bytes across1346518 calls; search worker allocates2331712. Model passes shared stream driver directly. Large withEntity allocation attribution includes work through supplied continuations; not name-map rebuilding."

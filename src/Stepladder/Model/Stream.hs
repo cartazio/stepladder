@@ -158,7 +158,7 @@ foldExchangeWithRecords lookupEntity decode records consume consumeComplex initi
       _ -> keep construction
       where
         bad = throwSTE . E.Expected
-        keep next = continue (next, header, result)
+        keep !next = continue (next, header, result)
         beginComponent identity name pending = R.matchRecord name pending $ \arguments next -> do
           progress <- E.start arguments
           keep (Component identity progress next)
