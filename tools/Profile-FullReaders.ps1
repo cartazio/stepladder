@@ -31,6 +31,17 @@ try {
     # Preserve exact source contents, including untracked experiment modules.
     & tar -cf (Join-Path $run 'sources.tar') src bench-core stepladder.cabal tools/Profile-FullReaders.ps1
     if ($LASTEXITCODE) { throw 'Source snapshot failed' }
+    # Build directories are reused. Preserve compiler witnesses before another
+    # build overwrites the names referenced by this run's allocation counters.
+    $dumpRoot = Join-Path $repo "$build/build"
+    $dumps = @(Get-ChildItem -LiteralPath $dumpRoot -Recurse -File -Filter '*.dump-*')
+    if ($dumps.Count -gt 0) {
+        $dumpPaths = @($dumps | ForEach-Object { [IO.Path]::GetRelativePath($repo, $_.FullName) })
+        & tar -czf (Join-Path $run 'compiler-dumps.tar.gz') @dumpPaths
+        if ($LASTEXITCODE) { throw 'Compiler dump snapshot failed' }
+        $dumps.FullName | Get-FileHash -Algorithm SHA256 | ConvertTo-Json |
+            Set-Content -LiteralPath (Join-Path $run 'compiler-dump-hashes.json')
+    }
     Push-Location $run
     try {
         foreach ($backend in $Backends) {
