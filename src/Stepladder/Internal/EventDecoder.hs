@@ -1,14 +1,15 @@
-{-# LANGUAGE BangPatterns, RankNTypes, OverloadedStrings #-}
+{-# LANGUAGE BangPatterns, RankNTypes, OverloadedStrings, DerivingVia #-}
 -- Author: Carter Schonwald
 -- Schema-selected construction from committed structure events. A suspension
 -- owns only unfinished typed construction; it does not buffer tokens or values.
 module Stepladder.Internal.EventDecoder
   ( Decoder, Progress, DecodeError(..), start, feed, finish
   , atom, text, real, integer64, reference, optional, packedArray, array, arguments
-  , symbol, enumeration, select, boolean, logical, number
+  , symbol, enumeration, select, boolean, logical, number, binary
   ) where
 
 import Control.Monad.STE
+import Control.Applicative (WrappedMonad(..))
 import qualified Data.ByteString as B
 import Data.Int (Int64)
 import Data.Text (Text)
@@ -20,6 +21,7 @@ import Data.Primitive.Types (Prim)
 import Foreign.Storable (Storable)
 import qualified Stepladder.Internal.Arena as A
 import Stepladder.Internal.Decimal (decodeReal)
+import Stepladder.Internal.Binary (packBinary)
 import Stepladder.Internal.Scalar (ScalarCases(..))
 import Stepladder.Internal.Scalar.Decode (decodeScalarWith)
 import qualified Stepladder.Internal.Structure as S
@@ -36,9 +38,7 @@ data Progress s a
 newtype Decoder s a = Decoder
   (forall r. (a -> STE DecodeError s (Progress s r)) -> STE DecodeError s (Progress s r))
 
-instance Functor (Decoder s) where
-  fmap f (Decoder action) = Decoder $ \next -> action $ \ !value ->
-    let !mapped = f value in next mapped
+deriving via (WrappedMonad (Decoder s)) instance Functor (Decoder s)
 instance Applicative (Decoder s) where
   pure !value = Decoder $ \next -> next value
   Decoder function <*> Decoder argument = Decoder $ \next ->
@@ -103,6 +103,10 @@ integer64 = atom "INTEGER within Int64" $ decodeScalarWith Left
 reference :: Decoder s (Ref entity)
 reference = atom "entity reference within Int64" $ decodeScalarWith Left
   ((reject (Left "expected entity reference within Int64")) { referenceCase = Right . Ref })
+
+binary :: Decoder s Model.Binary
+binary = atom "BINARY" $ decodeScalarWith Left
+  ((reject (Left "expected BINARY")) { binaryCase = Right . packBinary })
 
 real :: Decoder s Double
 real = atom "REAL or INTEGER" $ \spelling ->

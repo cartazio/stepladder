@@ -1,7 +1,7 @@
 -- Author: Carter Schonwald
 -- Generation-time grouping of the effective serialized attribute layout.
 module Stepladder.Express.Layout
-  ( RecordLayout(..), recordLayout, constructorArity, maxConstructorFields ) where
+  ( RecordLayout(..), recordLayout, componentParameters, constructorArity, maxConstructorFields ) where
 
 import Data.Foldable (toList)
 import Stepladder.Express.Entity (Attribute)
@@ -15,6 +15,16 @@ data RecordLayout = RecordLayout
 
 maxConstructorFields :: Int
 maxConstructorFields = 19
+
+-- | Part 21 12.2.5.3 and 12.2.8: an externally mapped component carries
+-- only attributes introduced by this declaration. Redeclarations remain at
+-- their original supertype position; empty ancestor components still exist.
+-- A later component may redeclare these fields as derived, so this is the
+-- declared layout, not a claim that all fields must be supplied in an instance.
+componentParameters :: Declaration -> Either String [AttributeSlot]
+componentParameters declaration = do
+  slots <- either (Left . show) (Right . toList) (entityParameterSlots declaration)
+  pure [slot | slot <- slots, declarationName (slotOrigin slot) == declarationName declaration]
 
 constructorArity :: RecordLayout -> Int
 constructorArity (RecordLayout inherited parameters) =

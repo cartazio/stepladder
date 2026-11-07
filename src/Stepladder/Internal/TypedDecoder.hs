@@ -13,10 +13,7 @@ module Stepladder.Internal.TypedDecoder
 
 import Control.Monad.STE
 import qualified Data.ByteString as B
-import qualified Data.ByteString.Short as Short
 import qualified Data.Map.Strict as Map
-import qualified Data.Text as Text
-import Data.Char (digitToInt)
 import Data.Int (Int64)
 import Data.Primitive.PrimArray (PrimArray)
 import Data.Primitive.SmallArray
@@ -26,6 +23,7 @@ import Data.Text (Text)
 import qualified Stepladder.Internal.CPSState as C
 import qualified Stepladder.Internal.Arena as A
 import Stepladder.Internal.Decimal (decodeReal)
+import Stepladder.Internal.Binary (packBinary)
 import Stepladder.Internal.NumericAggregate
 import Stepladder.Internal.Scalar (ScalarCases(..))
 import Stepladder.Internal.Scalar.Decode (decodeScalarWith)
@@ -220,15 +218,3 @@ number = Decoder $ C.StateC $ \cursor@(Cursor tape index) success ->
 binary :: Decoder Model.Binary
 binary = scalar "BINARY" $ \failure success -> (reject failure)
   { binaryCase = success . packBinary }
-  where
-    -- The scalar codec has checked hexadecimal digits and unused leading bits.
-    -- Storage is big endian, right aligned, with the exact bit count retained.
-    packBinary spelling =
-      let padding = digitToInt (Text.head spelling)
-          digits = Text.tail spelling
-          count = Text.length digits
-          nibble index = fromIntegral (digitToInt (Text.index digits index))
-          bytes = B.unfoldr (\index -> if index >= count then Nothing
-            else if index == 0 && odd count then Just (nibble 0, 1)
-            else Just (16 * nibble index + nibble (index+1), index+2)) 0
-      in Model.Binary (4*count-padding) (Short.toShort bytes)

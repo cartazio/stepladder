@@ -51,10 +51,10 @@ library
   exposed-modules: Stepladder, Stepladder.Types, Stepladder.Graph, Stepladder.Codec,
                    Stepladder.Core, Stepladder.Reader, Stepladder.Reader.Stream, Stepladder.Numeric,
                    Stepladder.Geometry, Stepladder.Geometry.Core, Stepladder.Geometry.Stream,
-                   Stepladder.Model.Types, Stepladder.Model.Decoder, Stepladder.Model.Encoder
+                   Stepladder.Model.Types, Stepladder.Model.Decoder, Stepladder.Model.EventDecoder, Stepladder.Model.Encoder
   other-modules: Stepladder.Internal.Arena, Stepladder.Internal.Scanner,
                  Stepladder.Internal.NumericAggregate,
-                 Stepladder.Internal.TypedDecoder, Stepladder.Internal.EventDecoder,
+                 Stepladder.Internal.TypedDecoder, Stepladder.Internal.EventDecoder, Stepladder.Internal.Binary,
                  Stepladder.Internal.Interpret, Stepladder.Internal.Table,
                  Stepladder.Internal.CodePage, Stepladder.Internal.Core,
                  Stepladder.Internal.Ryu.Arithmetic, Stepladder.Internal.Ryu.Double,
@@ -90,7 +90,7 @@ library ap242
   import: settings
   visibility: public
   hs-source-dirs: schema-ap242
-  exposed-modules: Stepladder.AP242, Stepladder.AP242.Decode, Stepladder.AP242.Encode
+  exposed-modules: Stepladder.AP242, Stepladder.AP242.Decode, Stepladder.AP242.Events, Stepladder.AP242.Encode
   build-depends: stepladder, primitive >=0.9 && <0.10, vector >=0.13 && <0.14
 
 test-suite ap242-laws
@@ -105,7 +105,7 @@ test-suite generated-laws
   type: exitcode-stdio-1.0
   hs-source-dirs: test-generated
   main-is: Main.hs
-  other-modules: GeneratedNaming, GeneratedNamingDecode, GeneratedNamingEncode
+  other-modules: GeneratedNaming, GeneratedNamingDecode, GeneratedNamingEvents, GeneratedNamingEncode
   build-depends: stepladder, bytestring, primitive, vector
 
 test-suite geometry-laws
@@ -159,7 +159,7 @@ test-suite internal-laws
   main-is: Main.hs
   other-modules: IncrementalLaws, StructureLaws, DocumentLaws, ScalarLaws, EventDecoderLaws,
                  Stepladder.Internal.NumericAggregate, Stepladder.Internal.Decimal,
-                 Stepladder.Internal.TypedDecoder, Stepladder.Internal.EventDecoder,
+                 Stepladder.Internal.TypedDecoder, Stepladder.Internal.EventDecoder, Stepladder.Internal.Binary,
                  Stepladder.Model.Types,
                  Stepladder.Internal.Scalar, Stepladder.Internal.Scalar.Decode,
                  Stepladder.Internal.CPSState,

@@ -11,7 +11,7 @@ import Stepladder.Express.Type
 import Stepladder.Express.Entity
 import Stepladder.Express.Schema
 import Stepladder.Express.Extract
-import Stepladder.Express.Haskell (generateTypes, generateDecoders, generateEncoders)
+import Stepladder.Express.Haskell (generateTypes, generateDecoders, generateEventDecoders, generateEncoders)
 import qualified Stepladder.Express.Names as Names
 import Stepladder.Express.Layout
 
@@ -29,7 +29,9 @@ checkSchema tokens = do
   actualDecoders <- readFile "schema-ap242/Stepladder/AP242/Decode.hs"
   expectedEncoders <- either fail pure (generateEncoders "Stepladder.AP242.Encode" "Stepladder.AP242" extracted)
   actualEncoders <- readFile "schema-ap242/Stepladder/AP242/Encode.hs"
-  unless (actualTypes == expectedTypes && actualDecoders == expectedDecoders && actualEncoders == expectedEncoders)
+  expectedEvents <- either fail pure (generateEventDecoders "Stepladder.AP242.Events" "Stepladder.AP242" extracted)
+  actualEvents <- readFile "schema-ap242/Stepladder/AP242/Events.hs"
+  unless (actualTypes == expectedTypes && actualDecoders == expectedDecoders && actualEncoders == expectedEncoders && actualEvents == expectedEvents)
     (fail "checked-in AP242 types/decoders/encoders differ from schema generator output")
   schema <- either (fail . show) pure (bindSchema declarations)
   unless (schemaSize schema == 2935) (fail "AP242 declaration environment is incomplete")
@@ -70,6 +72,15 @@ checkSchema tokens = do
   pointSlots <- either (fail . show) (pure . toList) (explicitAttributeSlots pointDeclaration)
   unless (map slotOriginalName pointSlots == map TypeName ["NAME", "COORDINATES"])
     (fail "Cartesian point inherited parameter slots differ")
+  pointComponent <- either fail pure (componentParameters pointDeclaration)
+  unless (map slotOriginalName pointComponent == [TypeName "COORDINATES"])
+    (fail "external Cartesian point component repeated inherited name")
+  forM_ [("representation_item", ["NAME"]), ("named_unit", ["DIMENSIONS"]),
+         ("si_unit", ["PREFIX", "NAME"]), ("length_unit", [])] $ \(name, fields) -> do
+    component <- lookupRequired schema (TypeName name)
+    slots <- either fail pure (componentParameters component)
+    unless (map slotOriginalName slots == map TypeName fields)
+      (fail ("external component layout differs for " ++ show name))
   pointPlan <- either (fail . show) (pure . toList) (compileEntityLayout pointDeclaration)
   case map parameterType pointPlan of
     [StringType Nothing, ListType _ Repeated (RealType Nothing)] -> pure ()
@@ -99,6 +110,9 @@ checkSchema tokens = do
      entityWith "LEAF" ["MIDDLE"] [replacement, field "Z"]])
   renamedLeaf <- lookupRequired renamedSchema (TypeName "LEAF")
   renamedSlots <- either (fail . show) (pure . toList) (explicitAttributeSlots renamedLeaf)
+  renamedComponent <- either fail pure (componentParameters renamedLeaf)
+  unless (map slotOriginalName renamedComponent == [TypeName "Z"])
+    (fail "external component repeated a redeclared ancestor field")
   case renamedSlots of
     [first, second] -> do
       unless

@@ -2,10 +2,13 @@
 -- Author: Carter Schonwald
 module Main (main) where
 
-import Control.Monad (unless)
+import Control.Monad (unless, forM_)
 import qualified GeneratedNaming as Names
 import qualified GeneratedNamingDecode as Read
 import qualified GeneratedNamingEncode as Write
+import qualified GeneratedNamingEvents as Events
+import qualified Stepladder.Model.EventDecoder as Event
+import qualified Data.ByteString as Bytes
 import qualified Data.ByteString.Builder as B
 import qualified Data.ByteString.Lazy as L
 import Stepladder.Model.Decoder (decodeBytes)
@@ -13,6 +16,19 @@ import Stepladder.Model.Types (Ref(..))
 
 main :: IO ()
 main = do
+  let arguments = "(2.5,3.5,42)"
+  forM_ [0 .. Bytes.length arguments] $ \split -> do
+    streamed <- either (fail . show) pure (Event.decodeArgumentChunks Events.decodeVector
+      [Bytes.take split arguments, Bytes.empty, Bytes.drop split arguments])
+    unless (streamed.class_ == Names.Constructor_Value__CHOICE_uITEM 2.5 &&
+        streamed.field_VECTOR__A_uB == Names.Type_A_uB 3.5 &&
+        streamed.field_VECTOR__A_u_uB == Names.Type_A_u_uB 42)
+      (fail "generated event constructor changed semantic fields across input chunks")
+  aliasEvent <- either (fail . show) pure (Event.decodeArgumentChunks
+    (Event.arguments 1 Events.decodeWrappedChoice) ["(ALIAS_CHOICE(DIST", "ANCE(2.)))"])
+  unless (aliasEvent == Names.WrappedChoiceAliasChoice
+    (Names.AliasChoice (Names.InnerChoiceDistance (Names.Distance 2))))
+    (fail "generated event SELECT lost the nested alias")
   value <- either (fail . show) pure (decodeBytes Read.decodeVector "(2.5,3.5,42)")
   unless (value.class_ == Names.Constructor_Value__CHOICE_uITEM 2.5 &&
       value.field_VECTOR__A_uB == Names.Type_A_uB 3.5 &&

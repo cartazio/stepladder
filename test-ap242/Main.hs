@@ -14,12 +14,24 @@ import Foreign.Storable (peek, poke, sizeOf)
 import qualified Stepladder.AP242 as Model
 import qualified Stepladder.AP242.Decode as Read
 import qualified Stepladder.AP242.Encode as Write
+import qualified Stepladder.AP242.Events as Events
+import qualified Stepladder.Model.EventDecoder as Event
 import qualified Stepladder.Model.Encoder as E
 import qualified Stepladder.Model.Decoder as D
 import Stepladder.Model.Types
 
 main :: IO ()
 main = do
+  eventPoint <- either (fail . show) pure (Event.decodeArgumentChunks Events.decodeCartesianPoint
+    ["('point',(", "1.,-2.", ",3.5))"])
+  unless (eventPoint.name == Model.Label "point" &&
+      primArrayToList eventPoint.coordinates == map Model.LengthMeasure [1,-2,3.5])
+    (fail "generated event point constructor lost packed coordinates")
+  eventRange <- either (fail . show) pure (Event.decodeArgumentChunks Events.decodeLowOrderKinematicPairWithRange
+    ["('ranged',*,$,#1,#2,#3,.T.,.F.,.T.,.F.,.T.,.F.,", "0.,1.,2.,3.,4.,5.,6.,7.,8.,9.,10.,11.)"])
+  unless (eventRange.lowOrderKinematicPair.name == Model.Label "ranged" &&
+      eventRange.upperLimitActualTranslationZ == Just (Model.LengthMeasure 11))
+    (fail "generated event parent grouping changed field construction")
   point <- roundTripped Read.decodeCartesianPoint Write.encodeCartesianPoint "('point',(1.,-2.,3.5))"
   unless (point.name == Model.Label "point" &&
       primArrayToList point.coordinates == map Model.LengthMeasure [1,-2,3.5])
