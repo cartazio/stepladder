@@ -92,7 +92,7 @@ library ap242
   import: settings
   visibility: public
   hs-source-dirs: schema-ap242
-  exposed-modules: Stepladder.AP242, Stepladder.AP242.Decode, Stepladder.AP242.Events, Stepladder.AP242.Encode, Stepladder.AP242.Dispatch, Stepladder.AP242.External
+  exposed-modules: Stepladder.AP242, Stepladder.AP242.Decode, Stepladder.AP242.Events, Stepladder.AP242.Encode, Stepladder.AP242.Dispatch, Stepladder.AP242.External, Stepladder.AP242.Records
   build-depends: stepladder, bytestring >=0.12 && <0.13, primitive >=0.9 && <0.10, vector >=0.13 && <0.14
 
 test-suite ap242-laws
@@ -107,7 +107,7 @@ test-suite generated-laws
   type: exitcode-stdio-1.0
   hs-source-dirs: test-generated
   main-is: Main.hs
-  other-modules: GeneratedNaming, GeneratedNamingDecode, GeneratedNamingEvents, GeneratedNamingEncode, GeneratedNamingDispatch, GeneratedNamingExternal
+  other-modules: GeneratedNaming, GeneratedNamingDecode, GeneratedNamingEvents, GeneratedNamingEncode, GeneratedNamingDispatch, GeneratedNamingExternal, GeneratedNamingRecords
   build-depends: stepladder, bytestring, primitive, vector
 
 test-suite geometry-laws

@@ -12,7 +12,7 @@ import Stepladder.Express.Type
 import Stepladder.Express.Entity
 import Stepladder.Express.Schema
 import Stepladder.Express.Extract
-import Stepladder.Express.Haskell (generateTypes, generateDecoders, generateEventDecoders, generateEncoders, generateExternalEncoders, SchemaModules(..), generateDispatch)
+import Stepladder.Express.Haskell (generateTypes, generateDecoders, generateEventDecoders, generateEncoders, generateExternalEncoders, generateExternalDecoders, SchemaModules(..), generateDispatch)
 import qualified Stepladder.Express.Names as Names
 import Stepladder.Express.Layout
 
@@ -92,6 +92,9 @@ checkSchema tokens = do
   expectedExternal <- either fail pure (generateExternalEncoders "Stepladder.AP242.External" "Stepladder.AP242" "Stepladder.AP242.Encode" extracted)
   actualExternal <- readFile "schema-ap242/Stepladder/AP242/External.hs"
   unless (actualExternal == expectedExternal) (fail "checked-in external writers differ from generator")
+  expectedRecords <- either fail pure (generateExternalDecoders "Stepladder.AP242.Records" "Stepladder.AP242" "Stepladder.AP242.Events" extracted)
+  actualRecords <- readFile "schema-ap242/Stepladder/AP242/Records.hs"
+  unless (actualRecords == expectedRecords) (fail "checked-in external readers differ from generator")
   expectedEvents <- either fail pure (generateEventDecoders "Stepladder.AP242.Events" "Stepladder.AP242" extracted)
   actualEvents <- readFile "schema-ap242/Stepladder/AP242/Events.hs"
   expectedDispatch <- either fail pure (generateDispatch "Stepladder.AP242.Dispatch"

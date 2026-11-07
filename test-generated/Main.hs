@@ -7,6 +7,8 @@ import qualified GeneratedNaming as Names
 import qualified GeneratedNamingDecode as Read
 import qualified GeneratedNamingEncode as Write
 import qualified GeneratedNamingExternal as External
+import qualified GeneratedNamingRecords as RecordRead
+import qualified Stepladder.Model.RecordDecoder as Records
 import qualified GeneratedNamingEvents as Events
 import qualified GeneratedNamingDispatch as Dispatch
 import qualified Stepladder.Model.EventDecoder as Event
@@ -33,6 +35,15 @@ main = do
       "(INTEGER_CHILD()NUMERIC_PARENT(9007199254740993))")
     (fail "external writer lost inherited numeric narrowing or empty child component")
   unless (directInteger.value == exact) (fail "aliased NUMBER narrowing lost exact integer")
+  let externalInteger = "(INTEGER_CHILD()NUMERIC_PARENT(9007199254740993.0))"
+  forM_ [0 .. Bytes.length externalInteger] $ \split -> do
+    value <- either (fail . show) pure (Records.decodeComplexChunks RecordRead.decodeIntegerChild
+      [Bytes.take split externalInteger, Bytes.empty, Bytes.drop split externalInteger])
+    unless (value.value == exact) (fail "generated external reader rounded narrowed NUMBER")
+    let saved = L.toStrict (B.toLazyByteString (External.encodeIntegerChild value))
+    restored <- either (fail . show) pure (Records.decodeComplexChunks RecordRead.decodeIntegerChild
+      (map Bytes.singleton (Bytes.unpack saved)))
+    unless (restored.value == exact) (fail "generated external semantic roundtrip changed value")
   forM_ [0 .. Bytes.length integerSource] $ \split -> do
     streamedInteger <- either (fail . show) pure (Event.decodeArgumentChunks Events.decodeIntegerChild
       [Bytes.take split integerSource, Bytes.empty, Bytes.drop split integerSource])

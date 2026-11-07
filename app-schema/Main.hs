@@ -8,7 +8,7 @@ import Data.Ord (Down(..))
 import System.Environment (getArgs)
 import Stepladder.Express.Lexer (lexExpress)
 import Stepladder.Express.Extract (SchemaLayout(..), extractLayout)
-import Stepladder.Express.Haskell (generateTypes, generateDecoders, generateEventDecoders, generateEncoders, generateExternalEncoders, SchemaModules(..), generateDispatch)
+import Stepladder.Express.Haskell (generateTypes, generateDecoders, generateEventDecoders, generateEncoders, generateExternalEncoders, generateExternalDecoders, SchemaModules(..), generateDispatch)
 import Stepladder.Express.Schema
 import Stepladder.Express.Entity (entityExplicitAttributes)
 
@@ -18,6 +18,10 @@ main :: IO ()
 main = do
   arguments <- getArgs
   case arguments of
+    ["external-decoders", source, target, moduleName, typesModule, eventsModule] -> do
+      layout <- loadLayout source
+      output <- either fail pure (generateExternalDecoders moduleName typesModule eventsModule layout)
+      writeFile target output
     ["external-encoders", source, target, moduleName, typesModule, writerModule] -> do
       layout <- loadLayout source
       output <- either fail pure (generateExternalEncoders moduleName typesModule writerModule layout)
@@ -70,7 +74,7 @@ main = do
       layout <- either (fail . show) pure (extractLayout tokens)
       output <- either fail pure (generateTypes moduleName layout)
       writeFile target output
-    _ -> fail "usage: stepladder-schema input.exp output.hs Module.Name | decoders|event-decoders|encoders input.exp output.hs Module.Name Types.Module | external-encoders input.exp output.hs Module.Name Types.Module Writer.Module | dispatch input.exp output.hs Module.Name Types.Module Token.Module Event.Module Writer.Module | compare-layouts source.exp target.exp"
+    _ -> fail "usage: stepladder-schema input.exp output.hs Module.Name | decoders|event-decoders|encoders input.exp output.hs Module.Name Types.Module | external-encoders input.exp output.hs Module.Name Types.Module Writer.Module | external-decoders input.exp output.hs Module.Name Types.Module Events.Module | dispatch input.exp output.hs Module.Name Types.Module Token.Module Event.Module Writer.Module | compare-layouts source.exp target.exp"
   where
     loadLayout path = do
       bytes <- B.readFile path
