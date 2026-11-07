@@ -5,7 +5,7 @@
 module Stepladder.Express.Schema
   ( Schema, Declaration, DeclarationBody(..), BindingError(..), AliasError(..)
   , bindSchema, schemaSize, lookupDeclaration, declarationName, declarationBody
-  , resolveAlias
+  , resolveAlias, LineageError(..), entityLineage
   ) where
 
 import Control.Monad (foldM)
@@ -42,6 +42,35 @@ data BindingError
   deriving (Eq, Show)
 
 newtype AliasError = AliasCycle [TypeName] deriving (Eq, Show)
+
+data LineageError
+  = NotEntity !TypeName
+  | InheritanceCycle ![TypeName]
+  deriving (Eq, Show)
+
+-- | Ancestors before descendants, visiting parents in SUBTYPE OF order.
+-- A shared ancestor contributes once, at its first visit. This is the entity
+-- traversal for Part 21 internal mapping, not a flattened attribute layout:
+-- redeclarations and derived slots still require their own treatment.
+-- References stay inside the declaration's owning schema. Only inheritance
+-- edges are traversed, so recursive entity-valued attributes are harmless.
+entityLineage :: Declaration -> Either LineageError (SmallArray Declaration)
+entityLineage (Declaration schema root) = do
+  (_, reversed) <- visit Set.empty [] (Set.empty, []) root
+  pure (smallArrayFromList (reverse reversed))
+  where
+    visit active path state@(done, ordered) binding
+      | Set.member binding active =
+          Left (InheritanceCycle (reverse (name:path)))
+      | Set.member binding done = Right state
+      | otherwise = case snd (entryAt schema binding) of
+          DefinedType _ -> Left (NotEntity name)
+          EntityType entity -> do
+            (finished, ancestors) <- foldM
+              (visit (Set.insert binding active) (name:path))
+              (done, ordered) (entitySupertypes entity)
+            pure (Set.insert binding finished, Declaration schema binding:ancestors)
+      where name = fst (entryAt schema binding)
 
 -- | Bind forward references once. Exact entity identity and aliases remain
 -- explicit; equal declaration bodies do not merge declarations.

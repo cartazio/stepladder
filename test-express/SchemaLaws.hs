@@ -1,7 +1,7 @@
 {-# LANGUAGE OverloadedStrings #-}
 module SchemaLaws (checkSchema) where
 
-import Control.Monad (unless)
+import Control.Monad (unless, forM_)
 import Data.Foldable (toList)
 import Data.Primitive.SmallArray (smallArrayFromList)
 import qualified Stepladder.Express.Lexer as L
@@ -14,7 +14,43 @@ checkSchema tokens = do
   declarations <- collect 0 []
   schema <- either (fail . show) pure (bindSchema declarations)
   unless (schemaSize schema == 2935) (fail "AP242 declaration environment is incomplete")
+  forM_ declarations $ \(name, body) -> case body of
+    DefinedType _ -> pure ()
+    EntityType _ -> do
+      declaration <- lookupRequired schema name
+      ancestors <- either (fail . show) (pure . toList) (entityLineage declaration)
+      let check seen [] = unless (take 1 seen == [declarationName declaration])
+            (fail "lineage does not end with requested entity")
+          check seen (ancestor:rest) = case declarationBody ancestor of
+            DefinedType _ -> fail "lineage contains a defined type"
+            EntityType layout -> do
+              unless (declarationName ancestor `notElem` seen &&
+                all ((`elem` seen) . declarationName) (toList (entitySupertypes layout)))
+                (fail ("invalid AP242 lineage: " ++ show name))
+              check (declarationName ancestor:seen) rest
+      check [] ancestors
   point <- entity schema (TypeName "cartesian_point")
+  pointDeclaration <- lookupRequired schema (TypeName "cartesian_point")
+  pointLineage <- either (fail . show) pure (entityLineage pointDeclaration)
+  unless (map declarationName (toList pointLineage) == map TypeName
+    ["REPRESENTATION_ITEM", "GEOMETRIC_REPRESENTATION_ITEM", "POINT", "CARTESIAN_POINT"])
+    (fail "Cartesian point inherited layout order differs")
+  let definition name parents = (TypeName name, EntityType
+        (EntityLayout (TypeName name) Concrete Nothing
+          (smallArrayFromList (map TypeName parents)) (smallArrayFromList [])))
+  diamond <- either (fail . show) pure (bindSchema
+    [definition "ROOT" [], definition "LEFT" ["ROOT"],
+     definition "RIGHT" ["ROOT"], definition "LEAF" ["RIGHT", "LEFT"]])
+  leaf <- lookupRequired diamond (TypeName "LEAF")
+  lineage <- either (fail . show) pure (entityLineage leaf)
+  unless (map declarationName (toList lineage) == map TypeName ["ROOT","RIGHT","LEFT","LEAF"])
+    (fail "diamond duplicated ancestor or reordered SUBTYPE OF")
+  inheritanceCycle <- either (fail . show) pure (bindSchema
+    [definition "A" ["B"], definition "B" ["A"]])
+  cycleStart <- lookupRequired inheritanceCycle (TypeName "A")
+  case entityLineage cycleStart of
+    Left (InheritanceCycle names) | names == map TypeName ["A","B","A"] -> pure ()
+    result -> fail ("inheritance cycle not diagnosed: " ++ show result)
   case toList (entityExplicitAttributes point) of
     [Attribute (DeclaredAttribute (TypeName "COORDINATES")) Required
       (ListType _ Repeated (NamedType measure))] -> do
