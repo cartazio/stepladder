@@ -4,7 +4,7 @@
 -- handles one parenthesized argument group, not a complete exchange document.
 module Stepladder.Model.EventDecoder
   ( Decoder, DecodeError(..), decodeArgumentChunks
-  , text, real, integer64, reference, optional, packedArray, array, arguments
+  , text, real, integer64, integralNumber, reference, optional, packedArray, array, arguments
   , symbol, enumeration, select, boolean, logical, number, binary, real1To3
   ) where
 

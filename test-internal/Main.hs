@@ -5,6 +5,7 @@ module Main (main) where
 import Control.Monad (forM_, unless)
 import Control.Monad.STE
 import qualified Data.ByteString as Bytes
+import qualified Data.ByteString.Char8 as Char8
 import qualified Data.Vector.Storable as V
 import Data.Primitive.PrimArray (primArrayToList)
 import Data.Primitive.SmallArray (indexSmallArray, sizeofSmallArray)
@@ -12,6 +13,7 @@ import qualified Stepladder.Internal.Arena as Arena
 import qualified Stepladder.Internal.Scanner as Scanner
 import qualified Stepladder.Internal.NumericAggregate as NumericAggregate
 import qualified Stepladder.Internal.TypedDecoder as Typed
+import Stepladder.Internal.Decimal (decodeIntegralReal)
 import qualified Stepladder.Internal.Table as Table
 import Data.Foldable (toList)
 import Stepladder.Internal.CodePage (pageCharacter)
@@ -23,6 +25,23 @@ import EventDecoderLaws (checkEventDecoder)
 
 main :: IO ()
 main = do
+  forM_ [minBound, minBound + 1, -9007199254740993, -1, 0, 1,
+         9007199254740993, maxBound - 1, maxBound] $ \value ->
+    forM_ [0,1,20,100] $ \zeros -> do
+      let source = Char8.pack (show value ++ replicate zeros '0' ++ ".E-" ++ show zeros)
+      unless (decodeIntegralReal source == Just value)
+        (fail ("decimal rescaling changed exact integer: " ++ show source))
+  forM_ [("1.0",1), ("9007199254740993.0",9007199254740993),
+         ("9223372036854775807.",maxBound), ("-9223372036854775808.",minBound),
+         ("12300.E-2",123), ("0.1E1",1), ("000001.2300E2",123),
+         ("-0.E-99999999999999999999",0), ("0.E999999999999999999999",0)] $ \(source, expected) ->
+    unless (decodeIntegralReal source == Just expected)
+      (fail ("exact decimal integer conversion differs: " ++ show source))
+  forM_ ["1.5", "9007199254740993.1", "9223372036854775808.",
+         "-9223372036854775809.", "1.E99999999999999999999", "1.E-99999999999999999999",
+         "1", ".1", "1.E", "1.e2", "1.0x", "1.0E+", "+.0"] $ \source ->
+    unless (decodeIntegralReal source == Nothing)
+      (fail ("non-integral, overflowing or malformed decimal accepted: " ++ show source))
   checkEventDecoder
   forM_ ["", "(1.,2.,3.)", "ABC A #1 $ * = ; < >", "/* comment */ ( 'x' .T. )", "\r\n(\t)\n"] $ \source -> do
     tape <- either (fail . show) pure (Scanner.scan source)

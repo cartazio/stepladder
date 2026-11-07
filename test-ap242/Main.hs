@@ -24,6 +24,19 @@ import Stepladder.Model.Types
 
 main :: IO ()
 main = do
+  forM_ ["(1.0)", "(9007199254740993.0)", "(9223372036854775807.)",
+         "(-9223372036854775808.)", "(12300.E-2)"] $
+    checkEventRoundTrip Read.decodeIntLiteral Events.decodeIntLiteral Write.encodeIntLiteral
+  literal <- either (fail . show) pure (Event.decodeArgumentChunks Events.decodeIntLiteral ["(9007199254740993.0)"])
+  unless (literal.theValue == 9007199254740993)
+    (fail "NUMBER to INTEGER redeclaration rounded through binary64")
+  forM_ ["(1.5)", "(9007199254740993.1)", "(9223372036854775808.)"] $ \source -> do
+    case D.decodeBytes Read.decodeIntLiteral source of
+      Left _ -> pure ()
+      Right _ -> fail "direct narrowed INTEGER accepted a fractional or overflowing NUMBER"
+    case Event.decodeArgumentChunks Events.decodeIntLiteral [source] of
+      Left _ -> pure ()
+      Right _ -> fail "event narrowed INTEGER accepted a fractional or overflowing NUMBER"
   checkEventRoundTrip Read.decodeCartesianPoint Events.decodeCartesianPoint Write.encodeCartesianPoint
     "('quote'' slash\\\\ unicode\\X4\\0001F409\\X0\\',(1.,-2.,3.5))"
   checkEventRoundTrip Read.decodeBSplineCurveWithKnots Events.decodeBSplineCurveWithKnots Write.encodeBSplineCurveWithKnots

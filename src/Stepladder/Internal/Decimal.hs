@@ -1,13 +1,14 @@
 {-# LANGUAGE BangPatterns #-}
 -- | Decimal input for semantic REAL fields. The token grammar is deliberately
 -- independent of document parsing: callers pass an already delimited token.
-module Stepladder.Internal.Decimal (decodeReal, decodeRealText, RealError(..)) where
+module Stepladder.Internal.Decimal (decodeReal, decodeRealText, decodeIntegralReal, RealError(..)) where
 
 import qualified Data.ByteString as B
 import qualified Data.Text.Internal as Text
 import qualified Data.Text.Array as TextArray
 import Data.Primitive.PrimArray (PrimArray, primArrayFromList, indexPrimArray)
 import Data.Word (Word8, Word64)
+import Data.Int (Int64)
 import GHC.Float (rationalToDouble)
 
 -- | Offset of the first unexpected byte, or the input length for a missing
@@ -26,6 +27,56 @@ decodeReal source = decodeBuffer source
 -- 'decodeReal', including when an invalid token contains non-ASCII characters.
 decodeRealText :: Text.Text -> Either RealError Double
 decodeRealText source = decodeBuffer source
+
+-- | A REAL spelling for a NUMBER attribute narrowed to INTEGER. Keep the
+-- conversion exact, including beyond binary64's consecutive-integer range.
+-- Accumulate only the retained integer digits in Int64; discarded digits must
+-- be zero. Exponents saturate before they can cause unbounded arithmetic.
+decodeIntegralReal :: B.ByteString -> Maybe Int64
+decodeIntegralReal source = do
+  let (!negative, !start) = signAt 0
+      !point = digitsEnd start
+      !end = digitsEnd (point + 1)
+  if point == start || not (at point 46) then Nothing else pure ()
+  exponentValue <- if end == size then Just 0
+    else if at end 69 then exponentAt (end + 1) else Nothing
+  let !count = end - start - 1
+      !power = exponentValue - toInteger (end - point - 1)
+      !kept = fromInteger (max 0 (toInteger count + min 0 power)) :: Int
+      !limit = if negative then minBound else negate (maxBound :: Int64)
+      digits !offset !remaining !value
+        | offset == end = Just value
+        | offset == point = digits (offset + 1) remaining value
+        | remaining <= 0 = if digit == 0 then digits (offset + 1) remaining value else Nothing
+        | value < (limit + digit) `quot` 10 = Nothing
+        | otherwise = digits (offset + 1) (remaining - 1) (value * 10 - digit)
+        where digit = fromIntegral (B.index source offset - 48)
+      scale !value !places
+        | value == 0 || places <= 0 = Just value
+        | places > 18 || value < limit `quot` 10 = Nothing
+        | otherwise = scale (value * 10) (places - 1)
+  value <- digits start kept 0 >>= \value -> scale value power
+  pure (if negative then value else negate value)
+  where
+    !size = B.length source
+    at offset byte = offset < size && B.index source offset == byte
+    signAt offset
+      | at offset 45 = (True, offset + 1)
+      | at offset 43 = (False, offset + 1)
+      | otherwise = (False, offset)
+    digitsEnd !offset
+      | offset < size && isDigit (B.index source offset) = digitsEnd (offset + 1)
+      | otherwise = offset
+    exponentAt offset =
+      let (!negative, !start) = signAt offset
+          !limit = toInteger size + 20
+          go !position !value
+            | position == size = if position == start then Nothing
+                else Just (if negative then negate value else value)
+            | isDigit byte = go (position + 1) (min limit (value * 10 + toInteger (byte - 48)))
+            | otherwise = Nothing
+            where byte = B.index source position
+      in go start 0
 
 -- Static buffer selection keeps indexing in the recursive scanner workers;
 -- callers do not pass a byte-reading closure through the digit loops.

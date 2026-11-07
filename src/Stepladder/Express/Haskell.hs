@@ -215,7 +215,7 @@ emitDecoder input names declaration = do
         Supplied -> do
           let attribute = slotAttribute slot
               field = "field_" ++ allocatedFields Map.! (declarationName (slotOrigin slot), slotOriginalName slot)
-          value <- decoderFor names (attributeType attribute)
+          value <- fieldDecoder names slot
           pure (Just field, if attributePresence attribute == Optional then "D.optional (" ++ value ++ ")" else value)
       let inherited = case inheritedRecord layout of
             Nothing -> []
@@ -235,6 +235,21 @@ emitDecoder input names declaration = do
         ++ "decode" ++ owner ++ "Fields = do\n" ++ statements ++ "  pure (" ++ constructed ++ ")"
   pure $ "decode" ++ owner ++ " :: " ++ decoderType input ++ "Domain." ++ owner ++ "\n"
     ++ "decode" ++ owner ++ " = " ++ body ++ "\n\n"
+
+-- Part 21 12.2.8 keeps the introducing attribute's wire type when a subtype
+-- narrows it. An INTEGER domain field inherited from NUMBER accepts exact
+-- integral REAL spellings as well as INTEGER tokens.
+fieldDecoder :: N.Names -> AttributeSlot -> Either String String
+fieldDecoder names slot = case attributeType (slotAttribute slot) of
+  IntegerType -> case declarationBody (slotOrigin slot) of
+    EntityType entity -> case [attributeType attribute
+        | attribute <- toList (entityExplicitAttributes entity)
+        , DeclaredAttribute name <- [attributeName attribute]
+        , name == slotOriginalName slot] of
+      [NumberType] -> Right "D.integralNumber"
+      _ -> decoderFor names IntegerType
+    _ -> Left "attribute origin is not an entity"
+  expression -> decoderFor names expression
 
 definedDecoder :: N.Names -> TypeName -> TypeExpr Declaration -> Either String String
 definedDecoder names source expression = case expression of

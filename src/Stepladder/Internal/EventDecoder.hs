@@ -4,7 +4,7 @@
 -- owns only unfinished typed construction; it does not buffer tokens or values.
 module Stepladder.Internal.EventDecoder
   ( Decoder, Progress, DecodeError(..), start, feed, finish
-  , atom, text, real, integer64, reference, optional, packedArray, array, arguments
+  , atom, text, real, integer64, integralNumber, reference, optional, packedArray, array, arguments
   , symbol, enumeration, select, boolean, logical, number, binary, real1To3
   ) where
 
@@ -20,7 +20,7 @@ import Data.Primitive.MutVar
 import Data.Primitive.Types (Prim)
 import Foreign.Storable (Storable)
 import qualified Stepladder.Internal.Arena as A
-import Stepladder.Internal.Decimal (decodeReal)
+import Stepladder.Internal.Decimal (decodeReal, decodeIntegralReal)
 import Stepladder.Internal.Binary (packBinary)
 import Stepladder.Internal.Scalar (ScalarCases(..))
 import Stepladder.Internal.Scalar.Decode (decodeScalarWith)
@@ -99,6 +99,13 @@ text = atom "STRING" $ decodeScalarWith Left
 integer64 :: Decoder s Int64
 integer64 = atom "INTEGER within Int64" $ decodeScalarWith Left
   ((reject (Left "expected INTEGER within Int64")) { integer64Case = Right })
+
+integralNumber :: Decoder s Int64
+integralNumber = atom "integral NUMBER within Int64" $ \spelling ->
+  if B.elem 46 spelling then maybe (Left "expected integral NUMBER within Int64") Right
+    (decodeIntegralReal spelling)
+  else decodeScalarWith Left
+    ((reject (Left "expected INTEGER within Int64")) { integer64Case = Right }) spelling
 
 reference :: Decoder s (Ref entity)
 reference = atom "entity reference within Int64" $ decodeScalarWith Left

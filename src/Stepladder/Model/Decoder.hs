@@ -3,7 +3,7 @@
 -- belongs to the model reader; decodeBytes checks one complete value.
 module Stepladder.Model.Decoder
   ( Decoder, DecodeError(..), ValueError(..), decodeBytes
-  , symbol, text, real, realArray, integer64, reference64, reference
+  , symbol, text, real, realArray, integer64, integralNumber, reference64, reference
   , optional, packedArray, array, enumeration, select
   , boolean, logical, number, binary
   ) where

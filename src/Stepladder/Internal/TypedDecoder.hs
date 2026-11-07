@@ -6,7 +6,7 @@
 -- generated entity readers select a constructor before decoding its fields.
 module Stepladder.Internal.TypedDecoder
   ( Decoder, DecodeError(..), runDecoderAt, symbol, text, real, realArray
-  , integer64, reference64, optional
+  , integer64, integralNumber, reference64, optional
   , packedArray, array
   , enumeration, select, reference, boolean, logical, number, binary
   ) where
@@ -22,7 +22,7 @@ import Foreign.Storable (Storable)
 import Data.Text (Text)
 import qualified Stepladder.Internal.CPSState as C
 import qualified Stepladder.Internal.Arena as A
-import Stepladder.Internal.Decimal (decodeReal)
+import Stepladder.Internal.Decimal (decodeReal, decodeIntegralReal)
 import Stepladder.Internal.Binary (packBinary)
 import Stepladder.Internal.NumericAggregate
 import Stepladder.Internal.Scalar (ScalarCases(..))
@@ -80,6 +80,15 @@ text = scalar "STRING" $ \failure success -> (reject failure) {stringCase = succ
 integer64 :: Decoder Int64
 integer64 = scalar "INTEGER within Int64" $ \failure success ->
   (reject failure) {integer64Case = success}
+
+-- NUMBER wire encoding with an exact INTEGER domain value (redeclared field).
+integralNumber :: Decoder Int64
+integralNumber = Decoder $ C.StateC $ \cursor@(Cursor tape index) success ->
+  case L.tokenAt tape index of
+    Just token | B.elem 46 token -> case decodeIntegralReal token of
+      Just !value -> success value (Cursor tape (index+1))
+      Nothing -> throwSTE (Expected index "integral NUMBER within Int64")
+    _ -> case integer64 of Decoder action -> C.runStateC action cursor success
 
 reference64 :: Decoder Int64
 reference64 = scalar "entity reference within Int64" $ \failure success ->
