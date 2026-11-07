@@ -1,0 +1,21 @@
+# Author: Carter Schonwald
+status = "Negative experiment; patch retained, active source restored exactly to baseline"
+baseline_commit = "8fb9dcf"
+patch = "experiments/heap/text-cps-dispatch.patch"
+hypothesis = "Moving storeTextValue packing inside StateC removes the generic scalar consumer continuation"
+result = "Rejected: named allocation-family totals and cumulative allocation are identical, and the hot continuation retains identical count and allocated size. No demonstrated timing benefit."
+pipeline = "241522213-byte Voron; 64KiB reads -> specialized lexer with Int# cursor -> structural events -> single mutable payload -> complete forced generic Core"
+compiler = "Native Windows GHC9.14.1 -O2"
+baseline_profile = "dist-ticky-full-specialized-unboxed/ticky-20261107T0155421029712Z"
+candidate_profile = "dist-ticky-full-specialized-unboxed/ticky-20261107T0158437030563Z"
+profile_evidence = "Compare-TickyProfiles emits no family differences. Hot consume_$wfeed_sat_sJsz has 1242047 entries and 19872752 bytes allocated OF it. Exact compiler dumps archived with each run."
+allocated_bytes_both = 9238084192
+retained_bytes_both = 1221282568
+timing_artifacts = "dist-reader-comparison/builds-20261107T0202238255707Z"
+baseline_seconds = [5.677217, 5.906004, 5.728630]
+candidate_seconds = [5.833071, 5.664776, 5.895136]
+method = "Three alternating fresh-process pairs; nonprofiled builds; warm/uncontrolled cache; default RTS. No own build/test/profile jobs overlapped timing. Final retention GC excluded from timing. Allocation includes small harness overhead."
+correctness = "Candidate core-laws full corpus passes; full Voron direct/stream complete encoded content, source identities, ordering and sharing counts agree."
+test_logs = ["dist-reader-comparison/text-cps-tests.log", "dist-reader-comparison/text-cps-Voron-check.log"]
+recovery = "Patch reverse applicability checked, applied in reverse, active Core.hs verified identical to Git HEAD; forward applicability then checked."
+next = "Trace and specialize the actual scalar-consumer call sites; do not repeat this outer-text-packing hypothesis. Build/Table and structural-state churn remain separate targets."
