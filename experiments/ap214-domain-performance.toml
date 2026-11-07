@@ -1623,6 +1623,32 @@ fractal_candidate_save_seconds = 0.021138133333333337
 fractal_candidate_load_allocated_bytes = 185177080
 fractal_candidate_save_allocated_bytes = 48614848
 
+[small_packed_aggregate_rejected]
+date = "2026-11-07"
+baseline_source = "22e1cb5"
+artifacts = ["small-packed-rejected.patch", "ap214-small-packed-radial.json", "ap214-small-packed-fractal.json"]
+change = "Stage first three packed aggregate elements in decoder continuations, allocate exact primitive array on close, spill to existing storable growth buffer for longer inputs. No public representation or cardinality changes."
+strategy = "Strict whole-file read -> evented full typed AP214/source-ID map; separate Builder/file-close save"
+method = "Native Windows O2; six alternating pairs after warmup per corpus. All28 complete runs canonical/hash/countverified."
+verification = "internal-laws and ap214-laws PASS, including snapshot reuse, empty/short/growing arrays, nested arrays and chunk partitions. Added explicit two-element growth case."
+decision = "Reject: slower full loading and greater allocation on both files. Reduced temporary buffer work does not compensate for generic staged construction costs. Exact patch reversed; retain two-element correctness case."
+radial_baseline_load_seconds = 0.34871338333333335
+radial_baseline_save_seconds = 0.13541176666666666
+radial_baseline_load_allocated_bytes = 1015293800
+radial_baseline_save_allocated_bytes = 237345760
+radial_candidate_load_seconds = 0.36072661666666667
+radial_candidate_save_seconds = 0.13641440000000002
+radial_candidate_load_allocated_bytes = 1061079928
+radial_candidate_save_allocated_bytes = 237345824
+fractal_baseline_load_seconds = 0.05596081666666666
+fractal_baseline_save_seconds = 0.020359949999999998
+fractal_baseline_load_allocated_bytes = 185177080
+fractal_baseline_save_allocated_bytes = 48614848
+fractal_candidate_load_seconds = 0.05774373333333333
+fractal_candidate_save_seconds = 0.02099738333333333
+fractal_candidate_load_allocated_bytes = 194278448
+fractal_candidate_save_allocated_bytes = 48614912
+
 [dispatch_allocation_attribution]
 date = "2026-11-07"
 source = "b95bafc"

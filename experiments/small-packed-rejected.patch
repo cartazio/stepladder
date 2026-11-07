@@ -1,0 +1,63 @@
+diff --git a/src/Stepladder/Internal/EventDecoder.hs b/src/Stepladder/Internal/EventDecoder.hs
+index 5f9dd4f..404093a 100644
+--- a/src/Stepladder/Internal/EventDecoder.hs
++++ b/src/Stepladder/Internal/EventDecoder.hs
+@@ -14,7 +14,7 @@ import qualified Data.ByteString as B
+ import Data.Int (Int64)
+ import Data.Text (Text)
+ import qualified Data.Map.Strict as Map
+-import Data.Primitive.PrimArray (PrimArray)
++import Data.Primitive.PrimArray (PrimArray, newPrimArray, writePrimArray, unsafeFreezePrimArray, emptyPrimArray)
+ import Data.Primitive.SmallArray
+ import Data.Primitive.MutVar
+ import Data.Primitive.Types (Prim)
+@@ -168,17 +168,40 @@ real1To3 one two three = dispatch $ \opening -> case opening of
+ -- element decoders own all events belonging to their nested values.
+ packedArray :: (Prim a, Storable a) => Decoder s a -> Decoder s (PrimArray a)
+ packedArray element = dispatch $ \event -> case event of
+-  S.OpenAggregate path index -> do
+-    buffer <- effect A.new
+-    let more !count = dispatch $ \item -> case item of
++  S.OpenAggregate path index ->
++    let next !count done more = dispatch $ \item -> case item of
+           S.CloseAggregate parent position supplied
+-            | parent == path && position == index && supplied == count -> effect (A.snapshotPrim buffer)
++            | parent == path && position == index && supplied == count -> done
+           S.CloseAggregate {} -> failure "matching aggregate closure"
+-          _ -> do
+-            value <- forward item element
+-            _ <- effect (A.append buffer value)
+-            more (count + 1)
+-    more 0
++          _ -> more item
++        small count fill = effect $ do
++          target <- newPrimArray count
++          _ <- fill target
++          unsafeFreezePrimArray target
++        spill x y z item = do
++          buffer <- effect A.new
++          effect $ do
++            _ <- A.append buffer x
++            _ <- A.append buffer y
++            _ <- A.append buffer z
++            pure ()
++          let append item' = do
++                value <- forward item' element
++                _ <- effect (A.append buffer value)
++                pure ()
++              more !count = next count (effect (A.snapshotPrim buffer)) $ \item' -> do
++                append item'
++                more (count + 1)
++          append item
++          more 4
++    in next 0 (pure emptyPrimArray) $ \first -> do
++      x <- forward first element
++      next 1 (small 1 (\target -> writePrimArray target 0 x)) $ \second -> do
++        y <- forward second element
++        next 2 (small 2 (\target -> writePrimArray target 0 x >> writePrimArray target 1 y)) $ \third -> do
++          z <- forward third element
++          next 3 (small 3 (\target -> writePrimArray target 0 x >> writePrimArray target 1 y >> writePrimArray target 2 z))
++            (spill x y z)
+   _ -> failure "aggregate opening"
+ 
+ -- Boxed storage is only for variable-sized fields, such as packed spline rows.

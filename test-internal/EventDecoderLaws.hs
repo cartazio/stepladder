@@ -86,7 +86,7 @@ checkEventDecoder = do
         two <- E.feed second (S.CloseAggregate S.Root 0 2) >>= E.finish
         pure (primArrayToList one, primArrayToList two)
   unless (snapshots == Right ([1], [1,2])) (fail "packed aggregate snapshot was mutated")
-  forM_ [0,1,3,4,5,8,9,65,4097,8193] $ \count -> do
+  forM_ [0,1,2,3,4,5,8,9,65,4097,8193] $ \count -> do
     let fields = BC.intercalate "," (map (BC.pack . show) [1 .. count :: Int])
         source = document ("#1=SAMPLE((" <> fields <> "));")
         expected = map fromIntegral [1 .. count :: Int] :: [Double]
