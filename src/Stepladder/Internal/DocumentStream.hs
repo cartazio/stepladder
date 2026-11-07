@@ -2,12 +2,13 @@
 {-# LANGUAGE BangPatterns #-}
 {-# LANGUAGE PatternSynonyms #-}
 {-# LANGUAGE ViewPatterns #-}
+{-# LANGUAGE RankNTypes #-}
 -- Author: Carter Schonwald
 -- Part 21 document framing over committed lexical spans. Scalar spelling and
 -- schema checking are consumer responsibilities. This covers the same section
 -- forms as Reader; it does not add Edition 3 anchors, references or signatures.
 module Stepladder.Internal.DocumentStream
-  ( Document, initial, step, stepWith, finish, Event(..), pattern BeginEntity, RecordKind(..), Error(..) ) where
+  ( Document, initial, step, stepWith, stepC, finish, Event(..), pattern BeginEntity, RecordKind(..), Error(..) ) where
 
 import qualified Data.ByteString as B
 import Stepladder.Internal.Label
@@ -53,7 +54,13 @@ stepWith :: Monad m
          => (Error -> m r) -> (Document -> a -> m r)
          -> (a -> Event -> m a) -> a -> Document
          -> Int -> B.ByteString -> Int -> Int -> m r
-stepWith failure success consume !acc state offset buffer start count
+stepWith failure success consume = stepC failure success
+  (\acc event next -> consume acc event >>= next)
+
+stepC :: (Error -> m r) -> (Document -> a -> m r)
+      -> (forall q. a -> Event -> (a -> m q) -> m q)
+      -> a -> Document -> Int -> B.ByteString -> Int -> Int -> m r
+stepC failure success consume !acc state offset buffer start count
   | start < 0 || count <= 0 || start > B.length buffer - count = bad "invalid token span"
   | otherwise = case state of
       Magic -> special "ISO-10303-21" Header
@@ -97,12 +104,11 @@ stepWith failure success consume !acc state offset buffer start count
         | token == "(" -> accept (RecordParameters kind S.initial)
         | otherwise -> bad "expected record opening parenthesis"
       RecordParameters kind arguments ->
-        S.stepWith (failure . ParameterError)
-          (\next updated -> if S.complete next then do
-              ended <- consume updated EndRecord
-              continue (case kind of ComplexRecord -> ComplexMore; _ -> RecordSemi kind) ended
+        S.stepC (failure . ParameterError)
+          (\next updated -> if S.complete next then
+              consume updated EndRecord (continue (case kind of ComplexRecord -> ComplexMore; _ -> RecordSemi kind))
             else continue (RecordParameters kind next) updated)
-          (\a event -> consume a (Parameter event)) acc arguments offset buffer start count
+          (\a event next -> consume a (Parameter event) next) acc arguments offset buffer start count
       RecordSemi kind
         | token == ";" -> case kind of
             HeaderRecord -> accept Headers
@@ -120,9 +126,7 @@ stepWith failure success consume !acc state offset buffer start count
     continue !next !updated = success next updated
     accept next = continue next acc
     bad message = failure (FramingError offset message)
-    emit event !next = do
-      updated <- consume acc event
-      continue next updated
+    emit event !next = consume acc event (continue next)
     special name next
       | token == name = accept (SpecialSemi (offset+count) next)
       | otherwise = bad "unexpected section delimiter"
@@ -133,9 +137,9 @@ stepWith failure success consume !acc state offset buffer start count
       | validName token = emit (BeginRecord kind (B.copy token)) (RecordOpen kind)
       | otherwise = bad "expected record name"
     parameters arguments resume next =
-      S.stepWith (failure . ParameterError)
+      S.stepC (failure . ParameterError)
         (\updated output -> continue (if S.complete updated then next else resume updated) output)
-        (\a event -> consume a (Parameter event)) acc arguments offset buffer start count
+        (\a event nextEvent -> consume a (Parameter event) nextEvent) acc arguments offset buffer start count
 
 validName :: B.ByteString -> Bool
 validName spelling = case B.uncons body of

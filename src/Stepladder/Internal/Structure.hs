@@ -1,11 +1,12 @@
 {-# LANGUAGE BangPatterns #-}
 {-# LANGUAGE Strict #-}
+{-# LANGUAGE RankNTypes #-}
 -- Author: Carter Schonwald
 -- Incremental parameter structure after a record's opening parenthesis.
 -- The document driver owns entity/record framing. Scalar interpretation belongs
 -- to the consumer: schema-directed builders need not construct generic Values.
 module Stepladder.Internal.Structure
-  ( Structure, initial, complete, finish, step, stepWith
+  ( Structure, initial, complete, finish, step, stepWith, stepC
   , Path(..), Event(..), StructureError(..)
   ) where
 
@@ -60,22 +61,27 @@ stepWith :: Monad m
          => (StructureError -> m r) -> (Structure -> a -> m r)
          -> (a -> Event -> m a) -> a -> Structure
          -> Int -> B.ByteString -> Int -> Int -> m r
-stepWith failure success consume !acc structure offset buffer start count
+stepWith failure success consume = stepC failure success
+  (\acc event next -> consume acc event >>= next)
+
+-- | Both the event consumer and the state transition return by continuation.
+stepC :: (StructureError -> m r) -> (Structure -> a -> m r)
+      -> (forall q. a -> Event -> (a -> m q) -> m q)
+      -> a -> Structure -> Int -> B.ByteString -> Int -> Int -> m r
+stepC failure success consume !acc structure offset buffer start count
   | start < 0 || count <= 0 || start > B.length buffer - count =
       failure (StructureError offset "invalid token span")
   | otherwise = stepValid failure success consume acc structure offset buffer start count (B.index buffer start)
 
 -- The entry point checks the span before this strict byte argument is evaluated.
-stepValid :: Monad m
-          => (StructureError -> m r) -> (Structure -> a -> m r)
-          -> (a -> Event -> m a) -> a -> Structure
+stepValid :: (StructureError -> m r) -> (Structure -> a -> m r)
+          -> (forall q. a -> Event -> (a -> m q) -> m q) -> a -> Structure
           -> Int -> B.ByteString -> Int -> Int -> Word8 -> m r
 stepValid failure success consume acc structure offset buffer start count byte = case structure of
       Complete -> bad "token after closed record arguments"
       TypedOpening frame@(Frame path index _ _) name
-        | singleton 40 -> do
-            updated <- consume acc (OpenTyped path index name)
-            success (Reading (TypedAt path index name) 0 NextValue (TypedParent frame)) updated
+        | singleton 40 -> consume acc (OpenTyped path index name) $
+            success (Reading (TypedAt path index name) 0 NextValue (TypedParent frame))
         | otherwise -> bad "expected opening parenthesis after type name"
       Reading path index expected parent -> case expected of
         Separator
@@ -92,10 +98,9 @@ stepValid failure success consume acc structure offset buffer start count byte =
     singleton wanted = count == 1 && byte == wanted
     bad message = failure (StructureError offset message)
     value path index expected parent
-      | singleton 40 = do
-          updated <- consume acc (OpenAggregate path index)
+      | singleton 40 = consume acc (OpenAggregate path index) $
           success (Reading (AggregateAt path index) 0 FirstValue
-            (AggregateParent (Frame path index expected parent))) updated
+            (AggregateParent (Frame path index expected parent)))
       | upper byte || byte == 33 =
           let name = B.take count (B.drop start buffer)
               body = if byte == 33 then B.drop 1 name else name
@@ -103,20 +108,15 @@ stepValid failure success consume acc structure offset buffer start count byte =
             Just (first, rest) | upper first && B.all nameByte rest ->
               success (TypedOpening (Frame path index expected parent) (B.copy name)) acc
             _ -> bad "invalid typed parameter name"
-      | byte `elem` [35,64,39,34,46,43,45] || digit byte || singleton 36 || singleton 42 = do
-          updated <- consume acc (Atom path index buffer start count)
-          success (Reading path (index+1) Separator parent) updated
+      | byte `elem` [35,64,39,34,46,43,45] || digit byte || singleton 36 || singleton 42 =
+          consume acc (Atom path index buffer start count) (success (Reading path (index+1) Separator parent))
       | otherwise = bad "expected parameter"
     close count' parent = case parent of
-      Top -> do
-        updated <- consume acc (EndArguments count')
-        success Complete updated
-      AggregateParent outer@(Frame path index _ _) -> do
-        updated <- consume acc (CloseAggregate path index count')
-        success (resume outer) updated
-      TypedParent outer@(Frame path index _ _) -> do
-        updated <- consume acc (CloseTyped path index)
-        success (resume outer) updated
+      Top -> consume acc (EndArguments count') (success Complete)
+      AggregateParent outer@(Frame path index _ _) ->
+        consume acc (CloseAggregate path index count') (success (resume outer))
+      TypedParent outer@(Frame path index _ _) ->
+        consume acc (CloseTyped path index) (success (resume outer))
     resume (Frame path index _ parent) = Reading path (index+1) Separator parent
     upper c = c >= 65 && c <= 90 || c == 95
     digit c = c >= 48 && c <= 57

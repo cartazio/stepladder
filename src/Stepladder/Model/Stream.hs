@@ -94,12 +94,14 @@ foldExchangeWithRecords lookupEntity decode records consume consumeComplex initi
           -> ((D.Document, Construction s tag c, HeaderState, b) -> STE E.DecodeError s r)
           -> STE E.DecodeError s r
     token (document, construction, header, result) offset bytes begin count continue =
-      D.stepWith (throwSTE . E.Expected . show)
+      D.stepC (throwSTE . E.Expected . show)
         (\ !next (!pending, !metadata, !updated) -> continue (next, pending, metadata, updated))
         event (construction, header, result) document offset bytes begin count
 
-    event :: forall s. (Construction s tag c, HeaderState, b) -> D.Event -> STE E.DecodeError s (Construction s tag c, HeaderState, b)
-    event (!construction, !header, !result) item = case item of
+    event :: forall s r. (Construction s tag c, HeaderState, b) -> D.Event
+          -> ((Construction s tag c, HeaderState, b) -> STE E.DecodeError s r)
+          -> STE E.DecodeError s r
+    event (!construction, !header, !result) item continue = case item of
       D.BeginData -> case header of
         Complete _ -> keep construction
         _ -> bad "FILE_DESCRIPTION, FILE_NAME and FILE_SCHEMA before DATA"
@@ -139,7 +141,7 @@ foldExchangeWithRecords lookupEntity decode records consume consumeComplex initi
         Header progress complete -> do
           value <- E.finish progress
           let !metadata = complete value
-          pure (Outside, metadata, result)
+          continue (Outside, metadata, result)
         Component identity progress next -> do
           !value <- E.finish progress
           following <- next value
@@ -147,21 +149,20 @@ foldExchangeWithRecords lookupEntity decode records consume consumeComplex initi
         _ -> bad "active constructor before record end"
       D.EndEntity -> case construction of
         Ready identity tag value -> let !updated = consume result identity tag value
-          in pure (Outside, header, updated)
+          in continue (Outside, header, updated)
         Between identity pending -> do
           !value <- R.finishRecords pending
           let !updated = consumeComplex result identity value
-          pure (Outside, header, updated)
+          continue (Outside, header, updated)
         _ -> bad "complete constructor before entity end"
       _ -> keep construction
       where
         bad = throwSTE . E.Expected
-        keep next = pure (next, header, result)
+        keep next = continue (next, header, result)
         beginComponent identity name pending = R.matchRecord name pending $ \arguments next -> do
           progress <- E.start arguments
           keep (Component identity progress next)
-        beginHeader :: E.Decoder s a -> (a -> HeaderState)
-                    -> STE E.DecodeError s (Construction s tag c, HeaderState, b)
+        beginHeader :: E.Decoder s a -> (a -> HeaderState) -> STE E.DecodeError s r
         beginHeader decoder complete = do
           progress <- E.start decoder
           keep (Header progress complete)

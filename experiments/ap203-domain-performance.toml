@@ -116,3 +116,23 @@ theo_load_allocated_bytes = 167193256
 theo_save_allocated_bytes = 33039176
 verification = "Native O2 internal-laws and ap203-laws pass, covering lexical partition invariance, every model byte split with empty chunks, malformed records, typed fields and saved bytewise reread. All four real-file measurement runs canonical-reread-write-equal; all three FMS hashes equal baseline."
 limits = "16.5percent FMS load allocation reduction. Timing samples are sequential, not randomized/interleaved; they suggest improvement but do not establish a broad performance distribution. FMS allocation remains roughly199x input; this does not finish the reader allocation work or large-file coverage."
+
+[continuation_event_consumers]
+change = "Structure.stepC and DocumentStream.stepC accept continuation-form event consumers; Model.Stream forwards consumer state to its continuation. Existing monadic step/stepWith functions adapt to the shared machines."
+mechanism = "Native O2 final STG shows generic Base.>>= only in old monadic adapters; new structure/document transition workers have no Monad constraint. Typed event decoder effects remain in STE. Event/state objects still exist."
+structure_stg = "dist-event-construction/structure-cps.dump-stg-final"
+document_stg = "dist-event-construction/document-cps.dump-stg-final"
+strategy = "Same full native nonprofiling O2 evented typed AP203 load and separate Builder disk save, with prior lexer and Ryu changes retained."
+fms_load_seconds = [0.1099143, 0.1119768, 0.1127618]
+fms_save_seconds = [0.0497507, 0.0437568, 0.0530308]
+fms_load_allocated_bytes = [481361600, 481361600, 481361600]
+fms_save_allocated_bytes = [100968824, 100968824, 100968824]
+fms_load_live_bytes_after_gc = [9502088, 9502088, 9502088]
+incremental_load_allocation_reduction_bytes = 17220808
+fms_output_sha256 = "8531eb1e02fd7346d93487fc55b3251cd75ea56c3bbda3a1d5f2061092ffe50c"
+theo_load_seconds = 0.0468662
+theo_save_seconds = 0.0144222
+theo_load_allocated_bytes = 161034192
+theo_save_allocated_bytes = 33039560
+verification = "Native O2 internal-laws and ap203-laws pass. All four whole-file measurement runs canonical-reread-write-equal; all three FMS hashes match original baseline."
+limits = "Sequential warm samples, not an interleaved statistical comparison. Overall FMS load allocation now19.4percent below original597020784B but still roughly192x input. Refresh allocation profile before selecting another optimization; large-file semantic coverage remains incomplete."
