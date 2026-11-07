@@ -53,7 +53,7 @@ library
   exposed-modules: Stepladder, Stepladder.Types, Stepladder.Graph, Stepladder.Codec,
                    Stepladder.Core, Stepladder.Reader, Stepladder.Reader.Stream, Stepladder.Numeric,
                    Stepladder.Geometry, Stepladder.Geometry.Core, Stepladder.Geometry.Stream,
-                   Stepladder.Model.Direct,
+                   Stepladder.Model.Direct, Stepladder.Model.Schema,
                    Stepladder.Model.Types, Stepladder.Model.Decoder, Stepladder.Model.EventDecoder, Stepladder.Model.Encoder, Stepladder.Model.Stream, Stepladder.Model.Header, Stepladder.Model.RecordDecoder, Stepladder.Model.Component
   other-modules: Stepladder.Internal.Arena, Stepladder.Internal.Scanner,
                  Stepladder.Internal.NumericAggregate,
@@ -96,7 +96,7 @@ library ap203
   exposed-modules: Stepladder.AP203, Stepladder.AP203.Decode, Stepladder.AP203.Events,
                    Stepladder.AP203.Encode, Stepladder.AP203.Dispatch, Stepladder.AP203.External,
                    Stepladder.AP203.Records, Stepladder.AP203.RecordDispatch, Stepladder.AP203.Components,
-                   Stepladder.AP203.Model
+                   Stepladder.AP203.Model, Stepladder.AP203.ComponentDecode
   build-depends: stepladder, bytestring >=0.12 && <0.13, primitive >=0.9 && <0.10, vector >=0.13 && <0.14
 
 test-suite ap203-laws
@@ -112,6 +112,36 @@ executable stepladder-ap203-measure
   main-is: Main.hs
   ghc-options: -rtsopts
   build-depends: stepladder:ap203, bytestring, directory
+
+library mixed
+  import: settings
+  visibility: public
+  hs-source-dirs: schema-mixed
+  exposed-modules: Stepladder.Mixed.Model
+  build-depends: stepladder, stepladder:ap203, stepladder:ap214, bytestring
+
+test-suite mixed-laws
+  import: settings
+  type: exitcode-stdio-1.0
+  hs-source-dirs: test-mixed
+  main-is: Main.hs
+  build-depends: stepladder, stepladder:mixed, stepladder:ap203, stepladder:ap214, bytestring
+
+executable stepladder-mixed-measure
+  import: settings
+  hs-source-dirs: app-ap203-measure
+  main-is: Main.hs
+  cpp-options: -DUSE_MIXED
+  ghc-options: -rtsopts
+  build-depends: stepladder:mixed, bytestring, directory
+
+executable stepladder-mixed-direct-measure
+  import: settings
+  hs-source-dirs: app-ap203-measure
+  main-is: Main.hs
+  cpp-options: -DUSE_MIXED -DDIRECT_READER
+  ghc-options: -rtsopts
+  build-depends: stepladder:mixed, bytestring, directory
 
 library ap214
   import: settings

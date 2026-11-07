@@ -1,0 +1,89 @@
+{
+  "author": "Carter Schonwald",
+  "input": "test\\large\\Scania-Engine-V8-XT-Turbo.step",
+  "sha256": "3b02d0b151aa393db2a9c741b243ca34b05b973619cbe638f9a1d00cffede818",
+  "declared_schema": "CONFIG_CONTROL_DESIGN",
+  "scope": "Complete existing lexical census compared with generated dispatch names. Name coverage only, not field layout compatibility or semantic validation.",
+  "readers": [
+    {
+      "schema": "203",
+      "missing_simple": [
+        {
+          "name": "COLOUR_RGB",
+          "count": 21
+        },
+        {
+          "name": "CONTEXT_DEPENDENT_OVER_RIDING_STYLED_ITEM",
+          "count": 16
+        },
+        {
+          "name": "DERIVED_UNIT",
+          "count": 159
+        },
+        {
+          "name": "DERIVED_UNIT_ELEMENT",
+          "count": 318
+        },
+        {
+          "name": "DESCRIPTIVE_REPRESENTATION_ITEM",
+          "count": 159
+        },
+        {
+          "name": "FILL_AREA_STYLE",
+          "count": 21
+        },
+        {
+          "name": "FILL_AREA_STYLE_COLOUR",
+          "count": 21
+        },
+        {
+          "name": "MEASURE_REPRESENTATION_ITEM",
+          "count": 159
+        },
+        {
+          "name": "MECHANICAL_DESIGN_GEOMETRIC_PRESENTATION_REPRESENTATION",
+          "count": 1
+        },
+        {
+          "name": "PRESENTATION_STYLE_ASSIGNMENT",
+          "count": 22
+        },
+        {
+          "name": "STYLED_ITEM",
+          "count": 15176
+        },
+        {
+          "name": "SURFACE_SIDE_STYLE",
+          "count": 21
+        },
+        {
+          "name": "SURFACE_STYLE_FILL_AREA",
+          "count": 21
+        },
+        {
+          "name": "SURFACE_STYLE_USAGE",
+          "count": 21
+        }
+      ],
+      "missing_components": []
+    },
+    {
+      "schema": "214",
+      "missing_simple": [
+        {
+          "name": "CC_DESIGN_DATE_AND_TIME_ASSIGNMENT",
+          "count": 180
+        },
+        {
+          "name": "DESIGN_CONTEXT",
+          "count": 1
+        },
+        {
+          "name": "MECHANICAL_CONTEXT",
+          "count": 1
+        }
+      ],
+      "missing_components": []
+    }
+  ]
+}

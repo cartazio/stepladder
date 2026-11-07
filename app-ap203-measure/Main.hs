@@ -27,7 +27,9 @@ import System.Directory (canonicalizePath, doesPathExist)
 import System.Environment (getArgs)
 import System.IO (IOMode(..), withBinaryFile)
 import System.Mem (performGC)
-#ifdef USE_AP242
+#ifdef USE_MIXED
+import qualified Stepladder.Mixed.Model as Model
+#elif defined(USE_AP242)
 import qualified Stepladder.AP242.Model as Model
 #elif defined(USE_AP214)
 import qualified Stepladder.AP214.Model as Model
@@ -133,6 +135,12 @@ main :: IO ()
 main = do
   arguments <- getArgs
   case arguments of
+    ["--load-only", input] -> do
+      enabled <- getRTSStatsEnabled
+      unless enabled (fail "enable RTS counters with +RTS -T")
+      putStrLn "measurement=full-typed-load-only; no save or verification reload"
+      model <- measure "load" (load input)
+      putStrLn ("entities=" ++ show (Map.size (snd model)))
     [input, output] -> do
       enabled <- getRTSStatsEnabled
       unless enabled (fail "enable RTS counters with +RTS -T")
@@ -141,7 +149,13 @@ main = do
       unless (source /= target) (fail "input and output must differ")
       exists <- doesPathExist output
       unless (not exists) (fail "measurement output must be a new file")
-#ifdef USE_AP242
+#ifdef USE_MIXED
+#ifdef DIRECT_READER
+      putStrLn "strategy=file-read/token-tape/direct-typed-AP214-plus-AP203/source-ID-map; save=Builder/file-close"
+#else
+      putStrLn "strategy=file-read/evented-typed-AP214-plus-AP203/source-ID-map; save=Builder/file-close"
+#endif
+#elif defined(USE_AP242)
 #ifdef DIRECT_READER
       putStrLn "strategy=file-read/token-tape/direct-typed-AP242/source-ID-map; save=Builder/file-close"
 #else
