@@ -1,0 +1,67 @@
+{-# LANGUAGE BangPatterns #-}
+-- Author: Carter Schonwald
+-- Full typed AP203 load and disk save; verification is outside measured phases.
+module Main (main) where
+
+import Control.Exception (evaluate)
+import Control.Monad (unless)
+import qualified Data.ByteString as B
+import qualified Data.ByteString.Builder as Builder
+import qualified Data.ByteString.Lazy as Lazy
+import qualified Data.Map.Strict as Map
+import GHC.Clock (getMonotonicTimeNSec)
+import GHC.Stats
+import System.Directory (canonicalizePath, doesPathExist)
+import System.Environment (getArgs)
+import System.IO (IOMode(..), withBinaryFile)
+import System.Mem (performGC)
+import qualified Stepladder.AP203.Model as Model
+
+load :: FilePath -> IO Model.Model
+load path = do
+  bytes <- B.readFile path
+  model <- either (fail . show) pure (Model.readChunks [bytes])
+  -- Completion consumes every event and strictly inserts constructed values.
+  -- Strict generated fields and packed arrays are built before insertion.
+  _ <- evaluate (Map.size (snd model))
+  pure model
+
+measure :: String -> IO a -> IO a
+measure name action = do
+  performGC
+  before <- getRTSStats
+  start <- getMonotonicTimeNSec
+  !result <- action
+  stop <- getMonotonicTimeNSec
+  -- Flush nursery allocation counters after stopping the phase clock.
+  performGC
+  after <- getRTSStats
+  putStrLn (name ++ "_seconds=" ++ show (fromIntegral (stop - start) / 1e9 :: Double))
+  putStrLn (name ++ "_allocated_bytes=" ++ show (allocated_bytes after - allocated_bytes before))
+  putStrLn (name ++ "_live_bytes_after_gc=" ++ show (gcdetails_live_bytes (gc after)))
+  pure result
+
+main :: IO ()
+main = do
+  arguments <- getArgs
+  case arguments of
+    [input, output] -> do
+      enabled <- getRTSStatsEnabled
+      unless enabled (fail "enable RTS counters with +RTS -T")
+      source <- canonicalizePath input
+      target <- canonicalizePath output
+      unless (source /= target) (fail "input and output must differ")
+      exists <- doesPathExist output
+      unless (not exists) (fail "measurement output must be a new file")
+      putStrLn "strategy=file-read/evented-typed-AP203/source-ID-map; save=Builder/file-close"
+      model <- measure "load" (load input)
+      putStrLn ("entities=" ++ show (Map.size (snd model)))
+      measure "save" $ withBinaryFile output WriteMode $ \handle ->
+        Builder.hPutBuilder handle (Model.encode model)
+      -- No disk durability flush is requested. Save includes handle close.
+      restored <- load output
+      actual <- Lazy.readFile output
+      unless (Builder.toLazyByteString (Model.encode restored) == actual)
+        (fail "saved model failed canonical reread/write comparison")
+      putStrLn "verification=canonical-reread-write-equal"
+    _ -> fail "usage: stepladder-ap203-measure INPUT NEW_OUTPUT +RTS -T"

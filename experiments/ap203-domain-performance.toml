@@ -1,0 +1,50 @@
+author = "Carter Schonwald"
+date = "2026-11-07"
+compiler = "native Windows GHC 9.14.1, Cabal -O2, non-profiling"
+strategy = "Strict whole-file ByteString read; incremental lexer/document events directly build typed AP203 simple entities and component records into Map Int64 Entity. No Core or token tape."
+save = "Domain model -> ByteString Builder -> new disk file; measured through handle close, without durability flush."
+measurement = "GHC monotonic clock and RTS +RTS -T counters. GC before each phase; GC after stopping clock flushes allocation counters. Allocation includes small harness overhead, separately for load/save. Live bytes are whole RTS live heap after GC, not process peak or output-only retained size."
+forcing = "Reader consumes all events; each generated value/field and map insertion is strict. No additional deep traversal is charged to load. Canonical save/reread/save equality checked outside both phases."
+cache = "No cache flush. Repeated runs are warm; no cold-cache claim. Native Windows C drive."
+command = "stepladder-ap203-measure INPUT NEW_OUTPUT +RTS -T"
+build = "cabal build stepladder-ap203-measure --offline -O2 --builddir=dist-event-construction"
+limitations = "Small real models only. No full subtype/WHERE validation, no direct-reader comparison, no 100MB+ semantic measurements yet. Model map currently retains last duplicate source ID."
+
+[[inputs]]
+path = "test/corpus/fms-web-steering-frame.stp"
+bytes = 2504120
+sha256 = "605d715368ed86d656e82231fbb5c06ebf63ff1ca66d77a74de83eaf431be6a0"
+entities = 48423
+output_sha256 = "8531eb1e02fd7346d93487fc55b3251cd75ea56c3bbda3a1d5f2061092ffe50c"
+load_seconds = [0.1430072, 0.141805, 0.14453]
+save_seconds = [0.0503919, 0.0453211, 0.0517182]
+load_allocated_bytes = [597020752, 597020784, 597020784]
+save_allocated_bytes = [109681552, 109681680, 109681680]
+load_live_bytes_after_gc = [9502088, 9502136, 9502136]
+save_live_bytes_after_gc = [144576, 144624, 144624]
+exit_codes = [0, 0, 0]
+verification = "All runs canonical-reread-write-equal"
+
+[[inputs]]
+path = "test/corpus/theo-jansen.step"
+bytes = 1257247
+sha256 = "bba4691c860960348bb1991f5fa87d0405e707b04b6599f59d1420b06fa16718"
+entities = 17323
+output_sha256 = "74fbb56b586e21d3a03fda4c7fc6e7a66f11e00d198c9aeb5f9c0e60d4da5364"
+load_seconds = [0.0585957]
+save_seconds = [0.0151351]
+load_allocated_bytes = [199858768]
+save_allocated_bytes = [34630736]
+load_live_bytes_after_gc = [3483368]
+save_live_bytes_after_gc = [144072]
+exit_codes = [0]
+verification = "canonical-reread-write-equal"
+
+[[rejected]]
+path = "test/corpus/r2r-supported-actuator.stp"
+sha256 = "eed4516d0ac2792ea71c3f1f0cbcde96d89f38bc83e45d47bdcdb4cedac31de3"
+exit_code = 1
+error = 'InvalidScalar "expected STRING"'
+isolated_id = 26790
+record = '#26790=TRIMMED_CURVE($,#28543,(#44936),(#44937),.T.,.CARTESIAN.);'
+finding = "Supplies absent name, whereas pinned AP203 representation_item.name is required label. Diagnostic isolation only, no fallback or invented empty string."

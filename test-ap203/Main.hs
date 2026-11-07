@@ -6,12 +6,11 @@ import Control.Monad (forM_, unless)
 import qualified Data.ByteString as B
 import qualified Data.ByteString.Builder as Builder
 import qualified Data.ByteString.Lazy as Lazy
-import Data.Int (Int64)
 import Data.Foldable (toList)
 import Data.List.NonEmpty (NonEmpty(..))
 import qualified Data.Map.Strict as Map
 import Data.Primitive.PrimArray (primArrayToList)
-import Data.Primitive.SmallArray (SmallArray, sizeofSmallArray)
+import Data.Primitive.SmallArray (sizeofSmallArray)
 import System.Environment (getArgs)
 import qualified Data.Text.Encoding as Text
 import qualified Stepladder.Reader as Raw
@@ -21,31 +20,16 @@ import qualified Stepladder.AP203 as Domain
 import qualified Stepladder.AP203.Dispatch as Simple
 import qualified Stepladder.AP203.Components as Parts
 import qualified Stepladder.Model.Component as C
-import qualified Stepladder.Model.Encoder as E
-import qualified Stepladder.Model.Header as H
-import qualified Stepladder.Model.Stream as Stream
+import Stepladder.AP203.Model (Entity(..))
+import qualified Stepladder.AP203.Model as Model
 import qualified Stepladder.Model.RecordDecoder as R
 import Stepladder.Model.Types (Ref(..))
 
-data Entity where
-  Simple :: !(Simple.Entity a) -> !a -> Entity
-  External :: !(SmallArray (C.Component Parts.Tag)) -> Entity
+load :: [B.ByteString] -> Either String Model.Model
+load = either (Left . show) Right . Model.readChunks
 
-load :: [B.ByteString] -> Either String (H.Header, Map.Map Int64 Entity)
-load chunks = either (Left . show) Right $
-  Stream.foldExchangeWithRecords Simple.withEntity Simple.eventDecoder (C.decode Parts.withComponent Parts.decode)
-    (\entities identity tag value -> Map.insert identity (Simple tag value) entities)
-    (\entities identity value -> Map.insert identity (External value) entities) Map.empty chunks
-
-save :: (H.Header, Map.Map Int64 Entity) -> B.ByteString
-save (header, entities) = Lazy.toStrict $ Builder.toLazyByteString $
-  E.symbol "ISO-10303-21;" <> H.encodeHeader header <> E.symbol "DATA;" <>
-  Map.foldMapWithKey record entities <> E.symbol "ENDSEC;END-ISO-10303-21;"
-  where
-    record identity entity = E.symbol "#" <> E.integer64 identity <> E.symbol "=" <>
-      (case entity of
-        Simple tag value -> Simple.encodeRecord tag value
-        External value -> C.encode Parts.encode value) <> E.symbol ";"
+save :: Model.Model -> B.ByteString
+save = Lazy.toStrict . Builder.toLazyByteString . Model.encode
 
 -- Diagnostic-only isolation after a real load fails. Generic parsing and
 -- re-encoding here locate a reproducing entity; they are not a loading fallback.
