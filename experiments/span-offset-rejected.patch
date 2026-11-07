@@ -1,0 +1,72 @@
+diff --git a/src/Stepladder/Internal/Incremental.hs b/src/Stepladder/Internal/Incremental.hs
+index e148050..45ea33c 100644
+--- a/src/Stepladder/Internal/Incremental.hs
++++ b/src/Stepladder/Internal/Incremental.hs
+@@ -57,11 +57,11 @@ feedSpansWith :: Monad m
+               => (forall r. a -> Int -> B.ByteString -> Int -> Int -> (a -> m r) -> m r)
+               -> a -> Lexer -> B.ByteString -> m (Either ScanError (Lexer, a))
+ feedSpansWith consume = feedSpansWith# (\acc offset bytes begin count next ->
+-  consume acc offset bytes (I# begin) (I# count) next)
++  consume acc (I# offset) bytes (I# begin) (I# count) next)
+ 
+--- | The same scanner with unboxed local span coordinates at the consumer boundary.
++-- | The same scanner with unboxed logical offset and local span coordinates.
+ feedSpansWith# :: Monad m
+-              => (forall r. a -> Int -> B.ByteString -> Int# -> Int# -> (a -> m r) -> m r)
++              => (forall r. a -> Int# -> B.ByteString -> Int# -> Int# -> (a -> m r) -> m r)
+               -> a -> Lexer -> B.ByteString -> m (Either ScanError (Lexer, a))
+ feedSpansWith# consume accumulator lexer bytes
+   | B.null bytes = pure (Right (lexer, accumulator))
+@@ -83,10 +83,10 @@ finishSpansWith :: Monad m
+                 => (forall r. a -> Int -> B.ByteString -> Int -> Int -> (a -> m r) -> m r)
+                 -> a -> Lexer -> m (Either ScanError a)
+ finishSpansWith consume = finishSpansWith# (\acc offset bytes begin count next ->
+-  consume acc offset bytes (I# begin) (I# count) next)
++  consume acc (I# offset) bytes (I# begin) (I# count) next)
+ 
+ finishSpansWith# :: Monad m
+-                => (forall r. a -> Int -> B.ByteString -> Int# -> Int# -> (a -> m r) -> m r)
++                => (forall r. a -> Int# -> B.ByteString -> Int# -> Int# -> (a -> m r) -> m r)
+                 -> a -> Lexer -> m (Either ScanError a)
+ finishSpansWith# consume accumulator lexer =
+   fmap (fmap snd) (drive True consume accumulator lexer B.empty)
+@@ -111,7 +111,7 @@ logicalChunk bytes
+     control byte = byte < 32 || byte == 127
+ 
+ drive :: Monad m
+-      => Bool -> (forall r. a -> Int -> B.ByteString -> Int# -> Int# -> (a -> m r) -> m r) -> a -> Lexer -> B.ByteString
++      => Bool -> (forall r. a -> Int# -> B.ByteString -> Int# -> Int# -> (a -> m r) -> m r) -> a -> Lexer -> B.ByteString
+       -> m (Either ScanError (Lexer, a))
+ drive eof consume accumulator (Lexer mode base fragments pending) chunk =
+   case mode of
+@@ -139,8 +139,8 @@ drive eof consume accumulator (Lexer mode base fragments pending) chunk =
+         [] -> deliver source begin (end-begin)
+         _ -> let bytes = B.concat (reverse (slice begin end : pieces))
+              in deliver bytes 0 (B.length bytes)
+-      where deliver bytes (I# begin#) (I# count#) =
+-              consume acc start bytes begin# count# (between end)
++      where deliver bytes (I# begin#) (I# count#) = case start of
++              I# offset# -> consume acc offset# bytes begin# count# (between end)
+     failAt err = pure (Left err)
+     between !cursor !acc
+         | cursor == size = suspend Between [] cursor cursor acc
+diff --git a/src/Stepladder/Model/Stream.hs b/src/Stepladder/Model/Stream.hs
+index 8f767d9..e16f1fe 100644
+--- a/src/Stepladder/Model/Stream.hs
++++ b/src/Stepladder/Model/Stream.hs
+@@ -116,13 +116,13 @@ foldExchangeWithRecords lookupEntity decode records consume consumeComplex initi
+           -> STE E.DecodeError s (I.Lexer, D.Document)
+     chunk onEvent onParameter (lexer, state) bytes = I.feedSpansWith# (token onEvent onParameter) state lexer bytes >>= checked
+ 
+-    token :: EventConsumer s -> ParameterConsumer s -> D.Document -> Int -> B.ByteString -> Int# -> Int#
++    token :: EventConsumer s -> ParameterConsumer s -> D.Document -> Int# -> B.ByteString -> Int# -> Int#
+           -> (D.Document -> STE E.DecodeError s r)
+           -> STE E.DecodeError s r
+     token onEvent onParameter document offset bytes begin count continue =
+       D.stepParametersC (throwSTE . E.Expected . show)
+         (\ !next () -> continue next)
+-        onEvent onParameter () document offset bytes (I# begin) (I# count)
++        onEvent onParameter () document (I# offset) bytes (I# begin) (I# count)
+ 
+     parameter :: MutVar s (Construction s tag c) -> ParameterConsumer s
+     parameter root () item continue = do
