@@ -1,0 +1,226 @@
+{
+  "Executable": "C:\\Users\\carte\\Documents\\fdm_flotilla_tools\\stepladder\\dist-event-construction\\build\\x86_64-windows\\ghc-9.14.1\\stepladder-0.1.0.0\\x\\stepladder-ap214-direct-measure\\opt\\build\\stepladder-ap214-direct-measure\\stepladder-ap214-direct-measure.exe",
+  "ExecutableSHA256": "0DE92CE7FD91EBC515674F78737FD7247C99943285D03EF41D6A668C2D9345B5",
+  "Input": "C:\\Users\\carte\\Documents\\fdm_flotilla_tools\\stepladder\\test\\large\\Voron_2.4r2_Assembly.step",
+  "InputSHA256": "06B372E40217CAA1A7D1F516CB74887247F809E41E1E389F740F290E98441B55",
+  "Scope": "Full file IO and typed model construction only; no save or verification reload. The reader binary is separately round-trip tested.",
+  "Order": "Forward configurations on odd trials, reverse on even trials. Warm input; no separate warmup.",
+  "Runs": [
+    {
+      "Trial": 1,
+      "NurseryMiB": 4,
+      "LargeObjectLimitMiB": 4,
+      "Fields": {
+        "load_live_bytes_after_gc": "720899608",
+        "load_gc_elapsed_ns": "630057700",
+        "load_major_collections": "4",
+        "load_collections": "2838",
+        "load_copied_bytes": "1580719480",
+        "measurement": "full-typed-load-only; no save or verification reload",
+        "load_allocated_bytes": "14710027272",
+        "entities": "3645173",
+        "load_gc_cpu_ns": "515625000",
+        "load_seconds": "4.3055665"
+      },
+      "Log": "1-A4-AL4.log"
+    },
+    {
+      "Trial": 1,
+      "NurseryMiB": 16,
+      "LargeObjectLimitMiB": 4,
+      "Fields": {
+        "load_live_bytes_after_gc": "720899608",
+        "load_gc_elapsed_ns": "684680400",
+        "load_major_collections": "4",
+        "load_collections": "717",
+        "load_copied_bytes": "1560989032",
+        "measurement": "full-typed-load-only; no save or verification reload",
+        "load_allocated_bytes": "14703931136",
+        "entities": "3645173",
+        "load_gc_cpu_ns": "687500000",
+        "load_seconds": "4.4902371"
+      },
+      "Log": "1-A16-AL4.log"
+    },
+    {
+      "Trial": 1,
+      "NurseryMiB": 64,
+      "LargeObjectLimitMiB": 4,
+      "Fields": {
+        "load_live_bytes_after_gc": "720899608",
+        "load_gc_elapsed_ns": "1422005000",
+        "load_major_collections": "3",
+        "load_collections": "187",
+        "load_copied_bytes": "1547607912",
+        "measurement": "full-typed-load-only; no save or verification reload",
+        "load_allocated_bytes": "14702433872",
+        "entities": "3645173",
+        "load_gc_cpu_ns": "1390625000",
+        "load_seconds": "5.5136204"
+      },
+      "Log": "1-A64-AL4.log"
+    },
+    {
+      "Trial": 1,
+      "NurseryMiB": 128,
+      "LargeObjectLimitMiB": 4,
+      "Fields": {
+        "load_live_bytes_after_gc": "720899608",
+        "load_gc_elapsed_ns": "1549870000",
+        "load_major_collections": "2",
+        "load_collections": "99",
+        "load_copied_bytes": "1542736496",
+        "measurement": "full-typed-load-only; no save or verification reload",
+        "load_allocated_bytes": "14702174832",
+        "entities": "3645173",
+        "load_gc_cpu_ns": "1500000000",
+        "load_seconds": "5.6275587"
+      },
+      "Log": "1-A128-AL4.log"
+    },
+    {
+      "Trial": 1,
+      "NurseryMiB": 4,
+      "LargeObjectLimitMiB": 128,
+      "Fields": {
+        "load_live_bytes_after_gc": "720899608",
+        "load_gc_elapsed_ns": "639318300",
+        "load_major_collections": "4",
+        "load_collections": "2836",
+        "load_copied_bytes": "1580123200",
+        "measurement": "full-typed-load-only; no save or verification reload",
+        "load_allocated_bytes": "14710027272",
+        "entities": "3645173",
+        "load_gc_cpu_ns": "656250000",
+        "load_seconds": "4.4022487"
+      },
+      "Log": "1-A4-AL128.log"
+    },
+    {
+      "Trial": 1,
+      "NurseryMiB": 128,
+      "LargeObjectLimitMiB": 128,
+      "Fields": {
+        "load_live_bytes_after_gc": "720899608",
+        "load_gc_elapsed_ns": "1560118500",
+        "load_major_collections": "2",
+        "load_collections": "94",
+        "load_copied_bytes": "1542326888",
+        "measurement": "full-typed-load-only; no save or verification reload",
+        "load_allocated_bytes": "14702348488",
+        "entities": "3645173",
+        "load_gc_cpu_ns": "1609375000",
+        "load_seconds": "5.6667967"
+      },
+      "Log": "1-A128-AL128.log"
+    },
+    {
+      "Trial": 2,
+      "NurseryMiB": 128,
+      "LargeObjectLimitMiB": 128,
+      "Fields": {
+        "load_live_bytes_after_gc": "720899608",
+        "load_gc_elapsed_ns": "1542791400",
+        "load_major_collections": "2",
+        "load_collections": "94",
+        "load_copied_bytes": "1542326888",
+        "measurement": "full-typed-load-only; no save or verification reload",
+        "load_allocated_bytes": "14702348488",
+        "entities": "3645173",
+        "load_gc_cpu_ns": "1453125000",
+        "load_seconds": "5.6092353"
+      },
+      "Log": "2-A128-AL128.log"
+    },
+    {
+      "Trial": 2,
+      "NurseryMiB": 4,
+      "LargeObjectLimitMiB": 128,
+      "Fields": {
+        "load_live_bytes_after_gc": "720899608",
+        "load_gc_elapsed_ns": "629628700",
+        "load_major_collections": "4",
+        "load_collections": "2836",
+        "load_copied_bytes": "1580123200",
+        "measurement": "full-typed-load-only; no save or verification reload",
+        "load_allocated_bytes": "14710027272",
+        "entities": "3645173",
+        "load_gc_cpu_ns": "578125000",
+        "load_seconds": "4.374238"
+      },
+      "Log": "2-A4-AL128.log"
+    },
+    {
+      "Trial": 2,
+      "NurseryMiB": 128,
+      "LargeObjectLimitMiB": 4,
+      "Fields": {
+        "load_live_bytes_after_gc": "720899608",
+        "load_gc_elapsed_ns": "1546644500",
+        "load_major_collections": "2",
+        "load_collections": "99",
+        "load_copied_bytes": "1542736496",
+        "measurement": "full-typed-load-only; no save or verification reload",
+        "load_allocated_bytes": "14702174832",
+        "entities": "3645173",
+        "load_gc_cpu_ns": "1515625000",
+        "load_seconds": "5.6386529"
+      },
+      "Log": "2-A128-AL4.log"
+    },
+    {
+      "Trial": 2,
+      "NurseryMiB": 64,
+      "LargeObjectLimitMiB": 4,
+      "Fields": {
+        "load_live_bytes_after_gc": "720899608",
+        "load_gc_elapsed_ns": "1412249200",
+        "load_major_collections": "3",
+        "load_collections": "187",
+        "load_copied_bytes": "1547607928",
+        "measurement": "full-typed-load-only; no save or verification reload",
+        "load_allocated_bytes": "14702433872",
+        "entities": "3645173",
+        "load_gc_cpu_ns": "1484375000",
+        "load_seconds": "5.4435483"
+      },
+      "Log": "2-A64-AL4.log"
+    },
+    {
+      "Trial": 2,
+      "NurseryMiB": 16,
+      "LargeObjectLimitMiB": 4,
+      "Fields": {
+        "load_live_bytes_after_gc": "720899608",
+        "load_gc_elapsed_ns": "722121900",
+        "load_major_collections": "4",
+        "load_collections": "717",
+        "load_copied_bytes": "1560989048",
+        "measurement": "full-typed-load-only; no save or verification reload",
+        "load_allocated_bytes": "14703931136",
+        "entities": "3645173",
+        "load_gc_cpu_ns": "656250000",
+        "load_seconds": "4.5289459"
+      },
+      "Log": "2-A16-AL4.log"
+    },
+    {
+      "Trial": 2,
+      "NurseryMiB": 4,
+      "LargeObjectLimitMiB": 4,
+      "Fields": {
+        "load_live_bytes_after_gc": "720899608",
+        "load_gc_elapsed_ns": "628449700",
+        "load_major_collections": "4",
+        "load_collections": "2838",
+        "load_copied_bytes": "1580719480",
+        "measurement": "full-typed-load-only; no save or verification reload",
+        "load_allocated_bytes": "14710027272",
+        "entities": "3645173",
+        "load_gc_cpu_ns": "625000000",
+        "load_seconds": "4.3605355"
+      },
+      "Log": "2-A4-AL4.log"
+    }
+  ]
+}

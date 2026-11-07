@@ -1,0 +1,13 @@
+{
+  "StatsFile": "C:\\Users\\carte\\Documents\\fdm_flotilla_tools\\stepladder\\dist-event-construction\\text-presence-voron\\direct-load-gc.stats",
+  "SHA256": "5B6A0C162275E04EE49E954F3A01C98F001F0E87A036EEA5DF3ADC8E1B1AB08B",
+  "MinorCollections": 2834,
+  "AllocatedInMinorIntervals": 14463008416,
+  "NetLiveGrowthInMinorIntervals": 3342800432,
+  "AllocatedMinusNetLiveGrowth": 11120207984,
+  "NetLiveGrowthPercent": 23.112760055521772,
+  "ChurnPercent": 76.88723994447822,
+  "ReportedCopiedBytes": 1580704728,
+  "AllocatedInExcludedMajorIntervals": 247107624,
+  "Scope": "Net live-byte accounting over intervals ending in minor GC. Includes noncopied storage; not object-identity survival. Major intervals excluded because they also reclaim old objects. Copied includes remembered-set work."
+}

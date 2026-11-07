@@ -1,0 +1,62 @@
+# Author: Carter Schonwald
+base_revision = "725db9a095e06f966988ee73af8ea9c8c136ad1b"
+change = "Generated STRING payloads use TextValue, preserving MissingText separately from supplied empty strings. No synthetic names, entity skipping, or generic Core fallback."
+build = "Native Windows GHC 9.14.1 nonprofiling -O2; dist-event-construction"
+method = "One warmup and two measured repetitions per reader per file; alternating order. Timings include input IO and full typed AP214 source-ID map construction. Save is a separate Builder-to-disk phase including handle close, without a durability flush. No concurrent compiler during these runs."
+direct = "Strict file read -> token tape -> complete typed AP214/source-ID map"
+evented = "Strict file read -> events -> complete typed AP214/source-ID map, without token tape"
+verification = "All 24 successful executions canonical reread/write equal: 18 AP214 runs plus six mixed-schema Scania runs. Comparison harness also requires matching entity count and output SHA256 across both readers and every repetition."
+statistics = "Means exclude warmups. Two measured samples per cell; save times visibly variable. No significance claim."
+memory = "Load live bytes after explicit GC; includes harness roots. Not peak process memory. Allocation is phase-separated; save allocation excludes load and verification."
+api = "TextValue = MissingText | SuppliedText unpacked strict Text. Generated Label/Text/Identifier aliases retain their identities. Ordinary text decoder remains strict for callers that require supplied text."
+tests = "AP203, AP214, AP242, AP242-model, generated-laws, express-laws, and mixed-laws pass. Typed model tests exercise missing versus empty values, packed coordinates, direct/evented equality at every split including empty chunks, canonical reread, and rejection of invalid text/absent transform operands."
+
+[voron]
+bytes = 241522213
+entities = 3645173
+results = "text-presence-voron.json"
+direct_load_seconds = 4.3625622
+evented_load_seconds = 6.3536802
+direct_save_seconds = 2.26763445
+evented_save_seconds = 1.9579781
+
+[radial]
+bytes = 13389913
+entities = 146543
+results = "text-presence-radial.json"
+direct_load_seconds = 0.2702093
+evented_load_seconds = 0.34614345
+direct_save_seconds = 0.1150407
+evented_save_seconds = 0.1181378
+
+[fractal]
+bytes = 1845084
+entities = 31006
+results = "text-presence-fractal.json"
+schema_note = "AP242 source using common AP214 layouts; these numbers are for the AP214 model, not the AP242 library."
+direct_load_seconds = 0.0407335
+evented_load_seconds = 0.0539759
+direct_save_seconds = 0.017081
+evented_save_seconds = 0.01809725
+
+[scania]
+bytes = 374345560
+status = "PASS with explicit typed AP214-plus-AP203 schema composition: all 3858475 entities load, save, reread and produce the same canonical output. Original single-schema failures below are retained as historical evidence."
+direct_error = 'DecodeFailure (Expected 20794488 "known entity/component CC_DESIGN_DATE_AND_TIME_ASSIGNMENT")'
+evented_error = 'Expected unknown entity CC_DESIGN_DATE_AND_TIME_ASSIGNMENT'
+correct_schema_run = "AP203 evented full-model laws also fail, at MECHANICAL_DESIGN_GEOMETRIC_PRESENTATION_REPRESENTATION. No full AP203 timing claimed."
+coverage = "scania-schema-coverage.json: AP214 covers all external component names and all simple names except CC_DESIGN_DATE_AND_TIME_ASSIGNMENT (180 instances), DESIGN_CONTEXT (1), MECHANICAL_CONTEXT (1). AP203 lacks 14 simple kinds used in the file. Combined vocabulary covers all observed names; layout/semantic compatibility is not established by name coverage."
+implementation = "Stepladder.Mixed.Model explicitly selects AP214 declarations first and adds AP203 names not present there. Original domain indices and source reference IDs are preserved; no generic Core fallback or skipped entities. Both direct and evented entry points are implemented."
+verification = "Six clean comparison runs (one warmup plus two measured per reader), each canonical-reread-write-equal with 3858475 entities and output SHA256 DB1F19B20467CC7551C1E2E3F49B56E24CE1ED2496B165864DCF9E281CBD1341. No geometry-kernel or cross-schema reference validation claim."
+results = "text-presence-scania.json"
+direct_load_seconds = 6.35740885
+evented_load_seconds = 8.02028365
+direct_save_seconds = 3.78259885
+evented_save_seconds = 3.72042745
+direct_load_allocated_bytes = 22910052008
+evented_load_allocated_bytes = 27238073552
+direct_live_bytes_after_load_gc = 898320384
+evented_live_bytes_after_load_gc = 898320792
+direct_save_allocated_bytes = 7390614544
+evented_save_allocated_bytes = 7390618416
+timing_limits = "No concurrent compiler or memory sampling in these six runs. Default RTS heap settings. Saves vary from3.21 to4.31 seconds across measured runs, so means do not establish a writer speed difference."

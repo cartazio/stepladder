@@ -1,0 +1,82 @@
+{
+  "Executable": "C:\\Users\\carte\\Documents\\fdm_flotilla_tools\\stepladder\\dist-event-construction\\build\\x86_64-windows\\ghc-9.14.1\\stepladder-0.1.0.0\\x\\stepladder-ap214-direct-measure\\opt\\build\\stepladder-ap214-direct-measure\\stepladder-ap214-direct-measure.exe",
+  "ExecutableSHA256": "0DE92CE7FD91EBC515674F78737FD7247C99943285D03EF41D6A668C2D9345B5",
+  "Input": "C:\\Users\\carte\\Documents\\fdm_flotilla_tools\\stepladder\\test\\large\\Voron_2.4r2_Assembly.step",
+  "InputSHA256": "06B372E40217CAA1A7D1F516CB74887247F809E41E1E389F740F290E98441B55",
+  "Scope": "Full file IO and typed model construction only; no save or verification reload. The reader binary is separately round-trip tested.",
+  "Order": "Forward configurations on odd trials, reverse on even trials. Warm input; no separate warmup.",
+  "Runs": [
+    {
+      "Trial": 1,
+      "NurseryMiB": 1024,
+      "LargeObjectLimitMiB": 4,
+      "Fields": {
+        "measurement": "full-typed-load-only; no save or verification reload",
+        "load_gc_cpu_ns": "1375000000",
+        "load_copied_bytes": "1369211200",
+        "load_live_bytes_after_gc": "720899608",
+        "load_seconds": "5.4537881",
+        "load_gc_elapsed_ns": "1394185100",
+        "load_major_collections": "2",
+        "load_allocated_bytes": "14701947984",
+        "load_collections": "22",
+        "entities": "3645173"
+      },
+      "Log": "1-A1024-AL4.log"
+    },
+    {
+      "Trial": 1,
+      "NurseryMiB": 1024,
+      "LargeObjectLimitMiB": 1024,
+      "Fields": {
+        "measurement": "full-typed-load-only; no save or verification reload",
+        "load_gc_cpu_ns": "1437500000",
+        "load_copied_bytes": "1368868960",
+        "load_live_bytes_after_gc": "720899608",
+        "load_seconds": "5.605572",
+        "load_gc_elapsed_ns": "1403318700",
+        "load_major_collections": "1",
+        "load_allocated_bytes": "14702119408",
+        "load_collections": "12",
+        "entities": "3645173"
+      },
+      "Log": "1-A1024-AL1024.log"
+    },
+    {
+      "Trial": 2,
+      "NurseryMiB": 1024,
+      "LargeObjectLimitMiB": 1024,
+      "Fields": {
+        "measurement": "full-typed-load-only; no save or verification reload",
+        "load_gc_cpu_ns": "1359375000",
+        "load_copied_bytes": "1368868960",
+        "load_live_bytes_after_gc": "720899608",
+        "load_seconds": "5.6050959",
+        "load_gc_elapsed_ns": "1393640800",
+        "load_major_collections": "1",
+        "load_allocated_bytes": "14702114576",
+        "load_collections": "12",
+        "entities": "3645173"
+      },
+      "Log": "2-A1024-AL1024.log"
+    },
+    {
+      "Trial": 2,
+      "NurseryMiB": 1024,
+      "LargeObjectLimitMiB": 4,
+      "Fields": {
+        "measurement": "full-typed-load-only; no save or verification reload",
+        "load_gc_cpu_ns": "1390625000",
+        "load_copied_bytes": "1369211200",
+        "load_live_bytes_after_gc": "720899608",
+        "load_seconds": "5.5938802",
+        "load_gc_elapsed_ns": "1421259000",
+        "load_major_collections": "2",
+        "load_allocated_bytes": "14701947984",
+        "load_collections": "22",
+        "entities": "3645173"
+      },
+      "Log": "2-A1024-AL4.log"
+    }
+  ]
+}

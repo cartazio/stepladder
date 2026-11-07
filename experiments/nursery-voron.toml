@@ -1,0 +1,25 @@
+# Author: Carter Schonwald
+runtime_commits = ["0a4204c", "4880642"]
+workload = "Voron 241522213 bytes, full typed AP214 source-ID map, 3645173 entities. Native Windows GHC9.14.1 nonprofiling O2."
+direct = "Strict file IO -> token tape -> typed model."
+evented = "Strict file IO -> incremental events -> typed model; no token tape."
+method = "Two repetitions per setting, forward then reverse configuration order. Readers run sequentially; no concurrent compiler. Warm input, no separate warmup. No save or verification reload in timed nursery runs. Both binaries separately passed full canonical disk round trips."
+timing_scope = "Load includes input IO and model construction. Explicit post-load accounting GC is outside load timing. Whole-process RTS summaries also include forced accounting collections."
+settings = "Two-generation copying collector, one capability, no heap suggestion or maximum override. Nursery -A and large-object threshold -AL varied explicitly; no default changed."
+results = ["nursery-direct-voron.json", "nursery-evented-voron.json", "nursery-direct-voron-large.json", "nursery-evented-voron-large.json"]
+result = "32 completed runs. Direct fastest tested setting A4/AL4:4.333051s. Evented fastest tested A16/AL4:6.08066995s versus A4/AL4:6.32886785s. Larger nursery reduces collection counts but does not improve end-to-end loading. Two samples per setting are not a significance test."
+
+[minor_accounting]
+script = "tools/Measure-GCChurn.ps1"
+raw = ["voron-direct-load-gc.stats", "voron-evented-load-gc.stats"]
+derived = ["voron-direct-minor-churn.json", "voron-evented-minor-churn.json"]
+method = "At each Gen0 row, sum its allocation and live_after minus live_after_previous_collection. Update previous live for every row including major GC. Exclude intervals ending in major GC. Allocation minus net live growth is net churn, not an object-identity mortality count."
+limits = "These diagnostic traces ran alongside compilation: use byte counters, not comparative timings. They use default A4/AL4. Major intervals and object-identity escape are not resolved by this calculation. Existing-storage shrinkage can reduce net growth."
+collector_source = "https://github.com/ghc/ghc/blob/ghc-9.14.1-release/rts/sm/GC.c"
+collector_evidence = "Lines632-639 add mutable-list words to copied; lines740-779 retain older generations and account promoted large objects and live words. Therefore copied is neither all surviving bytes nor exclusively newly promoted objects."
+direct_minor_allocated = 14463008416
+direct_minor_net_live_growth = 3342800432
+direct_minor_net_churn = 11120207984
+evented_minor_allocated = 20025960896
+evented_minor_net_live_growth = 962507800
+evented_minor_net_churn = 19063453096

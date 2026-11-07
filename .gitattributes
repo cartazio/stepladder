@@ -4,3 +4,6 @@
 test/upstream/express/ap203.exp -text
 test/upstream/express/ap214e3.exp -text
 test/upstream/express/ap238.exp -text
+# Raw RTS output is hash-addressed evidence; preserve its emitted whitespace.
+experiments/voron-direct-load-gc.stats -text -whitespace
+experiments/voron-evented-load-gc.stats -text -whitespace
