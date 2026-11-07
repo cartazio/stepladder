@@ -9,6 +9,9 @@ import qualified Data.ByteString.Builder as Builder
 import qualified Data.ByteString.Lazy as Lazy
 import Data.Foldable (toList)
 import Data.List.NonEmpty (NonEmpty(..))
+#ifdef USE_AP214
+import Data.List (permutations)
+#endif
 import qualified Data.Map.Strict as Map
 import Data.Primitive.PrimArray (primArrayToList)
 import Data.Primitive.SmallArray (sizeofSmallArray)
@@ -94,6 +97,15 @@ main = do
   unless (save direct == save evented) (fail "direct/evented complete models differ")
   let (header, _) = B.breakSubstring "DATA;" source
       ending = "ENDSEC;END-ISO-10303-21;"
+      records = ["#1=CARTESIAN_POINT('a',(1.));", "#2=CARTESIAN_POINT('b',(2.,3.));",
+                 "#3=CARTESIAN_POINT('c',(4.,5.,6.));"]
+  ordered <- either fail pure (load [header <> "DATA;" <> B.concat records <> ending])
+  forM_ (permutations records) $ \shuffled -> do
+    let bytes = header <> "DATA;" <> B.concat shuffled <> ending
+    eventModel <- either fail pure (load [bytes])
+    directModel <- either (fail . show) pure (Model.readBytesDirect bytes)
+    unless (save eventModel == save ordered && save directModel == save ordered)
+      (fail "source ordering changed entity identities or values")
   forM_ [header <> "DATA;" <> ending,
          header <> "DATA;ENDSEC;DATA;#1=CARTESIAN_POINT('',(1.,2.,3.));" <> ending] $ \valid -> do
     directModel <- either (fail . show) pure (Model.readBytesDirect valid)
@@ -108,8 +120,7 @@ main = do
       Right _ -> fail "direct reader accepted malformed exchange framing"
   forM_ ["()", "(LENGTH_UNIT()LENGTH_UNIT())", "(SI_UNIT($,.METRE.)NAMED_UNIT(*))",
           "(UNKNOWN_COMPONENT())", "(LENGTH_UNIT(1))", "(SI_UNIT($))"] $ \invalid -> do
-    let (header, _) = B.breakSubstring "DATA;" source
-        malformed = header <> "DATA;#1=" <> invalid <> ";ENDSEC;END-ISO-10303-21;"
+    let malformed = header <> "DATA;#1=" <> invalid <> ";ENDSEC;END-ISO-10303-21;"
     case Model.readBytesDirect malformed of
       Left _ -> pure ()
       Right _ -> fail "direct reader accepted malformed complex entity"

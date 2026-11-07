@@ -905,3 +905,16 @@ fractal_candidate_load_seconds = 0.059290916666666665
 fractal_candidate_save_seconds = 0.02920766666666667
 fractal_candidate_load_allocated_bytes = 219305104
 fractal_candidate_save_allocated_bytes = 72355016
+
+[bulk_model_map_rejected]
+source_base = "74f50f1 (runtime cc2a02b)"
+first_form = "Both AP214 readers collect strict ID/entity pairs into reverse list; force Map.fromList(reverse entries) before returning. Exact patch bulk-map-unsorted.patch."
+second_form = "First form plus Data.List.sortBy and Data.Ord.comparing imports; replace Map.fromList(reverse entries) by Map.fromAscList(sortBy(comparing fst)(reverse entries)). Stable sort preserves current last-definition behavior; no public identity-policy change."
+method = "Native O2, direct token-tape reader and evented reader each build full typed AP214 source-ID Map; separate Builder disk save. Two real files, six alternating pairs plus warmups per strategy/form/file."
+verification = "All112 timed/verification executions canonical/hash/entity-count/strategy verified; AP214 tests pass both candidates and restored original. Added all six permutations of three typed points, checking both readers retain IDs/values. Both production executables rebuilt after exact checked restoration."
+unsorted_result = "Radial allocation increases8206384bytes for both readers; evented mean .3698136667 to .3748043167, direct .30819635 to .3187726. Fractal allocation decreases26886976bytes; evented .0581077833 to .0552879833, direct .0479277833 to .04594495."
+sorted_result = "Radial allocation decreases77572208bytes for both readers but evented mean .3659834833 to .4192327167 and direct .3058341 to .33564295. Fractal allocation decreases25398352bytes; evented .0579325333 to .0556648833, direct .0473867833 to .04584265."
+observed_peak_working_set = [96325632, 107913216, 110153728]
+memory_scope = "Separate evented radial runs: baseline, unsorted bulk, sorted bulk. Whole-process Windows high-water sampled while alive, includes verification; lower bound if later high missed. Not phase-specific. Each canonical output hash matches."
+decision = "Reject both: whole-file staging improves vise but harms radial load time and peak working set. Restore per-entity map insertion; retain ordering tests and all eight full-run JSON artifacts plus three memory reports."
+limits = "No profile isolating sort versus GC time. Source shows radial IDs begin1,2,3,5,4,6; do not claim quantified disorder census or exact library fast-path attribution. Future storage changes need bounded staging or a different internal construction method, not assumed benefit from bulk APIs."

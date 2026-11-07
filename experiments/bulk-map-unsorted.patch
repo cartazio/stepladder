@@ -1,0 +1,45 @@
+diff --git a/schema-ap214/Stepladder/AP214/Model.hs b/schema-ap214/Stepladder/AP214/Model.hs
+index c355e8e..c172d64 100644
+--- a/schema-ap214/Stepladder/AP214/Model.hs
++++ b/schema-ap214/Stepladder/AP214/Model.hs
+@@ -1,4 +1,4 @@
+-{-# LANGUAGE GADTs, OverloadedStrings #-}
++{-# LANGUAGE BangPatterns, GADTs, OverloadedStrings #-}
+ -- Author: Carter Schonwald
+ -- AP214 construction policy; validation remains a separate operation.
+ module Stepladder.AP214.Model (Entity(..), Model, readChunks, readBytesDirect, encode) where
+@@ -25,19 +25,29 @@ data Entity where
+ type Model = (H.Header, Map.Map Int64 Entity)
+ 
+ readBytesDirect :: B.ByteString -> Either Decoder.ValueError Model
+-readBytesDirect = Direct.readExchange
++readBytesDirect bytes = finish $ Direct.readExchange
+   (\name -> Simple.withEntity name Nothing (\tag -> Just (Simple tag <$> Simple.decoder tag)))
+   (\name -> Parts.withComponent name Nothing (\tag -> Just (C.Component tag <$> DirectParts.decode tag)))
+-  External (\entities identity value -> Map.insert identity value entities) Map.empty
++  External collect [] bytes
+ 
+ -- Caller selects AP214 explicitly. This does not assert validity of schema
+ -- combinations or references. Repeated source IDs currently retain the last
+ -- definition, matching the initial AP203 storage policy.
+ readChunks :: [B.ByteString] -> Either DecodeError Model
+-readChunks = Stream.foldExchangeWithRecords Simple.withEntity Simple.eventDecoder
++readChunks chunks = finish $ Stream.foldExchangeWithRecords Simple.withEntity Simple.eventDecoder
+   (C.decode Parts.withComponent Parts.decode)
+-  (\entities identity tag value -> Map.insert identity (Simple tag value) entities)
+-  (\entities identity value -> Map.insert identity (External value) entities) Map.empty
++  (\entities identity tag value -> collect entities identity (Simple tag value))
++  (\entities identity value -> collect entities identity (External value)) [] chunks
++
++collect :: [(Int64, Entity)] -> Int64 -> Entity -> [(Int64, Entity)]
++collect !entries !identity !value =
++  let !entry = (identity, value) in entry : entries
++
++finish :: Either e (H.Header, [(Int64, Entity)]) -> Either e Model
++finish parsed = do
++  (header, entries) <- parsed
++  let !entities = Map.fromList (reverse entries)
++  pure (header, entities)
+ 
+ encode :: Model -> E.Builder
+ encode (header, entities) =
