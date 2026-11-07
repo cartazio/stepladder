@@ -81,7 +81,7 @@ text value = symbol "'" <> contents <> symbol "'"
     contents = Build.builder $ \done ->
       let go !remaining buffer = case T.uncons remaining of
             Nothing -> done buffer
-            Just (character, rest) -> Build.runBuilderWith (escape character) (go rest) buffer
+            Just (character, !rest) -> Build.runBuilderWith (escape character) (go rest) buffer
       in go value
     escape '\'' = symbol "''"
     escape '\\' = symbol "\\\\"

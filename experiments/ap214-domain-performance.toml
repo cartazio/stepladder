@@ -303,3 +303,26 @@ ticky_thunk_reduction = 71368176
 ticky_global_function_bytes = 804720120
 ticky_global_constructor_bytes = 1508681328
 mechanism = "Prior STG next1_sRwZ is an updateable thunk capturing RecordKind, allocated in RecordParameters before structural completion is known. Its entire71368176-byte allocation disappears; function bytes also fall26170800 and constructor bytes4663520."
+
+[strict_text_tail]
+source_base = "6b42a92"
+change = "Model.Encoder.text forces the remaining Text slice from uncons before capturing it in the Builder continuation."
+strategy = "Whole file read -> evented typed AP214 model -> source-ID map; separate domain model -> Builder -> disk through handle close"
+compiler = "Native GHC9.14.1 O2 unprofiled +RTS -T"
+radial_load_seconds = [0.4143654, 0.4125581, 0.4145692]
+radial_load_allocated_bytes = 1363010104
+radial_load_live_bytes = 30247152
+radial_save_seconds = [0.1987072, 0.2265506, 0.1977293]
+radial_save_allocated_bytes = 437335784
+fractal_load_seconds = 0.0651318
+fractal_load_allocated_bytes = 262862584
+fractal_save_seconds = 0.0388725
+fractal_save_allocated_bytes = 92468104
+verification = "Native O2 internal-laws/ap214-laws pass; all4 ordinary runs canonical verified and output hashes match original baselines. Instrumented radial canonical passes."
+decision = "Keep one-line change: radial save allocation -46924648 bytes (9.69percent); fractal -1113704. Load unchanged apart from harness-scale bytes. Sequential save timing modestly lower, not a randomized speedup estimate."
+ticky_report = "dist-domain-ticky/radial-strict-text.ticky"
+ticky_scope = "Full process including verification second load/encode"
+ticky_global_thunk_bytes = 633503888
+ticky_global_function_bytes = 797628392
+ticky_global_constructor_bytes = 1479620784
+mechanism = "Prior STG rest_s16ML is an updateable thunk computing Text offset/remaining length. Its full57697632-byte allocation disappears; global thunk total falls by exactly that amount. Function and constructor totals also fall."
