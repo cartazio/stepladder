@@ -1,5 +1,6 @@
 {-# LANGUAGE BangPatterns #-}
 {-# LANGUAGE RankNTypes #-}
+{-# LANGUAGE RoleAnnotations #-}
 -- Author: Carter Schonwald
 -- Full exchange-document construction from the accessor-path event stream.
 -- Completed children become document-local Core handles immediately. No recursive
@@ -10,7 +11,9 @@ module Stepladder.Reader.Stream
 import Control.Monad (foldM)
 import Control.Monad.STE (STE, handleSTE, throwSTE)
 import Data.Functor.Identity (Identity(..))
-import Data.Primitive.MutVar
+import Data.Primitive.SmallArray
+import GHC.Exts (Any)
+import Unsafe.Coerce (unsafeCoerce)
 import Stepladder.Internal.Diagnostic (LoadFailure(..))
 import qualified Data.ByteString as B
 import qualified Data.List.NonEmpty as N
@@ -29,9 +32,7 @@ type StreamError = LoadFailure
 data Parent = Arguments | Aggregate ![C.ValueId] !Parent
             | Typed !C.Symbol ![C.ValueId] !Parent
 data Target = NoTarget | SectionParameters | Record !D.RecordKind !C.Symbol
--- One record shape, two storage interpretations. Identity holds a persistent
--- chunk snapshot; MutVar holds independently writable fields in the STE region.
--- Writing one field must not rebuild a record containing all the other roots.
+-- The same field types describe immutable snapshots and mutable slot offsets.
 data Construction f = Construction
   { tables :: !(f C.Build)
   , headers :: !(f [C.RecordId])
@@ -55,20 +56,55 @@ traverseConstruction field source = Construction
   <*> field (parent source)
 {-# INLINE traverseConstruction #-}
 
-thawConstruction :: Construction Identity -> STE StreamError s (Construction (MutVar s))
-thawConstruction = traverseConstruction (newMutVar . runIdentity)
+-- Private typed offsets into one GC-traced pointer payload. Each offset has one
+-- fixed type for its entire lifetime. Only the layout below constructs Fields;
+-- nominal role prevents coercing an accessor to a different field type.
+type role Field nominal
+newtype Field a = Field Int
+newtype Live s = Live (SmallMutableArray s Any)
 
-snapshotConstruction :: Construction (MutVar s) -> STE StreamError s (Construction Identity)
-snapshotConstruction = traverseConstruction (fmap Identity . readMutVar)
+layout :: Construction Field
+layout = Construction (Field 0) (Field 1) (Field 2) (Field 3) (Field 4)
+                      (Field 5) (Field 6) (Field 7) (Field 8) (Field 9)
+{-# INLINE layout #-}
+
+thawConstruction :: Construction Identity -> STE StreamError s (Live s)
+thawConstruction source = do
+  -- All slots contain valid GC pointers even during initialization. Nothing
+  -- reads the payload until every slot has received its correctly typed value.
+  live <- Live <$> newSmallArray 10 (unsafeCoerce ())
+  write tables live (runIdentity (tables source))
+  write headers live (runIdentity (headers source))
+  write sections live (runIdentity (sections source))
+  write parameters live (runIdentity (parameters source))
+  write bindings live (runIdentity (bindings source))
+  write identity live (runIdentity (identity source))
+  write records live (runIdentity (records source))
+  write target live (runIdentity (target source))
+  write children live (runIdentity (children source))
+  write parent live (runIdentity (parent source))
+  pure live
+
+snapshotConstruction :: Live s -> STE StreamError s (Construction Identity)
+snapshotConstruction live = traverseConstruction (fmap Identity . (`readSlot` live)) layout
+
+readSlot :: Field a -> Live s -> STE StreamError s a
+readSlot (Field offset) (Live payload) = unsafeCoerce <$> readSmallArray payload offset
+{-# INLINE readSlot #-}
+
+readField :: (Construction Field -> Field a) -> Live s -> STE StreamError s a
+readField select = readSlot (select layout)
+{-# INLINE readField #-}
 
 -- Store evaluated roots, never suspended updates retaining old state. Lists and
 -- occurrence tables remain persistent and can be shared by chunk snapshots.
-write :: MutVar s a -> a -> STE StreamError s ()
-write slot !value = writeMutVar slot value
+write :: (Construction Field -> Field a) -> Live s -> a -> STE StreamError s ()
+write select (Live payload) !value = case select layout of
+  Field offset -> writeSmallArray payload offset (unsafeCoerce value)
 {-# INLINE write #-}
 
-modify :: MutVar s a -> (a -> a) -> STE StreamError s ()
-modify slot update = readMutVar slot >>= write slot . update
+modify :: (Construction Field -> Field a) -> Live s -> (a -> a) -> STE StreamError s ()
+modify select live update = readField select live >>= write select live . update
 {-# INLINE modify #-}
 
 data Reader = Reader !I.Lexer !D.Document !(Construction Identity)
@@ -117,14 +153,14 @@ finish (Reader lexer document construction) = do
   result <- I.finishSpansM (token live) document lexer
   framing <- either (throwSTE . LexicalFailure) pure result
   either (throwSTE . StructureFailure) pure (D.finish 0 framing)
-  completedSections <- readMutVar (sections live)
-  completedTables <- readMutVar (tables live)
-  completedHeaders <- readMutVar (headers live)
+  completedSections <- readField sections live
+  completedTables <- readField tables live
+  completedHeaders <- readField headers live
   case N.nonEmpty (reverse completedSections) of
     Nothing -> throwSTE (ValueFailure "missing DATA section")
     Just completed -> pure (C.assembleCore completedTables (reverse completedHeaders) completed)
 
-token :: Construction (MutVar s) -> D.Document -> Int -> B.ByteString -> Int -> Int
+token :: Live s -> D.Document -> Int -> B.ByteString -> Int -> Int
       -> STE StreamError s D.Document
 token construction document offset buffer start count =
   D.stepWith (throwSTE . StructureFailure) (\ !next () -> pure next)
@@ -133,16 +169,16 @@ token construction document offset buffer start count =
 
 -- Keep table construction and its consumer in one continuation. Returning a
 -- pair here materializes an intermediate state before the consumer updates it.
-build :: C.Builder s a -> Construction (MutVar s)
+build :: C.Builder s a -> Live s
       -> (a -> STE StreamError s r) -> STE StreamError s r
 build action state success = do
-  previous <- readMutVar (tables state)
+  previous <- readField tables state
   C.runBuilderWith action previous $ \value updated -> do
-    write (tables state) updated
+    write tables state updated
     success value
 {-# INLINE build #-}
 
-name :: B.ByteString -> Construction (MutVar s)
+name :: B.ByteString -> Live s
      -> (C.Symbol -> STE StreamError s r) -> STE StreamError s r
 name spelling state success = build (C.storeName (T.decodeLatin1 spelling)) state success
 {-# INLINE name #-}
@@ -152,79 +188,79 @@ positive (SmallLabel n) = n > 0
 positive (LargeLabel n) = n > 0
 {-# INLINE positive #-}
 
-event :: Construction (MutVar s) -> D.Event -> STE StreamError s ()
+event :: Live s -> D.Event -> STE StreamError s ()
 event state item = case item of
-  D.BeginData -> write (parameters state) Nothing >> write (bindings state) []
+  D.BeginData -> write parameters state Nothing >> write bindings state []
   D.BeginDataParameters -> startArguments SectionParameters
   D.EndData -> do
-    sectionParameters <- readMutVar (parameters state)
-    sectionBindings <- readMutVar (bindings state)
-    modify (sections state) ((sectionParameters, reverse sectionBindings) :)
-    write (bindings state) []
+    sectionParameters <- readField parameters state
+    sectionBindings <- readField bindings state
+    modify sections state ((sectionParameters, reverse sectionBindings) :)
+    write bindings state []
   D.BeginEntityLabel label
-    | positive label -> write (identity state) label >> write (records state) []
+    | positive label -> write identity state label >> write records state []
     | otherwise -> throwSTE (ValueFailure "positive entity identity")
   D.EndEntity -> do
-    componentsReversed <- readMutVar (records state)
-    label <- readMutVar (identity state)
+    componentsReversed <- readField records state
+    label <- readField identity state
     case N.nonEmpty (reverse componentsReversed) of
       Nothing -> throwSTE (ValueFailure "empty entity")
       Just components -> build (C.storeEntityLabel label components) state $ \binding -> do
-        modify (bindings state) (binding :)
-        write (records state) []
+        modify bindings state (binding :)
+        write records state []
   D.BeginRecord kind spelling -> name spelling state (startArguments . Record kind)
   D.EndRecord -> do
-    destination <- readMutVar (target state)
-    argumentsReversed <- readMutVar (children state)
+    destination <- readField target state
+    argumentsReversed <- readField children state
     case destination of
       Record kind symbol -> build (C.storeRecordIds symbol (reverse argumentsReversed)) state $ \record -> do
-        modify (case kind of D.HeaderRecord -> headers state; _ -> records state) (record :)
-        write (target state) NoTarget
-        write (children state) []
+        modify (case kind of D.HeaderRecord -> headers; _ -> records) state (record :)
+        write target state NoTarget
+        write children state []
       _ -> throwSTE (ValueFailure "record target missing")
   D.Parameter parameter -> case parameter of
     S.Atom _ _ buffer start count ->
       decodeScalarWith (throwSTE . ValueFailure)
         (fmap (\action -> build action state $ \value ->
-          modify (children state) (value :)) C.coreScalarCases)
+          modify children state (value :)) C.coreScalarCases)
         (B.take count (B.drop start buffer))
     S.OpenAggregate _ _ -> descend Aggregate
     S.CloseAggregate _ _ _ -> do
-      outer <- readMutVar (parent state)
-      elementsReversed <- readMutVar (children state)
+      outer <- readField parent state
+      elementsReversed <- readField children state
       case outer of
         Aggregate siblings enclosing ->
           build (C.storeAggregate (reverse elementsReversed)) state (ascend siblings enclosing)
         _ -> throwSTE (ValueFailure "aggregate parent missing")
     S.OpenTyped _ _ spelling -> name spelling state (descend . Typed)
     S.CloseTyped _ _ -> do
-      outer <- readMutVar (parent state)
-      arguments <- readMutVar (children state)
+      outer <- readField parent state
+      arguments <- readField children state
       case (outer, arguments) of
         (Typed symbol siblings enclosing, [child]) ->
           build (C.storeTyped symbol child) state (ascend siblings enclosing)
         _ -> throwSTE (ValueFailure "typed parameter arity")
     S.EndArguments _ -> do
-      destination <- readMutVar (target state)
+      destination <- readField target state
       case destination of
         SectionParameters -> do
-          argumentsReversed <- readMutVar (children state)
-          write (parameters state) (Just (reverse argumentsReversed))
-          write (target state) NoTarget
-          write (children state) []
+          argumentsReversed <- readField children state
+          write parameters state (Just (reverse argumentsReversed))
+          write target state NoTarget
+          write children state []
         _ -> pure ()
   D.EndDocument -> pure ()
   where
     startArguments destination = do
-      write (target state) destination
-      write (children state) []
-      write (parent state) Arguments
+      write target state destination
+      write children state []
+      write parent state Arguments
     descend constructor = do
-      siblings <- readMutVar (children state)
-      enclosing <- readMutVar (parent state)
-      write (parent state) (constructor siblings enclosing)
-      write (children state) []
+      siblings <- readField children state
+      enclosing <- readField parent state
+      write parent state (constructor siblings enclosing)
+      write children state []
     ascend siblings enclosing value = do
-      write (children state) (value : siblings)
-      write (parent state) enclosing
+      write children state (value : siblings)
+      write parent state enclosing
 {-# INLINE event #-}

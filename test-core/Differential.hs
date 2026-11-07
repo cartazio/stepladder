@@ -20,6 +20,7 @@ import Stepladder.Core
 import Stepladder.Codec (parseStepValue)
 import Stepladder.Reader
 import Stepladder.Reader.Stream (readCoreChunks, readCoreFrom)
+import System.Mem (performMajorGC)
 
 checkExamples :: IO ()
 checkExamples = do
@@ -160,6 +161,23 @@ checkChunkState = do
     actual <- either (fail . show) pure
       (readCoreChunks [Bytes.empty, prefix, Bytes.empty, suffix, Bytes.empty])
     unless (expand actual == expected) (fail ("construction snapshot changed at byte " ++ show cut))
+  -- Each input callback runs outside the parser's STE region. Collect while
+  -- the suspended reader is rooted, and run another reader before resuming it:
+  -- field storage must neither disappear nor be shared between reader instances.
+  forM_ [1,17] $ \width -> do
+    pending <- newIORef source
+    let next = do
+          remaining <- readIORef pending
+          performMajorGC
+          let nestedSource = wrap ("#" <> ASCII.pack (show (Bytes.length remaining + 1)) <> "=OTHER('nested');")
+          nested <- either (fail . show) pure (readCoreChunks [nestedSource])
+          _ <- evaluate (force nested)
+          if Bytes.null remaining then pure Nothing else do
+            let (chunk, rest) = Bytes.splitAt width remaining
+            writeIORef pending rest
+            pure (Just chunk)
+    actual <- readCoreFrom next >>= either (fail . show) pure
+    unless (expand actual == expected) (fail "construction state changed across GC or nested reader")
   calls <- newIORef (0 :: Int)
   let next = do
         count <- readIORef calls
