@@ -105,8 +105,10 @@ stepC failure success consume !acc state offset buffer start count
         | otherwise -> bad "expected record opening parenthesis"
       RecordParameters kind arguments ->
         S.stepC (failure . ParameterError)
-          (\next updated -> if S.complete next then
-              consume updated EndRecord (continue (case kind of ComplexRecord -> ComplexMore; _ -> RecordSemi kind))
+          (\next updated -> if S.complete next then case kind of
+              HeaderRecord -> consume updated EndRecord (continue (RecordSemi HeaderRecord))
+              SimpleRecord -> consume updated EndRecord (continue (RecordSemi SimpleRecord))
+              ComplexRecord -> consume updated EndRecord (continue ComplexMore)
             else continue (RecordParameters kind next) updated)
           (forwardParameter consume) acc arguments offset buffer start count
       RecordSemi kind
