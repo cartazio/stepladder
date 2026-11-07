@@ -5,6 +5,7 @@ module EventDecoderLaws (checkEventDecoder) where
 import Control.Monad (foldM, forM_, unless)
 import Control.Monad.STE
 import qualified Data.ByteString as B
+import qualified Data.ByteString.Char8 as BC
 import Data.Int (Int64)
 import Data.Text (Text)
 import Data.Primitive.PrimArray (PrimArray, primArrayToList)
@@ -75,6 +76,23 @@ document body = "ISO-10303-21;HEADER;ENDSEC;DATA;" <> body <> "ENDSEC;END-ISO-10
 
 checkEventDecoder :: IO ()
 checkEventDecoder = do
+  -- A completed array must survive reuse of the suspended decoder that built it.
+  let snapshots = handleSTE id $ do
+        initial <- E.start (E.packedArray E.real)
+        opened <- E.feed initial (S.OpenAggregate S.Root 0)
+        first <- E.feed opened (S.Atom (S.AggregateAt S.Root 0) 0 "1." 0 2)
+        one <- E.feed first (S.CloseAggregate S.Root 0 1) >>= E.finish
+        second <- E.feed first (S.Atom (S.AggregateAt S.Root 0) 1 "2." 0 2)
+        two <- E.feed second (S.CloseAggregate S.Root 0 2) >>= E.finish
+        pure (primArrayToList one, primArrayToList two)
+  unless (snapshots == Right ([1], [1,2])) (fail "packed aggregate snapshot was mutated")
+  forM_ [0,1,3,4,5,8,9,65,4097,8193] $ \count -> do
+    let fields = BC.intercalate "," (map (BC.pack . show) [1 .. count :: Int])
+        source = document ("#1=SAMPLE((" <> fields <> "));")
+        expected = map fromIntegral [1 .. count :: Int] :: [Double]
+    values <- either (fail . show) pure (readRecords (E.arguments 1 (E.packedArray E.real))
+      [B.take 37 source, B.empty, B.drop 37 source])
+    unless (map primArrayToList values == [expected]) (fail "packed aggregate growth lost values")
   let scalarFailure = handleSTE id $ do
         ready <- E.start E.text
         _ <- E.feed ready (S.Atom (S.AggregateAt S.Root 2) 3 "xx$" 2 1)

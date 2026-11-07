@@ -1,0 +1,69 @@
+diff --git a/src/Stepladder/Internal/EventDecoder.hs b/src/Stepladder/Internal/EventDecoder.hs
+index 93c2cb4..eef6352 100644
+--- a/src/Stepladder/Internal/EventDecoder.hs
++++ b/src/Stepladder/Internal/EventDecoder.hs
+@@ -9,17 +9,18 @@ module Stepladder.Internal.EventDecoder
+   ) where
+ 
+ import Control.Monad.STE
++import Control.Concurrent (yield)
++import Control.Monad.Primitive (unsafeIOToPrim)
+ import Control.Applicative (WrappedMonad(..))
+ import qualified Data.ByteString as B
+ import Data.Int (Int64)
+ import Data.Text (Text)
+ import qualified Data.Map.Strict as Map
+-import Data.Primitive.PrimArray (PrimArray)
++import Data.Primitive.PrimArray
+ import Data.Primitive.SmallArray
+ import Data.Primitive.MutVar
+ import Data.Primitive.Types (Prim)
+-import Foreign.Storable (Storable)
+-import qualified Stepladder.Internal.Arena as A
++import qualified Data.Primitive.Types as Prim
+ import Stepladder.Internal.Decimal (decodeReal, decodeIntegralReal)
+ import Stepladder.Internal.Binary (packBinary)
+ import Stepladder.Internal.Scalar (ScalarCases(..))
+@@ -166,19 +167,35 @@ real1To3 one two three = dispatch $ \opening -> case opening of
+ -- The structural recognizer owns paths and delimiter validity. This consumer
+ -- uses the aggregate's path to recognize its own closing event, while selected
+ -- element decoders own all events belonging to their nested values.
+-packedArray :: (Prim a, Storable a) => Decoder s a -> Decoder s (PrimArray a)
++packedArray :: forall a s. Prim a => Decoder s a -> Decoder s (PrimArray a)
+ packedArray element = dispatch $ \event -> case event of
+   S.OpenAggregate path index -> do
+-    buffer <- effect A.new
+-    let more !count = dispatch $ \item -> case item of
++    initial <- effect (newPrimArray 4)
++    let more !buffer !count = dispatch $ \item -> case item of
+           S.CloseAggregate parent position supplied
+-            | parent == path && position == index && supplied == count -> effect (A.snapshotPrim buffer)
++            | parent == path && position == index && supplied == count ->
++                effect (freezePrimArray buffer 0 count)
+           S.CloseAggregate {} -> failure "matching aggregate closure"
+           _ -> do
+             value <- forward item element
+-            _ <- effect (A.append buffer value)
+-            more (count + 1)
+-    more 0
++            target <- effect $ do
++              capacity <- getSizeofMutablePrimArray buffer
++              target <- if count < capacity then pure buffer else do
++                grown <- newPrimArray (capacity * 2)
++                let stride = max 1 (32768 `quot` Prim.sizeOf (undefined :: a))
++                    copy !offset
++                      | offset == count = pure ()
++                      | otherwise = do
++                          let width = min stride (count - offset)
++                              next = offset + width
++                          copyMutablePrimArray grown offset buffer offset width
++                          if next < count then unsafeIOToPrim yield >> copy next else pure ()
++                copy 0
++                pure grown
++              writePrimArray target count value
++              pure target
++            more target (count + 1)
++    more initial 0
+   _ -> failure "aggregate opening"
+ 
+ -- Boxed storage is only for variable-sized fields, such as packed spline rows.

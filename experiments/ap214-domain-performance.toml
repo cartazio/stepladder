@@ -881,3 +881,27 @@ strict_fractal_candidate_load_seconds = 0.058292449999999996
 strict_fractal_candidate_save_seconds = 0.028479900000000002
 strict_fractal_candidate_load_allocated_bytes = 217975832
 strict_fractal_candidate_save_allocated_bytes = 72354888
+
+[primitive_buffer_rejected]
+source_base = "f97adea (runtime cc2a02b)"
+candidate = "EventDecoder.packedArray carries MutablePrimArray and count in the decoder continuation instead of Arena storable buffer plus descriptor/count roots. Initial capacity4, doubling, primitive growth copies chunked at32768bytes with yield, independent freezePrimArray snapshot. Exact candidate: primitive-buffer-rejected.patch."
+workload = "Native O2 full strict file read -> evented typed AP214 source-ID Map; separate unchanged Builder disk save. Six alternating pairs plus warmups per real file."
+verification = "Internal-laws and AP214-laws pass; all28 complete executions pass canonical/hash/count/strategy checks. Growth tests through8193 elements and suspended-decoder snapshot test pass both before and after candidate. Deprecated size query replaced with getSizeofMutablePrimArray before final candidate measurements."
+decision = "Reject: allocation increases9126168bytes radial and1329272bytes fractal; mean load slower on both. Restore original source via checked reverse patch, retain useful regression tests."
+limits = "No candidate generated-code or cost-centre attribution; do not claim precise replacement-closure cause. Removing source-level mutable roots did not lower whole-load allocation. Save implementation unchanged; small measured allocation differences are not writer optimization."
+radial_baseline_load_seconds = 0.36892925000000004
+radial_baseline_save_seconds = 0.17582041666666667
+radial_baseline_load_allocated_bytes = 1151768600
+radial_baseline_save_allocated_bytes = 339715192
+radial_candidate_load_seconds = 0.37054984999999996
+radial_candidate_save_seconds = 0.1759007
+radial_candidate_load_allocated_bytes = 1160894768
+radial_candidate_save_allocated_bytes = 339719280
+fractal_baseline_load_seconds = 0.05837308333333333
+fractal_baseline_save_seconds = 0.028631500000000004
+fractal_baseline_load_allocated_bytes = 217975832
+fractal_baseline_save_allocated_bytes = 72354952
+fractal_candidate_load_seconds = 0.059290916666666665
+fractal_candidate_save_seconds = 0.02920766666666667
+fractal_candidate_load_allocated_bytes = 219305104
+fractal_candidate_save_allocated_bytes = 72355016
