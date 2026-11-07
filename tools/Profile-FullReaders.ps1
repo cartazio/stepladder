@@ -3,8 +3,9 @@
 param([ValidateSet('ticky','cost','heap','retainer')][string]$Kind = 'ticky',
       [string]$InputName = 'Voron_2.4r2_Assembly.step',
       [ValidateSet('direct','stream')][string[]]$Backends = @('direct','stream'),
-      [switch]$SpecializeByteScans,
-      [switch]$UnboxByteCursor)
+      [switch]$SpecializeByteScans = $true,
+      [switch]$UnboxByteCursor = $true,
+      [switch]$SeparateConstructionFields)
 $ErrorActionPreference = 'Stop'
 $repo = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..')).ProviderPath
 Push-Location $repo
@@ -12,11 +13,13 @@ try {
     $build = if ($Kind -eq 'ticky') { 'dist-ticky-full' } else { 'dist-profile-full' }
     if ($SpecializeByteScans) { $build += '-specialized' }
     if ($UnboxByteCursor) { $build += '-unboxed' }
+    if ($SeparateConstructionFields) { $build += '-cells' }
     [string[]]$options = if ($Kind -eq 'ticky') {
         @('--ghc-options=-ticky -ticky-allocd -ticky-dyn-thunk -ddump-stg-final -ddump-to-file')
     } else { @('--enable-profiling','--profiling-detail=late') }
     $options += if ($SpecializeByteScans) { '-fspecialize-byte-scans' } else { '-f-specialize-byte-scans' }
     $options += if ($UnboxByteCursor) { '-funbox-byte-cursor' } else { '-f-unbox-byte-cursor' }
+    $options += if ($SeparateConstructionFields) { '-fseparate-construction-fields' } else { '-f-separate-construction-fields' }
     & cabal build stepladder-core-measure --offline -O2 "--builddir=$build" @options
     if ($LASTEXITCODE) { throw 'Profile build failed' }
     $binary = (& cabal list-bin stepladder-core-measure --offline -O2 "--builddir=$build" @options).Trim()
