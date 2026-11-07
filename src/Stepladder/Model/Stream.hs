@@ -14,6 +14,7 @@ import qualified Stepladder.Internal.DocumentStream as D
 import qualified Stepladder.Internal.EventDecoder as E
 import qualified Stepladder.Internal.Incremental as I
 import qualified Stepladder.Internal.RecordDecoder as R
+import qualified Stepladder.Internal.Structure as S
 import Stepladder.Internal.Label (Label(..))
 import qualified Stepladder.Model.Header as H
 
@@ -39,6 +40,9 @@ data Build s tag c b = Build
   !(MutVar s (Construction s tag c)) !(MutVar s HeaderState) !(MutVar s b)
 
 type EventConsumer s = forall r. () -> D.Event
+  -> (() -> STE E.DecodeError s r) -> STE E.DecodeError s r
+
+type ParameterConsumer s = forall r. () -> S.Event
   -> (() -> STE E.DecodeError s r) -> STE E.DecodeError s r
 
 -- | Fold complete named DATA entities into caller-chosen storage. The schema's
@@ -93,8 +97,10 @@ foldExchangeWithRecords lookupEntity decode records consume consumeComplex initi
   let live = Build constructionRoot headerRoot resultRoot
       onEvent :: EventConsumer s
       onEvent = event live
-  (lexer, state) <- foldM (chunk onEvent) (I.initial, D.initial) chunks
-  document <- I.finishSpansWith# (token onEvent) state lexer >>= checked
+      onParameter :: ParameterConsumer s
+      onParameter = parameter constructionRoot
+  (lexer, state) <- foldM (chunk onEvent onParameter) (I.initial, D.initial) chunks
+  document <- I.finishSpansWith# (token onEvent onParameter) state lexer >>= checked
   checked (D.finish 0 document)
   construction <- readMutVar constructionRoot
   header <- readMutVar headerRoot
@@ -106,17 +112,33 @@ foldExchangeWithRecords lookupEntity decode records consume consumeComplex initi
     checked :: Show e => Either e a -> STE E.DecodeError s a
     checked = either (throwSTE . E.Expected . show) pure
 
-    chunk :: EventConsumer s -> (I.Lexer, D.Document) -> B.ByteString
+    chunk :: EventConsumer s -> ParameterConsumer s -> (I.Lexer, D.Document) -> B.ByteString
           -> STE E.DecodeError s (I.Lexer, D.Document)
-    chunk onEvent (lexer, state) bytes = I.feedSpansWith# (token onEvent) state lexer bytes >>= checked
+    chunk onEvent onParameter (lexer, state) bytes = I.feedSpansWith# (token onEvent onParameter) state lexer bytes >>= checked
 
-    token :: EventConsumer s -> D.Document -> Int -> B.ByteString -> Int# -> Int#
+    token :: EventConsumer s -> ParameterConsumer s -> D.Document -> Int -> B.ByteString -> Int# -> Int#
           -> (D.Document -> STE E.DecodeError s r)
           -> STE E.DecodeError s r
-    token onEvent document offset bytes begin count continue =
-      D.stepC (throwSTE . E.Expected . show)
+    token onEvent onParameter document offset bytes begin count continue =
+      D.stepParametersC (throwSTE . E.Expected . show)
         (\ !next () -> continue next)
-        onEvent () document offset bytes (I# begin) (I# count)
+        onEvent onParameter () document offset bytes (I# begin) (I# count)
+
+    parameter :: MutVar s (Construction s tag c) -> ParameterConsumer s
+    parameter root () item continue = do
+      construction <- readMutVar root
+      let keep !next = writeMutVar root next >> continue ()
+      case construction of
+        Reading identity tag progress -> do
+          next <- E.feed progress item
+          keep (Reading identity tag next)
+        Header progress complete -> do
+          next <- E.feed progress item
+          keep (Header next complete)
+        Component identity progress next -> do
+          updated <- E.feed progress item
+          keep (Component identity updated next)
+        _ -> throwSTE (E.Expected "active constructor before parameter")
 
     event :: forall s r. Build s tag c b -> () -> D.Event
           -> (() -> STE E.DecodeError s r)
@@ -147,17 +169,7 @@ foldExchangeWithRecords lookupEntity decode records consume consumeComplex initi
             progress <- E.start (decode tag)
             keep (Reading identity tag progress)
           _ -> bad "entity identity before record"
-        D.Parameter parameter -> case construction of
-          Reading identity tag progress -> do
-            next <- E.feed progress parameter
-            keep (Reading identity tag next)
-          Header progress complete -> do
-            next <- E.feed progress parameter
-            keep (Header next complete)
-          Component identity progress next -> do
-            updated <- E.feed progress parameter
-            keep (Component identity updated next)
-          _ -> bad "active constructor before parameter"
+        D.Parameter itemParameter -> parameter constructionRoot () itemParameter continue
         D.EndRecord -> case construction of
           Reading identity tag progress -> do
             !value <- E.finish progress

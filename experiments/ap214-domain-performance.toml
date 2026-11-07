@@ -622,3 +622,27 @@ heap_scope = "Separate sampled whole-run live-heap profiles, not exact peak RSS 
 retainer_observation = "Retainer peak:29,847,872 bytes under unsafeIOToSTE and13,520,696 SYSTEM. This attribution does not establish a thunk leak or a unique source-level owner."
 next_investigation = "Load dispatch/continuation165,979,560; document stepping151,009,328; map insertion144,247,216; structure stepping133,318,920. Cost-centre allocation is not necessarily the intrinsic work of the named function: withEntity invokes caller continuation."
 forwarding_constraint = "EventDecoder.forward rejects a decoder completing without consuming the supplied event. Naive continuation composition may instead let the following decoder consume it; existing array(pure()) tests cover rejection. No forwarding rewrite implemented."
+
+[direct_parameter_dispatch]
+source_base = "91019e9 (runtime bc76010)"
+change = "DocumentStream.stepParametersC separates document and structural parameter consumers. Existing stepC wraps parameters as an adapter; Model.Stream feeds typed construction directly without Document.Parameter wrapping or header/result-root reads on parameter events."
+method = "Native unprofiled O2 full strict file read -> evented typed AP214/source-ID Map; separate unchanged Builder disk save through close. One warmup each then six alternating pairs per real model."
+verification = "New tests first failed missing API. Native O2 internal-laws and ap214-laws PASS. Real upstream fixtures and all nested-document split points produce identical normalized events; separate path asserts no parameter reaches document callback; malformed fixtures preserve same errors. All28 benchmark executions canonical/hash/strategy/entity-count verified."
+decision = "Keep allocation savings39,374,800 bytes radial and8,448,784 fractal. Radial mean1.27percent faster; fractal0.03percent slower (essentially unchanged). No save speedup or peak-memory claim; no new INLINE."
+limitations = "No fresh object-level attribution; net RTS savings need not equal old forwardParameter cost-centre bytes. Cached inputs, alternating order not randomized, baseline radial drift visible in raw runs. Large-file missing fields remain unresolved."
+radial_baseline_load_seconds = 0.41882936666666665
+radial_baseline_save_seconds = 0.1914053
+radial_baseline_load_allocated_bytes = 1226678736
+radial_baseline_save_allocated_bytes = 404824120
+radial_candidate_load_seconds = 0.4135227833333333
+radial_candidate_save_seconds = 0.18889981666666666
+radial_candidate_load_allocated_bytes = 1187303936
+radial_candidate_save_allocated_bytes = 404824184
+fractal_baseline_load_seconds = 0.06387016666666666
+fractal_baseline_save_seconds = 0.03246703333333333
+fractal_baseline_load_allocated_bytes = 233328896
+fractal_baseline_save_allocated_bytes = 85980680
+fractal_candidate_load_seconds = 0.06388835
+fractal_candidate_save_seconds = 0.0324401
+fractal_candidate_load_allocated_bytes = 224880112
+fractal_candidate_save_allocated_bytes = 85980744

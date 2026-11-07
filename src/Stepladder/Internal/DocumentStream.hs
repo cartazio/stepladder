@@ -8,7 +8,7 @@
 -- schema checking are consumer responsibilities. This covers the same section
 -- forms as Reader; it does not add Edition 3 anchors, references or signatures.
 module Stepladder.Internal.DocumentStream
-  ( Document, initial, step, stepWith, stepC, finish, Event(..), pattern BeginEntity, RecordKind(..), Error(..) ) where
+  ( Document, initial, step, stepWith, stepC, stepParametersC, finish, Event(..), pattern BeginEntity, RecordKind(..), Error(..) ) where
 
 import qualified Data.ByteString as B
 import Stepladder.Internal.Label
@@ -60,7 +60,16 @@ stepWith failure success consume = stepC failure success
 stepC :: (Error -> m r) -> (Document -> a -> m r)
       -> (forall q. a -> Event -> (a -> m q) -> m q)
       -> a -> Document -> Int -> B.ByteString -> Int -> Int -> m r
-stepC failure success consume !acc state offset buffer start count
+stepC failure success consume =
+  stepParametersC failure success consume (forwardParameter consume)
+
+-- | Route structural parameters directly to their consumer. The ordinary
+-- document event interface above wraps them only when its caller needs that sum.
+stepParametersC :: (Error -> m r) -> (Document -> a -> m r)
+                -> (forall q. a -> Event -> (a -> m q) -> m q)
+                -> (forall q. a -> S.Event -> (a -> m q) -> m q)
+                -> a -> Document -> Int -> B.ByteString -> Int -> Int -> m r
+stepParametersC failure success consume consumeParameter !acc state offset buffer start count
   | start < 0 || count <= 0 || start > B.length buffer - count = bad "invalid token span"
   | otherwise = case state of
       Magic -> special "ISO-10303-21" Header
@@ -110,7 +119,7 @@ stepC failure success consume !acc state offset buffer start count
               SimpleRecord -> consume updated EndRecord (continue (RecordSemi SimpleRecord))
               ComplexRecord -> consume updated EndRecord (continue ComplexMore)
             else continue (RecordParameters kind next) updated)
-          (forwardParameter consume) acc arguments offset buffer start count
+          consumeParameter acc arguments offset buffer start count
       RecordSemi kind
         | token == ";" -> case kind of
             HeaderRecord -> accept Headers
@@ -141,7 +150,7 @@ stepC failure success consume !acc state offset buffer start count
     parameters arguments resume next =
       S.stepC (failure . ParameterError)
         (\updated output -> continue (if S.complete updated then next else resume updated) output)
-        (forwardParameter consume) acc arguments offset buffer start count
+        consumeParameter acc arguments offset buffer start count
 
 forwardParameter :: (forall q. a -> Event -> (a -> m q) -> m q)
                  -> a -> S.Event -> (a -> m r) -> m r

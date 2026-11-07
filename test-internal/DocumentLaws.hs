@@ -45,6 +45,8 @@ checkDocument = do
     reference <- either (fail . show) pure (parseStep path decoded)
     forM_ [17,4096] $ \size -> do
       events <- either fail pure (parseChunks (chunksOf size source))
+      unless (parseChunksWith True (chunksOf size source) == Right events)
+        (fail "separate parameter consumer changed real-file events")
       observed <- either fail pure (traverse observation events)
       unless (observed == observations reference) $
         fail ("document differential: " ++ path ++ ", chunk bytes " ++ show size)
@@ -59,7 +61,8 @@ checkDocument = do
        && length [() | D.EndEntity <- expected] == 3
        && last expected == D.EndDocument) (fail "document event framing")
   forM_ [0..B.length source] $ \cut ->
-    unless (parseChunks [B.take cut source,B.empty,B.drop cut source] == Right expected) $
+    unless (all (== Right expected)
+      [parseChunksWith separate [B.take cut source,B.empty,B.drop cut source] | separate <- [False,True]]) $
       fail ("document partition at " ++ show cut)
   unless (parseChunks (map B.singleton (B.unpack source)) == Right expected) $
     fail "document bytewise partition"
@@ -69,19 +72,29 @@ checkDocument = do
          prefix <> "#1=A(1.,);" <> suffix,
          prefix <> "#1 A();" <> suffix,
          prefix <> "#1=A();" <> suffix <> "junk"] $ \bad ->
-    case parseChunks [bad] of
-      Left _ -> pure ()
-      Right _ -> fail ("accepted malformed document framing: " ++ show bad)
+    case (parseChunks [bad], parseChunksWith True [bad]) of
+      (Left original, Left separate) | original == separate -> pure ()
+      _ -> fail ("document consumers differed or accepted malformed framing: " ++ show bad)
   putStrLn "document stream: headers, multiple DATA sections, identity, complex components and chunk partitions passed"
   where
     prefix = "ISO-10303-21;HEADER;ENDSEC;DATA;"
     suffix = "ENDSEC;END-ISO-10303-21;"
 
 parseChunks :: [B.ByteString] -> Either String [D.Event]
-parseChunks chunks = do
+parseChunks = parseChunksWith False
+
+parseChunksWith :: Bool -> [B.ByteString] -> Either String [D.Event]
+parseChunksWith separate chunks = do
   let consume (document, events) offset buffer start count =
         either (Left . show) Right $ runIdentity $
-          D.step (\es event -> pure (normalize event:es)) events document offset buffer start count
+          if separate then D.stepParametersC (pure . Left)
+            (\next es -> pure (Right (next, es)))
+            (\es event next -> case event of
+              D.Parameter _ -> error "parameter reached document consumer"
+              _ -> next (normalize event : es))
+            (\es parameter next -> next (normalize (D.Parameter parameter) : es))
+            events document offset buffer start count
+          else D.step (\es event -> pure (normalize event:es)) events document offset buffer start count
       feed (lexer, document) chunk = do
         result <- I.feedSpansM consume document lexer chunk
         either (Left . show) Right result
