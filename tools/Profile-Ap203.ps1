@@ -7,6 +7,7 @@ param(
     [Parameter(Mandatory)][string]$OutputDirectory,
     [ValidateSet('time','type','source','retainer')][string[]]$Modes = @('time','type','source','retainer'),
     [ValidateRange(0.001,10)][double]$SampleSeconds = 0.001,
+    [ValidateRange(0.001,1)][double]$TickSeconds,
     [switch]$LoadOnly
 )
 $ErrorActionPreference = 'Stop'
@@ -29,6 +30,9 @@ foreach ($mode in $Modes) {
     $workload = if ($LoadOnly) { @('--load-only', $source) } else { @($source, $saved) }
     $interval = $SampleSeconds.ToString([Globalization.CultureInfo]::InvariantCulture)
     $arguments = $workload + @('+RTS', '-T', $flag, "-i$interval", '-L100', "-po$profile")
+    if ($PSBoundParameters.ContainsKey('TickSeconds')) {
+        $arguments += '-V' + $TickSeconds.ToString([Globalization.CultureInfo]::InvariantCulture)
+    }
     $arguments | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $directory 'arguments.json')
     & $binary @arguments 2>&1 | Out-File -LiteralPath (Join-Path $directory 'command.log')
     $code = $LASTEXITCODE
@@ -46,6 +50,7 @@ foreach ($mode in $Modes) {
         Entities = [long]$entities.Groups[1].Value
         Executable = $binary
         SampleSeconds = $SampleSeconds
+        TickSeconds = if ($PSBoundParameters.ContainsKey('TickSeconds')) { $TickSeconds } else { $null }
         ExecutableSHA256 = (Get-FileHash -LiteralPath $binary).Hash
         InputSHA256 = (Get-FileHash -LiteralPath $source).Hash
         OutputSHA256 = if ($LoadOnly) { $null } else { (Get-FileHash -LiteralPath $saved).Hash }

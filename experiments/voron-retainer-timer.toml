@@ -1,0 +1,14 @@
+# Author: Carter Schonwald
+workload = "Full Voron typed AP214 load using chunked handle input and evented construction, 3645173 entities. Same binary and input hashes as the earlier chunked retainer run."
+change = "Keep -hr -i0.1, add -V0.01. No reader code or default runtime settings changed."
+series = "voron-chunked-retainers-tick10ms.json"
+raw = "voron-retainer-tick10ms.zip"
+populated_censuses = 95
+median_profile_gap_seconds = 0.15625
+peak_sampled_live_bytes = 720910552
+instrumented_wall_seconds = 70.0165089
+gc_elapsed_seconds = 55.5959881
+interpretation = "Changing the nominal master tick from 1ms to10ms reduced gaps roughly tenfold and produced95 rather than9 populated censuses. Consistent with Windows timer callback resolution dominating nominal ticks. Actual callbacks were not independently traced. Frequent censuses greatly perturb GC/time; not production throughput."
+rts_flags_source = "https://raw.githubusercontent.com/ghc/ghc/ghc-9.14.1-release/rts/RtsFlags.c"
+timer_source = "https://raw.githubusercontent.com/ghc/ghc/ghc-9.14.1-release/rts/win32/Ticker.c"
+counter_source = "https://raw.githubusercontent.com/ghc/ghc/ghc-9.14.1-release/rts/Proftimer.c"
