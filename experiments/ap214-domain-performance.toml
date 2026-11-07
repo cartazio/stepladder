@@ -1279,3 +1279,26 @@ fractal_baseline_load_seconds = 0.056166100000000004
 fractal_candidate_load_seconds = 0.05656213333333334
 fractal_baseline_allocated_bytes = 193523560
 fractal_candidate_allocated_bytes = 193369632
+
+[active_phase_constructor]
+date = "2026-11-07"
+baseline_source = "e0a80a9"
+artifacts = ["ap214-phase-tag-radial.json", "ap214-phase-tag-fractal.json"]
+change = "Replace Reading Path Int Expect Parent with FirstValue/NextValue/Separator constructors each carrying Path Int Parent. Phase lives in the constructor tag."
+strategy = "Strict file read -> evented full typed AP214/source-ID map; separately measured Builder save through file close"
+method = "Native Windows O2; six alternating pairs after one warmup pair per corpus. All 28 complete runs canonical/hash/count verified."
+verification = "internal-laws and ap214-laws passed; candidate executable built after tests completed. Standalone final STG shows three-field active states with unboxed Int#."
+decision = "Keep simpler representation and lower allocation. Load timing improves modestly in this batch; save timings are mixed. No public API change."
+inspection_directory = "dist-event-construction/phase-tag-inspect/src/Stepladder/Internal"
+radial_baseline_load_seconds = 0.36229395
+radial_candidate_load_seconds = 0.3585958
+radial_baseline_allocated_bytes = 1074453376
+radial_candidate_allocated_bytes = 1063750360
+radial_baseline_save_seconds = 0.17551461666666668
+radial_candidate_save_seconds = 0.17507428333333333
+fractal_baseline_load_seconds = 0.05588646666666667
+fractal_candidate_load_seconds = 0.05542221666666667
+fractal_baseline_allocated_bytes = 193369600
+fractal_candidate_allocated_bytes = 191091576
+fractal_baseline_save_seconds = 0.029620033333333337
+fractal_candidate_save_seconds = 0.0302351

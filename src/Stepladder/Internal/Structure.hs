@@ -27,18 +27,22 @@ data Event
   | EndArguments !Int
   deriving (Eq, Show)
 
-data Expect = FirstValue | NextValue | Separator
--- A completed nested value always resumes at Separator; no saved Expect needed.
+-- A completed nested value always resumes at a separator.
 data Frame = Frame !Path !Int !Parent
 data Parent = Top | AggregateParent !Frame | TypedParent !Frame
 -- Keep active fields directly in the state. Frame objects are saved only when
 -- descending, never reconstructed merely to pass an active state to a helper.
-data Structure = Reading !Path !Int !Expect !Parent | TypedOpening !Frame !B.ByteString | Complete
+data Structure
+  = FirstValue !Path !Int !Parent
+  | NextValue !Path !Int !Parent
+  | Separator !Path !Int !Parent
+  | TypedOpening !Frame !B.ByteString
+  | Complete
 
 data StructureError = StructureError !Int !String deriving (Eq, Show)
 
 initial :: Structure
-initial = Reading Root 0 FirstValue Top
+initial = FirstValue Root 0 Top
 
 complete :: Structure -> Bool
 complete Complete = True
@@ -82,26 +86,25 @@ stepValid failure success consume acc structure offset buffer start count byte =
       Complete -> bad "token after closed record arguments"
       TypedOpening frame@(Frame path index _) name
         | singleton 40 -> emit (OpenTyped path index name)
-            (Reading (TypedAt path index name) 0 NextValue (TypedParent frame))
+            (NextValue (TypedAt path index name) 0 (TypedParent frame))
         | otherwise -> bad "expected opening parenthesis after type name"
-      Reading path index expected parent -> case expected of
-        Separator
+      Separator path index parent
           | singleton 41 -> close index parent
           | singleton 44 -> case parent of
               TypedParent _ -> bad "typed parameter has exactly one argument"
-              _ -> success (Reading path index NextValue parent) acc
+              _ -> success (NextValue path index parent) acc
           | otherwise -> bad "expected comma or closing parenthesis"
-        FirstValue
+      FirstValue path index parent
           | singleton 41 -> close index parent
           | otherwise -> value path index parent
-        NextValue -> value path index parent
+      NextValue path index parent -> value path index parent
   where
     singleton wanted = count == 1 && byte == wanted
     bad message = failure (StructureError offset message)
     emit event next = consume acc event (\updated -> success next updated)
     value path index parent
       | singleton 40 = emit (OpenAggregate path index)
-          (Reading (AggregateAt path index) 0 FirstValue
+          (FirstValue (AggregateAt path index) 0
             (AggregateParent (Frame path index parent)))
       | upper byte || byte == 33 =
           let name = B.take count (B.drop start buffer)
@@ -111,7 +114,7 @@ stepValid failure success consume acc structure offset buffer start count byte =
               success (TypedOpening (Frame path index parent) (B.copy name)) acc
             _ -> bad "invalid typed parameter name"
       | byte `elem` [35,64,39,34,46,43,45] || digit byte || singleton 36 || singleton 42 =
-          emit (Atom path index buffer start count) (Reading path (index+1) Separator parent)
+          emit (Atom path index buffer start count) (Separator path (index+1) parent)
       | otherwise = bad "expected parameter"
     close count' parent = case parent of
       Top -> emit (EndArguments count') Complete
@@ -119,7 +122,7 @@ stepValid failure success consume acc structure offset buffer start count byte =
         emit (CloseAggregate path index count') (resume outer)
       TypedParent outer@(Frame path index _) ->
         emit (CloseTyped path index) (resume outer)
-    resume (Frame path index parent) = Reading path (index+1) Separator parent
+    resume (Frame path index parent) = Separator path (index+1) parent
     upper c = c >= 65 && c <= 90 || c == 95
     digit c = c >= 48 && c <= 57
     nameByte c = upper c || digit c
