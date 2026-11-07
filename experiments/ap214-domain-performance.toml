@@ -1481,3 +1481,21 @@ fractal_baseline_save_seconds = 0.03080605
 fractal_candidate_save_seconds = 0.020599416666666665
 fractal_baseline_save_allocated_bytes = 72355720
 fractal_candidate_save_allocated_bytes = 48614840
+
+[packed_ryu_state_rejected]
+date = "2026-11-07"
+baseline_source = "c1b035f"
+artifacts = ["packed-ryu-rejected.patch", "ap214-packed-ryu-radial.json", "ap214-packed-ryu-fractal.json"]
+change = "Concrete BoundsState with four UNPACK Word64 fields and two Bool fields; adjust private Double worker signatures. Algorithm unchanged."
+strategy = "Strict file read -> token tape -> full typed AP214/source-ID map; separate model -> Builder -> file close save"
+method = "Native Windows O2; six alternating pairs after warmup per corpus. All28 complete runs canonical/hash/countverified; numeric/AP214 laws PASS."
+inspection = "Final STG packed-ryu-inspect confirms BoundsState four Word64# plus two Bool fields."
+decision = "Reject: modest allocation saving accompanied by worse mean save time on both corpora. Exact patch reverse-checked and restored; production direct executable rebuilt exit0. Prior concrete trim workers retained."
+radial_baseline_save_seconds = 0.13530401666666667
+radial_candidate_save_seconds = 0.13746798333333335
+radial_baseline_save_allocated_bytes = 237345752
+radial_candidate_save_allocated_bytes = 231208856
+fractal_baseline_save_seconds = 0.020530366666666664
+fractal_candidate_save_seconds = 0.02100285
+fractal_baseline_save_allocated_bytes = 48614840
+fractal_candidate_save_allocated_bytes = 47476952

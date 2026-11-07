@@ -1,0 +1,73 @@
+diff --git a/src/Stepladder/Internal/Ryu/Arithmetic.hs b/src/Stepladder/Internal/Ryu/Arithmetic.hs
+index 40dc386..10c935e 100644
+--- a/src/Stepladder/Internal/Ryu/Arithmetic.hs
++++ b/src/Stepladder/Internal/Ryu/Arithmetic.hs
+@@ -421,13 +421,12 @@ instance Mantissa Word64 where
+   quotRem10000 = dquotRem10000
+ 
+ -- | Bookkeeping state for finding the shortest, correctly-rounded
+--- representation. The same trimming algorithm is similar enough for 32- and
+--- 64-bit floats
+-data BoundsState a = BoundsState
+-    { vu :: !a
+-    , vv :: !a
+-    , vw :: !a
+-    , lastRemovedDigit :: !a
++-- representation of a binary64 value.
++data BoundsState = BoundsState
++    { vu :: {-# UNPACK #-} !Word64
++    , vv :: {-# UNPACK #-} !Word64
++    , vw :: {-# UNPACK #-} !Word64
++    , lastRemovedDigit :: {-# UNPACK #-} !Word64
+     , vuIsTrailingZeros :: !Bool
+     , vvIsTrailingZeros :: !Bool
+     }
+@@ -439,7 +438,7 @@ data BoundsState a = BoundsState
+ --
+ -- Trailing-zero information also determines whether an exact decimal halfway
+ -- case rounds to the even final digit; preserve it through digit removal.
+-trimTrailing :: BoundsState Word64 -> (BoundsState Word64, Int32)
++trimTrailing :: BoundsState -> (BoundsState, Int32)
+ trimTrailing !initial = (res, r + r')
+   where
+     !(d', r) = trimTrailing' initial
+@@ -483,7 +482,7 @@ trimTrailing !initial = (res, r + r')
+ 
+ -- | Trim digits and update bookkeeping state when the table-computed
+ -- step results has no trailing zeros (common case)
+-trimNoTrailing :: BoundsState Word64 -> (BoundsState Word64, Int32)
++trimNoTrailing :: BoundsState -> (BoundsState, Int32)
+ trimNoTrailing !(BoundsState u v w ld _ _) =
+   (BoundsState ru' rv' 0 ld' False False, c)
+   where
+@@ -514,7 +513,7 @@ trimNoTrailing !(BoundsState u v w ld _ _) =
+ -- | Returns the correctly rounded decimal representation mantissa based on if
+ -- we need to round up (next decimal place >= 5) or if we are outside the
+ -- bounds
+-closestCorrectlyRounded :: Bool -> BoundsState Word64 -> Word64
++closestCorrectlyRounded :: Bool -> BoundsState -> Word64
+ closestCorrectlyRounded acceptBound (BoundsState lower value _ removed lowerZeros _) =
+   if roundUp then value + 1 else value
+   where
+diff --git a/src/Stepladder/Internal/Ryu/Double.hs b/src/Stepladder/Internal/Ryu/Double.hs
+index 0bf7a73..65e1c20 100644
+--- a/src/Stepladder/Internal/Ryu/Double.hs
++++ b/src/Stepladder/Internal/Ryu/Double.hs
+@@ -753,7 +753,7 @@ mulPow5InvDivPow2 :: Word64 -> Int -> Int -> Word64
+ mulPow5InvDivPow2 m q j = mulShift64 m (get_double_pow5_inv_split q) j
+ 
+ -- | Handle case e2 >= 0
+-d2dGT :: Int32 -> Word64 -> Word64 -> Word64 -> (BoundsState Word64, Int32)
++d2dGT :: Int32 -> Word64 -> Word64 -> Word64 -> (BoundsState, Int32)
+ d2dGT e2' u v w =
+   let e2 = int32ToInt e2'
+       q = log10pow2 e2 - fromEnum (e2 > 3)
+@@ -777,7 +777,7 @@ d2dGT e2' u v w =
+    in (BoundsState u' v' vw' 0 vuTrailing vvTrailing, intToInt32 q)
+ 
+ -- | Handle case e2 < 0
+-d2dLT :: Int32 -> Word64 -> Word64 -> Word64 -> (BoundsState Word64, Int32)
++d2dLT :: Int32 -> Word64 -> Word64 -> Word64 -> (BoundsState, Int32)
+ d2dLT e2' u v w =
+   let e2 = int32ToInt e2'
+       q = log10pow5 (-e2) - fromEnum (-e2 > 1)
