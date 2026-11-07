@@ -1,0 +1,28 @@
+# Author: Carter Schonwald
+baseline = "3d3a315 (runtime 01eb463)"
+decision = "Reject: document-wide result-polymorphic callbacks remove observed boxing/runtime-stepper defects but worsen full-load allocation and timing."
+patch = "document-result-rejected.patch"
+change = "Single result-polymorphic document recognizer directly calls structural stepResult; callbacks for silent advance, document event, parameter, final parameter plus EndRecord. Generic and STE adapters sequence events with updated state."
+strategy = "Strict file read -> evented complete typed AP214/source-ID map; separately timed same-model Builder disk save through close."
+method = "Native Windows GHC9.14.1 O2; warmup pair then six alternating pairs per input; all28 canonical/hash/count verified."
+tests = "Candidate internal-laws/AP214-laws PASS including complex records and chunk partitions. Production source restored by checked reverse patch; nativeO2 rebuild exit0."
+limits = "Fractal AP242 declaration uses common supported AP214 layouts; no schema-conformance, peak-memory or save speedup claim."
+compile_correction = "Representation-polymorphic result cannot be bound as dataSection value; changed helper to dataSection () before successful build."
+
+[inspection]
+directory = "dist-event-construction/recognizer-strict-full-inspect/src/Stepladder"
+result = "Isolated nativeO2 Model.Stream dependency build exit0; this directory now holds document-result candidate, superseding prior strict recognizer inspection."
+verified = "Model.Stream STG634-672 token takes state and passes raw begin/count plus void# to $wstepParametersSTE; no I# boxes at this site. Document STG4893/4983/5073/5278 calls known Structure.$wstepResult directly."
+interpretation = "Intended call-site corrections achieved but aggregate allocation worsened. No exact dynamic attribution of new callback costs. Reconsider callback decomposition before further local tweaks."
+
+[radial]
+results = "ap214-document-result-radial.json"
+load_seconds_baseline_candidate = [0.3508800166666667,0.42529188333333334]
+load_bytes_baseline_candidate = [1015290032,1857044272]
+save_seconds_baseline_candidate = [0.11789246666666667,0.11915291666666666]
+
+[fractal]
+results = "ap214-document-result-fractal.json"
+load_seconds_baseline_candidate = [0.0553666,0.0686174]
+load_bytes_baseline_candidate = [185173328,365468040]
+save_seconds_baseline_candidate = [0.018917566666666667,0.018065366666666666]

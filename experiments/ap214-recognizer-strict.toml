@@ -52,6 +52,7 @@ interpretation = "Main increases in document/structure/adapters. Scalar atom1196
 
 [outer_calling_convention]
 directory = "dist-event-construction/recognizer-strict-full-inspect/src/Stepladder"
+directory_reuse = "Subsequently rebuilt for document-result-rejected.patch. Original line references describe inspection at3d3a315; reproduce from recognizer-strict-rejected.patch. Current dumps are the later candidate."
 status = "Isolated nativeO2 whole Model.Stream dependency inspection build exit0."
 evidence = "Model.Stream STG token near634-692 boxes begin/count with I# and creates continuation before calling Document.stepParametersWith. Document.STG5635-5684 stepParametersSTE simply passes Structure.stepSTE1 to generic stepParametersWith; structural stepper remains a runtime function argument."
 scope = "Unprofiled generated code identifies boxes/callbacks; profile supplies per-token allocation rates. Not claiming an exact closure-by-closure reconciliation across profiled and unprofiled layouts."
