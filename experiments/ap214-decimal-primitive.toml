@@ -1,0 +1,25 @@
+# Author: Carter Schonwald
+baseline = "05268b0"
+decision = "Retain bounded decimal primitive for repeatable save-allocation reduction on both inputs and one composed buffer reservation; no latency improvement claim."
+change = "Compose bytestring bounded sign, coefficient, decimal point and conditional exponent primitives. Ryu digit selection, special values and output spelling unchanged. No INLINE or new unsafe code."
+strategy = "Native Windows GHC9.14.1 O2; strict file read -> evented full typed AP214/source-ID map; separately measure same-model Builder disk save through close, not durable flush."
+method = "Initial six alternating pairs plus warmups per file; repeat twelve pairs plus warmups due noisy mixed save times. All80 full executions canonical/hash/count verified."
+validation = "numeric-laws and ap214-laws PASS; numeric suite includes100000 binary64 cases, independent parsing, exact halfway cases, signed zero and output buffer sizes1..32."
+inspection = "Isolated O2 decimal-primitive-inspect/src/Stepladder/Numeric.dump-stg-final: $wdecimalPrimitive line70 takes raw Word64#/Int32#; $wdecimal line194 tests34bytes; no tuple constructors survive in this formatting path."
+limits = "Latency mixed: first radial mean improves, repeated radial and both fractal means worsen. Save timing has pronounced alternating modes. Retained for allocation, not asserted faster. No load or peak-memory claim."
+
+[first]
+radial_results = "ap214-decimal-primitive-radial.json"
+fractal_results = "ap214-decimal-primitive-fractal.json"
+radial_save_seconds = [0.11710931666666667,0.11384953333333334]
+fractal_save_seconds = [0.017815166666666667,0.01860618333333333]
+radial_save_bytes = [222653640,212788200]
+fractal_save_bytes = [45505960,43556536]
+
+[repeat]
+radial_results = "ap214-decimal-primitive-radial-repeat.json"
+fractal_results = "ap214-decimal-primitive-fractal-repeat.json"
+radial_save_seconds = [0.11575658333333333,0.11892319166666666]
+fractal_save_seconds = [0.01777034166666667,0.018250941666666666]
+radial_save_bytes = [222654104,212788664]
+fractal_save_bytes = [45506424,43557000]
