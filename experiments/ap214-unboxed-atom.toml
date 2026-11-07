@@ -26,3 +26,28 @@ results = "ap214-unboxed-atom-fractal.json"
 load_seconds_baseline_candidate = [0.0556276, 0.06275771666666667]
 load_bytes_baseline_candidate = [185177080, 222595360]
 save_seconds_baseline_candidate = [0.018229350000000002, 0.017803199999999998]
+
+[allocation_attribution]
+report = "ap214-unboxed-atom-allocation.json"
+baseline_report = "ap214-current-writer-allocation.json"
+method = "NativeO2 late profiling, same radial full typed load/separate save/verification; -P. Individual tree allocation summed and checked against reported total."
+executable_sha256 = "0f3b708915032933999a9fb2095ba889931b194fe60efe2427302dd5707991c3"
+retained_executable = "dist-domain-profile/unboxed-atom-profile.exe"
+profile_restoration = "Baseline source restored with checked reverse; ordinary production executable untouched; profiling baseline rebuild93647 completed exit0."
+raw_profile = "dist-domain-profile/unboxed-atom-profile.prof"
+output_sha256 = "078cdb4161dcac70ed69647974599e4d561de48d982a3a31401b88fd49d42859"
+verification = "Full run exit0,146543entities, canonical reread/write and output hash match baseline."
+total_allocated = 2960544248
+load_baseline_candidate = [1058841544,1296517880]
+save_baseline_candidate = [224608336,224603184]
+verification_candidate = 1436853232
+structure_baseline_candidate = [163296000,337667472]
+document_baseline_candidate = [111753144,111753072]
+scalar_baseline_candidate = [119643712,109378248]
+dispatch_candidate = 77468432
+interpretation = "Main additional charge is structural processing, not scalar decoding. withEntity charge includes invoked continuation; not evidence that name lookup allocates77MB. Profile allocations exclude profiler overhead; not equal to unprofiled allocation deltas."
+
+[calling_convention]
+evidence = "Unprofiled isolated candidate: Model/Stream STG1458 onAtom closure Arity=8 includes void state token; Structure Cmm8690 onward tests callback arity7 and otherwise stacks stg_ap_n/p frames before stg_ap_pp_fast. Recognizer applies7 arguments returning opaque m q, actual STE callback needs8."
+comparison = "Existing onParameter closure in same candidate STG1500 has arity4 while generic recognizer supplies3. Directscalar callback widens an already underapplied monadic boundary."
+scope = "Verified generated-code mechanism and phase/site attribution, not exact dynamic count of PAP allocations or proof it alone accounts for the regression. Next investigation should expose concrete state-threading at this boundary before another scalar layout tweak."
