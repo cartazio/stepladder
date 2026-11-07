@@ -113,6 +113,26 @@ main = do
       ending = "ENDSEC;END-ISO-10303-21;"
       records = ["#1=CARTESIAN_POINT('a',(1.));", "#2=CARTESIAN_POINT('b',(2.,3.));",
                  "#3=CARTESIAN_POINT('c',(4.,5.,6.));"]
+  -- Preserve scalar sequences, including multi-codepoint graphemes. Neither
+  -- decoding nor writing may normalize, split, or drop combining/format marks.
+  forM_ ["e\x0301", "\x00e9", "\x1f469\x200d\x1f4bb", "\x1f44d\x1f3fd",
+         "\x1f1fa\x1f1f8", "\x0915\x094d\x0937"] $ \label -> do
+    let bytes = header <> "DATA;#1=CARTESIAN_POINT('" <> Text.encodeUtf8 label <>
+          "',(1.,2.,3.));" <> ending
+        checkLabel model = case Map.lookup 1 (snd model) of
+          Just (Simple Simple.IsCartesianPoint point) ->
+            unless (point.name == Domain.Label (SuppliedText label))
+              (fail "Unicode scalar sequence changed in typed point label")
+          _ -> fail "Unicode test point missing"
+    decoded <- either (fail . show) pure (Model.readBytesDirect bytes)
+    checkLabel decoded
+    let written = save decoded
+    restored <- either (fail . show) pure (Model.readBytesDirect written)
+    checkLabel restored
+    forM_ [0 .. B.length bytes] $ \split -> do
+      streamed <- either fail pure (load [B.take split bytes, B.empty, B.drop split bytes])
+      checkLabel streamed
+      unless (save streamed == written) (fail "Unicode chunk split changed typed output")
   -- Names absent in real assembly exports must not prevent typed construction.
   -- Keep absence distinct from supplied empty text, including external records.
   let unnamedRecords = "#1=ITEM_DEFINED_TRANSFORMATION($,$,#4,#5);" <>
