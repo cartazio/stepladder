@@ -101,7 +101,7 @@ main = do
   (numbers, next) <- either (fail . show) pure (NumericAggregate.realArrayAt numericTape 0)
   unless (primArrayToList numbers == [1,-2,35,9007199254740992] && Scanner.tokenAt numericTape next == Just "NEXT")
     (fail "packed REAL aggregate decoding or cursor differs")
-  forM_ [0, 1, 16, 17, 32, 33, 4096] $ \count -> do
+  forM_ [0, 1, 3, 4, 5, 7, 8, 9, 16, 17, 32, 33, 4096] $ \count -> do
     tape <- either (fail . show) pure (Scanner.scan
       ("(" <> Bytes.intercalate "," (replicate count "1.25") <> ")"))
     (values, end) <- either (fail . show) pure (NumericAggregate.realArrayAt tape 0)
@@ -139,7 +139,7 @@ main = do
   assert "assigned page position" (pageCharacter 2 33 == Just '\x0104')
   assert "unassigned page position" (pageCharacter 6 33 == Nothing)
   -- Exercise both sides of every growth boundary, including an empty arena.
-  forM_ [0, 1, 15, 16, 17, 31, 32, 33, 1024, 4095, 4096, 4097, 8192, 8193, 12289] $ \count -> do
+  forM_ [0, 1, 3, 4, 5, 7, 8, 9, 15, 16, 17, 31, 32, 33, 1024, 4095, 4096, 4097, 8192, 8193, 12289] $ \count -> do
     let expected = take count (cycle [minBound, -1, 0, 1, maxBound :: Int])
         scoped = Arena.build $ \arena -> do
           _ <- traverse (Arena.append arena) expected

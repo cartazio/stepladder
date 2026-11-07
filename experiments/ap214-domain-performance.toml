@@ -70,3 +70,24 @@ scania_each_attribute = 726
 other_observed_top_level_omissions = "Optional descriptions and SI_UNIT.prefix; inspected against bound schema attributes and external own-field layout."
 next_design = "General preservation of missing required fields, separate completeness check; representation under interactive review. No placeholders or per-file exceptions implemented."
 standard_reference = "https://steptools.com/stds/step/IS_final_p21e3.html (12.2.1-12.2.2)"
+
+[initial_capacity_experiment]
+source_base = "908e6b7"
+change = "Arena.new initial elements 16 -> 4; same doubling, snapshot and primitive result"
+strategy = "Same full file-read/evented AP214/source-ID-map load and separate Builder disk save as above"
+sampling = "Sequential baseline then candidate; not randomized. No speedup established."
+radial_baseline_load_seconds = [0.4370841, 0.437682]
+radial_baseline_load_allocated_bytes = [1711707896, 1711707912]
+radial_candidate_load_seconds = [0.4408141, 0.4385461, 0.4368776]
+radial_candidate_load_allocated_bytes = [1704738648, 1704738648, 1704738648]
+radial_candidate_save_seconds = [0.2381704, 0.2037116, 0.2325687]
+radial_candidate_save_allocated_bytes = [484260304, 484260368, 484260304]
+radial_candidate_load_live_bytes = [30247080, 30247104, 30247080]
+fractal_candidate_load_seconds = 0.0681511
+fractal_candidate_load_allocated_bytes = 336418432
+fractal_candidate_load_live_bytes = 6349088
+fractal_candidate_save_seconds = 0.038222
+fractal_candidate_save_allocated_bytes = 93581808
+verification = "Every candidate canonical reread/rewrite passed; radial and fractal output SHA256 equal the original samples above."
+checks = "Native O2 internal-laws and ap214-laws passed; growth and snapshot cases include 3/4/5 and 7/8/9 elements."
+decision = "Keep small allocation reduction with no added machinery. Initial element capacity explains only about 0.41 percent of radial load allocation; not the dominant churn source."

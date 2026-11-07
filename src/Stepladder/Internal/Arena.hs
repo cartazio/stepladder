@@ -63,7 +63,8 @@ snapshotPrim (Buffer ref counter) = do
 
 new :: Storable a => STE e s (Buffer s a)
 new = do
-  buffer <- MV.unsafeNew 16
+  -- Coordinates and directions commonly fit here; larger aggregates double.
+  buffer <- MV.unsafeNew 4
   buffers <- newMutVar buffer
   used <- newPrimArray 1
   writePrimArray used 0 0
