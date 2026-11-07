@@ -1,0 +1,662 @@
+{
+  "scope": "lexical census, not semantic validation",
+  "files": [
+    {
+      "path": "test\\corpus\\radial-engine.step",
+      "bytes": 13389913,
+      "sha256": "50e2d7946e1ebed4848549798cdaefddb5c3e8fb7f4f625c06358f4a8c0aebc0",
+      "simple_instances": 145732,
+      "complex_instances": 811,
+      "simple_types": {
+        "ADVANCED_BREP_SHAPE_REPRESENTATION": 51,
+        "ADVANCED_FACE": 3421,
+        "APPLICATION_CONTEXT": 130,
+        "APPLICATION_PROTOCOL_DEFINITION": 130,
+        "AXIS2_PLACEMENT_3D": 8470,
+        "B_SPLINE_CURVE_WITH_KNOTS": 647,
+        "B_SPLINE_SURFACE_WITH_KNOTS": 4,
+        "CARTESIAN_POINT": 50109,
+        "CIRCLE": 4858,
+        "CLOSED_SHELL": 53,
+        "COLOUR_RGB": 53,
+        "CONICAL_SURFACE": 366,
+        "CONTEXT_DEPENDENT_SHAPE_REPRESENTATION": 201,
+        "CYLINDRICAL_SURFACE": 2116,
+        "DIRECTION": 20978,
+        "EDGE_CURVE": 9659,
+        "EDGE_LOOP": 3981,
+        "FACE_BOUND": 560,
+        "FACE_OUTER_BOUND": 3421,
+        "FILL_AREA_STYLE": 53,
+        "FILL_AREA_STYLE_COLOUR": 53,
+        "ITEM_DEFINED_TRANSFORMATION": 201,
+        "LINE": 4038,
+        "MANIFOLD_SOLID_BREP": 53,
+        "MECHANICAL_DESIGN_GEOMETRIC_PRESENTATION_REPRESENTATION": 53,
+        "NEXT_ASSEMBLY_USAGE_OCCURRENCE": 201,
+        "ORIENTED_EDGE": 19318,
+        "PLANE": 765,
+        "PRESENTATION_LAYER_ASSIGNMENT": 53,
+        "PRESENTATION_STYLE_ASSIGNMENT": 53,
+        "PRODUCT": 65,
+        "PRODUCT_CONTEXT": 65,
+        "PRODUCT_DEFINITION": 65,
+        "PRODUCT_DEFINITION_CONTEXT": 65,
+        "PRODUCT_DEFINITION_FORMATION_WITH_SPECIFIED_SOURCE": 65,
+        "PRODUCT_DEFINITION_SHAPE": 266,
+        "PRODUCT_RELATED_PRODUCT_CATEGORY": 65,
+        "SHAPE_DEFINITION_REPRESENTATION": 65,
+        "SHAPE_REPRESENTATION": 65,
+        "SHAPE_REPRESENTATION_RELATIONSHIP": 51,
+        "SPHERICAL_SURFACE": 26,
+        "STYLED_ITEM": 53,
+        "SURFACE_SIDE_STYLE": 53,
+        "SURFACE_STYLE_FILL_AREA": 53,
+        "SURFACE_STYLE_USAGE": 53,
+        "TOROIDAL_SURFACE": 122,
+        "UNCERTAINTY_MEASURE_WITH_UNIT": 118,
+        "VECTOR": 4038,
+        "VERTEX_POINT": 6330
+      },
+      "complex_signatures": [
+        {
+          "components": [
+            "REPRESENTATION_RELATIONSHIP",
+            "REPRESENTATION_RELATIONSHIP_WITH_TRANSFORMATION",
+            "SHAPE_REPRESENTATION_RELATIONSHIP"
+          ],
+          "count": 201,
+          "example_id": 63
+        },
+        {
+          "components": [
+            "GEOMETRIC_REPRESENTATION_CONTEXT",
+            "GLOBAL_UNCERTAINTY_ASSIGNED_CONTEXT",
+            "GLOBAL_UNIT_ASSIGNED_CONTEXT",
+            "REPRESENTATION_CONTEXT"
+          ],
+          "count": 118,
+          "example_id": 799
+        },
+        {
+          "components": [
+            "LENGTH_UNIT",
+            "NAMED_UNIT",
+            "SI_UNIT"
+          ],
+          "count": 118,
+          "example_id": 110
+        },
+        {
+          "components": [
+            "NAMED_UNIT",
+            "PLANE_ANGLE_UNIT",
+            "SI_UNIT"
+          ],
+          "count": 118,
+          "example_id": 2146
+        },
+        {
+          "components": [
+            "NAMED_UNIT",
+            "SI_UNIT",
+            "SOLID_ANGLE_UNIT"
+          ],
+          "count": 118,
+          "example_id": 894
+        },
+        {
+          "components": [
+            "BOUNDED_CURVE",
+            "B_SPLINE_CURVE",
+            "B_SPLINE_CURVE_WITH_KNOTS",
+            "CURVE",
+            "GEOMETRIC_REPRESENTATION_ITEM",
+            "RATIONAL_B_SPLINE_CURVE",
+            "REPRESENTATION_ITEM"
+          ],
+          "count": 116,
+          "example_id": 337
+        },
+        {
+          "components": [
+            "BOUNDED_SURFACE",
+            "B_SPLINE_SURFACE",
+            "B_SPLINE_SURFACE_WITH_KNOTS",
+            "GEOMETRIC_REPRESENTATION_ITEM",
+            "RATIONAL_B_SPLINE_SURFACE",
+            "REPRESENTATION_ITEM",
+            "SURFACE"
+          ],
+          "count": 22,
+          "example_id": 7239
+        }
+      ]
+    },
+    {
+      "path": "test\\corpus\\fractal-vise.step",
+      "bytes": 1845084,
+      "sha256": "931e8a197c29df305aa9eaba1612ede7da225d6ed14b989f4423f9125d26ca14",
+      "simple_instances": 30652,
+      "complex_instances": 354,
+      "simple_types": {
+        "ADVANCED_BREP_SHAPE_REPRESENTATION": 19,
+        "ADVANCED_FACE": 974,
+        "APPLICATION_CONTEXT": 19,
+        "APPLICATION_PROTOCOL_DEFINITION": 19,
+        "AXIS2_PLACEMENT_3D": 1595,
+        "B_SPLINE_CURVE_WITH_KNOTS": 342,
+        "B_SPLINE_SURFACE_WITH_KNOTS": 12,
+        "CARTESIAN_POINT": 9223,
+        "CIRCLE": 746,
+        "CLOSED_SHELL": 19,
+        "COLOUR_RGB": 7,
+        "CONICAL_SURFACE": 219,
+        "CYLINDRICAL_SURFACE": 311,
+        "DIRECTION": 4154,
+        "EDGE_CURVE": 2198,
+        "EDGE_LOOP": 1180,
+        "ELLIPSE": 36,
+        "FACE_BOUND": 1180,
+        "FILL_AREA_STYLE": 19,
+        "FILL_AREA_STYLE_COLOUR": 19,
+        "LINE": 964,
+        "MANIFOLD_SOLID_BREP": 19,
+        "MECHANICAL_DESIGN_GEOMETRIC_PRESENTATION_REPRESENTATION": 19,
+        "ORIENTED_EDGE": 4396,
+        "PLANE": 250,
+        "PRESENTATION_STYLE_ASSIGNMENT": 19,
+        "PRODUCT": 19,
+        "PRODUCT_CATEGORY": 19,
+        "PRODUCT_CONTEXT": 19,
+        "PRODUCT_DEFINITION": 19,
+        "PRODUCT_DEFINITION_CONTEXT": 19,
+        "PRODUCT_DEFINITION_FORMATION_WITH_SPECIFIED_SOURCE": 19,
+        "PRODUCT_DEFINITION_SHAPE": 19,
+        "PRODUCT_RELATED_PRODUCT_CATEGORY": 19,
+        "SHAPE_DEFINITION_REPRESENTATION": 19,
+        "SHAPE_REPRESENTATION": 19,
+        "SHAPE_REPRESENTATION_RELATIONSHIP": 19,
+        "SPHERICAL_SURFACE": 8,
+        "STYLED_ITEM": 19,
+        "SURFACE_SIDE_STYLE": 19,
+        "SURFACE_STYLE_FILL_AREA": 19,
+        "SURFACE_STYLE_USAGE": 19,
+        "TOROIDAL_SURFACE": 6,
+        "UNCERTAINTY_MEASURE_WITH_UNIT": 19,
+        "VECTOR": 964,
+        "VERTEX_POINT": 1412
+      },
+      "complex_signatures": [
+        {
+          "components": [
+            "BOUNDED_SURFACE",
+            "B_SPLINE_SURFACE",
+            "B_SPLINE_SURFACE_WITH_KNOTS",
+            "GEOMETRIC_REPRESENTATION_ITEM",
+            "RATIONAL_B_SPLINE_SURFACE",
+            "REPRESENTATION_ITEM",
+            "SURFACE"
+          ],
+          "count": 168,
+          "example_id": 140
+        },
+        {
+          "components": [
+            "BOUNDED_CURVE",
+            "B_SPLINE_CURVE",
+            "B_SPLINE_CURVE_WITH_KNOTS",
+            "CURVE",
+            "GEOMETRIC_REPRESENTATION_ITEM",
+            "RATIONAL_B_SPLINE_CURVE",
+            "REPRESENTATION_ITEM"
+          ],
+          "count": 110,
+          "example_id": 10
+        },
+        {
+          "components": [
+            "GEOMETRIC_REPRESENTATION_CONTEXT",
+            "GLOBAL_UNCERTAINTY_ASSIGNED_CONTEXT",
+            "GLOBAL_UNIT_ASSIGNED_CONTEXT",
+            "REPRESENTATION_CONTEXT"
+          ],
+          "count": 19,
+          "example_id": 30731
+        },
+        {
+          "components": [
+            "LENGTH_UNIT",
+            "NAMED_UNIT",
+            "SI_UNIT"
+          ],
+          "count": 19,
+          "example_id": 30807
+        },
+        {
+          "components": [
+            "NAMED_UNIT",
+            "PLANE_ANGLE_UNIT",
+            "SI_UNIT"
+          ],
+          "count": 19,
+          "example_id": 30788
+        },
+        {
+          "components": [
+            "NAMED_UNIT",
+            "SI_UNIT",
+            "SOLID_ANGLE_UNIT"
+          ],
+          "count": 19,
+          "example_id": 30769
+        }
+      ]
+    },
+    {
+      "path": "test\\corpus\\fms-web-steering-frame.stp",
+      "bytes": 2504120,
+      "sha256": "605d715368ed86d656e82231fbb5c06ebf63ff1ca66d77a74de83eaf431be6a0",
+      "simple_instances": 47963,
+      "complex_instances": 460,
+      "simple_types": {
+        "ADVANCED_BREP_SHAPE_REPRESENTATION": 57,
+        "ADVANCED_FACE": 1426,
+        "APPLICATION_CONTEXT": 1,
+        "APPLICATION_PROTOCOL_DEFINITION": 1,
+        "APPROVAL": 3,
+        "APPROVAL_DATE_TIME": 3,
+        "APPROVAL_PERSON_ORGANIZATION": 3,
+        "APPROVAL_ROLE": 3,
+        "APPROVAL_STATUS": 3,
+        "AXIS2_PLACEMENT_3D": 2912,
+        "BREP_WITH_VOIDS": 1,
+        "B_SPLINE_CURVE_WITH_KNOTS": 30,
+        "CALENDAR_DATE": 5,
+        "CARTESIAN_POINT": 8804,
+        "CC_DESIGN_APPROVAL": 3,
+        "CC_DESIGN_DATE_AND_TIME_ASSIGNMENT": 2,
+        "CC_DESIGN_PERSON_AND_ORGANIZATION_ASSIGNMENT": 5,
+        "CC_DESIGN_SECURITY_CLASSIFICATION": 1,
+        "CIRCLE": 1209,
+        "CLOSED_SHELL": 59,
+        "CONICAL_SURFACE": 100,
+        "CONTEXT_DEPENDENT_SHAPE_REPRESENTATION": 296,
+        "COORDINATED_UNIVERSAL_TIME_OFFSET": 5,
+        "CYLINDRICAL_SURFACE": 517,
+        "DATE_AND_TIME": 5,
+        "DATE_TIME_ROLE": 2,
+        "DESIGN_CONTEXT": 1,
+        "DIMENSIONAL_EXPONENTS": 1,
+        "DIRECTION": 8225,
+        "EDGE_CURVE": 3640,
+        "EDGE_LOOP": 1754,
+        "FACE_BOUND": 328,
+        "FACE_OUTER_BOUND": 1426,
+        "ITEM_DEFINED_TRANSFORMATION": 296,
+        "LINE": 2401,
+        "LOCAL_TIME": 5,
+        "MANIFOLD_SOLID_BREP": 57,
+        "MECHANICAL_CONTEXT": 1,
+        "NEXT_ASSEMBLY_USAGE_OCCURRENCE": 296,
+        "ORGANIZATION": 8,
+        "ORIENTED_CLOSED_SHELL": 1,
+        "ORIENTED_EDGE": 7280,
+        "PERSON": 8,
+        "PERSON_AND_ORGANIZATION": 8,
+        "PERSON_AND_ORGANIZATION_ROLE": 5,
+        "PLANE": 763,
+        "PLANE_ANGLE_MEASURE_WITH_UNIT": 1,
+        "PRODUCT": 140,
+        "PRODUCT_CATEGORY": 1,
+        "PRODUCT_CATEGORY_RELATIONSHIP": 1,
+        "PRODUCT_DEFINITION": 140,
+        "PRODUCT_DEFINITION_FORMATION_WITH_SPECIFIED_SOURCE": 140,
+        "PRODUCT_DEFINITION_SHAPE": 436,
+        "PRODUCT_RELATED_PRODUCT_CATEGORY": 1,
+        "SECURITY_CLASSIFICATION": 1,
+        "SECURITY_CLASSIFICATION_LEVEL": 1,
+        "SHAPE_DEFINITION_REPRESENTATION": 140,
+        "SHAPE_REPRESENTATION": 140,
+        "SHAPE_REPRESENTATION_RELATIONSHIP": 57,
+        "SPHERICAL_SURFACE": 6,
+        "TOROIDAL_SURFACE": 20,
+        "UNCERTAINTY_MEASURE_WITH_UNIT": 1,
+        "VECTOR": 2401,
+        "VERTEX_POINT": 2376
+      },
+      "complex_signatures": [
+        {
+          "components": [
+            "REPRESENTATION_RELATIONSHIP",
+            "REPRESENTATION_RELATIONSHIP_WITH_TRANSFORMATION",
+            "SHAPE_REPRESENTATION_RELATIONSHIP"
+          ],
+          "count": 296,
+          "example_id": 1398
+        },
+        {
+          "components": [
+            "GEOMETRIC_REPRESENTATION_CONTEXT",
+            "GLOBAL_UNCERTAINTY_ASSIGNED_CONTEXT",
+            "GLOBAL_UNIT_ASSIGNED_CONTEXT",
+            "REPRESENTATION_CONTEXT"
+          ],
+          "count": 140,
+          "example_id": 28
+        },
+        {
+          "components": [
+            "BOUNDED_SURFACE",
+            "B_SPLINE_SURFACE",
+            "B_SPLINE_SURFACE_WITH_KNOTS",
+            "GEOMETRIC_REPRESENTATION_ITEM",
+            "RATIONAL_B_SPLINE_SURFACE",
+            "REPRESENTATION_ITEM",
+            "SURFACE"
+          ],
+          "count": 20,
+          "example_id": 10439
+        },
+        {
+          "components": [
+            "CONVERSION_BASED_UNIT",
+            "NAMED_UNIT",
+            "PLANE_ANGLE_UNIT"
+          ],
+          "count": 1,
+          "example_id": 14
+        },
+        {
+          "components": [
+            "LENGTH_UNIT",
+            "NAMED_UNIT",
+            "SI_UNIT"
+          ],
+          "count": 1,
+          "example_id": 22
+        },
+        {
+          "components": [
+            "NAMED_UNIT",
+            "PLANE_ANGLE_UNIT",
+            "SI_UNIT"
+          ],
+          "count": 1,
+          "example_id": 8
+        },
+        {
+          "components": [
+            "NAMED_UNIT",
+            "SI_UNIT",
+            "SOLID_ANGLE_UNIT"
+          ],
+          "count": 1,
+          "example_id": 18
+        }
+      ]
+    },
+    {
+      "path": "test\\corpus\\r2r-supported-actuator.stp",
+      "bytes": 7722546,
+      "sha256": "eed4516d0ac2792ea71c3f1f0cbcde96d89f38bc83e45d47bdcdb4cedac31de3",
+      "simple_instances": 98304,
+      "complex_instances": 574,
+      "simple_types": {
+        "ADVANCED_BREP_SHAPE_REPRESENTATION": 1,
+        "ADVANCED_FACE": 1985,
+        "APPLICATION_CONTEXT": 1,
+        "APPLICATION_PROTOCOL_DEFINITION": 1,
+        "APPLIED_APPROVAL_ASSIGNMENT": 3,
+        "APPLIED_DATE_AND_TIME_ASSIGNMENT": 2,
+        "APPLIED_PERSON_AND_ORGANIZATION_ASSIGNMENT": 5,
+        "APPLIED_SECURITY_CLASSIFICATION_ASSIGNMENT": 1,
+        "APPROVAL": 3,
+        "APPROVAL_DATE_TIME": 3,
+        "APPROVAL_PERSON_ORGANIZATION": 3,
+        "APPROVAL_ROLE": 3,
+        "APPROVAL_STATUS": 3,
+        "AXIS2_PLACEMENT_3D": 3282,
+        "B_SPLINE_CURVE_WITH_KNOTS": 3919,
+        "CALENDAR_DATE": 5,
+        "CARTESIAN_POINT": 54064,
+        "CIRCLE": 1753,
+        "CLOSED_SHELL": 28,
+        "COORDINATED_UNIVERSAL_TIME_OFFSET": 1,
+        "CYLINDRICAL_SURFACE": 814,
+        "DATE_AND_TIME": 5,
+        "DATE_TIME_ROLE": 2,
+        "DIMENSIONAL_EXPONENTS": 2,
+        "DIRECTION": 5038,
+        "EDGE_CURVE": 5781,
+        "EDGE_LOOP": 2078,
+        "FACE_BOUND": 93,
+        "FACE_OUTER_BOUND": 1985,
+        "LENGTH_MEASURE_WITH_UNIT": 1,
+        "LOCAL_TIME": 5,
+        "MANIFOLD_SOLID_BREP": 28,
+        "MANIFOLD_SURFACE_SHAPE_REPRESENTATION": 1,
+        "OPEN_SHELL": 260,
+        "ORGANIZATION": 7,
+        "ORIENTED_EDGE": 10250,
+        "PERSON": 3,
+        "PERSON_AND_ORGANIZATION": 7,
+        "PERSON_AND_ORGANIZATION_ROLE": 5,
+        "PLANE": 712,
+        "PLANE_ANGLE_MEASURE_WITH_UNIT": 1,
+        "PRODUCT": 1,
+        "PRODUCT_CONTEXT": 1,
+        "PRODUCT_DEFINITION": 1,
+        "PRODUCT_DEFINITION_CONTEXT": 1,
+        "PRODUCT_DEFINITION_FORMATION_WITH_SPECIFIED_SOURCE": 1,
+        "PRODUCT_DEFINITION_SHAPE": 1,
+        "PRODUCT_RELATED_PRODUCT_CATEGORY": 1,
+        "SECURITY_CLASSIFICATION": 1,
+        "SECURITY_CLASSIFICATION_LEVEL": 1,
+        "SHAPE_DEFINITION_REPRESENTATION": 1,
+        "SHAPE_REPRESENTATION": 1,
+        "SHAPE_REPRESENTATION_RELATIONSHIP": 2,
+        "SHELL_BASED_SURFACE_MODEL": 260,
+        "TRIMMED_CURVE": 1753,
+        "UNCERTAINTY_MEASURE_WITH_UNIT": 1,
+        "VERTEX_POINT": 4133
+      },
+      "complex_signatures": [
+        {
+          "components": [
+            "BOUNDED_SURFACE",
+            "B_SPLINE_SURFACE",
+            "B_SPLINE_SURFACE_WITH_KNOTS",
+            "GEOMETRIC_REPRESENTATION_ITEM",
+            "RATIONAL_B_SPLINE_SURFACE",
+            "REPRESENTATION_ITEM",
+            "SURFACE"
+          ],
+          "count": 459,
+          "example_id": 35955
+        },
+        {
+          "components": [
+            "BOUNDED_CURVE",
+            "B_SPLINE_CURVE",
+            "B_SPLINE_CURVE_WITH_KNOTS",
+            "CURVE",
+            "GEOMETRIC_REPRESENTATION_ITEM",
+            "RATIONAL_B_SPLINE_CURVE",
+            "REPRESENTATION_ITEM"
+          ],
+          "count": 109,
+          "example_id": 533
+        },
+        {
+          "components": [
+            "CONVERSION_BASED_UNIT",
+            "LENGTH_UNIT",
+            "NAMED_UNIT"
+          ],
+          "count": 1,
+          "example_id": 36494
+        },
+        {
+          "components": [
+            "CONVERSION_BASED_UNIT",
+            "NAMED_UNIT",
+            "PLANE_ANGLE_UNIT"
+          ],
+          "count": 1,
+          "example_id": 36499
+        },
+        {
+          "components": [
+            "GEOMETRIC_REPRESENTATION_CONTEXT",
+            "GLOBAL_UNCERTAINTY_ASSIGNED_CONTEXT",
+            "GLOBAL_UNIT_ASSIGNED_CONTEXT",
+            "REPRESENTATION_CONTEXT"
+          ],
+          "count": 1,
+          "example_id": 36502
+        },
+        {
+          "components": [
+            "LENGTH_UNIT",
+            "NAMED_UNIT",
+            "SI_UNIT"
+          ],
+          "count": 1,
+          "example_id": 36492
+        },
+        {
+          "components": [
+            "NAMED_UNIT",
+            "PLANE_ANGLE_UNIT",
+            "SI_UNIT"
+          ],
+          "count": 1,
+          "example_id": 36495
+        },
+        {
+          "components": [
+            "NAMED_UNIT",
+            "SI_UNIT",
+            "SOLID_ANGLE_UNIT"
+          ],
+          "count": 1,
+          "example_id": 36500
+        }
+      ]
+    },
+    {
+      "path": "test\\corpus\\theo-jansen.step",
+      "bytes": 1257247,
+      "sha256": "bba4691c860960348bb1991f5fa87d0405e707b04b6599f59d1420b06fa16718",
+      "simple_instances": 17125,
+      "complex_instances": 198,
+      "simple_types": {
+        "ADVANCED_BREP_SHAPE_REPRESENTATION": 14,
+        "ADVANCED_FACE": 374,
+        "APPLICATION_CONTEXT": 34,
+        "APPLICATION_PROTOCOL_DEFINITION": 34,
+        "APPROVAL": 181,
+        "APPROVAL_DATE_TIME": 181,
+        "APPROVAL_PERSON_ORGANIZATION": 181,
+        "APPROVAL_ROLE": 181,
+        "APPROVAL_STATUS": 181,
+        "AXIS2_PLACEMENT_3D": 962,
+        "B_SPLINE_CURVE_WITH_KNOTS": 2,
+        "CALENDAR_DATE": 345,
+        "CARTESIAN_POINT": 2099,
+        "CC_DESIGN_APPROVAL": 181,
+        "CC_DESIGN_DATE_AND_TIME_ASSIGNMENT": 164,
+        "CC_DESIGN_PERSON_AND_ORGANIZATION_ASSIGNMENT": 215,
+        "CC_DESIGN_SECURITY_CLASSIFICATION": 147,
+        "CIRCLE": 453,
+        "CLOSED_SHELL": 16,
+        "CONTEXT_DEPENDENT_SHAPE_REPRESENTATION": 130,
+        "COORDINATED_UNIVERSAL_TIME_OFFSET": 345,
+        "CYLINDRICAL_SURFACE": 217,
+        "DATE_AND_TIME": 345,
+        "DATE_TIME_ROLE": 164,
+        "DESIGN_CONTEXT": 17,
+        "DIRECTION": 2424,
+        "EDGE_CURVE": 955,
+        "EDGE_LOOP": 468,
+        "FACE_BOUND": 94,
+        "FACE_OUTER_BOUND": 374,
+        "ITEM_DEFINED_TRANSFORMATION": 130,
+        "LINE": 500,
+        "LOCAL_TIME": 345,
+        "MANIFOLD_SOLID_BREP": 16,
+        "MECHANICAL_CONTEXT": 17,
+        "NEXT_ASSEMBLY_USAGE_OCCURRENCE": 130,
+        "ORGANIZATION": 131,
+        "ORIENTED_EDGE": 1910,
+        "PERSON": 131,
+        "PERSON_AND_ORGANIZATION": 266,
+        "PERSON_AND_ORGANIZATION_ROLE": 215,
+        "PLANE": 147,
+        "PRODUCT": 17,
+        "PRODUCT_DEFINITION": 17,
+        "PRODUCT_DEFINITION_FORMATION_WITH_SPECIFIED_SOURCE": 17,
+        "PRODUCT_DEFINITION_SHAPE": 147,
+        "PRODUCT_RELATED_PRODUCT_CATEGORY": 17,
+        "SECURITY_CLASSIFICATION": 147,
+        "SECURITY_CLASSIFICATION_LEVEL": 147,
+        "SHAPE_DEFINITION_REPRESENTATION": 17,
+        "SHAPE_REPRESENTATION": 17,
+        "SHAPE_REPRESENTATION_RELATIONSHIP": 14,
+        "TOROIDAL_SURFACE": 10,
+        "UNCERTAINTY_MEASURE_WITH_UNIT": 17,
+        "VECTOR": 500,
+        "VERTEX_POINT": 625
+      },
+      "complex_signatures": [
+        {
+          "components": [
+            "REPRESENTATION_RELATIONSHIP",
+            "REPRESENTATION_RELATIONSHIP_WITH_TRANSFORMATION",
+            "SHAPE_REPRESENTATION_RELATIONSHIP"
+          ],
+          "count": 130,
+          "example_id": 43
+        },
+        {
+          "components": [
+            "GEOMETRIC_REPRESENTATION_CONTEXT",
+            "GLOBAL_UNCERTAINTY_ASSIGNED_CONTEXT",
+            "GLOBAL_UNIT_ASSIGNED_CONTEXT",
+            "REPRESENTATION_CONTEXT"
+          ],
+          "count": 17,
+          "example_id": 375
+        },
+        {
+          "components": [
+            "LENGTH_UNIT",
+            "NAMED_UNIT",
+            "SI_UNIT"
+          ],
+          "count": 17,
+          "example_id": 17
+        },
+        {
+          "components": [
+            "NAMED_UNIT",
+            "PLANE_ANGLE_UNIT",
+            "SI_UNIT"
+          ],
+          "count": 17,
+          "example_id": 988
+        },
+        {
+          "components": [
+            "NAMED_UNIT",
+            "SI_UNIT",
+            "SOLID_ANGLE_UNIT"
+          ],
+          "count": 17,
+          "example_id": 1329
+        }
+      ]
+    }
+  ]
+}
