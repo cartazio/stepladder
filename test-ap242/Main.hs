@@ -36,6 +36,45 @@ import qualified GeneratedLengthUnit as LengthUnit
 data Stored where
   Stored :: !(Dispatch.Entity a) -> !a -> Stored
 
+data ComplexEntity
+  = RationalCurve !RationalCurve.Composite
+  | LengthUnit !LengthUnit.Composite
+  | PlainContext !Model.GeometricRepresentationContext
+  | ParameterContext !Model.GeometricRepresentationContextWithParameter
+
+complexDecoder :: Records.Records s ComplexEntity
+complexDecoder = Records.select $ \name -> case name of
+  "BOUNDED_CURVE" -> Just (RationalCurve <$> RationalCurve.decode)
+  "LENGTH_UNIT" -> Just (LengthUnit <$> LengthUnit.decode)
+  "GEOMETRIC_REPRESENTATION_CONTEXT" -> Just contextDecoder
+  _ -> Nothing
+
+encodeComplex :: ComplexEntity -> E.Builder
+encodeComplex (RationalCurve value) = RationalCurve.encode value
+encodeComplex (LengthUnit value) = LengthUnit.encode value
+encodeComplex (PlainContext value) =
+  External.encodeGeometricRepresentationContext value
+encodeComplex (ParameterContext value) =
+  External.encodeGeometricRepresentationContextWithParameter value
+
+-- The dimension is constructed before the later component selects the leaf.
+contextDecoder :: Records.Records s ComplexEntity
+contextDecoder = do
+  dimension <- Records.record "GEOMETRIC_REPRESENTATION_CONTEXT"
+    (Event.arguments 1 Events.decodeDimensionCount)
+  Records.select $ \name -> case name of
+    "REPRESENTATION_CONTEXT" -> Just $ finishContext $ \identifier kind ->
+      PlainContext
+        (Model.GeometricRepresentationContext identifier kind dimension)
+    "GEOMETRIC_REPRESENTATION_CONTEXT_WITH_PARAMETER" -> Just $ do
+      unit <- Records.record name (Event.arguments 1 (Event.optional Events.decodeUnit))
+      finishContext $ \identifier kind -> ParameterContext
+        (Model.GeometricRepresentationContextWithParameter identifier kind dimension unit)
+    _ -> Nothing
+  where
+    finishContext construct = Records.record "REPRESENTATION_CONTEXT" $
+      Event.arguments 2 (construct <$> Events.decodeIdentifier <*> Events.decodeText)
+
 main :: IO ()
 main = do
   -- Source record #10 from test/corpus/fractal-vise.step (line endings normalized).
@@ -105,6 +144,66 @@ main = do
       document = prefix <> "#7=CARTESIAN_POINT('point',(1.,-2.,3.5));#19=INT_LITERAL(9007199254740993.0);" <> suffix
       load = Stream.foldExchangeChunks Dispatch.withEntity Dispatch.eventDecoder
         (\values identity tag value -> Map.insert identity (Stored tag value) values) Map.empty
+      loadMixed = Stream.foldExchangeWithRecords Dispatch.withEntity Dispatch.eventDecoder complexDecoder
+        (\(simple, complex) identity tag value -> (Map.insert identity (Stored tag value) simple, complex))
+        (\(simple, complex) identity value -> (simple, Map.insert identity value complex))
+        (Map.empty, Map.empty)
+      plainContext = "(GEOMETRIC_REPRESENTATION_CONTEXT(3)REPRESENTATION_CONTEXT('plain','3D'))"
+      parameterContext = "(GEOMETRIC_REPRESENTATION_CONTEXT(2)GEOMETRIC_REPRESENTATION_CONTEXT_WITH_PARAMETER($)REPRESENTATION_CONTEXT('parameter','2D'))"
+      mixedDocument = prefix <> "#7=CARTESIAN_POINT('point',(1.,-2.,3.5));" <>
+        viseRecord <> "#20=" <> unitSource <> ";" <>
+        "#30=" <> plainContext <> ";#31=" <> parameterContext <> ";" <> suffix
+  expectedCurve <- either (fail . show) pure (Records.decodeComplexChunks RationalCurve.decode [curveSource])
+  forM_ [plainContext, parameterContext] $ \source -> do
+    value <- either (fail . show) pure
+      (Records.decodeComplexChunks complexDecoder (map Bytes.singleton (Bytes.unpack source)))
+    unless (Lazy.toStrict (Builder.toLazyByteString (encodeComplex value)) == source)
+      (fail "standalone late component dispatch changed context fields")
+  forM_ [0 .. Bytes.length mixedDocument] $ \split -> do
+    (header, (simple, complex)) <- either (fail . show) pure
+      (loadMixed [Bytes.take split mixedDocument, Bytes.empty, Bytes.drop split mixedDocument])
+    unless (header == expectedHeader && Map.keys simple == [7] && Map.keys complex == [10,20,30,31])
+      (fail "mixed exchange changed headers or entity identities")
+    case (Map.lookup 30 complex, Map.lookup 31 complex) of
+      (Just (PlainContext plain), Just (ParameterContext parameter)) ->
+        unless (plain.coordinateSpaceDimension == Model.DimensionCount 3 &&
+                parameter.coordinateSpaceDimension == Model.DimensionCount 2 &&
+                plain.contextIdentifier == Model.Identifier "plain" &&
+                parameter.contextIdentifier == Model.Identifier "parameter")
+          (fail "late component dispatch lost shared-prefix fields")
+      _ -> fail "late component dispatch selected the wrong context type"
+    case (Map.lookup 10 complex, Map.lookup 20 complex) of
+      (Just (RationalCurve curve), Just (LengthUnit unitValue)) ->
+        unless (saveCurve curve == saveCurve expectedCurve &&
+          Lazy.toStrict (Builder.toLazyByteString (LengthUnit.encode unitValue)) == unitSource)
+          (fail "mixed exchange constructed incorrect composite values")
+      _ -> fail "mixed exchange selected incorrect composite types"
+    let output = Lazy.toStrict (Builder.toLazyByteString
+          (E.symbol "ISO-10303-21;" <> H.encodeHeader header <> E.symbol "DATA;" <>
+            Map.foldMapWithKey (\identity (Stored tag value) -> E.symbol "#" <> E.integer64 identity <>
+              E.symbol "=" <> Dispatch.encodeRecord tag value <> E.symbol ";") simple <>
+            Map.foldMapWithKey (\identity value -> E.symbol "#" <> E.integer64 identity <>
+              E.symbol "=" <> encodeComplex value <> E.symbol ";") complex <> E.symbol suffix))
+    (rereadHeader, (rereadSimple, reread)) <- either (fail . show) pure
+      (loadMixed (map Bytes.singleton (Bytes.unpack output)))
+    unless (rereadHeader == header && Map.keys rereadSimple == [7] &&
+            Map.map (Lazy.toStrict . Builder.toLazyByteString . encodeComplex) reread ==
+            Map.map (Lazy.toStrict . Builder.toLazyByteString . encodeComplex) complex)
+      (fail "mixed exchange semantic save/reread changed composites")
+    case Map.lookup 7 rereadSimple of
+      Just (Stored Dispatch.IsCartesianPoint point) ->
+        unless (point.name == Model.Label "point" &&
+                primArrayToList point.coordinates == map Model.LengthMeasure [1,-2,3.5])
+          (fail "mixed exchange save/reread changed the simple entity")
+      _ -> fail "mixed exchange save/reread lost the simple entity type"
+  forM_ ["#10=(LENGTH_UNIT());", "#10=" <> unitSource,
+         "#10=(LENGTH_UNIT()NAMED_UNIT(*)SI_UNIT(.MILLI.,.METRE.)LENGTH_UNIT());",
+         "#10=(GEOMETRIC_REPRESENTATION_CONTEXT(3));",
+         "#10=(GEOMETRIC_REPRESENTATION_CONTEXT(3)UNKNOWN_COMPONENT());",
+         "#10=(UNKNOWN_COMPONENT());"] $ \body ->
+    case loadMixed [prefix <> body <> suffix] of
+      Left _ -> pure ()
+      Right _ -> fail "mixed exchange accepted incomplete, extra or unknown components"
   forM_ [0 .. Bytes.length document] $ \split -> do
     (header, values) <- either (fail . show) pure (load [Bytes.take split document, Bytes.empty, Bytes.drop split document])
     unless (header == expectedHeader) (fail "typed header changed semantic fields")

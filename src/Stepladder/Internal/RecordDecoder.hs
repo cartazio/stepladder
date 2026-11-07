@@ -3,7 +3,7 @@
 -- Typed construction across external component boundaries. Only the current
 -- record decoder and its continuation survive; no token tape is accumulated.
 module Stepladder.Internal.RecordDecoder
-  ( Records, record, Step(..), start, decodeComplexChunks ) where
+  ( Records, record, select, Step(..), start, matchRecord, decodeComplexChunks ) where
 
 import Control.Applicative (WrappedMonad(..))
 import Control.Monad (foldM)
@@ -17,6 +17,7 @@ data Step s a where
   NeedRecord :: !B.ByteString -> !(E.Decoder s field)
              -> !(field -> STE E.DecodeError s (Step s a)) -> Step s a
   Complete :: !a -> Step s a
+  SelectRecord :: !(B.ByteString -> STE E.DecodeError s (Step s a)) -> Step s a
 
 newtype Records s a = Records
   (forall r. (a -> STE E.DecodeError s (Step s r)) -> STE E.DecodeError s (Step s r))
@@ -34,6 +35,26 @@ instance Monad (Records s) where
 -- The decoder must include its arity check ('E.arguments').
 record :: B.ByteString -> E.Decoder s a -> Records s a
 record !name !decoder = Records $ \ !next -> pure (NeedRecord name decoder next)
+
+-- | Choose a continuation from the next component name without consuming it.
+-- This may occur after a shared prefix has already constructed typed fields.
+-- There is no backtracking: the selected protocol must match that component.
+select :: (B.ByteString -> Maybe (Records s a)) -> Records s a
+select !choose = Records $ \ !next -> pure $ SelectRecord $ \name ->
+  case choose name of
+    Nothing -> throwSTE (E.Expected ("supported external component, got " ++ show name))
+    Just (Records action) -> action next
+
+matchRecord :: B.ByteString -> Step s a
+            -> (forall field. E.Decoder s field
+                -> (field -> STE E.DecodeError s (Step s a)) -> STE E.DecodeError s r)
+            -> STE E.DecodeError s r
+matchRecord name step accept = case step of
+  NeedRecord expected arguments next
+    | name == expected -> accept arguments next
+    | otherwise -> throwSTE (E.Expected ("external component " ++ show expected ++ ", got " ++ show name))
+  SelectRecord choose -> choose name >>= \following -> matchRecord name following accept
+  Complete _ -> throwSTE (E.Expected "end of external component sequence")
 
 start :: Records s a -> STE E.DecodeError s (Step s a)
 start (Records action) = action (pure . Complete)
@@ -71,12 +92,11 @@ decodeComplexChunks decoder chunks = handleSTE id $ do
       Opening ready
         | singleton 40 -> pure (Between ready)
         | otherwise -> bad "external component sequence opening parenthesis"
-      Between (NeedRecord name arguments next)
-        | B.take count (B.drop begin bytes) == name -> pure (RecordOpening arguments next)
-        | otherwise -> bad ("external component " ++ show name ++ " at byte " ++ show offset)
       Between (Complete value)
         | singleton 41 -> pure (Closed value)
         | otherwise -> bad "external component sequence closing parenthesis"
+      Between ready -> matchRecord (B.take count (B.drop begin bytes)) ready $ \arguments next ->
+        pure (RecordOpening arguments next)
       RecordOpening arguments next
         | singleton 40 -> do
             progress <- E.start arguments

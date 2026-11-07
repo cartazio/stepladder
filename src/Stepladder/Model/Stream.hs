@@ -1,7 +1,7 @@
 {-# LANGUAGE BangPatterns, GADTs, RankNTypes, ScopedTypeVariables, OverloadedStrings #-}
 -- Author: Carter Schonwald
 -- Whole-document framing connected directly to schema-selected constructors.
-module Stepladder.Model.Stream (foldEntityChunks, foldExchangeChunks) where
+module Stepladder.Model.Stream (foldEntityChunks, foldExchangeChunks, foldExchangeWithRecords) where
 
 import Control.Monad (foldM)
 import Control.Monad.STE
@@ -10,6 +10,7 @@ import Data.Int (Int64)
 import qualified Stepladder.Internal.DocumentStream as D
 import qualified Stepladder.Internal.EventDecoder as E
 import qualified Stepladder.Internal.Incremental as I
+import qualified Stepladder.Internal.RecordDecoder as R
 import Stepladder.Internal.Label (Label(..))
 import qualified Stepladder.Model.Header as H
 
@@ -19,12 +20,15 @@ data HeaderState
   | NeedSchema !H.FileDescription !H.FileName
   | Complete !H.Header
 
-data Construction s tag where
-  Outside :: Construction s tag
-  Header :: !(E.Progress s a) -> !(a -> HeaderState) -> Construction s tag
-  Awaiting :: {-# UNPACK #-} !Int64 -> Construction s tag
-  Reading :: {-# UNPACK #-} !Int64 -> !(tag a) -> !(E.Progress s a) -> Construction s tag
-  Ready :: {-# UNPACK #-} !Int64 -> !(tag a) -> !a -> Construction s tag
+data Construction s tag c where
+  Outside :: Construction s tag c
+  Header :: !(E.Progress s a) -> !(a -> HeaderState) -> Construction s tag c
+  Awaiting :: {-# UNPACK #-} !Int64 -> Construction s tag c
+  Reading :: {-# UNPACK #-} !Int64 -> !(tag a) -> !(E.Progress s a) -> Construction s tag c
+  Ready :: {-# UNPACK #-} !Int64 -> !(tag a) -> !a -> Construction s tag c
+  Between :: {-# UNPACK #-} !Int64 -> !(R.Step s c) -> Construction s tag c
+  Component :: {-# UNPACK #-} !Int64 -> !(E.Progress s field)
+            -> !(field -> STE E.DecodeError s (R.Step s c)) -> Construction s tag c
 
 -- | Fold complete named DATA entities into caller-chosen storage. The schema's
 -- result-indexed constructor arrows select concrete domain values directly.
@@ -54,7 +58,24 @@ foldExchangeChunks
   -> (forall s a. tag a -> E.Decoder s a)
   -> (forall a. b -> Int64 -> tag a -> a -> b)
   -> b -> [B.ByteString] -> Either E.DecodeError (H.Header, b)
-foldExchangeChunks lookupEntity decode consume initial chunks = handleSTE id $ do
+foldExchangeChunks lookupEntity decode consume =
+  foldExchangeWithRecords lookupEntity decode (R.select (const Nothing)) consume
+    (\result _ () -> result)
+
+-- | Decode both simple entities and externally mapped component sequences.
+-- The component protocol can select continuations as names arrive; fields
+-- already constructed remain typed in those continuations. Publish exactly one
+-- complex value with its source identity, after the entity terminator is read.
+-- Schema selection and the result storage are supplied by the caller.
+foldExchangeWithRecords
+  :: forall tag c b.
+     (forall r. B.ByteString -> r -> (forall a. tag a -> r) -> r)
+  -> (forall s a. tag a -> E.Decoder s a)
+  -> (forall s. R.Records s c)
+  -> (forall a. b -> Int64 -> tag a -> a -> b)
+  -> (b -> Int64 -> c -> b)
+  -> b -> [B.ByteString] -> Either E.DecodeError (H.Header, b)
+foldExchangeWithRecords lookupEntity decode records consume consumeComplex initial chunks = handleSTE id $ do
   (lexer, state) <- foldM chunk (I.initial, (D.initial, Outside, NeedDescription, initial)) chunks
   (document, construction, header, result) <- I.finishSpansM token state lexer >>= checked
   checked (D.finish 0 document)
@@ -65,18 +86,18 @@ foldExchangeChunks lookupEntity decode consume initial chunks = handleSTE id $ d
     checked :: Show e => Either e a -> STE E.DecodeError s a
     checked = either (throwSTE . E.Expected . show) pure
 
-    chunk :: (I.Lexer, (D.Document, Construction s tag, HeaderState, b)) -> B.ByteString
-          -> STE E.DecodeError s (I.Lexer, (D.Document, Construction s tag, HeaderState, b))
+    chunk :: (I.Lexer, (D.Document, Construction s tag c, HeaderState, b)) -> B.ByteString
+          -> STE E.DecodeError s (I.Lexer, (D.Document, Construction s tag c, HeaderState, b))
     chunk (lexer, state) bytes = I.feedSpansM token state lexer bytes >>= checked
 
-    token :: (D.Document, Construction s tag, HeaderState, b) -> Int -> B.ByteString -> Int -> Int
-          -> STE E.DecodeError s (D.Document, Construction s tag, HeaderState, b)
+    token :: (D.Document, Construction s tag c, HeaderState, b) -> Int -> B.ByteString -> Int -> Int
+          -> STE E.DecodeError s (D.Document, Construction s tag c, HeaderState, b)
     token (document, construction, header, result) offset bytes begin count =
       D.stepWith (throwSTE . E.Expected . show)
         (\ !next (!pending, !metadata, !updated) -> pure (next, pending, metadata, updated))
         event (construction, header, result) document offset bytes begin count
 
-    event :: forall s. (Construction s tag, HeaderState, b) -> D.Event -> STE E.DecodeError s (Construction s tag, HeaderState, b)
+    event :: forall s. (Construction s tag c, HeaderState, b) -> D.Event -> STE E.DecodeError s (Construction s tag c, HeaderState, b)
     event (!construction, !header, !result) item = case item of
       D.BeginData -> case header of
         Complete _ -> keep construction
@@ -90,7 +111,10 @@ foldExchangeChunks lookupEntity decode consume initial chunks = handleSTE id $ d
         (NeedSchema description file, "FILE_SCHEMA") ->
           beginHeader H.decodeSchema (Complete . H.Header description file)
         _ -> bad ("unexpected or unsupported header record " ++ show name)
-      D.BeginRecord D.ComplexRecord _ -> bad "external complex entity construction is not implemented"
+      D.BeginRecord D.ComplexRecord name -> case construction of
+        Awaiting identity -> R.start records >>= beginComponent identity name
+        Between identity pending -> beginComponent identity name pending
+        _ -> bad "component boundary before external record"
       D.BeginRecord D.SimpleRecord name -> case construction of
         Awaiting identity -> lookupEntity name (bad ("unknown entity " ++ show name)) $ \tag -> do
           progress <- E.start (decode tag)
@@ -103,6 +127,9 @@ foldExchangeChunks lookupEntity decode consume initial chunks = handleSTE id $ d
         Header progress complete -> do
           next <- E.feed progress parameter
           keep (Header next complete)
+        Component identity progress next -> do
+          updated <- E.feed progress parameter
+          keep (Component identity updated next)
         _ -> bad "active constructor before parameter"
       D.EndRecord -> case construction of
         Reading identity tag progress -> do
@@ -112,17 +139,26 @@ foldExchangeChunks lookupEntity decode consume initial chunks = handleSTE id $ d
           value <- E.finish progress
           let !metadata = complete value
           pure (Outside, metadata, result)
+        Component identity progress next -> do
+          !value <- E.finish progress
+          following <- next value
+          keep (Between identity following)
         _ -> bad "active constructor before record end"
       D.EndEntity -> case construction of
         Ready identity tag value -> let !updated = consume result identity tag value
+          in pure (Outside, header, updated)
+        Between identity (R.Complete value) -> let !updated = consumeComplex result identity value
           in pure (Outside, header, updated)
         _ -> bad "complete constructor before entity end"
       _ -> keep construction
       where
         bad = throwSTE . E.Expected
         keep next = pure (next, header, result)
+        beginComponent identity name pending = R.matchRecord name pending $ \arguments next -> do
+          progress <- E.start arguments
+          keep (Component identity progress next)
         beginHeader :: E.Decoder s a -> (a -> HeaderState)
-                    -> STE E.DecodeError s (Construction s tag, HeaderState, b)
+                    -> STE E.DecodeError s (Construction s tag c, HeaderState, b)
         beginHeader decoder complete = do
           progress <- E.start decoder
           keep (Header progress complete)
