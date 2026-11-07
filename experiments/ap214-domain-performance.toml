@@ -1192,3 +1192,22 @@ ste_source = "../upstream/monad-ste-0.1.0.0/src/Control/Monad/STE/Internal.hs"
 ste_source_sha256 = "97E0E29DB2C2C31AEB0486AB0D5AFAA796F0A46B0E7E6A96D2507741DCC95F19"
 design_constraint = "An explicit IO chunk supplier must execute under an IO runner that preserves the STE abort handler and whole-builder lifetime. Do not add IO effects to the pure runRW#/handleSTE API or move individual suspended actions outside the abort scope. Public runner design not implemented."
 limitations = "No runtime change, speedup, closure-frequency census or machine-event attribution. Dumps reproducible from command and source commit; retained locally, hashes recorded here."
+
+[control_filter_rejected]
+date = "2026-11-07"
+baseline_source = "f7be44a"
+patch = "control-filter-rejected.patch"
+artifacts = ["ap214-control-filter-radial.json", "ap214-control-filter-fractal.json"]
+strategy = "Strict whole-file read -> evented full typed AP214 model/source-ID map; separate Builder save. Replace handwritten logicalChunk copy with B.filter after same B.any guard."
+method = "Native Windows O2, six alternating pairs after warmup pair per corpus. All28 complete executions canonical/hash/count/strategyverified."
+verification = "internal-laws and ap214-laws PASS, including exhaustive short inputs, physical control preservation, all byte splits and malformed records. Original restored via checked reverse patch and production executable rebuilt exit0."
+decision = "Rejected: increases load allocation with no timing win. No production change retained."
+mechanism = "Installed bytestring0.12.2.0 Data.ByteString.filter source1396-1414 calls createFpAndTrim. Internal.Type source695-700 allocates maxLen then, when len<maxLen, creates len-byte buffer and memcpyFp. Existing unsafeCreateUptoN retains capacity and avoids that second payload allocation/copy."
+radial_baseline_load_seconds = 0.36027485
+radial_candidate_load_seconds = 0.3633808166666667
+radial_baseline_allocated_bytes = 1075113464
+radial_candidate_allocated_bytes = 1088197456
+fractal_baseline_load_seconds = 0.056100199999999996
+fractal_candidate_load_seconds = 0.05644011666666667
+fractal_baseline_allocated_bytes = 193519808
+fractal_candidate_allocated_bytes = 195329264

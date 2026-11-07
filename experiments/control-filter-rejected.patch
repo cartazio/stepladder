@@ -1,0 +1,40 @@
+diff --git a/src/Stepladder/Internal/Incremental.hs b/src/Stepladder/Internal/Incremental.hs
+index e148050..ac75b67 100644
+--- a/src/Stepladder/Internal/Incremental.hs
++++ b/src/Stepladder/Internal/Incremental.hs
+@@ -14,9 +14,7 @@ module Stepladder.Internal.Incremental
+   , feedSpansWith#, finishSpansWith#, logicalChunk ) where
+ 
+ import qualified Data.ByteString as B
+-import qualified Data.ByteString.Internal as BI
+ import Data.Word (Word8)
+-import Foreign.Storable (pokeByteOff)
+ #ifdef UNBOX_BYTE_CURSOR
+ import GHC.Exts ((+#), (>=#), isTrue#)
+ #endif
+@@ -91,23 +89,12 @@ finishSpansWith# :: Monad m
+ finishSpansWith# consume accumulator lexer =
+   fmap (fmap snd) (drive True consume accumulator lexer B.empty)
+ 
+--- | Remove physical controls with one output allocation. The returned slice
+--- keeps unused capacity in this bounded input chunk rather than copying it
+--- into a second allocation merely to trim that capacity.
++-- | Remove physical controls; preserve the original buffer when none occur.
+ logicalChunk :: B.ByteString -> B.ByteString
+ logicalChunk bytes
+-  | B.any control bytes = BI.unsafeCreateUptoN size $ \target ->
+-      let copy !input !output
+-            | input == size = pure output
+-            | control (B.index bytes input) = copy (input+1) output
+-            | otherwise = do
+-                -- output <= input < size; every exposed output byte is written.
+-                pokeByteOff target output (B.index bytes input)
+-                copy (input+1) (output+1)
+-      in copy 0 0
++  | B.any control bytes = B.filter (not . control) bytes
+   | otherwise = bytes
+   where
+-    size = B.length bytes
+     control byte = byte < 32 || byte == 127
+ 
+ drive :: Monad m
