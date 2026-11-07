@@ -1,3 +1,4 @@
-packages: . ../..
+-- Local ralist evaluation: see ../../cabal.project.local for required commit.
+packages: . ../.. ../../../../ralist
 optimization: 2
 

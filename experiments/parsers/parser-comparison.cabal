@@ -11,5 +11,5 @@ executable parser-comparison
   other-modules: Mega, Atto
   ghc-options: -Wall -O2 -rtsopts
   build-depends: base >=4.22 && <4.23, stepladder, bytestring, text,
-                 megaparsec >=9.8 && <10, attoparsec >=0.14 && <0.15, deepseq, time
+                 megaparsec >=9.8 && <10, attoparsec >=0.14 && <0.15, deepseq, time, directory
 

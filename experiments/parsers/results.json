@@ -1,0 +1,662 @@
+[
+  {
+    "Artifacts": "C:\\Users\\carte\\Documents\\fdm_flotilla_tools\\stepladder\\dist-reader-comparison\\backends-20261106T2217479448082Z",
+    "Input": "Voron_2.4r2_Assembly.step",
+    "InputSHA256": "06B372E40217CAA1A7D1F516CB74887247F809E41E1E389F740F290E98441B55",
+    "InputBytes": [
+      241522213
+    ],
+    "Backend": "core",
+    "Strategy": [
+      "Whole-file bytes -> token tape -> direct Core construction with interning"
+    ],
+    "Contract": "Complete forced shared Core, including read. Same final representation; AST routes include AST construction and sharing.",
+    "Build": "Native GHC 9.14.1 -O2",
+    "Cache": "Warm/uncontrolled. Validation and hashing precede timing. Alternating backend order.",
+    "Agreement": "Reference implementation",
+    "Complete": true,
+    "ExpectedTrials": 3,
+    "CompletedTrials": 3,
+    "MedianSeconds": 12.008024,
+    "Trials": [
+      {
+        "Trial": 1,
+        "Seconds": 13.063625,
+        "InputMBPerSecond": 18.488146513697387,
+        "AllocatedBytes": 19445947536,
+        "AllocationPerInputByte": 80.51411625646209,
+        "RetainedBytes": 574872976,
+        "RetainedPerInputByte": 2.3802074718485624,
+        "GCSeconds": 3.377551,
+        "SampledPeakHeapBytes": 2495404360
+      },
+      {
+        "Trial": 2,
+        "Seconds": 12.008024,
+        "InputMBPerSecond": 20.11340192191488,
+        "AllocatedBytes": 19445947536,
+        "AllocationPerInputByte": 80.51411625646209,
+        "RetainedBytes": 574872976,
+        "RetainedPerInputByte": 2.3802074718485624,
+        "GCSeconds": 3.060387,
+        "SampledPeakHeapBytes": 2495404360
+      },
+      {
+        "Trial": 3,
+        "Seconds": 11.810577,
+        "InputMBPerSecond": 20.449653983882413,
+        "AllocatedBytes": 19445947536,
+        "AllocationPerInputByte": 80.51411625646209,
+        "RetainedBytes": 574872976,
+        "RetainedPerInputByte": 2.3802074718485624,
+        "GCSeconds": 3.043704,
+        "SampledPeakHeapBytes": 2495404360
+      }
+    ]
+  },
+  {
+    "Artifacts": "C:\\Users\\carte\\Documents\\fdm_flotilla_tools\\stepladder\\dist-reader-comparison\\backends-20261106T2217479448082Z",
+    "Input": "Voron_2.4r2_Assembly.step",
+    "InputSHA256": "06B372E40217CAA1A7D1F516CB74887247F809E41E1E389F740F290E98441B55",
+    "InputBytes": [
+      241522213
+    ],
+    "Backend": "stream",
+    "Strategy": [
+      "Input chunks -> incremental lexical spans -> structural/path events -> construction stack and Core interning"
+    ],
+    "Contract": "Complete forced shared Core, including read. Same final representation; AST routes include AST construction and sharing.",
+    "Build": "Native GHC 9.14.1 -O2",
+    "Cache": "Warm/uncontrolled. Validation and hashing precede timing. Alternating backend order.",
+    "Agreement": "Passed",
+    "Complete": true,
+    "ExpectedTrials": 3,
+    "CompletedTrials": 3,
+    "MedianSeconds": 15.707794,
+    "Trials": [
+      {
+        "Trial": 1,
+        "Seconds": 15.707794,
+        "InputMBPerSecond": 15.375947316344995,
+        "AllocatedBytes": 26752924520,
+        "AllocationPerInputByte": 110.76796700268724,
+        "RetainedBytes": 574872784,
+        "RetainedPerInputByte": 2.380206676890626,
+        "GCSeconds": 5.226484,
+        "SampledPeakHeapBytes": 1235248960
+      },
+      {
+        "Trial": 2,
+        "Seconds": 15.49661,
+        "InputMBPerSecond": 15.585486954888843,
+        "AllocatedBytes": 26752924520,
+        "AllocationPerInputByte": 110.76796700268724,
+        "RetainedBytes": 574872784,
+        "RetainedPerInputByte": 2.380206676890626,
+        "GCSeconds": 5.128233,
+        "SampledPeakHeapBytes": 1235248960
+      },
+      {
+        "Trial": 3,
+        "Seconds": 15.727934,
+        "InputMBPerSecond": 15.356258043809186,
+        "AllocatedBytes": 26752924520,
+        "AllocationPerInputByte": 110.76796700268724,
+        "RetainedBytes": 574872784,
+        "RetainedPerInputByte": 2.380206676890626,
+        "GCSeconds": 5.186379,
+        "SampledPeakHeapBytes": 1235248960
+      }
+    ]
+  },
+  {
+    "Artifacts": "C:\\Users\\carte\\Documents\\fdm_flotilla_tools\\stepladder\\dist-reader-comparison\\backends-20261106T2217479448082Z",
+    "Input": "Voron_2.4r2_Assembly.step",
+    "InputSHA256": "06B372E40217CAA1A7D1F516CB74887247F809E41E1E389F740F290E98441B55",
+    "InputBytes": [
+      241522213
+    ],
+    "Backend": "bytes",
+    "Strategy": [
+      "Whole-file bytes -> token tape -> recursive surface AST -> shared Core"
+    ],
+    "Contract": "Complete forced shared Core, including read. Same final representation; AST routes include AST construction and sharing.",
+    "Build": "Native GHC 9.14.1 -O2",
+    "Cache": "Warm/uncontrolled. Validation and hashing precede timing. Alternating backend order.",
+    "Agreement": "Passed",
+    "Complete": true,
+    "ExpectedTrials": 3,
+    "CompletedTrials": 3,
+    "MedianSeconds": 17.079748,
+    "Trials": [
+      {
+        "Trial": 1,
+        "Seconds": 17.141212,
+        "InputMBPerSecond": 14.09014794286425,
+        "AllocatedBytes": 23348245848,
+        "AllocationPerInputByte": 96.67121528072451,
+        "RetainedBytes": 574873000,
+        "RetainedPerInputByte": 2.3802075712183046,
+        "GCSeconds": 6.49364,
+        "SampledPeakHeapBytes": 2585280168
+      },
+      {
+        "Trial": 2,
+        "Seconds": 17.079748,
+        "InputMBPerSecond": 14.1408534247695,
+        "AllocatedBytes": 23348245848,
+        "AllocationPerInputByte": 96.67121528072451,
+        "RetainedBytes": 574873000,
+        "RetainedPerInputByte": 2.3802075712183046,
+        "GCSeconds": 6.48553,
+        "SampledPeakHeapBytes": 2585280168
+      },
+      {
+        "Trial": 3,
+        "Seconds": 17.070385,
+        "InputMBPerSecond": 14.148609594921261,
+        "AllocatedBytes": 23348245848,
+        "AllocationPerInputByte": 96.67121528072451,
+        "RetainedBytes": 574873000,
+        "RetainedPerInputByte": 2.3802075712183046,
+        "GCSeconds": 6.51888,
+        "SampledPeakHeapBytes": 2585280168
+      }
+    ]
+  },
+  {
+    "Artifacts": "C:\\Users\\carte\\Documents\\fdm_flotilla_tools\\stepladder\\dist-reader-comparison\\backends-20261106T2217479448082Z",
+    "Input": "Voron_2.4r2_Assembly.step",
+    "InputSHA256": "06B372E40217CAA1A7D1F516CB74887247F809E41E1E389F740F290E98441B55",
+    "InputBytes": [
+      241522213
+    ],
+    "Backend": "atto",
+    "Strategy": [
+      "Whole-file bytes -> Attoparsec grammar -> recursive surface AST -> shared Core"
+    ],
+    "Contract": "Complete forced shared Core, including read. Same final representation; AST routes include AST construction and sharing.",
+    "Build": "Native GHC 9.14.1 -O2",
+    "Cache": "Warm/uncontrolled. Validation and hashing precede timing. Alternating backend order.",
+    "Agreement": "Passed",
+    "Complete": true,
+    "ExpectedTrials": 3,
+    "CompletedTrials": 3,
+    "MedianSeconds": 27.16119,
+    "Trials": [
+      {
+        "Trial": 1,
+        "Seconds": 27.16119,
+        "InputMBPerSecond": 8.892180828601397,
+        "AllocatedBytes": 60907943584,
+        "AllocationPerInputByte": 252.1836100599161,
+        "RetainedBytes": 574873072,
+        "RetainedPerInputByte": 2.3802078693275304,
+        "GCSeconds": 11.312584,
+        "SampledPeakHeapBytes": 3043928936
+      },
+      {
+        "Trial": 2,
+        "Seconds": 27.133854,
+        "InputMBPerSecond": 8.901139255779883,
+        "AllocatedBytes": 60907943584,
+        "AllocationPerInputByte": 252.1836100599161,
+        "RetainedBytes": 574873072,
+        "RetainedPerInputByte": 2.3802078693275304,
+        "GCSeconds": 11.272474,
+        "SampledPeakHeapBytes": 3043928936
+      },
+      {
+        "Trial": 3,
+        "Seconds": 27.638889,
+        "InputMBPerSecond": 8.738492093513601,
+        "AllocatedBytes": 60907943584,
+        "AllocationPerInputByte": 252.1836100599161,
+        "RetainedBytes": 574873072,
+        "RetainedPerInputByte": 2.3802078693275304,
+        "GCSeconds": 11.503651,
+        "SampledPeakHeapBytes": 3043457760
+      }
+    ]
+  },
+  {
+    "Artifacts": "C:\\Users\\carte\\Documents\\fdm_flotilla_tools\\stepladder\\dist-reader-comparison\\backends-20261106T2217479448082Z",
+    "Input": "Voron_2.4r2_Assembly.step",
+    "InputSHA256": "06B372E40217CAA1A7D1F516CB74887247F809E41E1E389F740F290E98441B55",
+    "InputBytes": [
+      241522213
+    ],
+    "Backend": "mega",
+    "Strategy": [
+      "Whole-file bytes -> Megaparsec grammar -> recursive surface AST -> shared Core"
+    ],
+    "Contract": "Complete forced shared Core, including read. Same final representation; AST routes include AST construction and sharing.",
+    "Build": "Native GHC 9.14.1 -O2",
+    "Cache": "Warm/uncontrolled. Validation and hashing precede timing. Alternating backend order.",
+    "Agreement": "Passed",
+    "Complete": true,
+    "ExpectedTrials": 3,
+    "CompletedTrials": 3,
+    "MedianSeconds": 28.019268,
+    "Trials": [
+      {
+        "Trial": 1,
+        "Seconds": 27.781629,
+        "InputMBPerSecond": 8.693594353304482,
+        "AllocatedBytes": 109527007448,
+        "AllocationPerInputByte": 453.4862698032665,
+        "RetainedBytes": 574872928,
+        "RetainedPerInputByte": 2.3802072731090784,
+        "GCSeconds": 11.295298,
+        "SampledPeakHeapBytes": 3152511760
+      },
+      {
+        "Trial": 2,
+        "Seconds": 28.373304,
+        "InputMBPerSecond": 8.512304841198613,
+        "AllocatedBytes": 109527007448,
+        "AllocationPerInputByte": 453.4862698032665,
+        "RetainedBytes": 574872928,
+        "RetainedPerInputByte": 2.3802072731090784,
+        "GCSeconds": 11.413599,
+        "SampledPeakHeapBytes": 3152511760
+      },
+      {
+        "Trial": 3,
+        "Seconds": 28.019268,
+        "InputMBPerSecond": 8.619861625221615,
+        "AllocatedBytes": 109527007448,
+        "AllocationPerInputByte": 453.4862698032665,
+        "RetainedBytes": 574872928,
+        "RetainedPerInputByte": 2.3802072731090784,
+        "GCSeconds": 11.420308,
+        "SampledPeakHeapBytes": 3152559952
+      }
+    ]
+  },
+  {
+    "Artifacts": "C:\\Users\\carte\\Documents\\fdm_flotilla_tools\\stepladder\\dist-reader-comparison\\backends-20261106T2217479448082Z",
+    "Input": "Voron_2.4r2_Assembly.step",
+    "InputSHA256": "06B372E40217CAA1A7D1F516CB74887247F809E41E1E389F740F290E98441B55",
+    "InputBytes": [
+      241522213
+    ],
+    "Backend": "parsec",
+    "Strategy": [
+      "Whole-file bytes -> Latin1 Text -> Parsec grammar -> recursive surface AST -> shared Core"
+    ],
+    "Contract": "Complete forced shared Core, including read. Same final representation; AST routes include AST construction and sharing.",
+    "Build": "Native GHC 9.14.1 -O2",
+    "Cache": "Warm/uncontrolled. Validation and hashing precede timing. Alternating backend order.",
+    "Agreement": "Passed",
+    "Complete": true,
+    "ExpectedTrials": 3,
+    "CompletedTrials": 3,
+    "MedianSeconds": 79.608726,
+    "Trials": [
+      {
+        "Trial": 1,
+        "Seconds": 78.940854,
+        "InputMBPerSecond": 3.0595338251597837,
+        "AllocatedBytes": 424488378384,
+        "AllocationPerInputByte": 1757.5541939241837,
+        "RetainedBytes": 574872816,
+        "RetainedPerInputByte": 2.3802068093836155,
+        "GCSeconds": 24.514385,
+        "SampledPeakHeapBytes": 6634137056
+      },
+      {
+        "Trial": 2,
+        "Seconds": 80.13289,
+        "InputMBPerSecond": 3.0140209968715714,
+        "AllocatedBytes": 424488378384,
+        "AllocationPerInputByte": 1757.5541939241837,
+        "RetainedBytes": 574872816,
+        "RetainedPerInputByte": 2.3802068093836155,
+        "GCSeconds": 25.204179,
+        "SampledPeakHeapBytes": 6634137056
+      },
+      {
+        "Trial": 3,
+        "Seconds": 79.608726,
+        "InputMBPerSecond": 3.033866073927624,
+        "AllocatedBytes": 424488378384,
+        "AllocationPerInputByte": 1757.5541939241837,
+        "RetainedBytes": 574872816,
+        "RetainedPerInputByte": 2.3802068093836155,
+        "GCSeconds": 24.934516,
+        "SampledPeakHeapBytes": 6634137056
+      }
+    ]
+  },
+  {
+    "Artifacts": "C:\\Users\\carte\\Documents\\fdm_flotilla_tools\\stepladder\\dist-reader-comparison\\backends-20261106T2217479448082Z",
+    "Input": "Scania-Engine-V8-XT-Turbo.step",
+    "InputSHA256": "3B02D0B151AA393DB2A9C741B243CA34B05B973619CBE638F9A1D00CFFEDE818",
+    "InputBytes": [
+      374345560
+    ],
+    "Backend": "core",
+    "Strategy": [
+      "Whole-file bytes -> token tape -> direct Core construction with interning"
+    ],
+    "Contract": "Complete forced shared Core, including read. Same final representation; AST routes include AST construction and sharing.",
+    "Build": "Native GHC 9.14.1 -O2",
+    "Cache": "Warm/uncontrolled. Validation and hashing precede timing. Alternating backend order.",
+    "Agreement": "Reference implementation",
+    "Complete": true,
+    "ExpectedTrials": 3,
+    "CompletedTrials": 3,
+    "MedianSeconds": 27.867326,
+    "Trials": [
+      {
+        "Trial": 1,
+        "Seconds": 27.880023,
+        "InputMBPerSecond": 13.427017617596656,
+        "AllocatedBytes": 34014176968,
+        "AllocationPerInputByte": 90.8630436754746,
+        "RetainedBytes": 1012704360,
+        "RetainedPerInputByte": 2.7052661182892086,
+        "GCSeconds": 7.281039,
+        "SampledPeakHeapBytes": 4472378232
+      },
+      {
+        "Trial": 2,
+        "Seconds": 27.793151,
+        "InputMBPerSecond": 13.468985938298252,
+        "AllocatedBytes": 34014176968,
+        "AllocationPerInputByte": 90.8630436754746,
+        "RetainedBytes": 1012704360,
+        "RetainedPerInputByte": 2.7052661182892086,
+        "GCSeconds": 7.24112,
+        "SampledPeakHeapBytes": 4472378232
+      },
+      {
+        "Trial": 3,
+        "Seconds": 27.867326,
+        "InputMBPerSecond": 13.433135278210763,
+        "AllocatedBytes": 34014176968,
+        "AllocationPerInputByte": 90.8630436754746,
+        "RetainedBytes": 1012704360,
+        "RetainedPerInputByte": 2.7052661182892086,
+        "GCSeconds": 7.293092,
+        "SampledPeakHeapBytes": 4472378232
+      }
+    ]
+  },
+  {
+    "Artifacts": "C:\\Users\\carte\\Documents\\fdm_flotilla_tools\\stepladder\\dist-reader-comparison\\backends-20261106T2217479448082Z",
+    "Input": "Scania-Engine-V8-XT-Turbo.step",
+    "InputSHA256": "3B02D0B151AA393DB2A9C741B243CA34B05B973619CBE638F9A1D00CFFEDE818",
+    "InputBytes": [
+      374345560
+    ],
+    "Backend": "stream",
+    "Strategy": [
+      "Input chunks -> incremental lexical spans -> structural/path events -> construction stack and Core interning"
+    ],
+    "Contract": "Complete forced shared Core, including read. Same final representation; AST routes include AST construction and sharing.",
+    "Build": "Native GHC 9.14.1 -O2",
+    "Cache": "Warm/uncontrolled. Validation and hashing precede timing. Alternating backend order.",
+    "Agreement": "Passed",
+    "Complete": true,
+    "ExpectedTrials": 3,
+    "CompletedTrials": 3,
+    "MedianSeconds": 33.956188,
+    "Trials": [
+      {
+        "Trial": 1,
+        "Seconds": 33.333216,
+        "InputMBPerSecond": 11.230406331030284,
+        "AllocatedBytes": 42673892656,
+        "AllocationPerInputByte": 113.99598984424979,
+        "RetainedBytes": 1012704168,
+        "RetainedPerInputByte": 2.7052656053941178,
+        "GCSeconds": 12.050139,
+        "SampledPeakHeapBytes": 2021350648
+      },
+      {
+        "Trial": 2,
+        "Seconds": 34.077285,
+        "InputMBPerSecond": 10.985193215950154,
+        "AllocatedBytes": 42673892656,
+        "AllocationPerInputByte": 113.99598984424979,
+        "RetainedBytes": 1012704168,
+        "RetainedPerInputByte": 2.7052656053941178,
+        "GCSeconds": 12.232607,
+        "SampledPeakHeapBytes": 2021350648
+      },
+      {
+        "Trial": 3,
+        "Seconds": 33.956188,
+        "InputMBPerSecond": 11.02436940212488,
+        "AllocatedBytes": 42673892656,
+        "AllocationPerInputByte": 113.99598984424979,
+        "RetainedBytes": 1012704168,
+        "RetainedPerInputByte": 2.7052656053941178,
+        "GCSeconds": 12.385888,
+        "SampledPeakHeapBytes": 2021350648
+      }
+    ]
+  },
+  {
+    "Artifacts": "C:\\Users\\carte\\Documents\\fdm_flotilla_tools\\stepladder\\dist-reader-comparison\\backends-20261106T2217479448082Z",
+    "Input": "Scania-Engine-V8-XT-Turbo.step",
+    "InputSHA256": "3B02D0B151AA393DB2A9C741B243CA34B05B973619CBE638F9A1D00CFFEDE818",
+    "InputBytes": [
+      374345560
+    ],
+    "Backend": "bytes",
+    "Strategy": [
+      "Whole-file bytes -> token tape -> recursive surface AST -> shared Core"
+    ],
+    "Contract": "Complete forced shared Core, including read. Same final representation; AST routes include AST construction and sharing.",
+    "Build": "Native GHC 9.14.1 -O2",
+    "Cache": "Warm/uncontrolled. Validation and hashing precede timing. Alternating backend order.",
+    "Agreement": "Passed",
+    "Complete": true,
+    "ExpectedTrials": 3,
+    "CompletedTrials": 3,
+    "MedianSeconds": 36.321779,
+    "Trials": [
+      {
+        "Trial": 1,
+        "Seconds": 36.321779,
+        "InputMBPerSecond": 10.30636632638506,
+        "AllocatedBytes": 39119179056,
+        "AllocationPerInputByte": 104.5001817465125,
+        "RetainedBytes": 1012704384,
+        "RetainedPerInputByte": 2.705266182401095,
+        "GCSeconds": 13.613372,
+        "SampledPeakHeapBytes": 2688171528
+      },
+      {
+        "Trial": 2,
+        "Seconds": 35.626683,
+        "InputMBPerSecond": 10.507449149840864,
+        "AllocatedBytes": 39119179056,
+        "AllocationPerInputByte": 104.5001817465125,
+        "RetainedBytes": 1012704384,
+        "RetainedPerInputByte": 2.705266182401095,
+        "GCSeconds": 13.344504,
+        "SampledPeakHeapBytes": 2688171528
+      },
+      {
+        "Trial": 3,
+        "Seconds": 36.777802,
+        "InputMBPerSecond": 10.178573477555835,
+        "AllocatedBytes": 39119179056,
+        "AllocationPerInputByte": 104.5001817465125,
+        "RetainedBytes": 1012704384,
+        "RetainedPerInputByte": 2.705266182401095,
+        "GCSeconds": 13.853969,
+        "SampledPeakHeapBytes": 2688171528
+      }
+    ]
+  },
+  {
+    "Artifacts": "C:\\Users\\carte\\Documents\\fdm_flotilla_tools\\stepladder\\dist-reader-comparison\\backends-20261106T2217479448082Z",
+    "Input": "Scania-Engine-V8-XT-Turbo.step",
+    "InputSHA256": "3B02D0B151AA393DB2A9C741B243CA34B05B973619CBE638F9A1D00CFFEDE818",
+    "InputBytes": [
+      374345560
+    ],
+    "Backend": "atto",
+    "Strategy": [
+      "Whole-file bytes -> Attoparsec grammar -> recursive surface AST -> shared Core"
+    ],
+    "Contract": "Complete forced shared Core, including read. Same final representation; AST routes include AST construction and sharing.",
+    "Build": "Native GHC 9.14.1 -O2",
+    "Cache": "Warm/uncontrolled. Validation and hashing precede timing. Alternating backend order.",
+    "Agreement": "Passed",
+    "Complete": true,
+    "ExpectedTrials": 3,
+    "CompletedTrials": 3,
+    "MedianSeconds": 49.76913,
+    "Trials": [
+      {
+        "Trial": 1,
+        "Seconds": 49.685491,
+        "InputMBPerSecond": 7.534303324083082,
+        "AllocatedBytes": 89875506744,
+        "AllocationPerInputByte": 240.08701143403437,
+        "RetainedBytes": 1012704456,
+        "RetainedPerInputByte": 2.705266374736754,
+        "GCSeconds": 18.801477,
+        "SampledPeakHeapBytes": 3858576312
+      },
+      {
+        "Trial": 2,
+        "Seconds": 49.76913,
+        "InputMBPerSecond": 7.5216416280533736,
+        "AllocatedBytes": 89875506744,
+        "AllocationPerInputByte": 240.08701143403437,
+        "RetainedBytes": 1012704456,
+        "RetainedPerInputByte": 2.705266374736754,
+        "GCSeconds": 19.07347,
+        "SampledPeakHeapBytes": 3858576312
+      },
+      {
+        "Trial": 3,
+        "Seconds": 50.417504,
+        "InputMBPerSecond": 7.424912585914607,
+        "AllocatedBytes": 89875506744,
+        "AllocationPerInputByte": 240.08701143403437,
+        "RetainedBytes": 1012704456,
+        "RetainedPerInputByte": 2.705266374736754,
+        "GCSeconds": 18.919531,
+        "SampledPeakHeapBytes": 3858764720
+      }
+    ]
+  },
+  {
+    "Artifacts": "C:\\Users\\carte\\Documents\\fdm_flotilla_tools\\stepladder\\dist-reader-comparison\\backends-20261106T2217479448082Z",
+    "Input": "Scania-Engine-V8-XT-Turbo.step",
+    "InputSHA256": "3B02D0B151AA393DB2A9C741B243CA34B05B973619CBE638F9A1D00CFFEDE818",
+    "InputBytes": [
+      374345560
+    ],
+    "Backend": "mega",
+    "Strategy": [
+      "Whole-file bytes -> Megaparsec grammar -> recursive surface AST -> shared Core"
+    ],
+    "Contract": "Complete forced shared Core, including read. Same final representation; AST routes include AST construction and sharing.",
+    "Build": "Native GHC 9.14.1 -O2",
+    "Cache": "Warm/uncontrolled. Validation and hashing precede timing. Alternating backend order.",
+    "Agreement": "Passed",
+    "Complete": true,
+    "ExpectedTrials": 3,
+    "CompletedTrials": 3,
+    "MedianSeconds": 52.196138,
+    "Trials": [
+      {
+        "Trial": 1,
+        "Seconds": 61.366333,
+        "InputMBPerSecond": 6.100178089507157,
+        "AllocatedBytes": 160905442928,
+        "AllocationPerInputByte": 429.8313112836172,
+        "RetainedBytes": 1012704312,
+        "RetainedPerInputByte": 2.7052659900654357,
+        "GCSeconds": 22.659575,
+        "SampledPeakHeapBytes": 4383155584
+      },
+      {
+        "Trial": 2,
+        "Seconds": 52.196138,
+        "InputMBPerSecond": 7.171901492022265,
+        "AllocatedBytes": 160905442928,
+        "AllocationPerInputByte": 429.8313112836172,
+        "RetainedBytes": 1012704312,
+        "RetainedPerInputByte": 2.7052659900654357,
+        "GCSeconds": 19.494,
+        "SampledPeakHeapBytes": 4383155584
+      },
+      {
+        "Trial": 3,
+        "Seconds": 51.408295,
+        "InputMBPerSecond": 7.281812400119474,
+        "AllocatedBytes": 160905442928,
+        "AllocationPerInputByte": 429.8313112836172,
+        "RetainedBytes": 1012704312,
+        "RetainedPerInputByte": 2.7052659900654357,
+        "GCSeconds": 19.369519,
+        "SampledPeakHeapBytes": 4383155584
+      }
+    ]
+  },
+  {
+    "Artifacts": "C:\\Users\\carte\\Documents\\fdm_flotilla_tools\\stepladder\\dist-reader-comparison\\backends-20261106T2217479448082Z",
+    "Input": "Scania-Engine-V8-XT-Turbo.step",
+    "InputSHA256": "3B02D0B151AA393DB2A9C741B243CA34B05B973619CBE638F9A1D00CFFEDE818",
+    "InputBytes": [
+      374345560
+    ],
+    "Backend": "parsec",
+    "Strategy": [
+      "Whole-file bytes -> Latin1 Text -> Parsec grammar -> recursive surface AST -> shared Core"
+    ],
+    "Contract": "Complete forced shared Core, including read. Same final representation; AST routes include AST construction and sharing.",
+    "Build": "Native GHC 9.14.1 -O2",
+    "Cache": "Warm/uncontrolled. Validation and hashing precede timing. Alternating backend order.",
+    "Agreement": "Passed",
+    "Complete": true,
+    "ExpectedTrials": 3,
+    "CompletedTrials": 3,
+    "MedianSeconds": 123.623986,
+    "Trials": [
+      {
+        "Trial": 1,
+        "Seconds": 132.529232,
+        "InputMBPerSecond": 2.8246263435677346,
+        "AllocatedBytes": 610575722752,
+        "AllocationPerInputByte": 1631.0483894933868,
+        "RetainedBytes": 1012704200,
+        "RetainedPerInputByte": 2.7052656908766326,
+        "GCSeconds": 44.893222,
+        "SampledPeakHeapBytes": 11714341168
+      },
+      {
+        "Trial": 2,
+        "Seconds": 123.623986,
+        "InputMBPerSecond": 3.028098123288146,
+        "AllocatedBytes": 610575722752,
+        "AllocationPerInputByte": 1631.0483894933868,
+        "RetainedBytes": 1012704200,
+        "RetainedPerInputByte": 2.7052656908766326,
+        "GCSeconds": 40.761987,
+        "SampledPeakHeapBytes": 11714341168
+      },
+      {
+        "Trial": 3,
+        "Seconds": 123.459592,
+        "InputMBPerSecond": 3.032130221198204,
+        "AllocatedBytes": 610575722752,
+        "AllocationPerInputByte": 1631.0483894933868,
+        "RetainedBytes": 1012704200,
+        "RetainedPerInputByte": 2.7052656908766326,
+        "GCSeconds": 40.883333,
+        "SampledPeakHeapBytes": 11714341168
+      }
+    ]
+  }
+]
