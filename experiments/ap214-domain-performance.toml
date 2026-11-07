@@ -1762,3 +1762,14 @@ path = "test/corpus/r2r-supported-actuator.stp"
 sha256 = "eed4516d0ac2792ea71c3f1f0cbcde96d89f38bc83e45d47bdcdb4cedac31de3"
 result = "load failed before writer; not counted as a successful roundtrip"
 failure = "TRIMMED_CURVE #26790 has dollar for required name. Source line37015; decoder expected STRING at Root argument0, logical buffer byte1856307. --diagnose independently isolated same entity."
+[logical_literals_rejected]
+decision = "Reject direct ByteString literal dispatch for BOOLEAN/LOGICAL; small allocation savings without full-load timing improvement. Restore general enumeration maps."
+strategy = "Native O2 strict-file evented typed AP214/source-ID map load; separate continuation-based Builder disk save. Six alternating pairs plus warmups on each real model."
+patch = "logical-literals-rejected.patch"
+results = ["ap214-logical-literals-radial.json", "ap214-logical-literals-fractal.json"]
+radial_load_seconds = [0.3472443166666666, 0.34791843333333333]
+radial_load_allocated_bytes = [1015290032, 1013162024]
+fractal_load_seconds = [0.05511405, 0.05565186666666667]
+fractal_load_allocated_bytes = [185173328, 184601616]
+validation = "Internal/AP214 tests passed candidate; all28 full runs canonical/hash/entitycount verified. Retain new BOOLEAN vs LOGICAL domain and every-split tests."
+scope = "No save optimization or branch-miss attribution claimed. Previously rejected general scalar-CPS adapters were not repeated."

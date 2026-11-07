@@ -15,7 +15,7 @@ import qualified Stepladder.Internal.EventDecoder as E
 import qualified Stepladder.Internal.DocumentStream as D
 import qualified Stepladder.Internal.Incremental as I
 import qualified Stepladder.Internal.Structure as S
-import Stepladder.Model.Types (Ref(..))
+import Stepladder.Model.Types (Ref(..), Logical(..))
 
 data Sample = Sample !Text !(PrimArray Double) !(Ref Sample) !(Maybe Int64)
 
@@ -76,6 +76,16 @@ document body = "ISO-10303-21;HEADER;ENDSEC;DATA;" <> body <> "ENDSEC;END-ISO-10
 
 checkEventDecoder :: IO ()
 checkEventDecoder = do
+  let truthValues = document "#1=SAMPLE(.F.,.U.);#2=SAMPLE(.T.,.F.);#3=SAMPLE(.T.,.T.);"
+      truthDecoder = E.arguments 2 ((,) <$> E.boolean <*> E.logical)
+  forM_ [0 .. B.length truthValues] $ \split ->
+    unless (readRecords truthDecoder [B.take split truthValues, B.empty, B.drop split truthValues]
+      == Right [(False, UnknownValue), (True, FalseValue), (True, TrueValue)])
+      (fail "BOOLEAN/LOGICAL values changed across chunk boundaries")
+  forM_ [".U.,.T.", ".FALSE.,.T.", ".T.,.UNKNOWN.", "$,.T.", ".T.,1", "'T',.T."] $ \fields ->
+    case readRecords truthDecoder [document ("#1=SAMPLE(" <> fields <> ");")] of
+      Left _ -> pure ()
+      Right _ -> fail "BOOLEAN/LOGICAL accepted a value outside its domain"
   -- A completed array must survive reuse of the suspended decoder that built it.
   let snapshots = handleSTE id $ do
         initial <- E.start (E.packedArray E.real)

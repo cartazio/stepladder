@@ -1,0 +1,25 @@
+diff --git a/src/Stepladder/Internal/EventDecoder.hs b/src/Stepladder/Internal/EventDecoder.hs
+index 5f9dd4f..54e2bee 100644
+--- a/src/Stepladder/Internal/EventDecoder.hs
++++ b/src/Stepladder/Internal/EventDecoder.hs
+@@ -233,11 +233,17 @@ select expected referenceBranch alternatives = dispatch $ \event -> case event o
+   _ -> failure expected
+ 
+ boolean :: Decoder s Bool
+-boolean = enumeration "BOOLEAN" (Map.fromList [("F", False), ("T", True)])
++boolean = atom "BOOLEAN" $ \spelling -> case spelling of
++  ".F." -> Right False
++  ".T." -> Right True
++  _ -> Left "BOOLEAN"
+ 
+ logical :: Decoder s Model.Logical
+-logical = enumeration "LOGICAL" (Map.fromList
+-  [("F", Model.FalseValue), ("U", Model.UnknownValue), ("T", Model.TrueValue)])
++logical = atom "LOGICAL" $ \spelling -> case spelling of
++  ".F." -> Right Model.FalseValue
++  ".U." -> Right Model.UnknownValue
++  ".T." -> Right Model.TrueValue
++  _ -> Left "LOGICAL"
+ 
+ number :: Decoder s Model.Number
+ number = dispatch $ \event -> case event of
