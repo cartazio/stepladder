@@ -1,0 +1,28 @@
+# Author: Carter Schonwald
+baseline = "30a0c6a (runtime 01eb463)"
+decision = "Reject: strict continuation removes the identified thunk but complete typed loading remains slower and allocates more. No third adapter variation without broader allocation attribution."
+patch = "recognizer-strict-rejected.patch"
+change = "Result-polymorphic recognizer experiment with explicit strict updated-accumulator lambda in generic and STE adapters instead of partial application success next."
+strategy = "Strict file read -> evented complete typed AP214 model/source-ID map; separate same-model Builder disk save through file close."
+method = "Native Windows GHC9.14.1 O2; one warmup pair plus six alternating measured pairs per input; all28 canonical/hash/count verified."
+tests = "Candidate internal-laws and ap214-laws PASS. Checked reverse patch restores production; nativeO2 rebuild exit0."
+limits = "Fractal AP242-declared file uses supported common AP214 layouts in both runs. No peak-memory or save speedup claim."
+
+[inspection]
+directory = "dist-event-construction/recognizer-strict-inspect/src/Stepladder/Internal"
+result = "Isolated O2 build exit0. Structure STG3987-3992 replaces updateable zero-argument thunk with reentrant one-argument lambda, forcing updated before success. Consumer still receives void# at3995-3996."
+interpretation = "Local thunk correction verified. Other adapter closures and the continuation returning STE remain; full dynamic attribution has not been measured for this candidate."
+prior_candidate_allocation_reduction_radial_fractal = [38963600, 8417080]
+comparison_limit = "Prior candidate allocation from ap214-recognizer-result results; timings across separate experiments are not a paired candidate-to-candidate comparison."
+
+[radial]
+results = "ap214-recognizer-strict-radial.json"
+load_seconds_baseline_candidate = [0.35012555, 0.41391158333333333]
+load_bytes_baseline_candidate = [1015290032, 1397795888]
+save_seconds_baseline_candidate = [0.11946985, 0.12296316666666667]
+
+[fractal]
+results = "ap214-recognizer-strict-fractal.json"
+load_seconds_baseline_candidate = [0.056002783333333334, 0.06824803333333333]
+load_bytes_baseline_candidate = [185173328, 266832240]
+save_seconds_baseline_candidate = [0.018759150000000002, 0.017821883333333333]
