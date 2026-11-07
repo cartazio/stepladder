@@ -1,0 +1,56 @@
+{
+  "File": "dist-domain-profile/radial-evented-current-profiles/type/profile.hp",
+  "Samples": 279,
+  "PeakLiveBytes": 43562592,
+  "PeakSampleSeconds": 0.96875,
+  "LeadingBandsAtPeak": [
+    {
+      "Band": "ARR_WORDS",
+      "Bytes": 20726600
+    },
+    {
+      "Band": "Map",
+      "Bytes": 7108992
+    },
+    {
+      "Band": "Text",
+      "Bytes": 4707392
+    },
+    {
+      "Band": "Entity",
+      "Bytes": 3491352
+    },
+    {
+      "Band": "Int64",
+      "Bytes": 2615008
+    },
+    {
+      "Band": "CartesianPoint",
+      "Bytes": 1202064
+    },
+    {
+      "Band": "OrientedEdge",
+      "Bytes": 617888
+    },
+    {
+      "Band": "Direction",
+      "Bytes": 503376
+    },
+    {
+      "Band": "EdgeCurve",
+      "Bytes": 463248
+    },
+    {
+      "Band": "Axis2Placement3D",
+      "Bytes": 338720
+    },
+    {
+      "Band": "Maybe",
+      "Bytes": 290432
+    },
+    {
+      "Band": "Circle",
+      "Bytes": 155392
+    }
+  ]
+}

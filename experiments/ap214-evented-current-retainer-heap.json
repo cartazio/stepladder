@@ -1,0 +1,56 @@
+{
+  "File": "dist-domain-profile/radial-evented-current-profiles/retainer/profile.hp",
+  "Samples": 290,
+  "PeakLiveBytes": 43507440,
+  "PeakSampleSeconds": 0.9375,
+  "LeadingBandsAtPeak": [
+    {
+      "Band": "(269)unsafeIOToSTE",
+      "Bytes": 29958456
+    },
+    {
+      "Band": "(2)SYSTEM",
+      "Bytes": 13472160
+    },
+    {
+      "Band": "(276)unsafeIOToSTE,SYSTEM",
+      "Bytes": 49184
+    },
+    {
+      "Band": "(70)$wmkHandleMVar",
+      "Bytes": 25344
+    },
+    {
+      "Band": "(296)$wcollect",
+      "Bytes": 1336
+    },
+    {
+      "Band": "(277)unsafeIOToSTE,SYSTEM,CAF",
+      "Bytes": 216
+    },
+    {
+      "Band": "(303)runMainIO1,SYSTEM",
+      "Bytes": 200
+    },
+    {
+      "Band": "(94)$wmkHandleMVar,mkGlobal",
+      "Bytes": 120
+    },
+    {
+      "Band": "MANY",
+      "Bytes": 112
+    },
+    {
+      "Band": "(316)stdout",
+      "Bytes": 64
+    },
+    {
+      "Band": "(182)SYSTEM,CAF,CAF",
+      "Bytes": 56
+    },
+    {
+      "Band": "(289)$wnew",
+      "Bytes": 48
+    }
+  ]
+}
