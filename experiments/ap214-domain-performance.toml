@@ -1,0 +1,51 @@
+# Author: Carter Schonwald
+# First real-file coverage probe, not a statistically controlled speed comparison.
+date = "2026-11-07"
+compiler = "GHC 9.14.1 native Windows, -O2, unprofiled, +RTS -T"
+source_base = "0de3fb4"
+source_changes = "AP214 generated library and shared measurement executable"
+load_strategy = "strict file read; incremental lexer/document events; typed AP214 simple and external components; source Int64 Map"
+save_strategy = "typed model to ByteString Builder to new disk file including close; no durability flush"
+verification = "outside measured phases: reload saved file and compare canonical reencoding with saved bytes"
+allocation_scope = "phase allocation, including harness; GC before phase and after stopped timer to flush counters"
+live_scope = "whole RTS heap after phase GC, not model-only or peak RSS"
+limitations = "No full subtype/WHERE/reference validation. External records retain typed own-field contributions. Duplicate IDs currently overwrite. Explicit AP214 selection does not validate FILE_SCHEMA combinations."
+
+[[samples]]
+input = "test/corpus/fractal-vise.step"
+input_bytes = 1845084
+input_sha256 = "931e8a197c29df305aa9eaba1612ede7da225d6ed14b989f4423f9125d26ca14"
+entities = 31006
+load_seconds = 0.0694597
+load_allocated_bytes = 337956504
+load_live_bytes_after_gc = 6349112
+save_seconds = 0.0419061
+save_allocated_bytes = 93585896
+output_bytes = 1859007
+output_sha256 = "d48b662eac452103b8d75adadfc8ed38a9d802a5e6d5038bf7f4e84f423c9e15"
+canonical_reread_write_equal = true
+
+[[samples]]
+input = "test/corpus/radial-engine.step"
+input_bytes = 13389913
+input_sha256 = "50e2d7946e1ebed4848549798cdaefddb5c3e8fb7f4f625c06358f4a8c0aebc0"
+entities = 146543
+load_seconds = 0.4370841
+load_allocated_bytes = 1711707896
+load_live_bytes_after_gc = 30247104
+save_seconds = 0.2023925
+save_allocated_bytes = 484260368
+output_sha256 = "078cdb4161dcac70ed69647974599e4d561de48d982a3a31401b88fd49d42859"
+canonical_reread_write_equal = true
+source_changes = "AP214 library plus scalar-failure argument/path/buffer-offset diagnostics"
+
+[[failures]]
+input = "test/large/Voron_2.4r2_Assembly.step"
+input_bytes = 241522213
+input_sha256 = "06b372e40217caa1a7d1f516cb74887247f809e41e1e389f740f290e98441b55"
+error = "InvalidScalar: expected STRING at Root argument 0 (token buffer byte 84259)"
+entity = "#736=ITEM_DEFINED_TRANSFORMATION($,$,#1852273,#1852399);"
+cause = "First field absent; pinned AP214 and AP238 both declare item_defined_transformation.name : label (required). No empty-string substitution."
+offset_space = "Logical token buffer after removing physical controls, not physical file byte offset"
+completed_load = false
+completed_save = false

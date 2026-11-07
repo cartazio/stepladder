@@ -1,6 +1,7 @@
 {-# LANGUAGE BangPatterns #-}
+{-# LANGUAGE CPP #-}
 -- Author: Carter Schonwald
--- Full typed AP203 load and disk save; verification is outside measured phases.
+-- Full typed schema load and disk save; verification is outside measured phases.
 module Main (main) where
 
 import Control.Exception (evaluate)
@@ -15,7 +16,11 @@ import System.Directory (canonicalizePath, doesPathExist)
 import System.Environment (getArgs)
 import System.IO (IOMode(..), withBinaryFile)
 import System.Mem (performGC)
+#ifdef USE_AP214
+import qualified Stepladder.AP214.Model as Model
+#else
 import qualified Stepladder.AP203.Model as Model
+#endif
 
 load :: FilePath -> IO Model.Model
 load path = do
@@ -53,7 +58,11 @@ main = do
       unless (source /= target) (fail "input and output must differ")
       exists <- doesPathExist output
       unless (not exists) (fail "measurement output must be a new file")
+#ifdef USE_AP214
+      putStrLn "strategy=file-read/evented-typed-AP214/source-ID-map; save=Builder/file-close"
+#else
       putStrLn "strategy=file-read/evented-typed-AP203/source-ID-map; save=Builder/file-close"
+#endif
       model <- measure "load" ({-# SCC "load_phase" #-} load input)
       putStrLn ("entities=" ++ show (Map.size (snd model)))
       measure "save" ({-# SCC "save_phase" #-} withBinaryFile output WriteMode $ \handle ->
@@ -65,4 +74,4 @@ main = do
         unless (Builder.toLazyByteString (Model.encode restored) == actual)
           (fail "saved model failed canonical reread/write comparison"))
       putStrLn "verification=canonical-reread-write-equal"
-    _ -> fail "usage: stepladder-ap203-measure INPUT NEW_OUTPUT +RTS -T"
+    _ -> fail "usage: stepladder-ap{203,214}-measure INPUT NEW_OUTPUT +RTS -T"

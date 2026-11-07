@@ -112,6 +112,31 @@ executable stepladder-ap203-measure
   ghc-options: -rtsopts
   build-depends: stepladder:ap203, bytestring, directory
 
+library ap214
+  import: settings
+  visibility: public
+  hs-source-dirs: schema-ap214
+  exposed-modules: Stepladder.AP214, Stepladder.AP214.Decode, Stepladder.AP214.Events,
+                   Stepladder.AP214.Encode, Stepladder.AP214.Dispatch, Stepladder.AP214.Components,
+                   Stepladder.AP214.Model
+  build-depends: stepladder, bytestring >=0.12 && <0.13, primitive >=0.9 && <0.10, vector >=0.13 && <0.14
+
+test-suite ap214-laws
+  import: settings
+  type: exitcode-stdio-1.0
+  hs-source-dirs: test-ap203
+  main-is: Main.hs
+  cpp-options: -DUSE_AP214
+  build-depends: stepladder, stepladder:ap214, bytestring, primitive
+
+executable stepladder-ap214-measure
+  import: settings
+  hs-source-dirs: app-ap203-measure
+  main-is: Main.hs
+  cpp-options: -DUSE_AP214
+  ghc-options: -rtsopts
+  build-depends: stepladder:ap214, bytestring, directory
+
 library ap242
   import: settings
   visibility: public

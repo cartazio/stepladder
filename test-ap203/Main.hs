@@ -1,4 +1,5 @@
 {-# LANGUAGE GADTs, OverloadedStrings, OverloadedRecordDot #-}
+{-# LANGUAGE CPP #-}
 -- Author: Carter Schonwald
 module Main (main) where
 
@@ -16,12 +17,20 @@ import qualified Data.Text.Encoding as Text
 import qualified Stepladder.Reader as Raw
 import qualified Stepladder.Codec as Raw
 import qualified Stepladder.Types as Raw
+#ifdef USE_AP214
+import qualified Stepladder.AP214 as Domain
+import qualified Stepladder.AP214.Dispatch as Simple
+import qualified Stepladder.AP214.Components as Parts
+import Stepladder.AP214.Model (Entity(..))
+import qualified Stepladder.AP214.Model as Model
+#else
 import qualified Stepladder.AP203 as Domain
 import qualified Stepladder.AP203.Dispatch as Simple
 import qualified Stepladder.AP203.Components as Parts
-import qualified Stepladder.Model.Component as C
 import Stepladder.AP203.Model (Entity(..))
 import qualified Stepladder.AP203.Model as Model
+#endif
+import qualified Stepladder.Model.Component as C
 import qualified Stepladder.Model.RecordDecoder as R
 import Stepladder.Model.Types (Ref(..))
 
@@ -49,9 +58,13 @@ locateFailure bytes = case Raw.readStepBytes bytes of
 
 main :: IO ()
 main = do
-  let source = "ISO-10303-21;HEADER;FILE_DESCRIPTION(('AP203 construction'),'2;1');" <>
+  let source = "ISO-10303-21;HEADER;FILE_DESCRIPTION(('typed construction'),'2;1');" <>
         "FILE_NAME('model','2026-11-07',('Carter'),(''),'stepladder','','');" <>
+#ifdef USE_AP214
+        "FILE_SCHEMA(('AUTOMOTIVE_DESIGN'));ENDSEC;DATA;" <>
+#else
         "FILE_SCHEMA(('CONFIG_CONTROL_DESIGN'));ENDSEC;DATA;" <>
+#endif
         "#1=CARTESIAN_POINT('origin',(1.,2.,3.));" <>
         "#2=(EDGE(*,*)ORIENTED_EDGE(#3,.F.)REPRESENTATION_ITEM('edge')TOPOLOGICAL_REPRESENTATION_ITEM());" <>
         "#3=EDGE('base',#4,#5);#6=(NAMED_UNIT(#7));" <>
@@ -62,36 +75,36 @@ main = do
         "ENDSEC;END-ISO-10303-21;"
   forM_ [0 .. B.length source] $ \split -> do
     model@(_, entities) <- either fail pure (load [B.take split source, B.empty, B.drop split source])
-    unless (Map.keys entities == [1,2,3,6,8,9]) (fail "AP203 identities changed")
+    unless (Map.keys entities == [1,2,3,6,8,9]) (fail "source identities changed")
     case Map.lookup 1 entities of
       Just (Simple Simple.IsCartesianPoint point) ->
         unless (point.name == Domain.Label "origin" &&
                 primArrayToList point.coordinates == map Domain.LengthMeasure [1,2,3])
-          (fail "AP203 point fields changed")
-      _ -> fail "AP203 simple dispatch selected the wrong entity"
+          (fail "point fields changed")
+      _ -> fail "simple dispatch selected the wrong entity"
     case Map.lookup 2 entities of
       Just (External parts) -> case (C.lookupComponent Parts.IsOrientedEdge parts,
           C.lookupComponent Parts.IsRepresentationItem parts, C.lookupComponent Parts.IsEdge parts) of
         (Just edge, Just item, Just endpoints) ->
           unless (item.name == Domain.Label "edge" && edge.edgeElement == Ref 3 && not edge.orientation &&
                   endpoints.edgeStart == C.Derived && endpoints.edgeEnd == C.Derived)
-            (fail "AP203 oriented edge fields changed")
-        _ -> fail "AP203 oriented edge lost component membership"
-      _ -> fail "AP203 complex dispatch selected the wrong entity"
+            (fail "oriented edge fields changed")
+        _ -> fail "oriented edge lost component membership"
+      _ -> fail "complex dispatch selected the wrong entity"
     case (Map.lookup 3 entities, Map.lookup 6 entities) of
       (Just (Simple Simple.IsEdge edge), Just (External parts)) -> case C.lookupComponent Parts.IsNamedUnit parts of
         Just unit -> unless (edge.name == Domain.Label "base" && edge.edgeStart == Ref 4 && edge.edgeEnd == Ref 5 &&
                 unit.dimensions == C.Supplied (Ref 7))
-          (fail "AP203 references changed across simple/complex construction")
-        _ -> fail "AP203 base unit lost component membership"
-      _ -> fail "AP203 base entity dispatch selected the wrong type"
+          (fail "references changed across simple/complex construction")
+        _ -> fail "base unit lost component membership"
+      _ -> fail "base entity dispatch selected the wrong type"
     case Map.lookup 8 entities of
       Just (External parts) -> case (C.lookupComponent Parts.IsNamedUnit parts, C.lookupComponent Parts.IsSiUnit parts) of
         (Just unit, Just si) -> unless (sizeofSmallArray parts == 3 && unit.dimensions == C.Derived &&
             si.prefix == Just Domain.SiPrefixMilli && si.name == Domain.SiUnitNameMetre)
-          (fail "AP203 SI length intersection lost shared fields")
-        _ -> fail "AP203 SI length intersection lost component membership"
-      _ -> fail "AP203 SI length intersection was not constructed"
+          (fail "SI length intersection lost shared fields")
+        _ -> fail "SI length intersection lost component membership"
+      _ -> fail "SI length intersection was not constructed"
     case Map.lookup 9 entities of
       Just (External parts) -> case (C.lookupComponent Parts.IsBSplineCurve parts,
           C.lookupComponent Parts.IsBSplineCurveWithKnots parts,
@@ -102,12 +115,12 @@ main = do
             primArrayToList knots.knotMultiplicities == [3,3] &&
             primArrayToList knots.knots == map Domain.ParameterValue [0,1] &&
             primArrayToList rational.weightsData == [1,2,1])
-            (fail "AP203 component buffer growth changed packed spline fields")
-        _ -> fail "AP203 spline lost component membership"
-      _ -> fail "AP203 spline intersection was not constructed"
+            (fail "component buffer growth changed packed spline fields")
+        _ -> fail "spline lost component membership"
+      _ -> fail "spline intersection was not constructed"
     let output = save model
     restored <- either fail pure (load (map B.singleton (B.unpack output)))
-    unless (save restored == output) (fail "AP203 semantic exchange roundtrip changed")
+    unless (save restored == output) (fail "semantic exchange roundtrip changed")
   forM_ ["()", "(LENGTH_UNIT()LENGTH_UNIT())", "(SI_UNIT($,.METRE.)NAMED_UNIT(*))",
           "(UNKNOWN_COMPONENT())", "(LENGTH_UNIT(1))", "(SI_UNIT($))"] $ \invalid ->
     forM_ [0 .. B.length invalid] $ \split ->
@@ -115,7 +128,11 @@ main = do
           [B.take split invalid, B.empty, B.drop split invalid] of
         Left _ -> pure ()
         Right _ -> fail ("accepted malformed external components: " ++ show invalid)
+#ifdef USE_AP214
+  putStrLn "AP214 typed simple/composite exchange read/write and malformed component tests passed"
+#else
   putStrLn "AP203 typed simple/composite exchange read/write and malformed component tests passed"
+#endif
   -- Optional real-file probes perform full typed construction or report the
   -- first unsupported entity. They never skip entities to manufacture success.
   arguments <- getArgs

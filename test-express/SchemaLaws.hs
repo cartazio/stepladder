@@ -49,6 +49,19 @@ checkBenchmarkSchemas = forM_
           actual <- readFile ("schema-ap203/Stepladder/AP203" ++ suffix)
           unless (actual == expected) (fail ("AP203 generated module differs: " ++ suffix))
       _ -> pure ()
+    if file == "ap214e3.exp" then
+      forM_
+        [(".hs", generateTypes "Stepladder.AP214" extracted),
+         ("/Decode.hs", generateDecoders "Stepladder.AP214.Decode" "Stepladder.AP214" extracted),
+         ("/Events.hs", generateEventDecoders "Stepladder.AP214.Events" "Stepladder.AP214" extracted),
+         ("/Encode.hs", generateEncoders "Stepladder.AP214.Encode" "Stepladder.AP214" extracted),
+         ("/Components.hs", generateComponents "Stepladder.AP214.Components" "Stepladder.AP214" "Stepladder.AP214.Events" "Stepladder.AP214.Encode" extracted),
+         ("/Dispatch.hs", generateDispatch "Stepladder.AP214.Dispatch"
+           (SchemaModules "Stepladder.AP214" "Stepladder.AP214.Decode" "Stepladder.AP214.Events" "Stepladder.AP214.Encode") extracted)] $ \(suffix, generated) -> do
+        expected <- either fail pure generated
+        actual <- readFile ("schema-ap214/Stepladder/AP214" ++ suffix)
+        unless (actual == expected) (fail ("AP214 generated module differs: " ++ suffix))
+      else pure ()
     checkCommonCompositions schema
     forM_ declarations $ \(name, body) -> case body of
       DefinedType _ -> pure ()
