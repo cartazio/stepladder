@@ -88,6 +88,22 @@ executable stepladder-schema
   main-is: Main.hs
   build-depends: stepladder:express, bytestring
 
+library ap203
+  import: settings
+  visibility: public
+  hs-source-dirs: schema-ap203
+  exposed-modules: Stepladder.AP203, Stepladder.AP203.Decode, Stepladder.AP203.Events,
+                   Stepladder.AP203.Encode, Stepladder.AP203.Dispatch, Stepladder.AP203.External,
+                   Stepladder.AP203.Records, Stepladder.AP203.RecordDispatch
+  build-depends: stepladder, bytestring >=0.12 && <0.13, primitive >=0.9 && <0.10, vector >=0.13 && <0.14
+
+test-suite ap203-laws
+  import: settings
+  type: exitcode-stdio-1.0
+  hs-source-dirs: test-ap203
+  main-is: Main.hs
+  build-depends: stepladder, stepladder:ap203, bytestring, primitive
+
 library ap242
   import: settings
   visibility: public

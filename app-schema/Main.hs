@@ -24,10 +24,15 @@ main :: IO ()
 main = do
   arguments <- getArgs
   case arguments of
-    "record-dispatch" : source : target : moduleName : typesModule : eventsModule : writerModule : first : rest -> do
+    "record-dispatch" : source : target : moduleName : typesModule : eventsModule : writerModule : requested -> do
       layout <- loadLayout source
+      selected <- case if null requested
+          then [name | (name, EntityType _) <- toList (schemaLayoutDeclarations layout)]
+          else map (TypeName . C.pack) requested of
+        first : rest -> pure (first :| rest)
+        [] -> fail "record dispatch requires at least one entity"
       output <- either fail pure (generateRecordDispatch moduleName typesModule eventsModule writerModule
-        (fmap (TypeName . C.pack) (first :| rest)) layout)
+        selected layout)
       writeFile target output
     ["external-prefixes", source] -> do
       layout <- loadLayout source
@@ -110,7 +115,7 @@ main = do
       , "  external-encoders input.exp output.hs Module.Name Types.Module Writer.Module"
       , "  external-decoders input.exp output.hs Module.Name Types.Module Events.Module"
       , "  composite input.exp output.hs Module.Name Types.Module Events.Module Writer.Module Leaf..."
-      , "  record-dispatch input.exp output.hs Module.Name Types.Module Events.Module ExternalWriter.Module Entity..."
+      , "  record-dispatch input.exp output.hs Module.Name Types.Module Events.Module ExternalWriter.Module [Entity...] (default: all entities)"
       , "  dispatch input.exp output.hs Module.Name Types.Module Token.Module Event.Module Writer.Module"
       , "  compare-layouts source.exp target.exp"
       , "  external-prefixes input.exp"

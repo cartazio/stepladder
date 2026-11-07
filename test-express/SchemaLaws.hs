@@ -33,9 +33,20 @@ checkBenchmarkSchemas = forM_
     schema <- either (fail . show) pure (bindSchema declarations)
     case [name | (name, EntityType _) <- declarations] of
       first : rest | file == "ap203.exp" -> do
-        _ <- either fail pure (generateRecordDispatch "AP203.RecordChoice" "AP203"
-          "AP203.Events" "AP203.External" (first :| rest) extracted)
-        pure ()
+        forM_
+          [(".hs", generateTypes "Stepladder.AP203" extracted),
+           ("/Decode.hs", generateDecoders "Stepladder.AP203.Decode" "Stepladder.AP203" extracted),
+           ("/Events.hs", generateEventDecoders "Stepladder.AP203.Events" "Stepladder.AP203" extracted),
+           ("/Encode.hs", generateEncoders "Stepladder.AP203.Encode" "Stepladder.AP203" extracted),
+           ("/External.hs", generateExternalEncoders "Stepladder.AP203.External" "Stepladder.AP203" "Stepladder.AP203.Encode" extracted),
+           ("/Records.hs", generateExternalDecoders "Stepladder.AP203.Records" "Stepladder.AP203" "Stepladder.AP203.Events" extracted),
+           ("/Dispatch.hs", generateDispatch "Stepladder.AP203.Dispatch"
+             (SchemaModules "Stepladder.AP203" "Stepladder.AP203.Decode" "Stepladder.AP203.Events" "Stepladder.AP203.Encode") extracted),
+           ("/RecordDispatch.hs", generateRecordDispatch "Stepladder.AP203.RecordDispatch" "Stepladder.AP203"
+             "Stepladder.AP203.Events" "Stepladder.AP203.External" (first :| rest) extracted)] $ \(suffix, generated) -> do
+          expected <- either fail pure generated
+          actual <- readFile ("schema-ap203/Stepladder/AP203" ++ suffix)
+          unless (actual == expected) (fail ("AP203 generated module differs: " ++ suffix))
       _ -> pure ()
     checkCommonCompositions schema
     forM_ declarations $ \(name, body) -> case body of

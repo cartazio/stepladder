@@ -1,0 +1,40 @@
+author = "Carter Schonwald"
+date = "2026-11-07"
+compiler = "GHC 9.14.1 native Windows, -O2"
+scope = "Full event-driven typed AP203 construction attempted; no entities skipped. These inputs were rejected, not successfully loaded or roundtripped. No performance measurements."
+schema_source = "test/upstream/express/ap203.exp"
+schema_sha256 = "020b4d25dbd0b6ee7d15099b978e3448f6699a72cb862d381e416e32187562f1"
+diagnostic = "After failure, the three small files were syntax-decoded and their entities re-encoded individually to reproduce the failure and identify its source ID. This is diagnostic isolation, not a semantic loading fallback. The probe now requires --diagnose for this extra work. Scania was not syntax-decoded."
+executable = "dist-event-construction/build/x86_64-windows/ghc-9.14.1/stepladder-0.1.0.0/t/ap203-laws/opt/build/ap203-laws/ap203-laws.exe"
+verification = "All eight AP203 modules compiled. Mixed simple/complex typed exchange tests and exact schema regeneration tests passed. Real-file probes below exited 1."
+
+[[inputs]]
+path = "test/corpus/moon-buggy.stp"
+sha256 = "2afaaf50cd7ec15e36367be0a1e41730e7af5440ed974b62a0a21cf6346289dd"
+error = 'InvalidScalar "expected entity reference within Int64"'
+isolated_id = 26240
+isolated_components = ["LENGTH_UNIT", "NAMED_UNIT", "SI_UNIT"]
+finding = "Named-leaf dispatch does not construct the SI length-unit intersection."
+
+[[inputs]]
+path = "test/corpus/theo-jansen.step"
+sha256 = "bba4691c860960348bb1991f5fa87d0405e707b04b6599f59d1420b06fa16718"
+error = 'InvalidScalar "expected entity reference within Int64"'
+isolated_id = 17
+isolated_components = ["LENGTH_UNIT", "NAMED_UNIT", "SI_UNIT"]
+finding = "Same SI length-unit intersection gap."
+
+[[inputs]]
+path = "test/corpus/fms-web-steering-frame.stp"
+sha256 = "605d715368ed86d656e82231fbb5c06ebf63ff1ca66d77a74de83eaf431be6a0"
+error = 'Expected "external component \"SI_UNIT\", got \"PLANE_ANGLE_UNIT\""'
+isolated_id = 8
+isolated_components = ["NAMED_UNIT", "PLANE_ANGLE_UNIT", "SI_UNIT"]
+finding = "Named-leaf dispatch does not construct the SI plane-angle-unit intersection."
+
+[[inputs]]
+path = "test/large/Scania-Engine-V8-XT-Turbo.step"
+sha256 = "3b02d0b151aa393db2a9c741b243ca34b05b973619cbe638f9a1d00cffede818"
+error = 'Expected "unknown entity \"MECHANICAL_DESIGN_GEOMETRIC_PRESENTATION_REPRESENTATION\""'
+source_id = 10
+finding = "File declares CONFIG_CONTROL_DESIGN, but this presentation entity is absent from the pinned AP203 schema. A declaration mismatch, not proof that the input is invalid."
