@@ -40,3 +40,18 @@ interpretation = "Default-RTS extra GC copying disappears with the larger nurser
 
 [remaining]
 work = ["Attribute the ~37 MB extra allocation with current ticky/STG evidence", "Remove remaining hot Core.Build and Table reconstruction without losing snapshot semantics", "Evaluate typed CAD construction and progressive publication; generic Core remains only a baseline"]
+
+[ticky]
+artifacts = "dist-ticky-full-specialized-unboxed/ticky-20261107T0136535812815Z"
+status = "Completed, exit 0; exact source and local ralist snapshots retained."
+allocated_bytes = 9415535088
+named_constructor_bytes = 6765409536
+named_function_bytes = 41485872
+named_thunk_bytes = 55224320
+reading_constructor_bytes = 1299770600
+record_parameters_constructor_bytes = 868066152
+build_constructor_bytes = 524608240
+table_constructor_bytes = 314764944
+boxed_int_constructor_bytes = 184074464
+largest_thunk = "Symbol packing: s3tXD, 45415800 allocated bytes; Stream.debug.dump-stg-final around81518, closure captures text array/offset/length and runs pack."
+limitation = "Named counter coverage is incomplete. No current ten-MutVar Int#-cursor ticky baseline collected yet, so these counters alone do not attribute the ~37 MB delta. Instrumented timings are not performance comparisons."
