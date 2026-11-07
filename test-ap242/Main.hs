@@ -11,6 +11,7 @@ import qualified Data.ByteString.Short as Short
 import qualified Data.ByteString.Builder as Builder
 import qualified Data.ByteString.Lazy as Lazy
 import Data.Primitive.PrimArray (primArrayToList)
+import Data.Primitive.SmallArray (smallArrayFromList)
 import qualified Data.Vector.Unboxed as U
 import qualified Data.Map.Strict as Map
 import Foreign.Marshal.Alloc (alloca)
@@ -22,6 +23,7 @@ import qualified Stepladder.AP242.Events as Events
 import qualified Stepladder.AP242.Dispatch as Dispatch
 import qualified Stepladder.Model.EventDecoder as Event
 import qualified Stepladder.Model.Stream as Stream
+import qualified Stepladder.Model.Header as H
 import qualified Stepladder.Model.Encoder as E
 import qualified Stepladder.Model.Decoder as D
 import Stepladder.Model.Types
@@ -31,13 +33,22 @@ data Stored where
 
 main :: IO ()
 main = do
-  let prefix = "ISO-10303-21;HEADER;FILE_SCHEMA(('AP242'));ENDSEC;DATA;"
+  let description = "FILE_DESCRIPTION(('assembly','second'),'2;1');"
+      fileName = "FILE_NAME('part.step','2026-11-07T12:00:00',('Carter'),('lab'),'stepladder','CAD','');"
+      schema = "FILE_SCHEMA(('AP242 { 1 0 10303 442 }'));"
+      prefix = "ISO-10303-21;HEADER;" <> description <> fileName <> schema <> "ENDSEC;DATA;"
       suffix = "ENDSEC;END-ISO-10303-21;"
+      expectedHeader = H.Header
+        (H.FileDescription (smallArrayFromList ["assembly","second"]) "2;1")
+        (H.FileName "part.step" "2026-11-07T12:00:00" (smallArrayFromList ["Carter"])
+          (smallArrayFromList ["lab"]) "stepladder" "CAD" "")
+        (H.FileSchema (smallArrayFromList ["AP242 { 1 0 10303 442 }"]))
       document = prefix <> "#7=CARTESIAN_POINT('point',(1.,-2.,3.5));#19=INT_LITERAL(9007199254740993.0);" <> suffix
-      load = Stream.foldEntityChunks Dispatch.withEntity Dispatch.eventDecoder
+      load = Stream.foldExchangeChunks Dispatch.withEntity Dispatch.eventDecoder
         (\values identity tag value -> Map.insert identity (Stored tag value) values) Map.empty
   forM_ [0 .. Bytes.length document] $ \split -> do
-    values <- either (fail . show) pure (load [Bytes.take split document, Bytes.empty, Bytes.drop split document])
+    (header, values) <- either (fail . show) pure (load [Bytes.take split document, Bytes.empty, Bytes.drop split document])
+    unless (header == expectedHeader) (fail "typed header changed semantic fields")
     unless (Map.size values == 2) (fail "typed document fold lost entity identities")
     case (Map.lookup 7 values, Map.lookup 19 values) of
       (Just (Stored Dispatch.IsCartesianPoint point), Just (Stored Dispatch.IsIntLiteral literal)) ->
@@ -46,16 +57,28 @@ main = do
                 literal.theValue == 9007199254740993)
           (fail "typed document fold changed domain fields")
       _ -> fail "typed document fold selected incorrect concrete types"
-  values <- either (fail . show) pure (load (map Bytes.singleton (Bytes.unpack document)))
+  model <- either (fail . show) pure (load (map Bytes.singleton (Bytes.unpack document)))
   let bodyOf = Map.foldMapWithKey (\identity (Stored tag value) ->
         E.symbol "#" <> E.integer64 identity <> E.symbol "=" <>
         Dispatch.encodeRecord tag value <> E.symbol ";")
-      saveModel model = Lazy.toStrict (Builder.toLazyByteString
-        (E.symbol prefix <> bodyOf model <> E.symbol suffix))
-      saved = saveModel values
+      saveModel (header, values) = Lazy.toStrict (Builder.toLazyByteString
+        (E.symbol "ISO-10303-21;\n" <> H.encodeHeader header <> E.symbol "DATA;\n" <>
+          bodyOf values <> E.symbol suffix))
+      saved = saveModel model
   restoredModel <- either (fail . show) pure (load [saved])
-  unless (Map.keys restoredModel == [7,19] && saveModel restoredModel == saved)
+  unless (fst restoredModel == expectedHeader && Map.keys (snd restoredModel) == [7,19] && saveModel restoredModel == saved)
     (fail "typed document writing changed source identities or semantic encoding")
+  forM_ [schema, description <> schema, fileName <> description <> schema,
+         description <> fileName <> schema <> schema,
+         description <> fileName <> schema <> "!EXTENSION('metadata');",
+         "FILE_DESCRIPTION(('assembly'));" <> fileName <> schema] $ \headers ->
+    case load ["ISO-10303-21;HEADER;" <> headers <> "ENDSEC;DATA;" <> suffix] of
+      Left _ -> pure ()
+      Right _ -> fail "typed header accepted missing, reordered, repeated or unsupported records"
+  case load ["ISO-10303-21;HEADER;" <> description <> fileName <> schema <>
+             "ENDSEC;DATA('section',('AP242'));" <> suffix] of
+    Left _ -> pure ()
+    Right _ -> fail "typed exchange discarded DATA section metadata"
   forM_ ["#1=UNKNOWN_ENTITY();", "#1=(LENGTH_UNIT()NAMED_UNIT(#2));",
          "#0=INT_LITERAL(1);", "#9223372036854775808=INT_LITERAL(1);",
          "#1=INT_LITERAL(1.5);", "#1=INT_LITERAL(1)", "#1=INT_LITERAL("] $ \bodyText ->

@@ -53,7 +53,7 @@ library
   exposed-modules: Stepladder, Stepladder.Types, Stepladder.Graph, Stepladder.Codec,
                    Stepladder.Core, Stepladder.Reader, Stepladder.Reader.Stream, Stepladder.Numeric,
                    Stepladder.Geometry, Stepladder.Geometry.Core, Stepladder.Geometry.Stream,
-                   Stepladder.Model.Types, Stepladder.Model.Decoder, Stepladder.Model.EventDecoder, Stepladder.Model.Encoder, Stepladder.Model.Stream
+                   Stepladder.Model.Types, Stepladder.Model.Decoder, Stepladder.Model.EventDecoder, Stepladder.Model.Encoder, Stepladder.Model.Stream, Stepladder.Model.Header
   other-modules: Stepladder.Internal.Arena, Stepladder.Internal.Scanner,
                  Stepladder.Internal.NumericAggregate,
                  Stepladder.Internal.TypedDecoder, Stepladder.Internal.EventDecoder, Stepladder.Internal.Binary,
