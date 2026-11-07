@@ -7,7 +7,8 @@ param(
     [Parameter(Mandatory)][string]$InputFile,
     [Parameter(Mandatory)][string]$OutputDirectory,
     [ValidateRange(2,30)][int]$Pairs = 6,
-    [switch]$CompareReaderStrategies
+    [switch]$CompareReaderStrategies,
+    [string[]]$RtsArguments = @()
 )
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
@@ -29,7 +30,7 @@ for ($pair = 0; $pair -le $Pairs; $pair++) {
     foreach ($variant in $order) {
         $stem = Join-Path $destination "$pair-$variant"
         $output = $stem + '.step'
-        $lines = @(& $executables[$variant] $source $output '+RTS' '-T' 2>&1)
+        $lines = @(& $executables[$variant] $source $output '+RTS' '-T' @RtsArguments 2>&1)
         $exitCode = $LASTEXITCODE
         $lines | Set-Content -LiteralPath ($stem + '.log')
         if ($exitCode -ne 0) { throw "$variant pair $pair failed: $exitCode" }
@@ -63,6 +64,7 @@ for ($pair = 0; $pair -le $Pairs; $pair++) {
     BaselineSHA256 = (Get-FileHash -LiteralPath $executables.baseline).Hash
     CandidateSHA256 = (Get-FileHash -LiteralPath $executables.candidate).Hash
     Strategies = $strategies
+    RtsArguments = @('-T') + $RtsArguments
     Order = 'One warmup each, then alternating candidate/baseline and baseline/candidate pairs'
     Runs = $rows
 } | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath (Join-Path $destination 'results.json')
