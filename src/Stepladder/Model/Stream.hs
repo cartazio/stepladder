@@ -1,4 +1,5 @@
 {-# LANGUAGE BangPatterns, GADTs, RankNTypes, ScopedTypeVariables, OverloadedStrings #-}
+{-# LANGUAGE MagicHash #-}
 -- Author: Carter Schonwald
 -- Whole-document framing connected directly to schema-selected constructors.
 module Stepladder.Model.Stream (foldEntityChunks, foldExchangeChunks, foldExchangeWithRecords) where
@@ -8,6 +9,7 @@ import Control.Monad.STE
 import qualified Data.ByteString as B
 import Data.Int (Int64)
 import Data.Primitive.MutVar
+import GHC.Exts (Int(I#), Int#)
 import qualified Stepladder.Internal.DocumentStream as D
 import qualified Stepladder.Internal.EventDecoder as E
 import qualified Stepladder.Internal.Incremental as I
@@ -92,7 +94,7 @@ foldExchangeWithRecords lookupEntity decode records consume consumeComplex initi
       onEvent :: EventConsumer s
       onEvent = event live
   (lexer, state) <- foldM (chunk onEvent) (I.initial, D.initial) chunks
-  document <- I.finishSpansWith (token onEvent) state lexer >>= checked
+  document <- I.finishSpansWith# (token onEvent) state lexer >>= checked
   checked (D.finish 0 document)
   construction <- readMutVar constructionRoot
   header <- readMutVar headerRoot
@@ -106,15 +108,15 @@ foldExchangeWithRecords lookupEntity decode records consume consumeComplex initi
 
     chunk :: EventConsumer s -> (I.Lexer, D.Document) -> B.ByteString
           -> STE E.DecodeError s (I.Lexer, D.Document)
-    chunk onEvent (lexer, state) bytes = I.feedSpansWith (token onEvent) state lexer bytes >>= checked
+    chunk onEvent (lexer, state) bytes = I.feedSpansWith# (token onEvent) state lexer bytes >>= checked
 
-    token :: EventConsumer s -> D.Document -> Int -> B.ByteString -> Int -> Int
+    token :: EventConsumer s -> D.Document -> Int -> B.ByteString -> Int# -> Int#
           -> (D.Document -> STE E.DecodeError s r)
           -> STE E.DecodeError s r
     token onEvent document offset bytes begin count continue =
       D.stepC (throwSTE . E.Expected . show)
         (\ !next () -> continue next)
-        onEvent () document offset bytes begin count
+        onEvent () document offset bytes (I# begin) (I# count)
 
     event :: forall s r. Build s tag c b -> () -> D.Event
           -> (() -> STE E.DecodeError s r)

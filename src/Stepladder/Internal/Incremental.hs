@@ -10,15 +10,17 @@
 -- can decode the slice immediately. Unfinished tokens alone span feed calls.
 module Stepladder.Internal.Incremental
   ( Lexer, initial, Token, tokenOffset, tokenBytes, feedM, finishM
-  , feedSpansM, finishSpansM, feedSpansWith, finishSpansWith, logicalChunk ) where
+  , feedSpansM, finishSpansM, feedSpansWith, finishSpansWith
+  , feedSpansWith#, finishSpansWith#, logicalChunk ) where
 
 import qualified Data.ByteString as B
 import qualified Data.ByteString.Internal as BI
 import Data.Word (Word8)
 import Foreign.Storable (pokeByteOff)
 #ifdef UNBOX_BYTE_CURSOR
-import GHC.Exts (Int(I#), (+#), (>=#), isTrue#)
+import GHC.Exts ((+#), (>=#), isTrue#)
 #endif
+import GHC.Exts (Int(I#), Int#)
 import Stepladder.Internal.Scanner (ScanError (..))
 
 data Token = Token { tokenOffset :: !Int, tokenBytes :: !B.ByteString }
@@ -54,7 +56,14 @@ feedSpansM consume = feedSpansWith (\acc offset bytes start count next ->
 feedSpansWith :: Monad m
               => (forall r. a -> Int -> B.ByteString -> Int -> Int -> (a -> m r) -> m r)
               -> a -> Lexer -> B.ByteString -> m (Either ScanError (Lexer, a))
-feedSpansWith consume accumulator lexer bytes
+feedSpansWith consume = feedSpansWith# (\acc offset bytes begin count next ->
+  consume acc offset bytes (I# begin) (I# count) next)
+
+-- | The same scanner with unboxed local span coordinates at the consumer boundary.
+feedSpansWith# :: Monad m
+              => (forall r. a -> Int -> B.ByteString -> Int# -> Int# -> (a -> m r) -> m r)
+              -> a -> Lexer -> B.ByteString -> m (Either ScanError (Lexer, a))
+feedSpansWith# consume accumulator lexer bytes
   | B.null bytes = pure (Right (lexer, accumulator))
   | otherwise = drive False consume accumulator lexer (logicalChunk bytes)
 
@@ -73,7 +82,13 @@ finishSpansM consume = finishSpansWith (\acc offset bytes start count next ->
 finishSpansWith :: Monad m
                 => (forall r. a -> Int -> B.ByteString -> Int -> Int -> (a -> m r) -> m r)
                 -> a -> Lexer -> m (Either ScanError a)
-finishSpansWith consume accumulator lexer =
+finishSpansWith consume = finishSpansWith# (\acc offset bytes begin count next ->
+  consume acc offset bytes (I# begin) (I# count) next)
+
+finishSpansWith# :: Monad m
+                => (forall r. a -> Int -> B.ByteString -> Int# -> Int# -> (a -> m r) -> m r)
+                -> a -> Lexer -> m (Either ScanError a)
+finishSpansWith# consume accumulator lexer =
   fmap (fmap snd) (drive True consume accumulator lexer B.empty)
 
 -- | Remove physical controls with one output allocation. The returned slice
@@ -96,7 +111,7 @@ logicalChunk bytes
     control byte = byte < 32 || byte == 127
 
 drive :: Monad m
-      => Bool -> (forall r. a -> Int -> B.ByteString -> Int -> Int -> (a -> m r) -> m r) -> a -> Lexer -> B.ByteString
+      => Bool -> (forall r. a -> Int -> B.ByteString -> Int# -> Int# -> (a -> m r) -> m r) -> a -> Lexer -> B.ByteString
       -> m (Either ScanError (Lexer, a))
 drive eof consume accumulator (Lexer mode base fragments pending) chunk =
   case mode of
@@ -121,9 +136,11 @@ drive eof consume accumulator (Lexer mode base fragments pending) chunk =
         (B.copy (B.drop cursor source)), acc))
     emit start pieces begin end acc =
       case pieces of
-        [] -> consume acc start source begin (end-begin) (between end)
+        [] -> deliver source begin (end-begin)
         _ -> let bytes = B.concat (reverse (slice begin end : pieces))
-             in consume acc start bytes 0 (B.length bytes) (between end)
+             in deliver bytes 0 (B.length bytes)
+      where deliver bytes (I# begin#) (I# count#) =
+              consume acc start bytes begin# count# (between end)
     failAt err = pure (Left err)
     between !cursor !acc
         | cursor == size = suspend Between [] cursor cursor acc

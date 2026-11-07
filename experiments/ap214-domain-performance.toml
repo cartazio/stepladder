@@ -349,3 +349,26 @@ ticky_global_thunk_bytes = 545806112
 ticky_global_function_bytes = 842003304
 ticky_global_constructor_bytes = 1479620784
 mechanism = "Old Structure sat_sMy5 thunk (59622816 bytes) absent. Across all emission paths total thunk bytes fall87697776, function bytes rise44374912, global constructors unchanged. End-to-end allocation establishes net gain; named-site removal alone is not the acceptance criterion."
+
+[unboxed_span_boundary]
+source_base = "2eb1cdf"
+change = "Shared scanner drive passes start/length as Int#; internal feedSpansWith#/finishSpansWith# expose it to Model.Stream. Existing boxed APIs adapt over that same scanner."
+strategy = "Whole file read -> evented typed AP214 domain model -> source-ID map; separate Builder disk save"
+compiler = "Native GHC9.14.1 O2 unprofiled +RTS -T"
+radial_load_seconds = [0.3975907, 0.3962466, 0.3973812]
+radial_load_allocated_bytes = 1238952912
+radial_load_live_bytes = 30247200
+radial_save_seconds = [0.2298285, 0.1972213, 0.2287221]
+radial_save_allocated_bytes = 437335912
+fractal_load_seconds = 0.0620129
+fractal_load_allocated_bytes = 236183664
+fractal_save_seconds = 0.0346752
+fractal_save_allocated_bytes = 92468232
+verification = "Native O2 internal-laws/ap214-laws pass, exercising boxed scanner adapters and unboxed typed model path. All4 ordinary canonical/hash comparisons match originals. Instrumented radial canonical passes."
+decision = "Keep internal representation improvement: radial load allocation -71224896 bytes (5.44percent), fractal -15265920. Sequential radial timings are slightly slower than preceding samples; no speedup claim. Investigate with interleaved timing before attributing regression."
+ticky_report = "dist-domain-ticky/radial-unboxed-spans.ticky"
+ticky_scope = "Whole process including verification reload/encode"
+ticky_global_thunk_bytes = 545806112
+ticky_global_function_bytes = 842003368
+ticky_global_constructor_bytes = 1337170928
+mechanism = "Global constructor allocation falls142449856 bytes, exactly the two identified token-coordinate box sites across two loads. Thunks unchanged; functions differ by64 bytes."
