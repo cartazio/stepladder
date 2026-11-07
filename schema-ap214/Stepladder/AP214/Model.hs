@@ -1,4 +1,4 @@
-{-# LANGUAGE GADTs, OverloadedStrings #-}
+{-# LANGUAGE BangPatterns, GADTs, OverloadedStrings #-}
 -- Author: Carter Schonwald
 -- AP214 construction policy; validation remains a separate operation.
 module Stepladder.AP214.Model (Entity(..), Model, readChunks, readBytesDirect, encode) where
@@ -25,19 +25,43 @@ data Entity where
 type Model = (H.Header, Map.Map Int64 Entity)
 
 readBytesDirect :: B.ByteString -> Either Decoder.ValueError Model
-readBytesDirect = Direct.readExchange
+readBytesDirect bytes = finish $ Direct.readExchange
   (\name -> Simple.withEntity name Nothing (\tag -> Just (Simple tag <$> Simple.decoder tag)))
   (\name -> Parts.withComponent name Nothing (\tag -> Just (C.Component tag <$> DirectParts.decode tag)))
-  External (\entities identity value -> Map.insert identity value entities) Map.empty
+  External collect emptyBatch bytes
 
 -- Caller selects AP214 explicitly. This does not assert validity of schema
 -- combinations or references. Repeated source IDs currently retain the last
 -- definition, matching the initial AP203 storage policy.
 readChunks :: [B.ByteString] -> Either DecodeError Model
-readChunks = Stream.foldExchangeWithRecords Simple.withEntity Simple.eventDecoder
+readChunks chunks = finish $ Stream.foldExchangeWithRecords Simple.withEntity Simple.eventDecoder
   (C.decode Parts.withComponent Parts.decode)
-  (\entities identity tag value -> Map.insert identity (Simple tag value) entities)
-  (\entities identity value -> Map.insert identity (External value) entities) Map.empty
+  (\entities identity tag value -> collect entities identity (Simple tag value))
+  (\entities identity value -> collect entities identity (External value)) emptyBatch chunks
+
+-- Stage at most 256 completed entities. New batches take precedence so
+-- this preserves the existing last-definition policy for repeated identities.
+data EntityBatch = EntityBatch !Int !(Map.Map Int64 Entity) ![(Int64, Entity)]
+
+emptyBatch :: EntityBatch
+emptyBatch = EntityBatch 0 Map.empty []
+
+collect :: EntityBatch -> Int64 -> Entity -> EntityBatch
+collect (EntityBatch count entities pending) !identity !value =
+  let !entry = (identity, value)
+      entries = entry : pending
+  in if count == 255
+     then EntityBatch 0 (merge entries entities) []
+     else EntityBatch (count + 1) entities entries
+
+merge :: [(Int64, Entity)] -> Map.Map Int64 Entity -> Map.Map Int64 Entity
+merge entries entities = Map.union (Map.fromList (reverse entries)) entities
+
+finish :: Either e (H.Header, EntityBatch) -> Either e Model
+finish parsed = do
+  (header, EntityBatch _ entities entries) <- parsed
+  let !complete = merge entries entities
+  pure (header, complete)
 
 encode :: Model -> E.Builder
 encode (header, entities) =

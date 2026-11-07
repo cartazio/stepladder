@@ -11,6 +11,7 @@ import Data.Foldable (toList)
 import Data.List.NonEmpty (NonEmpty(..))
 #ifdef USE_AP214
 import Data.List (permutations)
+import qualified Data.ByteString.Char8 as BC
 #endif
 import qualified Data.Map.Strict as Map
 import Data.Primitive.PrimArray (primArrayToList)
@@ -106,6 +107,20 @@ main = do
     directModel <- either (fail . show) pure (Model.readBytesDirect bytes)
     unless (save eventModel == save ordered && save directModel == save ordered)
       (fail "source ordering changed entity identities or values")
+  let points = ["#" <> BC.pack (show identity) <> "=CARTESIAN_POINT('',(" <>
+        BC.pack (show identity) <> "));" | identity <- [1 .. 513 :: Int]]
+      checkOrder rows = do
+        let bytes = header <> "DATA;" <> B.concat rows <> ending
+        eventModel <- either fail pure (load [B.take 137 bytes, B.empty, B.drop 137 bytes])
+        directModel <- either (fail . show) pure (Model.readBytesDirect bytes)
+        unless (Map.keys (snd eventModel) == [1 .. 513] && save eventModel == save directModel)
+          (fail "entity batches changed source identities")
+        pure (save eventModel)
+  ascending <- checkOrder points
+  descending <- checkOrder (reverse points)
+  interleaved <- checkOrder (drop 256 points <> take 256 points)
+  unless (ascending == descending && ascending == interleaved)
+    (fail "cross-batch ordering changed typed model")
   forM_ [header <> "DATA;" <> ending,
          header <> "DATA;ENDSEC;DATA;#1=CARTESIAN_POINT('',(1.,2.,3.));" <> ending] $ \valid -> do
     directModel <- either (fail . show) pure (Model.readBytesDirect valid)
