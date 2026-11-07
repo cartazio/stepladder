@@ -1,0 +1,76 @@
+diff --git a/src/Stepladder/Internal/DocumentStream.hs b/src/Stepladder/Internal/DocumentStream.hs
+index 83f925f..f122cde 100644
+--- a/src/Stepladder/Internal/DocumentStream.hs
++++ b/src/Stepladder/Internal/DocumentStream.hs
+@@ -72,6 +72,12 @@ stepParametersC :: (Error -> m r) -> (Document -> a -> m r)
+ stepParametersC failure success consume consumeParameter !acc state offset buffer start count
+   | start < 0 || count <= 0 || start > B.length buffer - count = bad "invalid token span"
+   | otherwise = case state of
++      RecordParameters kind arguments -> recordParameters kind arguments
++      DataParameters arguments -> parameters arguments DataParameters DataSemi
++      _ -> framing (B.take count (B.drop start buffer))
++  where
++    -- Parameter consumers use the original span; only framing needs a slice.
++    framing !token = case state of
+       Magic -> special "ISO-10303-21" Header
+       Header -> special "HEADER" Headers
+       SpecialSemi end next
+@@ -112,14 +118,7 @@ stepParametersC failure success consume consumeParameter !acc state offset buffe
+       RecordOpen kind
+         | token == "(" -> accept (RecordParameters kind S.initial)
+         | otherwise -> bad "expected record opening parenthesis"
+-      RecordParameters kind arguments ->
+-        S.stepC (failure . ParameterError)
+-          (\next updated -> if S.complete next then case kind of
+-              HeaderRecord -> consume updated EndRecord (continue (RecordSemi HeaderRecord))
+-              SimpleRecord -> consume updated EndRecord (continue (RecordSemi SimpleRecord))
+-              ComplexRecord -> consume updated EndRecord (continue ComplexMore)
+-            else continue (RecordParameters kind next) updated)
+-          consumeParameter acc arguments offset buffer start count
++      RecordParameters kind arguments -> recordParameters kind arguments
+       RecordSemi kind
+         | token == ";" -> case kind of
+             HeaderRecord -> accept Headers
+@@ -129,24 +128,29 @@ stepParametersC failure success consume consumeParameter !acc state offset buffe
+         | token == "END-ISO-10303-21" -> accept (SpecialSemi (offset+count) Done)
+         | otherwise -> dataSection
+       Done -> bad "trailing input after STEP document"
+-  where
+-    -- Do not allocate an updateable slice thunk at every token. ByteString's
+-    -- total slice operations are safe even when the span guard rejects input.
+-    !token = B.take count (B.drop start buffer)
++      where
++        special name next
++          | token == name = accept (SpecialSemi (offset+count) next)
++          | otherwise = bad "unexpected section delimiter"
++        dataSection
++          | token == "DATA" = emit BeginData DataSuffix
++          | otherwise = bad "expected DATA section"
++        record kind
++          | validName token = emit (BeginRecord kind (B.copy token)) (RecordOpen kind)
++          | otherwise = bad "expected record name"
+     -- Publish evaluated state and accumulator, not a suspended transition.
+     continue !next !updated = success next updated
+     accept next = continue next acc
+     bad message = failure (FramingError offset message)
+     emit !event !next = consume acc event (continue next)
+-    special name next
+-      | token == name = accept (SpecialSemi (offset+count) next)
+-      | otherwise = bad "unexpected section delimiter"
+-    dataSection
+-      | token == "DATA" = emit BeginData DataSuffix
+-      | otherwise = bad "expected DATA section"
+-    record kind
+-      | validName token = emit (BeginRecord kind (B.copy token)) (RecordOpen kind)
+-      | otherwise = bad "expected record name"
++    recordParameters kind arguments =
++      S.stepC (failure . ParameterError)
++        (\next updated -> if S.complete next then case kind of
++            HeaderRecord -> consume updated EndRecord (continue (RecordSemi HeaderRecord))
++            SimpleRecord -> consume updated EndRecord (continue (RecordSemi SimpleRecord))
++            ComplexRecord -> consume updated EndRecord (continue ComplexMore)
++          else continue (RecordParameters kind next) updated)
++        consumeParameter acc arguments offset buffer start count
+     parameters arguments resume next =
+       S.stepC (failure . ParameterError)
+         (\updated output -> continue (if S.complete updated then next else resume updated) output)
