@@ -1,5 +1,5 @@
 # Author: Carter Schonwald
-# Profile the semantic AP203 executable, preserving commands and output hashes.
+# Profile a semantic schema executable, preserving commands and output hashes.
 [CmdletBinding()]
 param(
     [Parameter(Mandatory)][string]$Executable,
@@ -30,8 +30,10 @@ foreach ($mode in @('time', 'type', 'source', 'retainer')) {
     if ($code -ne 0) { throw "Profile $mode failed with exit $code" }
     $log = Get-Content -LiteralPath (Join-Path $directory 'command.log') -Raw
     if ($log -notmatch 'verification=canonical-reread-write-equal') { throw "Profile $mode did not verify" }
+    $strategy = [regex]::Match($log, '(?m)^strategy=([^\r\n]+)')
+    if (-not $strategy.Success) { throw "Profile $mode did not identify its load/save strategy" }
     [pscustomobject]@{
-        Strategy = 'Whole-file read; evented typed AP203 construction; Builder file save; separate subsequent verification'
+        Strategy = $strategy.Groups[1].Value
         Mode = $mode
         ExecutableSHA256 = (Get-FileHash -LiteralPath $binary).Hash
         InputSHA256 = (Get-FileHash -LiteralPath $source).Hash

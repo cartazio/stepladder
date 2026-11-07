@@ -91,3 +91,29 @@ fractal_candidate_save_allocated_bytes = 93581808
 verification = "Every candidate canonical reread/rewrite passed; radial and fractal output SHA256 equal the original samples above."
 checks = "Native O2 internal-laws and ap214-laws passed; growth and snapshot cases include 3/4/5 and 7/8/9 elements."
 decision = "Keep small allocation reduction with no added machinery. Initial element capacity explains only about 0.41 percent of radial load allocation; not the dominant churn source."
+
+[radial_profile]
+source = "26805a8 runtime; profiling runner records executable-reported strategy"
+compiler = "Native GHC 9.14.1 O2; profiling-detail=late; library-profiling-detail=late"
+raw_directory = "dist-domain-profile/radial-ap214-profiles"
+phase_allocations = "ap214-radial-allocation.json"
+executable_sha256 = "0227fa7d2824c97cd86f6ba77f680b384cdd4184fd7cc0075380ddb777f5f27f"
+all_four_modes_canonical_verified = true
+total_allocated_bytes_excluding_profiler_overhead = 4384179520
+load_allocated_bytes = 1720723328
+save_allocated_bytes = 486220176
+verification_allocated_bytes = 2174578072
+allocation_tree_sum_checked = true
+timing_ticks = 177
+timing_limitation = "Sparse native time samples; use unprofiled monotonic phase measurements for performance claims."
+type_peak_bytes = 43507248
+type_samples = 427
+source_peak_bytes = 43577136
+source_samples = 429
+source_peak_leading_allocation = "13389952 bytes logicalChunk under load_phase; input normalization buffer remains live during construction"
+retainer_peak_bytes = 43314984
+retainer_samples = 414
+retainer_leading = "SYSTEM 29804800 bytes; retainer set (262) $wstepC 13390528 bytes. Not proof of a model leak or uniquely resolved root."
+heap_scope = "Whole run, including verification; sampled live heap, not peak RSS or solely retained model size."
+dispatch_attribution = "withEntity total load520642784 bytes:504570112 at145732 entries plus16072672 at zero-entry continuation node. Source calls supplied found continuation; inspect generated code before attributing all bytes to lookup."
+scalar_stg_evidence = "Unprofiled events-current.dump-stg-final $watom has an updateable ByteString slice thunk capturing buffer and bounds, passed to the decoder. Candidate strictness improvement, not yet changed or measured."
