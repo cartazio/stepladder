@@ -36,6 +36,9 @@ data Construction s tag c where
 data Build s tag c b = Build
   !(MutVar s (Construction s tag c)) !(MutVar s HeaderState) !(MutVar s b)
 
+type EventConsumer s = forall r. () -> D.Event
+  -> (() -> STE E.DecodeError s r) -> STE E.DecodeError s r
+
 -- | Fold complete named DATA entities into caller-chosen storage. The schema's
 -- result-indexed constructor arrows select concrete domain values directly.
 -- No token tape or generic parameter tree is built. One STE scope covers all
@@ -82,12 +85,14 @@ foldExchangeWithRecords
   -> (b -> Int64 -> c -> b)
   -> b -> [B.ByteString] -> Either E.DecodeError (H.Header, b)
 foldExchangeWithRecords lookupEntity decode records consume consumeComplex initial chunks = handleSTE id $ do
-  constructionRoot <- newMutVar Outside
+  (constructionRoot :: MutVar s (Construction s tag c)) <- newMutVar Outside
   headerRoot <- newMutVar NeedDescription
   resultRoot <- newMutVar initial
   let live = Build constructionRoot headerRoot resultRoot
-  (lexer, state) <- foldM (chunk live) (I.initial, D.initial) chunks
-  document <- I.finishSpansWith (token live) state lexer >>= checked
+      onEvent :: EventConsumer s
+      onEvent = event live
+  (lexer, state) <- foldM (chunk onEvent) (I.initial, D.initial) chunks
+  document <- I.finishSpansWith (token onEvent) state lexer >>= checked
   checked (D.finish 0 document)
   construction <- readMutVar constructionRoot
   header <- readMutVar headerRoot
@@ -99,17 +104,17 @@ foldExchangeWithRecords lookupEntity decode records consume consumeComplex initi
     checked :: Show e => Either e a -> STE E.DecodeError s a
     checked = either (throwSTE . E.Expected . show) pure
 
-    chunk :: Build s tag c b -> (I.Lexer, D.Document) -> B.ByteString
+    chunk :: EventConsumer s -> (I.Lexer, D.Document) -> B.ByteString
           -> STE E.DecodeError s (I.Lexer, D.Document)
-    chunk live (lexer, state) bytes = I.feedSpansWith (token live) state lexer bytes >>= checked
+    chunk onEvent (lexer, state) bytes = I.feedSpansWith (token onEvent) state lexer bytes >>= checked
 
-    token :: Build s tag c b -> D.Document -> Int -> B.ByteString -> Int -> Int
+    token :: EventConsumer s -> D.Document -> Int -> B.ByteString -> Int -> Int
           -> (D.Document -> STE E.DecodeError s r)
           -> STE E.DecodeError s r
-    token live document offset bytes begin count continue =
+    token onEvent document offset bytes begin count continue =
       D.stepC (throwSTE . E.Expected . show)
         (\ !next () -> continue next)
-        (event live) () document offset bytes begin count
+        onEvent () document offset bytes begin count
 
     event :: forall s r. Build s tag c b -> () -> D.Event
           -> (() -> STE E.DecodeError s r)
