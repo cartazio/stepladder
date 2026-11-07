@@ -118,12 +118,12 @@ main = do
     unless (save eventModel == save ordered && save directModel == save ordered)
       (fail "source ordering changed entity identities or values")
   let points = ["#" <> BC.pack (show identity) <> "=CARTESIAN_POINT('',(" <>
-        BC.pack (show identity) <> "));" | identity <- [1 .. 513 :: Int]]
+        BC.pack (show identity) <> "));" | identity <- [1 .. 2049 :: Int]]
       checkOrder rows = do
         let bytes = header <> "DATA;" <> B.concat rows <> ending
         eventModel <- either fail pure (load [B.take 137 bytes, B.empty, B.drop 137 bytes])
         directModel <- either (fail . show) pure (Model.readBytesDirect bytes)
-        unless (Map.keys (snd eventModel) == [1 .. 513] && save eventModel == save directModel)
+        unless (Map.keys (snd eventModel) == [1 .. 2049] && save eventModel == save directModel)
           (fail "entity batches changed source identities")
         pure (save eventModel)
   ascending <- checkOrder points

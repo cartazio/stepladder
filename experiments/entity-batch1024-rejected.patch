@@ -1,0 +1,22 @@
+diff --git a/schema-ap214/Stepladder/AP214/Model.hs b/schema-ap214/Stepladder/AP214/Model.hs
+index 91c0352..3dff20e 100644
+--- a/schema-ap214/Stepladder/AP214/Model.hs
++++ b/schema-ap214/Stepladder/AP214/Model.hs
+@@ -40,7 +40,7 @@ readChunks chunks = finish $ Stream.foldExchangeWithRecords Simple.withEntity Si
+   (\entities identity tag value -> collect entities identity (Simple tag value))
+   (\entities identity value -> collect entities identity (External value)) emptyBatch chunks
+ 
+--- Stage at most 256 completed entities. New batches take precedence so
++-- Stage at most 1024 completed entities. New batches take precedence so
+ -- this preserves the existing last-definition policy for repeated identities.
+ data EntityBatch = EntityBatch !Int !(Map.Map Int64 Entity) ![(Int64, Entity)]
+ 
+@@ -51,7 +51,7 @@ collect :: EntityBatch -> Int64 -> Entity -> EntityBatch
+ collect (EntityBatch count entities pending) !identity !value =
+   let !entry = (identity, value)
+       entries = entry : pending
+-  in if count == 255
++  in if count == 1023
+      then EntityBatch 0 (merge entries entities) []
+      else EntityBatch (count + 1) entities entries
+ 

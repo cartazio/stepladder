@@ -1,0 +1,25 @@
+# Author: Carter Schonwald
+baseline = "df3cbed; batch256"
+decision = "Keep 256. Both 64 and 1024 trade allocation between inputs without consistent full-load improvement. Not proof that 256 is optimal."
+strategy = "Native Windows GHC9.14.1 O2; strict file read -> evented complete typed AP214/source-ID map, separate same-model Builder save through close."
+method = "Each size versus the same saved 256 executable; six alternating pairs plus warmups per real file. All 56 executions canonical/hash/count verified."
+validation = "AP214 laws pass both candidates. Expanded retained ordering/chunk test to 2049 entities, spanning two 1024 batches plus a partial final batch. Both direct and evented readers checked. Restored production AP214 and AP242 model laws pass at O2; production measurement executable build is up to date."
+limits = "No peak-memory measurement, no direct-reader timing, no change to existing duplicate-ID last-definition behavior. Fractal AP242 input uses common supported AP214 layouts."
+
+[batch1024]
+patch = "entity-batch1024-rejected.patch"
+radial_results = "ap214-batch1024-radial.json"
+fractal_results = "ap214-batch1024-fractal.json"
+radial_load_seconds = [0.3411484,0.34293093333333335]
+fractal_load_seconds = [0.05401143333333333,0.0530365]
+radial_load_bytes = [953523080,970077048]
+fractal_load_bytes = [172018984,170993048]
+
+[batch64]
+patch = "entity-batch64-rejected.patch"
+radial_results = "ap214-batch64-radial.json"
+fractal_results = "ap214-batch64-fractal.json"
+radial_load_seconds = [0.34319394999999997,0.34357133333333334]
+fractal_load_seconds = [0.05476425,0.05363766666666667]
+radial_load_bytes = [953523080,945461888]
+fractal_load_bytes = [172018936,175175128]
