@@ -1,0 +1,56 @@
+{
+  "File": "dist-domain-profile/radial-direct-current-profiles/source/profile.hp",
+  "Samples": 327,
+  "PeakLiveBytes": 127204464,
+  "PeakSampleSeconds": 0.25,
+  "LeadingBandsAtPeak": [
+    {
+      "Band": "(2033)$wappendPair/unsafeIOToSTE/buildWith/scanLogical/scan/decodeBytes/readExchange/readBytesDirect/l...",
+      "Bytes": 100663392
+    },
+    {
+      "Band": "(1991)$whGetContentsSizeHint/$weta2/readFile2/mask3/$wallocaBytesAligned/withCWString/withFilePath1/op...",
+      "Bytes": 13389952
+    },
+    {
+      "Band": "(2021)scan/decodeBytes/readExchange/readBytesDirect/load/load_phase/measure/main1/runMainIO1/main2/main",
+      "Bytes": 13087888
+    },
+    {
+      "Band": "(382)SYSTEM",
+      "Bytes": 32904
+    },
+    {
+      "Band": "(1910)$wmkHandleMVar/stdout/GHC.Internal.IO.Handle.FD.CAF",
+      "Bytes": 8656
+    },
+    {
+      "Band": "(1920)$fBufferedIOFD31/newBuffer/$wmkHandleMVar/stdout/GHC.Internal.IO.Handle.FD.CAF",
+      "Bytes": 8248
+    },
+    {
+      "Band": "(1926)$wact/act/$wdo_operation/$wwantWritableHandle'/hPutStr2/main1/runMainIO1/main2/main",
+      "Bytes": 8248
+    },
+    {
+      "Band": "(771)bracket1/$wpeekCString/go1/getArgs_$sgo1/getArgs2/$wallocaBytesAligned/main1/runMainIO1/main2/main",
+      "Bytes": 2952
+    },
+    {
+      "Band": "(1941)getRTSStats14/getRTSStats1/measure/main1/runMainIO1/main2/main",
+      "Bytes": 1080
+    },
+    {
+      "Band": "(2022)scanLogical/scan/decodeBytes/readExchange/readBytesDirect/load/load_phase/measure/main1/runMainI...",
+      "Bytes": 224
+    },
+    {
+      "Band": "(1912)mkCodePageEncoding/localeEncoding/GHC.Internal.IO.Encoding.CodePage.CAF",
+      "Bytes": 120
+    },
+    {
+      "Band": "(1903)stdout/GHC.Internal.IO.Handle.FD.CAF",
+      "Bytes": 104
+    }
+  ]
+}

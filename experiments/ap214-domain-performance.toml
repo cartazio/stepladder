@@ -1405,3 +1405,29 @@ fractal_direct_save_seconds = 0.03037011666666667
 fractal_evented_live_bytes_after_gc = 6352072
 fractal_direct_live_bytes_after_gc = 6350880
 limitations = "Cached inputs. No first-entity/first-paint metric. Large-file missing-field policy unresolved; neither result establishes greater100MB full typed loading. No default strategy change."
+
+[direct_current_profile]
+date = "2026-11-07"
+source = "d966a3c"
+runtime_source = "36e76bb"
+strategy = "Strict file read -> token tape -> complete typed AP214/source-ID map; separate Builder save and verification reload/encode"
+build = "Native GHC9.14.1 O2, --enable-profiling --profiling-detail=late --library-profiling-detail=late"
+corpus = "radial-engine.step"
+executable_sha256 = "36868F3FBC6A6C6F95D6EDBA5F780D9F2EAF79734A7BCB4E3367BEC10699E920"
+raw_directory = "dist-domain-profile/radial-direct-current-profiles"
+artifacts = ["ap214-direct-current-allocation.json", "ap214-direct-current-type-heap.json", "ap214-direct-current-source-heap.json", "ap214-direct-current-retainer-heap.json"]
+verification = "Four profiling modes exit0 and canonical verification; output SHA256 078CDB4161DCAC70ED69647974599E4D561DE48D982A3A31401B88FD49D42859. Individual allocation tree sum checked against total report by extractor."
+total_profile_allocated_bytes = 2566165360
+load_profile_allocated_bytes = 983726008
+save_profile_allocated_bytes = 341679472
+verification_profile_allocated_bytes = 1238001312
+load_leaders = "Arena.appendPair241058248; TypedDecoder.real105886072; unsafeIOToSTE83526008; Model map worker52788960; reference6430484064; decodeStringWith28431592; select27900752; Scanner.scan26477856"
+save_leaders = "Ryu.d2s54462648; trimNoTrailing41464584; dquotRem1034100640; Model.f31116392; Numeric.decimal26056712"
+type_sampled_peak_bytes = 112526584
+source_sampled_peak_bytes = 127204464
+retainer_sampled_peak_bytes = 127204512
+heap_finding = "Source peak during scanning attributes100663392 bytes to appendPair growth,13389952 to file input,13087888 to Scanner.scan. Type peak ARR_WORDS87491656. Separate profiling runs have different sampled peaks."
+retainer_finding = "At sampled peak SYSTEM93624016 and new/SYSTEM33554464 are broad retainer sets, not proof of a thunk leak."
+time_ticks = 140
+limitations = "Instrumented allocation differs from ordinary O2; 140 ticks too sparse for precise function timing. Sampled whole-process heap peaks are not OS RSS, phase-specific maxima or model-only sizes."
+next_evidence = "Separate token-builder growth bytes from per-append allocation; inspect typed REAL reader closures. Shared allocation remains substantial, but token tape is a major direct-only cost."
