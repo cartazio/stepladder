@@ -77,7 +77,7 @@ foldExchangeWithRecords
   -> b -> [B.ByteString] -> Either E.DecodeError (H.Header, b)
 foldExchangeWithRecords lookupEntity decode records consume consumeComplex initial chunks = handleSTE id $ do
   (lexer, state) <- foldM chunk (I.initial, (D.initial, Outside, NeedDescription, initial)) chunks
-  (document, construction, header, result) <- I.finishSpansM token state lexer >>= checked
+  (document, construction, header, result) <- I.finishSpansWith token state lexer >>= checked
   checked (D.finish 0 document)
   case (construction, header) of
     (Outside, Complete metadata) -> pure (metadata, result)
@@ -88,13 +88,14 @@ foldExchangeWithRecords lookupEntity decode records consume consumeComplex initi
 
     chunk :: (I.Lexer, (D.Document, Construction s tag c, HeaderState, b)) -> B.ByteString
           -> STE E.DecodeError s (I.Lexer, (D.Document, Construction s tag c, HeaderState, b))
-    chunk (lexer, state) bytes = I.feedSpansM token state lexer bytes >>= checked
+    chunk (lexer, state) bytes = I.feedSpansWith token state lexer bytes >>= checked
 
     token :: (D.Document, Construction s tag c, HeaderState, b) -> Int -> B.ByteString -> Int -> Int
-          -> STE E.DecodeError s (D.Document, Construction s tag c, HeaderState, b)
-    token (document, construction, header, result) offset bytes begin count =
+          -> ((D.Document, Construction s tag c, HeaderState, b) -> STE E.DecodeError s r)
+          -> STE E.DecodeError s r
+    token (document, construction, header, result) offset bytes begin count continue =
       D.stepWith (throwSTE . E.Expected . show)
-        (\ !next (!pending, !metadata, !updated) -> pure (next, pending, metadata, updated))
+        (\ !next (!pending, !metadata, !updated) -> continue (next, pending, metadata, updated))
         event (construction, header, result) document offset bytes begin count
 
     event :: forall s. (Construction s tag c, HeaderState, b) -> D.Event -> STE E.DecodeError s (Construction s tag c, HeaderState, b)

@@ -95,3 +95,24 @@ save_allocation_reduction_bytes = 8712792
 output_sha256 = "8531eb1e02fd7346d93487fc55b3251cd75ea56c3bbda3a1d5f2061092ffe50c"
 verification = "All three full-file runs exited0 and canonical roundtrips passed; all output SHA256 hashes equal baseline. Native O2 numeric-laws and ap203-laws pass. Numeric suite covers 100000 generated bit patterns, all finite exponent patterns with selected mantissas/signs, boundary rounding and tiny output buffers."
 conclusion = "7.9 percent less save allocation; unchanged load allocation. Timing ranges overlap baseline; no demonstrated speedup. Largest reader event-transport costs still unresolved."
+
+[continuation_token_consumer]
+change = "One shared scanner drive accepts a rank2 continuation-form token consumer. Existing feedSpansM/finishSpansM adapt monadic consumers; Model.Stream uses feedSpansWith/finishSpansWith and forwards DocumentStream success directly to the lexical continuation. No INLINE or duplicate scanner."
+mechanism = "Native O2 final STG before has a Base.>>= call inside drive. After, bind calls exist only in the monadic compatibility adapters, which the whole-model path bypasses."
+before_stg = "dist-event-construction/incremental-before.dump-stg-final"
+after_stg = "dist-event-construction/incremental-cps.dump-stg-final"
+inspect = "cabal exec --offline --builddir=dist-event-construction -- ghc -O2 -XGHC2024 '-DSPECIALIZE_BYTE_SCANS' '-DUNBOX_BYTE_CURSOR' -c 'src/Stepladder/Internal/Incremental.hs' '-this-unit-id' 'stepladder-0.1.0.0-inplace' '-idist-event-construction/build/x86_64-windows/ghc-9.14.1/stepladder-0.1.0.0/opt/build' -ddump-simpl -ddump-stg-final -ddump-to-file '-ddump-file-prefix=dist-event-construction/incremental-cps' -o 'dist-event-construction/inspect/Incremental.o' -ohi 'dist-event-construction/inspect/Incremental.hi'"
+strategy = "Complete file-read/evented typed AP203 construction into source-ID map, then separate Builder disk save. Native nonprofiling O2; strict Ryu change retained."
+fms_load_seconds = [0.131139, 0.1230843, 0.1209697]
+fms_save_seconds = [0.0467962, 0.0438132, 0.0512525]
+fms_load_allocated_bytes = [498582408, 498582408, 498582408]
+fms_save_allocated_bytes = [100968440, 100968440, 100968440]
+fms_load_live_bytes_after_gc = [9501944, 9501944, 9501944]
+fms_load_allocation_reduction_bytes = 98438376
+fms_output_sha256 = "8531eb1e02fd7346d93487fc55b3251cd75ea56c3bbda3a1d5f2061092ffe50c"
+theo_load_seconds = 0.0519748
+theo_save_seconds = 0.0146068
+theo_load_allocated_bytes = 167193256
+theo_save_allocated_bytes = 33039176
+verification = "Native O2 internal-laws and ap203-laws pass, covering lexical partition invariance, every model byte split with empty chunks, malformed records, typed fields and saved bytewise reread. All four real-file measurement runs canonical-reread-write-equal; all three FMS hashes equal baseline."
+limits = "16.5percent FMS load allocation reduction. Timing samples are sequential, not randomized/interleaved; they suggest improvement but do not establish a broad performance distribution. FMS allocation remains roughly199x input; this does not finish the reader allocation work or large-file coverage."
