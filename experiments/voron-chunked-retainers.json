@@ -1,0 +1,294 @@
+{
+  "File": "dist-domain-profile\\voron-chunked-retainer\\retainer\\profile.hp",
+  "SHA256": "2428AB4746CFCD26B92C6F66675299B56341F88B3F13C313AAA6BF26DF952265",
+  "Samples": 11,
+  "PeakLiveBytes": 692077976,
+  "PeakSampleSeconds": 13.828125,
+  "LeadingBandsAtPeak": [
+    {
+      "Band": "(182)unsafeIOToSTE",
+      "Bytes": 691839096
+    },
+    {
+      "Band": "(2)SYSTEM",
+      "Bytes": 163040
+    },
+    {
+      "Band": "(278)resume_after_entity_start",
+      "Bytes": 32872
+    },
+    {
+      "Band": "(62)$wmkHandleMVar",
+      "Bytes": 25344
+    },
+    {
+      "Band": "(285)$wmkHandleMVar",
+      "Bytes": 8488
+    },
+    {
+      "Band": "(292)$wmkHandleMVar,SYSTEM",
+      "Bytes": 8248
+    },
+    {
+      "Band": "(236)unsafeIOToSTE,SYSTEM,CAF",
+      "Bytes": 216
+    },
+    {
+      "Band": "(280)runMainIO1,SYSTEM",
+      "Bytes": 200
+    },
+    {
+      "Band": "(91)mkGlobal,$wmkHandleMVar",
+      "Bytes": 120
+    },
+    {
+      "Band": "(313)$wallocaBytesAligned",
+      "Bytes": 64
+    },
+    {
+      "Band": "(309)stdout",
+      "Bytes": 64
+    },
+    {
+      "Band": "(102)CAF,CAF",
+      "Bytes": 56
+    }
+  ],
+  "TimeSeries": [
+    {
+      "Seconds": 0.0,
+      "LiveBytes": 0,
+      "Bands": {}
+    },
+    {
+      "Seconds": 1.59375,
+      "LiveBytes": 60102104,
+      "Bands": {
+        "(171)$wmkHandleMVar": 17040,
+        "(102)CAF,CAF": 56,
+        "(290)toChunks": 24,
+        "(23)CAF": 16,
+        "(292)unsafeDupableInterleaveIO1,SYSTEM": 2208,
+        "(226)unsafeIOToSTE,SYSTEM": 72,
+        "(319)stdout": 64,
+        "(297)runMainIO1,SYSTEM": 200,
+        "(291)unsafeDupableInterleaveIO1": 16,
+        "(62)$wmkHandleMVar": 25344,
+        "(315)$wallocaBytesAligned": 64,
+        "(193)unsafeIOToSTE": 59899536,
+        "(91)mkGlobal,$wmkHandleMVar": 120,
+        "(2)SYSTEM": 157024,
+        "(3)runMainIO1": 16,
+        "(151)SYSTEM,CAF": 24,
+        "(259)SYSTEM,CAF": 216,
+        "(320)stdout,SYSTEM,CAF": 32,
+        "(316)unsafeDupableInterleaveIO1,$wallocaBytesAligned,SYSTEM": 32
+      }
+    },
+    {
+      "Seconds": 3.171875,
+      "LiveBytes": 157548392,
+      "Bands": {
+        "(269)$wmkHandleMVar,SYSTEM": 8248,
+        "(102)CAF,CAF": 56,
+        "(2)SYSTEM": 159128,
+        "(257)runMainIO1,SYSTEM": 200,
+        "(182)unsafeIOToSTE": 157313472,
+        "(23)CAF": 16,
+        "(255)resume_after_entity_start": 32872,
+        "(91)mkGlobal,$wmkHandleMVar": 120,
+        "(62)$wmkHandleMVar": 25344,
+        "(216)SYSTEM,CAF": 216,
+        "(287)$wallocaBytesAligned,SYSTEM": 32,
+        "(291)stdout,SYSTEM,CAF": 32,
+        "(3)runMainIO1": 16,
+        "(151)SYSTEM,CAF": 24,
+        "(286)$wallocaBytesAligned": 64,
+        "(262)$wmkHandleMVar": 8488,
+        "(290)stdout": 64
+      }
+    },
+    {
+      "Seconds": 4.796875,
+      "LiveBytes": 248751160,
+      "Bands": {
+        "(102)CAF,CAF": 56,
+        "(2)SYSTEM": 159240,
+        "(272)$wmkHandleMVar,SYSTEM": 8248,
+        "(23)CAF": 16,
+        "(289)stdout": 64,
+        "(265)$wmkHandleMVar": 8488,
+        "(294)$wallocaBytesAligned,SYSTEM": 32,
+        "(62)$wmkHandleMVar": 25344,
+        "(216)SYSTEM,CAF": 216,
+        "(290)stdout,SYSTEM,CAF": 32,
+        "(91)mkGlobal,$wmkHandleMVar": 120,
+        "(293)$wallocaBytesAligned": 64,
+        "(258)resume_after_entity_start": 32872,
+        "(3)runMainIO1": 16,
+        "(151)SYSTEM,CAF": 24,
+        "(260)runMainIO1,SYSTEM": 200,
+        "(182)unsafeIOToSTE": 248516128
+      }
+    },
+    {
+      "Seconds": 6.21875,
+      "LiveBytes": 324052936,
+      "Bands": {
+        "(284)unsafeDupableInterleaveIO1": 16,
+        "(171)$wmkHandleMVar": 17040,
+        "(102)CAF,CAF": 56,
+        "(283)toChunks": 24,
+        "(23)CAF": 16,
+        "(312)stdout": 64,
+        "(249)SYSTEM,CAF": 216,
+        "(91)mkGlobal,$wmkHandleMVar": 120,
+        "(62)$wmkHandleMVar": 25344,
+        "(294)runMainIO1,SYSTEM": 200,
+        "(313)stdout,SYSTEM,CAF": 32,
+        "(309)unsafeDupableInterleaveIO1,$wallocaBytesAligned,SYSTEM": 32,
+        "(193)unsafeIOToSTE": 323850184,
+        "(2)SYSTEM": 157008,
+        "(202)unsafeIOToSTE,SYSTEM": 224,
+        "(3)runMainIO1": 16,
+        "(151)SYSTEM,CAF": 24,
+        "(308)$wallocaBytesAligned": 64,
+        "(290)$wnew,SYSTEM": 16,
+        "(208)$wnew": 32,
+        "(285)unsafeDupableInterleaveIO1,SYSTEM": 2208
+      }
+    },
+    {
+      "Seconds": 7.734375,
+      "LiveBytes": 412549904,
+      "Bands": {
+        "(295)toChunks": 24,
+        "(102)CAF,CAF": 56,
+        "(325)unsafeDupableInterleaveIO1,$wallocaBytesAligned,SYSTEM": 32,
+        "(2)SYSTEM": 160832,
+        "(321)stdout,SYSTEM,CAF": 32,
+        "(23)CAF": 16,
+        "(226)unsafeIOToSTE,SYSTEM": 72,
+        "(256)unsafeIOToSTE,SYSTEM,CAF": 216,
+        "(302)runMainIO1,SYSTEM": 200,
+        "(151)SYSTEM,CAF": 24,
+        "(62)$wmkHandleMVar": 25344,
+        "(297)unsafeDupableInterleaveIO1,SYSTEM": 2208,
+        "(193)unsafeIOToSTE": 412343528,
+        "(320)stdout": 64,
+        "(91)mkGlobal,$wmkHandleMVar": 120,
+        "(3)runMainIO1": 16,
+        "(324)$wallocaBytesAligned": 64,
+        "(171)$wmkHandleMVar": 17040,
+        "(296)unsafeDupableInterleaveIO1": 16
+      }
+    },
+    {
+      "Seconds": 9.234375,
+      "LiveBytes": 475536688,
+      "Bands": {
+        "(247)unsafeIOToSTE,SYSTEM,CAF": 216,
+        "(171)$wmkHandleMVar": 17040,
+        "(102)CAF,CAF": 56,
+        "(2)SYSTEM": 160784,
+        "(23)CAF": 16,
+        "(289)unsafeDupableInterleaveIO1": 16,
+        "(298)runMainIO1,SYSTEM": 200,
+        "(91)mkGlobal,$wmkHandleMVar": 120,
+        "(290)unsafeDupableInterleaveIO1,SYSTEM": 2208,
+        "(62)$wmkHandleMVar": 25344,
+        "(318)stdout,SYSTEM,CAF": 32,
+        "(193)unsafeIOToSTE": 475330384,
+        "(198)$wnew": 48,
+        "(313)unsafeDupableInterleaveIO1,$wallocaBytesAligned,SYSTEM": 32,
+        "(3)runMainIO1": 16,
+        "(151)SYSTEM,CAF": 24,
+        "(312)$wallocaBytesAligned": 64,
+        "(317)stdout": 64,
+        "(288)toChunks": 24
+      }
+    },
+    {
+      "Seconds": 10.734375,
+      "LiveBytes": 546341008,
+      "Bands": {
+        "(171)$wmkHandleMVar": 17040,
+        "(102)CAF,CAF": 56,
+        "(2)SYSTEM": 160872,
+        "(23)CAF": 16,
+        "(312)stdout": 64,
+        "(298)runMainIO1,SYSTEM": 200,
+        "(91)mkGlobal,$wmkHandleMVar": 120,
+        "(287)toChunks": 24,
+        "(62)$wmkHandleMVar": 25344,
+        "(289)unsafeDupableInterleaveIO1,SYSTEM": 2208,
+        "(313)stdout,SYSTEM,CAF": 32,
+        "(317)unsafeDupableInterleaveIO1,$wallocaBytesAligned,SYSTEM": 32,
+        "(209)unsafeIOToSTE,SYSTEM": 128,
+        "(193)unsafeIOToSTE": 546134488,
+        "(3)runMainIO1": 16,
+        "(151)SYSTEM,CAF": 24,
+        "(316)$wallocaBytesAligned": 64,
+        "(288)unsafeDupableInterleaveIO1": 16,
+        "(246)unsafeIOToSTE,SYSTEM,CAF": 216,
+        "(294)$wnew": 48
+      }
+    },
+    {
+      "Seconds": 12.3125,
+      "LiveBytes": 620354568,
+      "Bands": {
+        "(247)unsafeIOToSTE,SYSTEM,CAF": 216,
+        "(171)$wmkHandleMVar": 17040,
+        "(102)CAF,CAF": 56,
+        "(2)SYSTEM": 160800,
+        "(210)unsafeIOToSTE,SYSTEM": 136,
+        "(23)CAF": 16,
+        "(289)unsafeDupableInterleaveIO1": 16,
+        "(91)mkGlobal,$wmkHandleMVar": 120,
+        "(290)unsafeDupableInterleaveIO1,SYSTEM": 2208,
+        "(62)$wmkHandleMVar": 25344,
+        "(318)stdout,SYSTEM,CAF": 32,
+        "(193)unsafeIOToSTE": 620148112,
+        "(313)$wallocaBytesAligned": 64,
+        "(295)$wnew,SYSTEM": 16,
+        "(198)$wnew": 32,
+        "(3)runMainIO1": 16,
+        "(151)SYSTEM,CAF": 24,
+        "(299)runMainIO1,SYSTEM": 200,
+        "(317)stdout": 64,
+        "(288)toChunks": 24,
+        "(314)unsafeDupableInterleaveIO1,$wallocaBytesAligned,SYSTEM": 32
+      }
+    },
+    {
+      "Seconds": 13.828125,
+      "LiveBytes": 692077976,
+      "Bands": {
+        "(309)stdout": 64,
+        "(292)$wmkHandleMVar,SYSTEM": 8248,
+        "(102)CAF,CAF": 56,
+        "(2)SYSTEM": 163040,
+        "(187)$wnew": 48,
+        "(182)unsafeIOToSTE": 691839096,
+        "(23)CAF": 16,
+        "(280)runMainIO1,SYSTEM": 200,
+        "(285)$wmkHandleMVar": 8488,
+        "(278)resume_after_entity_start": 32872,
+        "(91)mkGlobal,$wmkHandleMVar": 120,
+        "(62)$wmkHandleMVar": 25344,
+        "(313)$wallocaBytesAligned": 64,
+        "(236)unsafeIOToSTE,SYSTEM,CAF": 216,
+        "(3)runMainIO1": 16,
+        "(151)SYSTEM,CAF": 24,
+        "(310)stdout,SYSTEM,CAF": 32,
+        "(314)$wallocaBytesAligned,SYSTEM": 32
+      }
+    },
+    {
+      "Seconds": 18.0,
+      "LiveBytes": 0,
+      "Bands": {}
+    }
+  ]
+}

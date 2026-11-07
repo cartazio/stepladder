@@ -1,0 +1,30 @@
+# Author: Carter Schonwald
+base_revision = "163c59c"
+workload = "Full typed AP214 construction of the 241522213-byte Voron assembly; 3645173 entities in both runs. Load only, no save or reread."
+build = "Native Windows GHC 9.14.1, O2, profiling enabled with late cost centres in library and executable; record-events disabled."
+command = "tools/Profile-Ap203.ps1 -Modes retainer -LoadOnly -SampleSeconds 0.1; exact executable arguments and SHA256 hashes in raw archive."
+raw = "voron-retainer-profiles.zip"
+plot = "voron-retained-heap.png"
+sampling = "Requested 0.1 seconds; observed only 7 populated direct censuses and 9 populated chunked censuses, roughly 1.5 profile seconds apart. Empty opening/closing boundary samples preserved in JSON but omitted in plot. Lines interpolate between actual census dots. Cause of coarse sampling remains unverified."
+scope = "Heap-profile clock, not ordinary wall-clock load latency. These are sampled live bytes, not continuous peak or RSS. Retainer bands identify retaining contexts, not allocating functions. No exact nursery-escape conclusion."
+attribution = "Direct peak is mostly SYSTEM, plus a 536870944-byte $wnew,SYSTEM band. This does not identify the SYSTEM-owned objects. Chunked peak is predominantly unsafeIOToSTE; final .prof SET 182 places that context around Model.Stream.foldExchangeWithRecords. STE's private abort handler uses this bridge; it is not evidence of per-token IO conversion. Numeric set IDs and their full stacks are not assumed stable between censuses."
+final_heap = "RTS post-load live bytes include profiling representation overhead; do not equate those values to .hp payload or ordinary retained heap. Chunked last populated census precedes final model accounting."
+validation = "Both profiling executables built successfully and both full loads exited zero with identical entity count. Earlier ordinary and record-events AP214 tests passed. Plot input checks band sums and time ordering; Ruff/Pyright and PowerShell syntax checks passed."
+
+[direct]
+strategy = "Whole-file read -> token tape -> typed AP214 source-ID map"
+series = "voron-direct-retainers.json"
+populated_censuses = 7
+maximum_sampled_live_bytes = 2084583784
+peak_profile_seconds = 1.296875
+instrumented_load_wall_seconds = 14.8303911
+rts_post_load_live_bytes = 1119220400
+
+[chunked]
+strategy = "Bracketed lazy chunked handle read -> events -> typed AP214 source-ID map"
+series = "voron-chunked-retainers.json"
+populated_censuses = 9
+maximum_sampled_live_bytes = 692077976
+peak_profile_seconds = 13.828125
+instrumented_load_wall_seconds = 21.2966311
+rts_post_load_live_bytes = 1119229376
