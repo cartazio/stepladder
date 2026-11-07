@@ -1,6 +1,7 @@
 {-# LANGUAGE OverloadedStrings #-}
 {-# LANGUAGE OverloadedRecordDot #-}
 {-# LANGUAGE RankNTypes #-}
+{-# LANGUAGE GADTs #-}
 -- Author: Carter Schonwald
 module Main (main) where
 
@@ -11,6 +12,7 @@ import qualified Data.ByteString.Builder as Builder
 import qualified Data.ByteString.Lazy as Lazy
 import Data.Primitive.PrimArray (primArrayToList)
 import qualified Data.Vector.Unboxed as U
+import qualified Data.Map.Strict as Map
 import Foreign.Marshal.Alloc (alloca)
 import Foreign.Storable (peek, poke, sizeOf)
 import qualified Stepladder.AP242 as Model
@@ -19,12 +21,47 @@ import qualified Stepladder.AP242.Encode as Write
 import qualified Stepladder.AP242.Events as Events
 import qualified Stepladder.AP242.Dispatch as Dispatch
 import qualified Stepladder.Model.EventDecoder as Event
+import qualified Stepladder.Model.Stream as Stream
 import qualified Stepladder.Model.Encoder as E
 import qualified Stepladder.Model.Decoder as D
 import Stepladder.Model.Types
 
+data Stored where
+  Stored :: !(Dispatch.Entity a) -> !a -> Stored
+
 main :: IO ()
 main = do
+  let prefix = "ISO-10303-21;HEADER;FILE_SCHEMA(('AP242'));ENDSEC;DATA;"
+      suffix = "ENDSEC;END-ISO-10303-21;"
+      document = prefix <> "#7=CARTESIAN_POINT('point',(1.,-2.,3.5));#19=INT_LITERAL(9007199254740993.0);" <> suffix
+      load = Stream.foldEntityChunks Dispatch.withEntity Dispatch.eventDecoder
+        (\values identity tag value -> Map.insert identity (Stored tag value) values) Map.empty
+  forM_ [0 .. Bytes.length document] $ \split -> do
+    values <- either (fail . show) pure (load [Bytes.take split document, Bytes.empty, Bytes.drop split document])
+    unless (Map.size values == 2) (fail "typed document fold lost entity identities")
+    case (Map.lookup 7 values, Map.lookup 19 values) of
+      (Just (Stored Dispatch.IsCartesianPoint point), Just (Stored Dispatch.IsIntLiteral literal)) ->
+        unless (point.name == Model.Label "point" &&
+                primArrayToList point.coordinates == map Model.LengthMeasure [1,-2,3.5] &&
+                literal.theValue == 9007199254740993)
+          (fail "typed document fold changed domain fields")
+      _ -> fail "typed document fold selected incorrect concrete types"
+  values <- either (fail . show) pure (load (map Bytes.singleton (Bytes.unpack document)))
+  let bodyOf = Map.foldMapWithKey (\identity (Stored tag value) ->
+        E.symbol "#" <> E.integer64 identity <> E.symbol "=" <>
+        Dispatch.encodeRecord tag value <> E.symbol ";")
+      saveModel model = Lazy.toStrict (Builder.toLazyByteString
+        (E.symbol prefix <> bodyOf model <> E.symbol suffix))
+      saved = saveModel values
+  restoredModel <- either (fail . show) pure (load [saved])
+  unless (Map.keys restoredModel == [7,19] && saveModel restoredModel == saved)
+    (fail "typed document writing changed source identities or semantic encoding")
+  forM_ ["#1=UNKNOWN_ENTITY();", "#1=(LENGTH_UNIT()NAMED_UNIT(#2));",
+         "#0=INT_LITERAL(1);", "#9223372036854775808=INT_LITERAL(1);",
+         "#1=INT_LITERAL(1.5);", "#1=INT_LITERAL(1)", "#1=INT_LITERAL("] $ \bodyText ->
+    case load [prefix <> bodyText <> suffix] of
+      Left _ -> pure ()
+      Right _ -> fail "typed document fold accepted unsupported or malformed entity"
   forM_ [("CARTESIAN_POINT", "('point',(1.,-2.,3.5))"),
          ("NEXT_ASSEMBLY_USAGE_OCCURRENCE", "('id','motor',$,#5,#7,$)"),
          ("INT_LITERAL", "(9007199254740993.0)")] $ \(name, source) -> do
