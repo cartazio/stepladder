@@ -1260,3 +1260,22 @@ retainer_peak_leaders = "unsafeIOToSTE29928944;SYSTEM13521064"
 time_ticks = 139
 limitations = "Profiled allocation differs from normal O2 counters; late cost centres may charge continuation work to callers, so withEntity is not name-lookup-only cost. Heap peaks sampled across entire process including verification; not exact RSS or model-only residency. Broad STE/system retainers are not proof of a leak.139whole-process ticks insufficient for precise timing attribution."
 next_target = "Structural/event transport remains largest measured allocation area; inspect concrete constructor/continuation allocations before changing composition. Copyloop experiments did not pay; no reason to repeat them."
+
+[saved_frame_state]
+date = "2026-11-07"
+baseline_source = "20dee4e"
+artifacts = ["ap214-frame-state-radial.json", "ap214-frame-state-fractal.json"]
+change = "Remove unused Expect field from private saved Frame and remove corresponding value-helper argument. All nested values resume at Separator; no stored previous expectation is consulted."
+strategy = "Strict file read -> evented full typed AP214/source-ID map; separately measured Builder save through file close"
+method = "Native Windows O2; six alternating pairs after warmup pair per corpus. All28 complete runs canonical/hash/countverified."
+verification = "internal-laws and ap214-laws PASS including nested/empty aggregates, typed arity, malformed grammar, paths and partition invariance. Final serialized test and executable build checks passed before timing."
+decision = "Keep semantic simplification and reduced allocation; mixed timing results do not establish a general speedup. No public API change."
+inspection_command = "cabal exec --builddir=dist-event-construction -- ghc --make -no-link -O2 src/Stepladder/Internal/Structure.hs -isrc -outputdir dist-event-construction/frame-state-inspect -ddump-stg-final -ddump-cmm -ddump-to-file"
+radial_baseline_load_seconds = 0.36687524999999993
+radial_candidate_load_seconds = 0.3631462833333334
+radial_baseline_allocated_bytes = 1075113416
+radial_candidate_allocated_bytes = 1074453456
+fractal_baseline_load_seconds = 0.056166100000000004
+fractal_candidate_load_seconds = 0.05656213333333334
+fractal_baseline_allocated_bytes = 193523560
+fractal_candidate_allocated_bytes = 193369632

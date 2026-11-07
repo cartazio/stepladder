@@ -28,7 +28,8 @@ data Event
   deriving (Eq, Show)
 
 data Expect = FirstValue | NextValue | Separator
-data Frame = Frame !Path !Int !Expect !Parent
+-- A completed nested value always resumes at Separator; no saved Expect needed.
+data Frame = Frame !Path !Int !Parent
 data Parent = Top | AggregateParent !Frame | TypedParent !Frame
 -- Keep active fields directly in the state. Frame objects are saved only when
 -- descending, never reconstructed merely to pass an active state to a helper.
@@ -79,7 +80,7 @@ stepValid :: (StructureError -> m r) -> (Structure -> a -> m r)
           -> Int -> B.ByteString -> Int -> Int -> Word8 -> m r
 stepValid failure success consume acc structure offset buffer start count byte = case structure of
       Complete -> bad "token after closed record arguments"
-      TypedOpening frame@(Frame path index _ _) name
+      TypedOpening frame@(Frame path index _) name
         | singleton 40 -> emit (OpenTyped path index name)
             (Reading (TypedAt path index name) 0 NextValue (TypedParent frame))
         | otherwise -> bad "expected opening parenthesis after type name"
@@ -92,33 +93,33 @@ stepValid failure success consume acc structure offset buffer start count byte =
           | otherwise -> bad "expected comma or closing parenthesis"
         FirstValue
           | singleton 41 -> close index parent
-          | otherwise -> value path index expected parent
-        NextValue -> value path index expected parent
+          | otherwise -> value path index parent
+        NextValue -> value path index parent
   where
     singleton wanted = count == 1 && byte == wanted
     bad message = failure (StructureError offset message)
     emit event next = consume acc event (\updated -> success next updated)
-    value path index expected parent
+    value path index parent
       | singleton 40 = emit (OpenAggregate path index)
           (Reading (AggregateAt path index) 0 FirstValue
-            (AggregateParent (Frame path index expected parent)))
+            (AggregateParent (Frame path index parent)))
       | upper byte || byte == 33 =
           let name = B.take count (B.drop start buffer)
               body = if byte == 33 then B.drop 1 name else name
           in case B.uncons body of
             Just (first, rest) | upper first && B.all nameByte rest ->
-              success (TypedOpening (Frame path index expected parent) (B.copy name)) acc
+              success (TypedOpening (Frame path index parent) (B.copy name)) acc
             _ -> bad "invalid typed parameter name"
       | byte `elem` [35,64,39,34,46,43,45] || digit byte || singleton 36 || singleton 42 =
           emit (Atom path index buffer start count) (Reading path (index+1) Separator parent)
       | otherwise = bad "expected parameter"
     close count' parent = case parent of
       Top -> emit (EndArguments count') Complete
-      AggregateParent outer@(Frame path index _ _) ->
+      AggregateParent outer@(Frame path index _) ->
         emit (CloseAggregate path index count') (resume outer)
-      TypedParent outer@(Frame path index _ _) ->
+      TypedParent outer@(Frame path index _) ->
         emit (CloseTyped path index) (resume outer)
-    resume (Frame path index _ parent) = Reading path (index+1) Separator parent
+    resume (Frame path index parent) = Reading path (index+1) Separator parent
     upper c = c >= 65 && c <= 90 || c == 95
     digit c = c >= 48 && c <= 57
     nameByte c = upper c || digit c
