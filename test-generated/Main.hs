@@ -5,7 +5,11 @@ module Main (main) where
 import Control.Monad (unless)
 import qualified GeneratedNaming as Names
 import qualified GeneratedNamingDecode as Read
+import qualified GeneratedNamingEncode as Write
+import qualified Data.ByteString.Builder as B
+import qualified Data.ByteString.Lazy as L
 import Stepladder.Model.Decoder (decodeBytes)
+import Stepladder.Model.Types (Ref(..))
 
 main :: IO ()
 main = do
@@ -17,4 +21,23 @@ main = do
   choice <- either (fail . show) pure (decodeBytes Read.decodeChoice ".ITEM.")
   unless (choice == Names.Constructor_Alternative__CHOICE__ITEM)
     (fail "enum alternative collided with the numeric constructor")
+  nested <- either (fail . show) pure (decodeBytes Read.decodeOuterChoice "DISTANCE(2.)")
+  unless (nested == Names.OuterChoiceInnerChoice (Names.InnerChoiceDistance (Names.Distance 2)))
+    (fail "nested SELECT did not dispatch by its leaf type")
+  let encoded = L.toStrict . B.toLazyByteString
+      reference = Names.OuterChoiceInnerChoice (Names.InnerChoiceVector (Ref 7))
+  unless (encoded (Write.encodeOuterChoice reference) == "#7")
+    (fail "SELECT entity reference acquired a type wrapper")
+  restored <- either (fail . show) pure (decodeBytes Read.decodeOuterChoice (encoded (Write.encodeOuterChoice nested)))
+  unless (restored == nested) (fail "nested SELECT writer added a redundant type wrapper")
+  unless (encoded (Write.encodeOuterChoice (Names.OuterChoiceDistance (Names.Distance 2))) ==
+      encoded (Write.encodeOuterChoice nested))
+    (fail "overlapping SELECT paths changed the selected leaf's encoding")
+  alias <- either (fail . show) pure (decodeBytes Read.decodeWrappedChoice "ALIAS_CHOICE(DISTANCE(2.))")
+  aliasRestored <- either (fail . show) pure (decodeBytes Read.decodeWrappedChoice (encoded (Write.encodeWrappedChoice alias)))
+  unless (aliasRestored == alias) (fail "simple defined alias lost its required type wrapper")
+  mapM_ (\source -> case decodeBytes Read.decodeOuterChoice source of
+      Left _ -> pure ()
+      Right _ -> fail "SELECT accepted a tag for an entity or nested SELECT")
+    ["VECTOR(#7)", "INNER_CHOICE(DISTANCE(2.))"]
   putStrLn "Generated naming: reserved fields, type collisions, constructor collisions and CAD Vector exports passed"

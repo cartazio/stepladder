@@ -105,7 +105,7 @@ test-suite generated-laws
   type: exitcode-stdio-1.0
   hs-source-dirs: test-generated
   main-is: Main.hs
-  other-modules: GeneratedNaming, GeneratedNamingDecode
+  other-modules: GeneratedNaming, GeneratedNamingDecode, GeneratedNamingEncode
   build-depends: stepladder, bytestring, primitive, vector
 
 test-suite geometry-laws

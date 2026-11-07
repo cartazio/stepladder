@@ -225,10 +225,11 @@ definedDecoder names source expression = case expression of
     ++ intercalate "," ["(" ++ quoted name ++ ", Domain." ++ N.constructorName names (N.AlternativeConstructor source name) ++ ")" | name <- toList choices]
     ++ "])"
   SelectType choices -> do
-    branches <- forM (toList choices) $ \declaration -> do
+    branches <- forM (selectLeaves source (toList choices)) $ \(declaration, path) -> do
       value <- decoderFor names (NamedType declaration)
-      pure $ "(" ++ quoted (declarationName declaration) ++ ", Domain."
-        ++ N.constructorName names (N.AlternativeConstructor source (declarationName declaration)) ++ " <$> (" ++ value ++ "))"
+      let inject = foldr (\(parent, alternative) inner -> "Domain."
+            ++ N.constructorName names (N.AlternativeConstructor parent alternative) ++ " (" ++ inner ++ ")") "value" path
+      pure $ "(" ++ quoted (declarationName declaration) ++ ", (\\value -> " ++ inject ++ ") <$> (" ++ value ++ "))"
     let reference = if containsReference Set.empty expression
           then "Just (Domain." ++ N.constructorName names (N.ReferenceConstructor source) ++ " <$> D.reference)" else "Nothing"
     pure $ "D.select " ++ show owner ++ " (" ++ reference ++ ") (Map.fromList ["
@@ -237,6 +238,25 @@ definedDecoder names source expression = case expression of
     value <- decoderFor names expression
     pure ("Domain." ++ N.constructorName names (N.ValueConstructor source) ++ " <$> (" ++ value ++ ")")
   where owner = N.typeName names source
+
+-- Part 21 12.1.8: nested SELECTs contribute leaf tags, not wrapper tags.
+-- A leaf may be reachable through several alternatives. The wire does not
+-- distinguish those paths; reconstruct the first declared path deterministically.
+-- Only direct SELECT declarations flatten: an alias of a SELECT is a simple
+-- defined type and retains its own typed-parameter wrapper.
+selectLeaves :: TypeName -> [Declaration] -> [(Declaration, [(TypeName, TypeName)])]
+selectLeaves owner choices = Map.elems $ Map.fromListWith (\_ first -> first)
+  [(declarationName leaf, (leaf, path)) | (leaf, path) <- walk (Set.singleton owner) owner choices]
+  where
+    walk seen parent = concatMap $ \declaration ->
+      let name = declarationName declaration
+          edge = (parent, name)
+      in case declarationBody declaration of
+        EntityType _ -> []
+        DefinedType (SelectType nested)
+          | Set.member name seen -> []
+          | otherwise -> [(leaf, edge : path) | (leaf, path) <- walk (Set.insert name seen) name (toList nested)]
+        _ -> [(declaration, [edge])]
 
 decoderFor :: N.Names -> TypeExpr Declaration -> Either String String
 decoderFor names expression = case expression of
@@ -300,8 +320,12 @@ emitEncoder names declaration = do
     DefinedType (SelectType choices) -> do
       branches <- forM (toList choices) $ \choice -> do
         encoder <- encoderFor names (NamedType choice)
+        let encoded = case declarationBody choice of
+              EntityType _ -> apply encoder "value"
+              DefinedType (SelectType _) -> apply encoder "value"
+              _ -> "E.symbol " ++ show (sourceName choice ++ "(") ++ " <> " ++ apply encoder "value" ++ " <> E.symbol \")\""
         pure $ definition "" ("(" ++ alternative (declarationName choice) ++ " value)")
-          ("E.symbol " ++ show (sourceName choice ++ "(") ++ " <> " ++ apply encoder "value" ++ " <> E.symbol \")\"")
+          encoded
       let reference = if containsReference Set.empty (SelectType choices)
             then definition "" ("(Domain." ++ N.constructorName names (N.ReferenceConstructor source) ++ " value)") "E.reference value"
             else ""
