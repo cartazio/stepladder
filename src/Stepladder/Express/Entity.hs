@@ -6,6 +6,7 @@
 module Stepladder.Express.Entity
   ( EntityLayout(..), Instantiation(..), SubtypeConstraint(..)
   , Attribute(..), AttributeName(..), parseEntityLayoutAt
+  , DerivedHeader(..), parseDerivedHeaderAt
   ) where
 
 import Data.Primitive.SmallArray (SmallArray, smallArrayFromList)
@@ -31,6 +32,24 @@ data Attribute reference = Attribute
   , attributePresence :: !Presence
   , attributeType :: !(TypeExpr reference)
   } deriving (Eq, Show, Functor, Foldable, Traversable)
+
+-- | The declared name and type preceding a derived expression. This separates
+-- storage-layout information from evaluation of the expression itself.
+data DerivedHeader reference = DerivedHeader
+  { derivedName :: !(AttributeName reference)
+  , derivedType :: !(TypeExpr reference)
+  } deriving (Eq, Show, Functor, Foldable, Traversable)
+
+-- | Parse one DERIVE declaration through ':=', returning the expression's
+-- first token. The caller must parse the expression and terminating semicolon;
+-- success here makes no claim about either. No source expression is discarded.
+parseDerivedHeaderAt :: L.Tokens -> Int -> Either ParseError (DerivedHeader TypeName, Int)
+parseDerivedHeaderAt = runParserAt $ do
+  label <- attributeNameParser
+  expect ":"
+  valueType <- subparse parseTypeAt
+  expect ":="
+  pure (DerivedHeader label valueType)
 
 data EntityLayout reference = EntityLayout
   { entityTypeName :: !TypeName
