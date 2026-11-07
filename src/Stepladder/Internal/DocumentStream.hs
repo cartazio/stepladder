@@ -3,6 +3,8 @@
 {-# LANGUAGE PatternSynonyms #-}
 {-# LANGUAGE ViewPatterns #-}
 {-# LANGUAGE RankNTypes #-}
+{-# LANGUAGE UnboxedTuples #-}
+{-# LANGUAGE UnboxedSums #-}
 -- Author: Carter Schonwald
 -- Part 21 document framing over committed lexical spans. Scalar spelling and
 -- schema checking are consumer responsibilities. This covers the same section
@@ -72,7 +74,43 @@ stepParametersC :: (Error -> m r) -> (Document -> a -> m r)
                 -> (forall q. a -> Event -> (a -> m q) -> m q)
                 -> (forall q. a -> S.Event -> (a -> m q) -> m q)
                 -> a -> Document -> Int -> B.ByteString -> Int -> Int -> m r
-stepParametersC failure success consume consumeParameter !acc state offset buffer start count
+stepParametersC failure success consume consumeParameter !acc document offset buffer start count =
+  case recognize document offset buffer start count of
+    Rejected err -> failure err
+    Advanced next -> success next acc
+    Emitted event next -> consume acc event (\ !updated -> success next updated)
+    ParameterEmitted event next -> consumeParameter acc event (\ !updated -> success next updated)
+    RecordClosed event next -> consumeParameter acc event
+      (\ !updated -> consume updated EndRecord (\ !final -> success next final))
+
+-- A token either advances silently, emits a document event, emits a parameter,
+-- or emits a final parameter followed by EndRecord. Adapters sequence effects.
+type Transition = (# Error | Document | (# Event, Document #)
+                   | (# S.Event, Document #) | (# S.Event, Document #) #)
+
+pattern Rejected :: Error -> Transition
+pattern Rejected err <- (# err | | | | #) where
+  Rejected !err = (# err | | | | #)
+
+pattern Advanced :: Document -> Transition
+pattern Advanced next <- (# | next | | | #) where
+  Advanced !next = (# | next | | | #)
+
+pattern Emitted :: Event -> Document -> Transition
+pattern Emitted event next <- (# | | (# event, next #) | | #) where
+  Emitted !event !next = (# | | (# event, next #) | | #)
+
+pattern ParameterEmitted :: S.Event -> Document -> Transition
+pattern ParameterEmitted event next <- (# | | | (# event, next #) | #) where
+  ParameterEmitted !event !next = (# | | | (# event, next #) | #)
+
+pattern RecordClosed :: S.Event -> Document -> Transition
+pattern RecordClosed event next <- (# | | | | (# event, next #) #) where
+  RecordClosed !event !next = (# | | | | (# event, next #) #)
+{-# COMPLETE Rejected, Advanced, Emitted, ParameterEmitted, RecordClosed #-}
+
+recognize :: Document -> Int -> B.ByteString -> Int -> Int -> Transition
+recognize state offset buffer start count
   | start < 0 || count <= 0 || start > B.length buffer - count = bad "invalid token span"
   | otherwise = case state of
       Magic -> special "ISO-10303-21" Header
@@ -85,7 +123,7 @@ stepParametersC failure success consume consumeParameter !acc state offset buffe
       Headers
         | token == "ENDSEC" -> accept (SpecialSemi (offset+count) FirstData)
         | otherwise -> record HeaderRecord
-      FirstData -> dataSection
+      FirstData -> dataSection ()
       DataSuffix
         | token == ";" -> accept Entities
         | token == "(" -> emit BeginDataParameters (DataParameters S.initial)
@@ -96,8 +134,8 @@ stepParametersC failure success consume consumeParameter !acc state offset buffe
         | otherwise -> bad "expected semicolon after DATA parameters"
       Entities
         | token == "ENDSEC" -> emit EndData (SpecialSemi (offset+count) AfterData)
-        | B.head token == 35 -> decimalLabelWith (bad "expected entity instance or ENDSEC")
-            (\label -> emit (BeginEntityLabel label) EntityEquals) (B.tail token)
+        | B.head token == 35 -> decimalLabelWith (\() -> bad "expected entity instance or ENDSEC")
+            (\label () -> emit (BeginEntityLabel label) EntityEquals) (B.tail token) ()
         | otherwise -> bad "expected entity instance or ENDSEC"
       EntityEquals
         | token == "=" -> accept EntityBody
@@ -128,36 +166,37 @@ stepParametersC failure success consume consumeParameter !acc state offset buffe
         | otherwise -> bad "expected record terminator"
       AfterData
         | token == "END-ISO-10303-21" -> accept (SpecialSemi (offset+count) Done)
-        | otherwise -> dataSection
+        | otherwise -> dataSection ()
       Done -> bad "trailing input after STEP document"
   where
+    failure = Rejected
+    accept = Advanced
+    emit = Emitted
     -- Do not allocate an updateable slice thunk at every token. ByteString's
     -- total slice operations are safe even when the span guard rejects input.
     !token = B.take count (B.drop start buffer)
-    -- Publish evaluated state and accumulator, not a suspended transition.
-    continue !next !updated = success next updated
-    accept next = continue next acc
     bad message = failure (FramingError offset message)
-    emit !event !next = consume acc event (continue next)
     special name next
       | token == name = accept (SpecialSemi (offset+count) next)
       | otherwise = bad "unexpected section delimiter"
-    dataSection
+    dataSection ()
       | token == "DATA" = emit BeginData DataSuffix
       | otherwise = bad "expected DATA section"
     record kind
       | validName token = emit (BeginRecord kind (B.copy token)) (RecordOpen kind)
       | otherwise = bad "expected record name"
     parameters arguments resume next =
-      S.stepC (failure . ParameterError)
-        (\updated output -> continue (if S.complete updated then next else resume updated) output)
-        consumeParameter acc arguments offset buffer start count
+      case S.transition arguments offset buffer start count of
+        S.Rejected err -> failure (ParameterError err)
+        S.Advanced updated -> accept (if S.complete updated then next else resume updated)
+        S.Emitted event updated -> ParameterEmitted event (if S.complete updated then next else resume updated)
     recordParameters arguments resume next =
-      S.stepC (failure . ParameterError)
-        (\updated output -> if S.complete updated
-          then consume output EndRecord (continue next)
-          else continue (resume updated) output)
-        consumeParameter acc arguments offset buffer start count
+      case S.transition arguments offset buffer start count of
+        S.Rejected err -> failure (ParameterError err)
+        S.Advanced updated -> accept (resume updated)
+        S.Emitted event updated -> if S.complete updated
+          then RecordClosed event next
+          else ParameterEmitted event (resume updated)
 
 forwardParameter :: (forall q. a -> Event -> (a -> m q) -> m q)
                  -> a -> S.Event -> (a -> m r) -> m r

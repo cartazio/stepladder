@@ -1,12 +1,16 @@
 {-# LANGUAGE BangPatterns #-}
 {-# LANGUAGE Strict #-}
 {-# LANGUAGE RankNTypes #-}
+{-# LANGUAGE UnboxedTuples #-}
+{-# LANGUAGE UnboxedSums #-}
+{-# LANGUAGE PatternSynonyms #-}
 -- Author: Carter Schonwald
 -- Incremental parameter structure after a record's opening parenthesis.
 -- The document driver owns entity/record framing. Scalar interpretation belongs
 -- to the consumer: schema-directed builders need not construct generic Values.
 module Stepladder.Internal.Structure
-  ( Structure, initial, complete, finish, step, stepWith, stepC
+  ( Structure, initial, complete, finish, step, stepWith, stepC, transition, Transition
+  , pattern Rejected, pattern Advanced, pattern Emitted
   , Path(..), Event(..), StructureError(..)
   ) where
 
@@ -76,16 +80,36 @@ stepWith failure success consume = stepC failure success
 stepC :: (StructureError -> m r) -> (Structure -> a -> m r)
       -> (forall q. a -> Event -> (a -> m q) -> m q)
       -> a -> Structure -> Int -> B.ByteString -> Int -> Int -> m r
-stepC failure success consume !acc structure offset buffer start count
+stepC failure success consume !acc structure offset buffer start count =
+  case transition structure offset buffer start count of
+    Rejected err -> failure err
+    Advanced next -> success next acc
+    Emitted event next -> consume acc event (\ !updated -> success next updated)
+
+type Transition = (# StructureError | Structure | (# Event, Structure #) #)
+
+pattern Rejected :: StructureError -> Transition
+pattern Rejected err <- (# err | | #) where
+  Rejected !err = (# err | | #)
+
+pattern Advanced :: Structure -> Transition
+pattern Advanced next <- (# | next | #) where
+  Advanced !next = (# | next | #)
+
+pattern Emitted :: Event -> Structure -> Transition
+pattern Emitted event next <- (# | | (# event, next #) #) where
+  Emitted !event !next = (# | | (# event, next #) #)
+{-# COMPLETE Rejected, Advanced, Emitted #-}
+
+transition :: Structure -> Int -> B.ByteString -> Int -> Int -> Transition
+transition structure offset buffer start count
   | start < 0 || count <= 0 || start > B.length buffer - count =
-      failure (StructureError offset "invalid token span")
-  | otherwise = stepValid failure success consume acc structure offset buffer start count (B.index buffer start)
+      Rejected (StructureError offset "invalid token span")
+  | otherwise = stepValid structure offset buffer start count (B.index buffer start)
 
 -- The entry point checks the span before this strict byte argument is evaluated.
-stepValid :: (StructureError -> m r) -> (Structure -> a -> m r)
-          -> (forall q. a -> Event -> (a -> m q) -> m q) -> a -> Structure
-          -> Int -> B.ByteString -> Int -> Int -> Word8 -> m r
-stepValid failure success consume acc structure offset buffer start count byte = case structure of
+stepValid :: Structure -> Int -> B.ByteString -> Int -> Int -> Word8 -> Transition
+stepValid structure offset buffer start count byte = case structure of
       Complete -> bad "token after closed record arguments"
       TypedOpening frame@(Frame path index _) name
         | singleton 40 -> emit (OpenTyped path index name)
@@ -95,16 +119,18 @@ stepValid failure success consume acc structure offset buffer start count byte =
           | singleton 41 -> close index parent
           | singleton 44 -> case parent of
               TypedParent _ -> bad "typed parameter has exactly one argument"
-              _ -> success (NextValue path index parent) acc
+              _ -> success (NextValue path index parent)
           | otherwise -> bad "expected comma or closing parenthesis"
       FirstValue path index parent
           | singleton 41 -> close index parent
           | otherwise -> value path index parent
       NextValue path index parent -> value path index parent
   where
+    failure = Rejected
+    success = Advanced
+    emit = Emitted
     singleton wanted = count == 1 && byte == wanted
     bad message = failure (StructureError offset message)
-    emit event next = consume acc event (\updated -> success next updated)
     value path index parent
       | singleton 40 = emit (OpenAggregate path index)
           (FirstValue (AggregateAt path index) 0
@@ -114,7 +140,7 @@ stepValid failure success consume acc structure offset buffer start count byte =
               body = if byte == 33 then B.drop 1 name else name
           in case B.uncons body of
             Just (first, rest) | upper first && B.all nameByte rest ->
-              success (TypedOpening (Frame path index parent) (B.copy name)) acc
+              success (TypedOpening (Frame path index parent) (B.copy name))
             _ -> bad "invalid typed parameter name"
       | byte `elem` [35,64,39,34,46,43,45] || digit byte || singleton 36 || singleton 42 =
           emit (Atom path index buffer start count) (Separator path (index+1) parent)

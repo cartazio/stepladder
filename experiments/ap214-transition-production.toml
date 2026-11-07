@@ -1,0 +1,41 @@
+# Author: Carter Schonwald
+baseline = "37b6572 (runtime01eb463)"
+decision = "Keep cleaned generic CPS entry point plus unboxed recognizer transitions: lower allocation and faster full typed loading on both inputs."
+change = "Pure structure/document recognizers return unboxed transition sums behind named strict patterns; established generic CPS entry points sequence consumers. No explicit STE adapter, no inlining pragmas, one parser implementation."
+strategy = "Strict file read -> evented complete typed AP214/source-ID map; separate same-model Builder disk save through file close."
+method = "Native Windows GHC9.14.1 O2; warmup pair plus six alternating pairs per input in each comparison. All56 full executions canonical/hash/count verified."
+limits = "Fractal AP242-declared file uses supported common AP214 layouts; no peak-memory or save speedup claim. No greater100MB incomplete-model capability change."
+
+[validation]
+suites = "Native O2 internal-laws, ap214-laws, ap203-laws, ap242-model-laws all PASS; pending build session96126 completed exit0."
+ap242_real_file = "fractal-vise.step: 31006 typed entities roundtripped; direct/evented canonical agreement checked by ap242-model-laws."
+ap203_real_file = "fms-web-steering-frame.stp: 48423 typed entities roundtripped by ap203-laws."
+
+[inspection]
+directory = "dist-event-construction/generic-transition-inspect/src/Stepladder/Internal"
+status = "Isolated nativeO2 DocumentStream dependency build exit0."
+evidence = "Final Document STG2731 is $wstepParametersC containing recognizer branches and known Structure.$wtransition calls at5256/5351/5446/5683. No separate $wrecognize worker remains, unlike explicit STE candidate."
+scope = "Default compiler simplification after removing unused adapter; not proof this fusion explains the larger controlled one-line adapter difference."
+
+[controlled_adapter_comparison]
+baseline = "unboxed-transition-rejected.patch with explicit stepParametersSTE"
+candidate = "Exactly that patch with Model.Stream.token calling stepParametersC instead; unused explicit adapter still present."
+radial_results = "ap214-unboxed-generic-radial.json"
+fractal_results = "ap214-unboxed-generic-fractal.json"
+radial_load_seconds = [0.40758561666666665,0.34380256666666664]
+fractal_load_seconds = [0.0652895,0.0539383]
+radial_load_bytes = [1413765672,954691752]
+fractal_load_bytes = [270527344,172263328]
+interpretation = "Explicit state-application adapter caused most regression despite locally saturated calls. This controlled whole-program result does not yet identify every generated-code mechanism."
+
+[production_comparison]
+baseline = "Production runtime01eb463"
+candidate = "Generic unboxed transition recognizers; unused STE adapter/import and unnecessary extensions removed."
+radial_results = "ap214-transition-production-radial.json"
+fractal_results = "ap214-transition-production-fractal.json"
+radial_load_seconds = [0.3498366,0.33881290000000003]
+fractal_load_seconds = [0.05601665,0.053450700000000004]
+radial_load_bytes = [1015290032,953519408]
+fractal_load_bytes = [185173336,172015272]
+radial_save_seconds = [0.11648516666666667,0.11548835]
+fractal_save_seconds = [0.017918883333333333,0.017593316666666668]
