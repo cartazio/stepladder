@@ -1,0 +1,25 @@
+# Author: Carter Schonwald
+runtime = "a65ca6b"
+baseline = "Saved pre-bounded-decimal writer executable; same comparison binaries as ap214-decimal-primitive.toml."
+strategy = "Native Windows GHC9.14.1 O2; strict file read -> evented full typed AP214/source-ID map; separate Builder disk save through close. Radial engine146543entities."
+hardware = "Win32_Processor reports AMD Ryzen9 5950X,16cores32logical processors."
+question = "Does restricting scheduling remove the two save-time modes?"
+method = "Optional affinity mask on the benchmark harness, inherited by child processes, restored in finally. Six alternating pairs plus warmups per mask; all28 full executions canonical/hash/count verified. No global scheduling setting changed."
+windows_reference = "https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-setprocessaffinitymask"
+unrestricted_observation = "Earlier radial repeat has fixed53 baseline/51candidate save collections and0major collections per run; copied bytes fixed per variant. Slower runs have larger GC elapsed and non-GC elapsed. Extra collections do not explain bimodality."
+conclusion = "Affinity changes the timing distribution but does not eliminate slow saves; full loading is slower under both masks. Do not claim CPU migration, file IO or GC as established root cause. Default benchmarks remain unrestricted."
+limits = "Single logical CPU per process also constrains runtime/helper threads. These are diagnostic conditions, not interchangeable with unrestricted throughput measurements."
+
+[logical_cpu_0]
+mask = 1
+results = "ap214-save-affinity0-radial.json"
+load_seconds = [0.38055045,0.3789599]
+save_seconds = [0.10371455,0.09174293333333333]
+save_gc_elapsed_ns = [15771600,15548266.666666666]
+
+[logical_cpu_16]
+mask = 65536
+results = "ap214-save-affinity16-radial.json"
+load_seconds = [0.41041483333333334,0.40453545]
+save_seconds = [0.10228253333333334,0.09702035]
+save_gc_elapsed_ns = [16627000,16607050]
