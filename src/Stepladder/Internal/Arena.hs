@@ -86,9 +86,11 @@ append (Buffer ref counter) !value = do
   writePrimArray counter 0 (used + 1)
   pure used
 
--- | Publish two adjacent elements with one descriptor/counter read and update.
+-- | Publish a token span with one descriptor/counter read and update. The
+-- scanner stores machine Int offsets; keeping that type concrete lets writes
+-- compile directly instead of boxing pointers and indices for Storable calls.
 -- This also supports an odd occupied prefix, with only one free slot remaining.
-appendPair :: Storable a => Buffer s a -> a -> a -> STE e s ()
+appendPair :: Arena s -> Int -> Int -> STE e s ()
 appendPair (Buffer ref counter) !first !second = do
   old <- readMutVar ref
   used <- readPrimArray counter 0
