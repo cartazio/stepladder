@@ -1,0 +1,56 @@
+{
+  "File": "dist-domain-profile\\retained-transition-radial\\type\\profile.hp",
+  "Samples": 237,
+  "PeakLiveBytes": 43443568,
+  "PeakSampleSeconds": 1.0625,
+  "LeadingBandsAtPeak": [
+    {
+      "Band": "ARR_WORDS",
+      "Bytes": 20695504
+    },
+    {
+      "Band": "Map",
+      "Bytes": 7084416
+    },
+    {
+      "Band": "Text",
+      "Bytes": 4689152
+    },
+    {
+      "Band": "Entity",
+      "Bytes": 3477792
+    },
+    {
+      "Band": "Int64",
+      "Bytes": 2604992
+    },
+    {
+      "Band": "CartesianPoint",
+      "Bytes": 1197312
+    },
+    {
+      "Band": "OrientedEdge",
+      "Bytes": 615456
+    },
+    {
+      "Band": "Direction",
+      "Bytes": 501192
+    },
+    {
+      "Band": "EdgeCurve",
+      "Bytes": 461520
+    },
+    {
+      "Band": "Axis2Placement3D",
+      "Bytes": 337640
+    },
+    {
+      "Band": "Maybe",
+      "Bytes": 289440
+    },
+    {
+      "Band": "Circle",
+      "Bytes": 154656
+    }
+  ]
+}

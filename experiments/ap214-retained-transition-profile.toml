@@ -1,0 +1,24 @@
+# Author: Carter Schonwald
+runtime = "d361222"
+executable_sha256 = "2abc8ac43d103740c0c8765a1f62d82ca12ab3c0488a4a324534094f3a5c3715"
+input_sha256 = "50e2d7946e1ebed4848549798cdaefddb5c3e8fb7f4f625c06358f4a8c0aebc0"
+output_sha256 = "078cdb4161dcac70ed69647974599e4d561de48d982a3a31401b88fd49d42859"
+strategy = "Strict file read -> evented complete typed AP214/source-ID map; separate Builder disk save through close; canonical reread/rewrite verification separately attributed."
+build = "Native Windows GHC9.14.1 O2 profiling build, late cost centres."
+command = "tools/Profile-Ap203.ps1 with stepladder-ap214-measure, test/corpus/radial-engine.step and dist-domain-profile/retained-transition-radial"
+validation = "All four time/type/source/retainer runs exit0 and canonical reread/write verified. Allocation tree sum checked against reported total."
+allocation_total_bytes = 2361815120
+load_bytes = 997070904
+save_bytes = 224608080
+verification_bytes = 1137412328
+baseline_load_bytes = 1058841544
+baseline_save_bytes = 224608336
+allocation_results = "ap214-retained-transition-allocation.json"
+type_results = "ap214-retained-transition-type.json"
+source_results = "ap214-retained-transition-source.json"
+retainer_results = "ap214-retained-transition-retainer.json"
+time_ticks = 111
+time_limit = "Too few samples for precise function-time ranking; ordinary paired end-to-end timing remains in ap214-transition-production.toml."
+heap_limit = "Whole-process sampled live heap, not model-only retained size or RSS. Type/source/retainer are separate runs and sample different times."
+attribution_limit = "Cost-centre charges may include continuation work. resume_after_entity_start is a continuation call, not proof that starting entities locally allocates its 92036064-byte charge. Broad unsafeIOToSTE retainers do not prove a thunk leak."
+next = "Inspect generated allocation at document/structure and scalar event boundaries before another runtime experiment; no repeated explicit STE adapter variants."
