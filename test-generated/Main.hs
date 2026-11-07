@@ -20,6 +20,9 @@ import Stepladder.Model.Types (Ref(..))
 
 main :: IO ()
 main = do
+  case Records.decodeComplexChunks (Records.branch (const (Just (pure ())))) ["()"] of
+    Left _ -> pure ()
+    Right _ -> fail "end-aware protocol accepted an empty external entity"
   let fieldDecoder = Event.arguments 1 (Event.derivedOr Nothing (Just <$> Event.reference))
   forM_ [("(*)", Nothing), ("(#42)", Just (Ref 42 :: Ref Names.Vector))] $ \(source, expected) ->
     forM_ [0 .. Bytes.length source] $ \split ->

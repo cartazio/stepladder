@@ -100,7 +100,7 @@ test-suite ap242-laws
   type: exitcode-stdio-1.0
   hs-source-dirs: test-ap242
   main-is: Main.hs
-  other-modules: GeneratedRationalCurve, GeneratedLengthUnit
+  other-modules: GeneratedRationalCurve, GeneratedLengthUnit, GeneratedRecordChoice
   build-depends: stepladder, stepladder:ap242, bytestring, primitive, vector
 
 test-suite generated-laws

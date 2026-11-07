@@ -147,8 +147,10 @@ foldExchangeWithRecords lookupEntity decode records consume consumeComplex initi
       D.EndEntity -> case construction of
         Ready identity tag value -> let !updated = consume result identity tag value
           in pure (Outside, header, updated)
-        Between identity (R.Complete value) -> let !updated = consumeComplex result identity value
-          in pure (Outside, header, updated)
+        Between identity pending -> do
+          !value <- R.finishRecords pending
+          let !updated = consumeComplex result identity value
+          pure (Outside, header, updated)
         _ -> bad "complete constructor before entity end"
       _ -> keep construction
       where

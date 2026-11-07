@@ -12,7 +12,7 @@ import qualified Data.Map.Strict as Map
 import System.Environment (getArgs)
 import Stepladder.Express.Lexer (lexExpress)
 import Stepladder.Express.Extract (SchemaLayout(..), extractLayout)
-import Stepladder.Express.Haskell (generateTypes, generateDecoders, generateEventDecoders, generateEncoders, generateExternalEncoders, generateExternalDecoders, generateComposite, SchemaModules(..), generateDispatch)
+import Stepladder.Express.Haskell (generateTypes, generateDecoders, generateEventDecoders, generateEncoders, generateExternalEncoders, generateExternalDecoders, generateComposite, generateRecordDispatch, SchemaModules(..), generateDispatch)
 import Stepladder.Express.Type (TypeName(..))
 import Stepladder.Express.Schema
 import Stepladder.Express.Entity (entityExplicitAttributes, attributePresence, attributeType)
@@ -24,6 +24,11 @@ main :: IO ()
 main = do
   arguments <- getArgs
   case arguments of
+    "record-dispatch" : source : target : moduleName : typesModule : eventsModule : writerModule : first : rest -> do
+      layout <- loadLayout source
+      output <- either fail pure (generateRecordDispatch moduleName typesModule eventsModule writerModule
+        (fmap (TypeName . C.pack) (first :| rest)) layout)
+      writeFile target output
     ["external-prefixes", source] -> do
       layout <- loadLayout source
       schema <- bindLayout layout
@@ -105,6 +110,7 @@ main = do
       , "  external-encoders input.exp output.hs Module.Name Types.Module Writer.Module"
       , "  external-decoders input.exp output.hs Module.Name Types.Module Events.Module"
       , "  composite input.exp output.hs Module.Name Types.Module Events.Module Writer.Module Leaf..."
+      , "  record-dispatch input.exp output.hs Module.Name Types.Module Events.Module ExternalWriter.Module Entity..."
       , "  dispatch input.exp output.hs Module.Name Types.Module Token.Module Event.Module Writer.Module"
       , "  compare-layouts source.exp target.exp"
       , "  external-prefixes input.exp"

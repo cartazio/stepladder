@@ -5,12 +5,12 @@
 -- Author: Carter Schonwald
 module Main (main) where
 
-import Control.Monad (unless, forM_, join)
+import Control.Monad (unless, forM_)
 import qualified Data.ByteString as Bytes
 import qualified Data.ByteString.Short as Short
 import qualified Data.ByteString.Builder as Builder
 import qualified Data.ByteString.Lazy as Lazy
-import Data.Primitive.PrimArray (primArrayToList)
+import Data.Primitive.PrimArray (primArrayToList, primArrayFromList)
 import Data.Primitive.SmallArray (smallArrayFromList)
 import qualified Data.Vector.Unboxed as U
 import qualified Data.Map.Strict as Map
@@ -32,6 +32,7 @@ import qualified Stepladder.Model.Decoder as D
 import Stepladder.Model.Types
 import qualified GeneratedRationalCurve as RationalCurve
 import qualified GeneratedLengthUnit as LengthUnit
+import qualified GeneratedRecordChoice as Choice
 
 data Stored where
   Stored :: !(Dispatch.Entity a) -> !a -> Stored
@@ -39,60 +40,48 @@ data Stored where
 data ComplexEntity
   = RationalCurve !RationalCurve.Composite
   | LengthUnit !LengthUnit.Composite
-  | PlainContext !Model.GeometricRepresentationContext
-  | ParameterContext !Model.GeometricRepresentationContextWithParameter
-  | SiUnit !Model.SiUnit
-  | TimeUnit !Model.TimeUnit
+  | Named !Choice.Value
 
 complexDecoder :: Records.Records s ComplexEntity
 complexDecoder = Records.select $ \name -> case name of
   "BOUNDED_CURVE" -> Just (RationalCurve <$> RationalCurve.decode)
   "LENGTH_UNIT" -> Just (LengthUnit <$> LengthUnit.decode)
-  "GEOMETRIC_REPRESENTATION_CONTEXT" -> Just contextDecoder
-  "NAMED_UNIT" -> Just namedUnitDecoder
+  "GEOMETRIC_REPRESENTATION_CONTEXT" -> Just (Named <$> Choice.decode)
+  "NAMED_UNIT" -> Just (Named <$> Choice.decode)
   _ -> Nothing
 
 encodeComplex :: ComplexEntity -> E.Builder
 encodeComplex (RationalCurve value) = RationalCurve.encode value
 encodeComplex (LengthUnit value) = LengthUnit.encode value
-encodeComplex (PlainContext value) =
-  External.encodeGeometricRepresentationContext value
-encodeComplex (ParameterContext value) =
-  External.encodeGeometricRepresentationContextWithParameter value
-encodeComplex (SiUnit value) = External.encodeSiUnit value
-encodeComplex (TimeUnit value) = External.encodeTimeUnit value
-
--- The marker selects a typed continuation; no pending-field wrapper is needed.
-namedUnitDecoder :: Records.Records s ComplexEntity
-namedUnitDecoder = join $ Records.record "NAMED_UNIT" $ Event.arguments 1 $
-  Event.derivedOr siUnit (timeUnit <$> Event.reference)
-  where
-    siUnit = Records.record "SI_UNIT" $ Event.arguments 2
-      (SiUnit <$> (Model.SiUnit <$> Event.optional Events.decodeSiPrefix <*> Events.decodeSiUnitName))
-    timeUnit reference = Records.record "TIME_UNIT" $ Event.arguments 0
-      (pure (TimeUnit (Model.TimeUnit reference)))
-
--- The dimension is constructed before the later component selects the leaf.
-contextDecoder :: Records.Records s ComplexEntity
-contextDecoder = do
-  dimension <- Records.record "GEOMETRIC_REPRESENTATION_CONTEXT"
-    (Event.arguments 1 Events.decodeDimensionCount)
-  Records.select $ \name -> case name of
-    "REPRESENTATION_CONTEXT" -> Just $ finishContext $ \identifier kind ->
-      PlainContext
-        (Model.GeometricRepresentationContext identifier kind dimension)
-    "GEOMETRIC_REPRESENTATION_CONTEXT_WITH_PARAMETER" -> Just $ do
-      unit <- Records.record name (Event.arguments 1 (Event.optional Events.decodeUnit))
-      finishContext $ \identifier kind -> ParameterContext
-        (Model.GeometricRepresentationContextWithParameter identifier kind dimension unit)
-    _ -> Nothing
-  where
-    finishContext construct = Records.record "REPRESENTATION_CONTEXT" $
-      Event.arguments 2 (construct <$> Events.decodeIdentifier <*> Events.decodeText)
+encodeComplex (Named value) = Choice.encode value
 
 main :: IO ()
 main = do
-  forM_ ["(NAMED_UNIT(*)SI_UNIT($,.SECOND.))", "(NAMED_UNIT(#42)TIME_UNIT())"] $ \source ->
+  let topology =
+        [ Choice.Value Choice.IsEdge (Model.Edge (Model.Label "edge") (Ref 11) (Ref 12))
+        , Choice.Value Choice.IsEdgeCurve (Model.EdgeCurve (Model.Label "curve") (Ref 11) (Ref 12) (Ref 13) True)
+        , Choice.Value Choice.IsOrientedEdge (Model.OrientedEdge (Model.Label "oriented") (Ref 14) False)
+        , Choice.Value Choice.IsFace (Model.Face (Model.Label "face") (primArrayFromList [Ref 15, Ref 16]))
+        , Choice.Value Choice.IsFaceSurface (Model.FaceSurface (Model.Label "surface") (primArrayFromList [Ref 15, Ref 16]) (Ref 17) True)
+        , Choice.Value Choice.IsOrientedFace (Model.OrientedFace (Model.Label "oriented") (Ref 18) False)
+        , Choice.Value Choice.IsConnectedFaceSet (Model.ConnectedFaceSet (Model.Label "set") (primArrayFromList [Ref 19, Ref 20]))
+        , Choice.Value Choice.IsOpenShell (Model.OpenShell (Model.Label "shell") (primArrayFromList [Ref 19, Ref 20]))
+        , Choice.Value Choice.IsOrientedOpenShell (Model.OrientedOpenShell (Model.Label "oriented") (Ref 21) False)
+        ]
+      saveChoice = Lazy.toStrict . Builder.toLazyByteString . Choice.encode
+  forM_ topology $ \expected -> do
+    let source = saveChoice expected
+    forM_ [0 .. Bytes.length source] $ \split -> do
+      value <- either (fail . show) pure (Records.decodeComplexChunks Choice.decode
+        [Bytes.take split source, Bytes.empty, Bytes.drop split source])
+      unless (saveChoice value == source) (fail "generated topology dispatch changed fields or concrete type")
+  forM_ ["(EDGE(*,#12)ORIENTED_EDGE(#14,.F.)REPRESENTATION_ITEM('')TOPOLOGICAL_REPRESENTATION_ITEM())",
+         "(EDGE(#11,*)REPRESENTATION_ITEM('')TOPOLOGICAL_REPRESENTATION_ITEM())"] $ \source ->
+    case Records.decodeComplexChunks Choice.decode [source] of
+      Left _ -> pure ()
+      Right _ -> fail "generated topology dispatch conflated supplied and derived endpoints"
+  forM_ ["(NAMED_UNIT(*)SI_UNIT($,.SECOND.))", "(NAMED_UNIT(#42)TIME_UNIT())",
+         "(NAMED_UNIT(#42))"] $ \source ->
     forM_ [0 .. Bytes.length source] $ \split -> do
       value <- either (fail . show) pure (Records.decodeComplexChunks complexDecoder
         [Bytes.take split source, Bytes.empty, Bytes.drop split source])
@@ -178,7 +167,8 @@ main = do
       parameterContext = "(GEOMETRIC_REPRESENTATION_CONTEXT(2)GEOMETRIC_REPRESENTATION_CONTEXT_WITH_PARAMETER($)REPRESENTATION_CONTEXT('parameter','2D'))"
       mixedDocument = prefix <> "#7=CARTESIAN_POINT('point',(1.,-2.,3.5));" <>
         viseRecord <> "#20=" <> unitSource <> ";" <>
-        "#30=" <> plainContext <> ";#31=" <> parameterContext <> ";" <> suffix
+        "#30=" <> plainContext <> ";#31=" <> parameterContext <> ";" <>
+        "#32=(NAMED_UNIT(#42));#33=(NAMED_UNIT(*)SI_UNIT($,.SECOND.));" <> suffix
   expectedCurve <- either (fail . show) pure (Records.decodeComplexChunks RationalCurve.decode [curveSource])
   forM_ [plainContext, parameterContext] $ \source -> do
     value <- either (fail . show) pure
@@ -188,10 +178,15 @@ main = do
   forM_ [0 .. Bytes.length mixedDocument] $ \split -> do
     (header, (simple, complex)) <- either (fail . show) pure
       (loadMixed [Bytes.take split mixedDocument, Bytes.empty, Bytes.drop split mixedDocument])
-    unless (header == expectedHeader && Map.keys simple == [7] && Map.keys complex == [10,20,30,31])
+    unless (header == expectedHeader && Map.keys simple == [7] && Map.keys complex == [10,20,30,31,32,33])
       (fail "mixed exchange changed headers or entity identities")
+    case Map.lookup 32 complex of
+      Just (Named (Choice.Value Choice.IsNamedUnit value)) ->
+        unless (value.dimensions == Ref 42) (fail "end-of-entity dispatch lost the inherited reference")
+      _ -> fail "end-of-entity dispatch chose the wrong base entity"
     case (Map.lookup 30 complex, Map.lookup 31 complex) of
-      (Just (PlainContext plain), Just (ParameterContext parameter)) ->
+      (Just (Named (Choice.Value Choice.IsGeometricRepresentationContext plain)),
+       Just (Named (Choice.Value Choice.IsGeometricRepresentationContextWithParameter parameter))) ->
         unless (plain.coordinateSpaceDimension == Model.DimensionCount 3 &&
                 parameter.coordinateSpaceDimension == Model.DimensionCount 2 &&
                 plain.contextIdentifier == Model.Identifier "plain" &&

@@ -13,7 +13,7 @@ import Stepladder.Express.Type
 import Stepladder.Express.Entity
 import Stepladder.Express.Schema
 import Stepladder.Express.Extract
-import Stepladder.Express.Haskell (generateTypes, generateDecoders, generateEventDecoders, generateEncoders, generateExternalEncoders, generateExternalDecoders, generateComposite, SchemaModules(..), generateDispatch)
+import Stepladder.Express.Haskell (generateTypes, generateDecoders, generateEventDecoders, generateEncoders, generateExternalEncoders, generateExternalDecoders, generateComposite, generateRecordDispatch, SchemaModules(..), generateDispatch)
 import qualified Stepladder.Express.Names as Names
 import Stepladder.Express.Layout
 
@@ -31,6 +31,12 @@ checkBenchmarkSchemas = forM_
       (fail ("wrong benchmark schema: " ++ file))
     let declarations = toList (schemaLayoutDeclarations extracted)
     schema <- either (fail . show) pure (bindSchema declarations)
+    case [name | (name, EntityType _) <- declarations] of
+      first : rest | file == "ap203.exp" -> do
+        _ <- either fail pure (generateRecordDispatch "AP203.RecordChoice" "AP203"
+          "AP203.Events" "AP203.External" (first :| rest) extracted)
+        pure ()
+      _ -> pure ()
     checkCommonCompositions schema
     forM_ declarations $ \(name, body) -> case body of
       DefinedType _ -> pure ()
@@ -98,6 +104,23 @@ checkSchema tokens = do
       Right _ -> fail "invalid static aggregate bounds accepted"
   declarations <- collect 0 []
   extracted <- either (fail . show) pure (extractLayout tokens)
+  let choiceNames = TypeName "GEOMETRIC_REPRESENTATION_CONTEXT" :| map TypeName
+        ["GEOMETRIC_REPRESENTATION_CONTEXT_WITH_PARAMETER", "NAMED_UNIT", "SI_UNIT", "TIME_UNIT",
+         "EDGE", "EDGE_CURVE", "ORIENTED_EDGE", "FACE", "FACE_SURFACE", "ORIENTED_FACE",
+         "CONNECTED_FACE_SET", "OPEN_SHELL", "ORIENTED_OPEN_SHELL"]
+  generatedChoice <- either fail pure (generateRecordDispatch "GeneratedRecordChoice" "Stepladder.AP242"
+    "Stepladder.AP242.Events" "Stepladder.AP242.External"
+    choiceNames extracted)
+  actualChoice <- readFile "test-ap242/GeneratedRecordChoice.hs"
+  unless (generatedChoice == actualChoice) (fail "generated record dispatch differs from schema")
+  reversedChoice <- either fail pure (generateRecordDispatch "GeneratedRecordChoice" "Stepladder.AP242"
+    "Stepladder.AP242.Events" "Stepladder.AP242.External"
+    (TypeName "TIME_UNIT" :| reverse (toList choiceNames)) extracted)
+  unless (reversedChoice == generatedChoice) (fail "record dispatch depends on candidate order or duplicates")
+  case generateRecordDispatch "UnsupportedChoice" "Stepladder.AP242" "Stepladder.AP242.Events"
+      "Stepladder.AP242.External" (TypeName "REPRESENTATION_MAP" :| [TypeName "SYMBOL_REPRESENTATION_MAP"]) extracted of
+    Left _ -> pure ()
+    Right _ -> fail "record dispatch silently conflated differently typed shared fields"
   let canonical (TypeName name, body) = (TypeName (B.map toUpper name), body)
   unless (toList (schemaLayoutDeclarations extracted) == map canonical declarations)
     (fail "library extraction differs from independent AP242 layout traversal")

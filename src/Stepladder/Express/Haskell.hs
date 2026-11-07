@@ -8,13 +8,14 @@ module Stepladder.Express.Haskell
   , generateExternalEncoders
   , generateExternalDecoders
   , generateComposite
+  , generateRecordDispatch
   ) where
 
 import Control.Monad (forM)
 import qualified Data.ByteString.Char8 as B
 import Data.Char (isAsciiUpper, isAsciiLower, isDigit)
 import Data.Foldable (toList)
-import Data.List (intercalate, isInfixOf)
+import Data.List (intercalate, isInfixOf, partition)
 import Data.List.NonEmpty (NonEmpty)
 import qualified Data.Set as Set
 import qualified Data.Map.Strict as Map
@@ -590,6 +591,109 @@ emitExternalDecoder names declaration = do
   body <- protocol 2 built components
   pure ("decode" ++ typeName ++ " :: R.Records s Domain." ++ typeName ++ "\n" ++
     "decode" ++ typeName ++ " =\n" ++ body ++ "\n")
+
+-- | Generate a result-indexed external reader for a requested named universe.
+-- Equal field decoders are shared; derived markers select remaining protocols.
+-- Other effective-type differences require a conversion and reject generation.
+generateRecordDispatch :: String -> String -> String -> String -> NonEmpty TypeName
+                       -> SchemaLayout -> Either String String
+generateRecordDispatch moduleName typesModule eventsModule writerModule requested source = do
+  mapM_ checkModuleName [moduleName, typesModule, eventsModule, writerModule]
+  (declarations, names) <- prepare source
+  let table = Map.fromList [(declarationName declaration, declaration) | declaration <- declarations]
+  selected <- traverse (\name -> maybe (Left ("unknown dispatch entity " ++ show name)) Right
+    (Map.lookup name table)) (Set.toAscList (Set.fromList (toList requested)))
+  paths <- traverse (\owner -> fmap (\records -> (owner, records)) (externalComponents owner)) selected
+  slots <- concat <$> traverse (either (Left . show) (Right . toList) . entityParameterSlots) selected
+  let identity slot = (declarationName (slotOrigin slot), slotOriginalName slot)
+      fields = N.fieldNames names (Map.elems (Map.fromList [(identity slot, slot) | slot <- slots]))
+      variable slot = "field_" ++ fields Map.! identity slot
+      typeName = N.typeName names . declarationName
+      tag owner = "Is" ++ typeName owner
+      line depth text = replicate depth ' ' ++ text ++ "\n"
+      construct owner = do
+        layout <- recordLayout owner
+        inherited <- maybe (pure []) (fmap (:[]) . construct) (inheritedRecord layout)
+        pure ("(Domain." ++ N.constructorName names (N.ValueConstructor (declarationName owner)) ++
+          concatMap (" " ++) (inherited ++ [variable slot | slot <- localParameters layout, slotMode slot == Supplied]) ++ ")")
+      finish depth owner = do
+        value <- construct owner
+        pure (line depth ("pure (Value " ++ tag owner ++ " " ++ value ++ ")"))
+      choices depth candidates = do
+        let ended = [owner | (owner, []) <- candidates]
+            groups = Map.fromListWith (++) [(declarationName component, [(owner, map snd parameters, rest)])
+              | (owner, ExternalComponent component parameters : rest) <- candidates]
+        case (ended, Map.toAscList groups) of
+          ([owner], []) -> finish depth owner
+          ([], [(name, rows)]) -> record depth name rows
+          _ -> do
+            end <- case ended of
+              [] -> pure ""
+              [owner] -> (line (depth + 2) "Nothing -> Just $" ++) <$> finish (depth + 4) owner
+              _ -> Left "multiple entity results share a complete external component sequence"
+            branches <- forM (Map.toAscList groups) $ \(name, rows) -> do
+              body <- record (depth + 4) name rows
+              pure (line (depth + 2) ("Just " ++ quoted name ++ " -> Just $") ++ body)
+            pure (line depth "R.branch $ \\case" ++ end ++ concat branches ++
+              line (depth + 2) "_ -> Nothing")
+      record depth name rows = case rows of
+        [] -> Left "empty component dispatch branch"
+        (_, parameters, _) : _ -> do
+          body <- arguments (depth + 2) rows
+          pure (line depth ("join $ R.record " ++ quoted name ++ " $ D.arguments " ++
+            show (length parameters) ++ " $ do") ++ body)
+      arguments depth rows = case rows of
+        [] -> Left "empty field dispatch branch"
+        (_, [], _) : _
+          | all (\(_, remaining, _) -> null remaining) rows -> do
+              body <- choices (depth + 2) [(owner, rest) | (owner, _, rest) <- rows]
+              pure (line depth "pure $" ++ body)
+          | otherwise -> Left "component alternatives disagree on arity"
+        _ -> do
+          current <- traverse (\(owner, remaining, rest) -> case remaining of
+            slot : more -> Right (owner, slot, more, rest)
+            [] -> Left "component alternatives disagree on arity") rows
+          let (computed, supplied) = partition (\(_, slot, _, _) -> slotMode slot == Computed) current
+              advance = map (\(owner, _, more, rest) -> (owner, more, rest))
+          case supplied of
+            [] -> (line depth "D.symbol \"*\"" ++) <$> arguments depth (advance computed)
+            (_, first, _, _) : _ -> do
+              decoder <- fieldDecoderUsing names "Read." first
+              let signature slot = (attributePresence (slotAttribute slot),
+                    fmap declarationName (attributeType (slotAttribute slot)))
+              otherDecoders <- traverse (\(_, slot, _, _) -> fieldDecoderUsing names "Read." slot) supplied
+              if all (\(_, slot, _, _) -> signature slot == signature first) supplied &&
+                  all (== decoder) otherDecoders then pure () else
+                Left ("external dispatch requires a field conversion at " ++ show (identity first) ++
+                  " among " ++ show [declarationName owner | (owner, _, _, _) <- supplied])
+              let binding = variable first ++ " <- " ++
+                    if attributePresence (slotAttribute first) == Optional then "D.optional (" ++ decoder ++ ")" else decoder
+              case computed of
+                [] -> (line depth binding ++) <$> arguments depth (advance supplied)
+                _ -> do
+                  derived <- arguments (depth + 4) (advance computed)
+                  explicit <- arguments (depth + 6) (advance supplied)
+                  pure (line depth "join $ D.derivedOr" ++ line (depth + 2) "(do" ++ derived ++
+                    line (depth + 2) ") $ do" ++ line (depth + 4) binding ++
+                    line (depth + 4) "pure $ do" ++ explicit)
+  body <- choices 2 paths
+  pure $ unlines
+    [ "-- Generated by stepladder-schema; edit the generator, not this file."
+    , "-- Author: Carter Schonwald"
+    , "{-# LANGUAGE GADTs, LambdaCase, OverloadedStrings #-}"
+    , "module " ++ moduleName ++ " (Tag(..), Value(..), decode, encode) where"
+    , "import Control.Monad (join)"
+    , "import qualified Stepladder.Model.EventDecoder as D"
+    , "import qualified Stepladder.Model.RecordDecoder as R"
+    , "import qualified Stepladder.Model.Encoder as E"
+    , "import qualified " ++ typesModule ++ " as Domain"
+    , "import qualified " ++ eventsModule ++ " as Read"
+    , "import qualified " ++ writerModule ++ " as Write"
+    , "", "data Tag a where"
+    ] ++ concat [line 2 (tag owner ++ " :: Tag Domain." ++ typeName owner) | owner <- selected] ++
+      "\ndata Value where\n  Value :: !(Tag a) -> !a -> Value\n\ndecode :: R.Records s Value\ndecode =\n" ++ body ++
+      "\nencode :: Value -> E.Builder\nencode (Value tag value) = case tag of\n" ++
+      concat [line 2 (tag owner ++ " -> Write.encode" ++ typeName owner ++ " value") | owner <- selected]
 
 -- | Materialize a requested schema intersection as small contributed-field
 -- records, with direct external read/write. Shared ancestors contribute once.

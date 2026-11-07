@@ -3,7 +3,7 @@
 -- Typed construction across external component boundaries. Only the current
 -- record decoder and its continuation survive; no token tape is accumulated.
 module Stepladder.Internal.RecordDecoder
-  ( Records, record, select, Step(..), start, matchRecord, decodeComplexChunks ) where
+  ( Records, record, select, branch, Step(..), start, matchRecord, finishRecords, decodeComplexChunks ) where
 
 import Control.Applicative (WrappedMonad(..))
 import Control.Monad (foldM)
@@ -17,7 +17,7 @@ data Step s a where
   NeedRecord :: !B.ByteString -> !(E.Decoder s field)
              -> !(field -> STE E.DecodeError s (Step s a)) -> Step s a
   Complete :: !a -> Step s a
-  SelectRecord :: !(B.ByteString -> STE E.DecodeError s (Step s a)) -> Step s a
+  SelectRecord :: !(Maybe B.ByteString -> STE E.DecodeError s (Step s a)) -> Step s a
 
 newtype Records s a = Records
   (forall r. (a -> STE E.DecodeError s (Step s r)) -> STE E.DecodeError s (Step s r))
@@ -40,7 +40,12 @@ record !name !decoder = Records $ \ !next -> pure (NeedRecord name decoder next)
 -- This may occur after a shared prefix has already constructed typed fields.
 -- There is no backtracking: the selected protocol must match that component.
 select :: (B.ByteString -> Maybe (Records s a)) -> Records s a
-select !choose = Records $ \ !next -> pure $ SelectRecord $ \name ->
+select !choose = branch (maybe Nothing choose)
+
+-- | Choose at a component boundary, including the end of the entity. Nothing
+-- is end-of-entity evidence, not a speculative alternative or a parse failure.
+branch :: (Maybe B.ByteString -> Maybe (Records s a)) -> Records s a
+branch !choose = Records $ \ !next -> pure $ SelectRecord $ \name ->
   case choose name of
     Nothing -> throwSTE (E.Expected ("supported external component, got " ++ show name))
     Just (Records action) -> action next
@@ -53,14 +58,21 @@ matchRecord name step accept = case step of
   NeedRecord expected arguments next
     | name == expected -> accept arguments next
     | otherwise -> throwSTE (E.Expected ("external component " ++ show expected ++ ", got " ++ show name))
-  SelectRecord choose -> choose name >>= \following -> matchRecord name following accept
+  SelectRecord choose -> choose (Just name) >>= \following -> matchRecord name following accept
   Complete _ -> throwSTE (E.Expected "end of external component sequence")
+
+finishRecords :: Step s a -> STE E.DecodeError s a
+finishRecords step = case step of
+  Complete value -> pure value
+  SelectRecord choose -> choose Nothing >>= finishRecords
+  NeedRecord name _ _ -> throwSTE (E.Expected ("remaining external component " ++ show name))
 
 start :: Records s a -> STE E.DecodeError s (Step s a)
 start (Records action) = action (pure . Complete)
 
 data Construction s a where
   Opening :: !(Step s a) -> Construction s a
+  First :: !(Step s a) -> Construction s a
   Between :: !(Step s a) -> Construction s a
   RecordOpening :: !(E.Decoder s field)
                 -> !(field -> STE E.DecodeError s (Step s a)) -> Construction s a
@@ -90,13 +102,11 @@ decodeComplexChunks decoder chunks = handleSTE id $ do
     token state offset bytes begin count = case state of
       Opening (Complete _) -> bad "at least one external component"
       Opening ready
-        | singleton 40 -> pure (Between ready)
+        | singleton 40 -> pure (First ready)
         | otherwise -> bad "external component sequence opening parenthesis"
-      Between (Complete value)
-        | singleton 41 -> pure (Closed value)
-        | otherwise -> bad "external component sequence closing parenthesis"
-      Between ready -> matchRecord (B.take count (B.drop begin bytes)) ready $ \arguments next ->
-        pure (RecordOpening arguments next)
+      Between ready | singleton 41 -> Closed <$> finishRecords ready
+      Between ready -> beginRecord ready
+      First ready -> beginRecord ready
       RecordOpening arguments next
         | singleton 40 -> do
             progress <- E.start arguments
@@ -109,5 +119,7 @@ decodeComplexChunks decoder chunks = handleSTE id $ do
           else pure (Reading following updated next)) E.feed progress structure offset bytes begin count
       Closed _ -> bad "end of external component input"
       where
+        beginRecord ready = matchRecord (B.take count (B.drop begin bytes)) ready $ \arguments next ->
+          pure (RecordOpening arguments next)
         singleton byte = count == 1 && B.index bytes begin == byte
         bad = throwSTE . E.Expected
