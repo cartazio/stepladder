@@ -31,8 +31,10 @@ import qualified Stepladder.Model.Types as Model
 data DecodeError = Expected !String | InvalidScalar !String
   deriving (Eq, Show)
 
+-- dispatch supplies a function closure. A strict function field makes GHC
+-- defer Await construction in an updateable thunk; keep this field lazy.
 data Progress s a
-  = Await !(S.Event -> STE DecodeError s (Progress s a))
+  = Await (S.Event -> STE DecodeError s (Progress s a))
   | Done !a
 
 -- A forwarded event stays local until the first consuming operation. Threading
