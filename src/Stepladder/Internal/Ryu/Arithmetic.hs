@@ -434,15 +434,12 @@ data BoundsState a = BoundsState
 
 -- | Trim digits and update bookkeeping state when the table-computed
 -- step results in trailing zeros (the general case, happens rarely)
+-- These workers serve the binary64 encoder; concrete Word64 arithmetic avoids
+-- passing Mantissa dictionaries through digit-removal loops.
 --
--- NB: This function isn't actually necessary so long as acceptBounds is always
--- @False@ since we don't do anything different with the trailing-zero
--- information directly:
--- - vuIsTrailingZeros is always False.  We can see this by noting that in all
---   places where vuTrailing can possible be True, we must have acceptBounds be
---   True (accept_smaller)
--- - The final result doesn't change the lastRemovedDigit for rounding anyway
-trimTrailing :: (Show a, Mantissa a) => BoundsState a -> (BoundsState a, Int32)
+-- Trailing-zero information also determines whether an exact decimal halfway
+-- case rounds to the even final digit; preserve it through digit removal.
+trimTrailing :: BoundsState Word64 -> (BoundsState Word64, Int32)
 trimTrailing !initial = (res, r + r')
   where
     !(d', r) = trimTrailing' initial
@@ -486,7 +483,7 @@ trimTrailing !initial = (res, r + r')
 
 -- | Trim digits and update bookkeeping state when the table-computed
 -- step results has no trailing zeros (common case)
-trimNoTrailing :: Mantissa a => BoundsState a -> (BoundsState a, Int32)
+trimNoTrailing :: BoundsState Word64 -> (BoundsState Word64, Int32)
 trimNoTrailing !(BoundsState u v w ld _ _) =
   (BoundsState ru' rv' 0 ld' False False, c)
   where
@@ -517,7 +514,7 @@ trimNoTrailing !(BoundsState u v w ld _ _) =
 -- | Returns the correctly rounded decimal representation mantissa based on if
 -- we need to round up (next decimal place >= 5) or if we are outside the
 -- bounds
-closestCorrectlyRounded :: Mantissa a => Bool -> BoundsState a -> a
+closestCorrectlyRounded :: Bool -> BoundsState Word64 -> Word64
 closestCorrectlyRounded acceptBound (BoundsState lower value _ removed lowerZeros _) =
   if roundUp then value + 1 else value
   where
