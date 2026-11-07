@@ -4601,7 +4601,7 @@ decode Parts.IsStringExpression = do
   pure (Parts.FieldsStringExpression)
 decode Parts.IsStringLiteral = do
   D.symbol "("
-  field_theValue <- D.text
+  field_theValue <- D.textValue
   D.symbol ")"
   pure (Parts.FieldsStringLiteral field_theValue)
 decode Parts.IsStringVariable = do

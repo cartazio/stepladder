@@ -4,7 +4,7 @@
 -- owns only unfinished typed construction; it does not buffer tokens or values.
 module Stepladder.Internal.EventDecoder
   ( Decoder, Progress, DecodeError(..), start, feed, finish
-  , atom, text, real, integer64, integralNumber, reference, optional, derivedOr, packedArray, array, arguments
+  , atom, text, textValue, real, integer64, integralNumber, reference, optional, derivedOr, packedArray, array, arguments
   , symbol, enumeration, select, boolean, logical, number, binary, real1To3
   ) where
 
@@ -105,6 +105,11 @@ reject no = ScalarCases (const no) (const no) (const no) (const no)
 
 text :: Decoder s Text
 text = atom "STRING" $ decodeStringWith Left Right
+
+textValue :: Decoder s Model.TextValue
+textValue = atom "STRING or absent text" $ \spelling ->
+  if spelling == "$" then Right Model.MissingText
+  else decodeStringWith Left (Right . Model.SuppliedText) spelling
 
 integer64 :: Decoder s Int64
 integer64 = atom "INTEGER within Int64" $ decodeScalarWith Left

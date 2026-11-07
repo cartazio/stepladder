@@ -5,7 +5,7 @@
 -- Typed construction from committed tokens. No choice/backtracking operation:
 -- generated entity readers select a constructor before decoding its fields.
 module Stepladder.Internal.TypedDecoder
-  ( Decoder, DecodeError(..), runDecoderAt, symbol, text, real, realArray
+  ( Decoder, DecodeError(..), runDecoderAt, symbol, text, textValue, real, realArray
   , integer64, integralNumber, reference64, optional, derivedOr
   , packedArray, array
   , enumeration, select, reference, boolean, logical, number, binary
@@ -130,6 +130,15 @@ text = Decoder $ C.StateC $ \(Cursor tape index) success ->
     Nothing -> invalid
     Just token -> decodeStringWith (const invalid)
       (\ !value -> success value (Cursor tape (index+1))) token
+
+textValue :: Decoder Model.TextValue
+textValue = Decoder $ C.StateC $ \(Cursor tape index) success ->
+  let invalid = throwSTE (Expected index "STRING or absent text")
+      consume !value = success value (Cursor tape (index+1))
+  in case L.tokenAt tape index of
+    Nothing -> invalid
+    Just token | token == "$" -> consume Model.MissingText
+    Just token -> decodeStringWith (const invalid) (consume . Model.SuppliedText) token
 
 integer64 :: Decoder Int64
 integer64 = scalar "INTEGER within Int64" $ \failure success ->

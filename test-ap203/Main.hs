@@ -47,6 +47,9 @@ import qualified Stepladder.AP203.Model as Model
 import qualified Stepladder.Model.Component as C
 import qualified Stepladder.Model.RecordDecoder as R
 import Stepladder.Model.Types (Ref(..))
+#if defined(USE_AP214) || defined(USE_AP242)
+import Stepladder.Model.Types (TextValue(..))
+#endif
 
 load :: [B.ByteString] -> Either String Model.Model
 load = either (Left . show) Right . Model.readChunks
@@ -110,6 +113,35 @@ main = do
       ending = "ENDSEC;END-ISO-10303-21;"
       records = ["#1=CARTESIAN_POINT('a',(1.));", "#2=CARTESIAN_POINT('b',(2.,3.));",
                  "#3=CARTESIAN_POINT('c',(4.,5.,6.));"]
+  -- Names absent in real assembly exports must not prevent typed construction.
+  -- Keep absence distinct from supplied empty text, including external records.
+  let unnamedRecords = "#1=ITEM_DEFINED_TRANSFORMATION($,$,#4,#5);" <>
+        "#2=PRODUCT_DEFINITION_SHAPE($,$,#6);" <>
+        "#3=(REPRESENTATION_RELATIONSHIP($,$,#7,#8)" <>
+        "REPRESENTATION_RELATIONSHIP_WITH_TRANSFORMATION(#1)SHAPE_REPRESENTATION_RELATIONSHIP());" <>
+        "#4=CARTESIAN_POINT($,(1.,2.,3.));#5=CARTESIAN_POINT('',(1.,2.,3.));"
+      unnamedSource = header <> "DATA;" <> unnamedRecords <> ending
+  unnamedDirect <- either (fail . show) pure (Model.readBytesDirect unnamedSource)
+  case (Map.lookup 4 (snd unnamedDirect), Map.lookup 5 (snd unnamedDirect)) of
+    (Just (Simple Simple.IsCartesianPoint absent), Just (Simple Simple.IsCartesianPoint empty)) ->
+      unless (absent.name == Domain.Label MissingText && empty.name == Domain.Label (SuppliedText "") &&
+              primArrayToList absent.coordinates == primArrayToList empty.coordinates)
+        (fail "text presence changed point geometry or was not decoded")
+    _ -> fail "unnamed entities did not construct typed points"
+  let unnamedSaved = save unnamedDirect
+  unless (unnamedRecords `B.isInfixOf` unnamedSaved)
+    (fail "missing text was replaced, dropped, or confused with empty text")
+  forM_ [0 .. B.length unnamedSource] $ \split -> do
+    unnamed <- either fail pure (load [B.take split unnamedSource, B.empty, B.drop split unnamedSource])
+    unless (save unnamed == unnamedSaved) (fail "missing-text direct/evented disagreement")
+  unnamedReloaded <- either fail pure (load [unnamedSaved])
+  unless (save unnamedReloaded == unnamedSaved) (fail "missing-text round trip changed values")
+  forM_ ["#1=CARTESIAN_POINT(*,(1.));", "#1=CARTESIAN_POINT(123,(1.));",
+         "#1=ITEM_DEFINED_TRANSFORMATION($,$,$,#5);"] $ \body -> do
+    let invalid = header <> "DATA;" <> body <> ending
+    case (Model.readBytesDirect invalid, load [invalid]) of
+      (Left _, Left _) -> pure ()
+      _ -> fail "text presence weakened scalar or operand decoding"
   ordered <- either fail pure (load [header <> "DATA;" <> B.concat records <> ending])
   forM_ (permutations records) $ \shuffled -> do
     let bytes = header <> "DATA;" <> B.concat shuffled <> ending

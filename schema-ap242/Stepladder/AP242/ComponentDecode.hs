@@ -358,13 +358,13 @@ decode Parts.IsActionDirectiveRelationship = do
   D.symbol "("
   field_name <- Read.decodeLabel
   D.symbol ","
-  field_description <- D.optional (D.text)
+  field_description <- D.optional (D.textValue)
   D.symbol ","
   field_relating <- D.reference
   D.symbol ","
   field_related <- D.reference
   D.symbol ","
-  field_relationType <- D.text
+  field_relationType <- D.textValue
   D.symbol ")"
   pure (Parts.FieldsActionDirectiveRelationship field_name field_description field_relating field_related field_relationType)
 decode Parts.IsActionHappening = do
@@ -649,7 +649,7 @@ decode Parts.IsAlternateProductRelationship = do
   pure (Parts.FieldsAlternateProductRelationship field_name field_definition field_alternate field_base field_basis)
 decode Parts.IsAlternativeSolutionRelationship = do
   D.symbol "("
-  field_relationType <- D.text
+  field_relationType <- D.textValue
   D.symbol ")"
   pure (Parts.FieldsAlternativeSolutionRelationship field_relationType)
 decode Parts.IsAmountOfSubstanceMeasureWithUnit = do
@@ -1277,7 +1277,7 @@ decode Parts.IsAssignmentObjectRelationship = do
   D.symbol ","
   field_related <- Read.decodeAssignmentObjectSelect
   D.symbol ","
-  field_relationType <- D.text
+  field_relationType <- D.textValue
   D.symbol ")"
   pure (Parts.FieldsAssignmentObjectRelationship field_id field_description field_relating field_related field_relationType)
 decode Parts.IsAtanFunction = do
@@ -2210,7 +2210,7 @@ decode Parts.IsClassificationAssignmentRelationship = do
   D.symbol ","
   field_related <- D.reference
   D.symbol ","
-  field_relationType <- D.text
+  field_relationType <- D.textValue
   D.symbol ")"
   pure (Parts.FieldsClassificationAssignmentRelationship field_id field_description field_relating field_related field_relationType)
 decode Parts.IsClassificationRole = do
@@ -2567,9 +2567,9 @@ decode Parts.IsConditionalConceptFeature = do
   pure (Parts.FieldsConditionalConceptFeature field_condition)
 decode Parts.IsConditionalConfiguration = do
   D.symbol "("
-  field_configurationType <- D.text
+  field_configurationType <- D.textValue
   D.symbol ","
-  field_inheritanceType <- D.text
+  field_inheritanceType <- D.textValue
   D.symbol ")"
   pure (Parts.FieldsConditionalConfiguration field_configurationType field_inheritanceType)
 decode Parts.IsConditionalEffectivity = do
@@ -3765,7 +3765,7 @@ decode Parts.IsDescriptionTextAssignmentRelationship = do
   D.symbol ","
   field_related <- D.reference
   D.symbol ","
-  field_relationType <- D.text
+  field_relationType <- D.textValue
   D.symbol ")"
   pure (Parts.FieldsDescriptionTextAssignmentRelationship field_id field_description field_relating field_related field_relationType)
 decode Parts.IsDescriptiveRepresentationItem = do
@@ -4908,7 +4908,7 @@ decode Parts.IsExternalIdentificationAssignmentRelationship = do
   D.symbol ","
   field_related <- D.reference
   D.symbol ","
-  field_relationType <- D.text
+  field_relationType <- D.textValue
   D.symbol ")"
   pure (Parts.FieldsExternalIdentificationAssignmentRelationship field_id field_description field_relating field_related field_relationType)
 decode Parts.IsExternalImagePlacementInCallout = do
@@ -5278,7 +5278,7 @@ decode Parts.IsFillet = do
   pure (Parts.FieldsFillet)
 decode Parts.IsFinalSolution = do
   D.symbol "("
-  field_status <- D.text
+  field_status <- D.textValue
   D.symbol ")"
   pure (Parts.FieldsFinalSolution field_status)
 decode Parts.IsFiniteFunction = do
@@ -5631,7 +5631,7 @@ decode Parts.IsGenericPropertyRelationship = do
   D.symbol ","
   field_related <- Read.decodeGenericPropertyDefinitionSelect
   D.symbol ","
-  field_relationType <- D.text
+  field_relationType <- D.textValue
   D.symbol ")"
   pure (Parts.FieldsGenericPropertyRelationship field_name field_description field_relating field_related field_relationType)
 decode Parts.IsGenericVariable = do
@@ -5873,7 +5873,7 @@ decode Parts.IsHarnessSegment = do
   pure (Parts.FieldsHarnessSegment)
 decode Parts.IsHashBasedV5UuidAttribute = do
   D.symbol "("
-  field_hashFunction <- D.text
+  field_hashFunction <- D.textValue
   D.symbol ")"
   pure (Parts.FieldsHashBasedV5UuidAttribute field_hashFunction)
 decode Parts.IsHexahedronVolume = do
@@ -6839,7 +6839,7 @@ decode Parts.IsListedRealData = do
   pure (Parts.FieldsListedRealData field_values)
 decode Parts.IsListedStringData = do
   D.symbol "("
-  field_values <- D.array (D.text)
+  field_values <- D.array (D.textValue)
   D.symbol ")"
   pure (Parts.FieldsListedStringData field_values)
 decode Parts.IsLiteralConjunction = do
@@ -7262,7 +7262,7 @@ decode Parts.IsMathematicalDescription = do
   D.symbol "("
   field_described <- Read.decodeMathsExpression
   D.symbol ","
-  field_describing <- D.text
+  field_describing <- D.textValue
   D.symbol ","
   field_encoding <- Read.decodeLabel
   D.symbol ")"
@@ -11438,7 +11438,7 @@ decode Parts.IsStartWork = do
   pure (Parts.FieldsStartWork field_items)
 decode Parts.IsStateDefinitionToStateAssignmentRelationship = do
   D.symbol "("
-  field_relationType <- D.text
+  field_relationType <- D.textValue
   D.symbol ")"
   pure (Parts.FieldsStateDefinitionToStateAssignmentRelationship field_relationType)
 decode Parts.IsStateObserved = do
@@ -11584,7 +11584,7 @@ decode Parts.IsStringExpression = do
   pure (Parts.FieldsStringExpression)
 decode Parts.IsStringLiteral = do
   D.symbol "("
-  field_theValue <- D.text
+  field_theValue <- D.textValue
   D.symbol ")"
   pure (Parts.FieldsStringLiteral field_theValue)
 decode Parts.IsStringVariable = do
@@ -12893,7 +12893,7 @@ decode Parts.IsUuidContext = do
   D.symbol "("
   field_identifier <- Read.decodeUuid
   D.symbol ","
-  field_frameOfReference <- D.text
+  field_frameOfReference <- D.textValue
   D.symbol ","
   field_target <- D.array (Read.decodeUuid)
   D.symbol ")"

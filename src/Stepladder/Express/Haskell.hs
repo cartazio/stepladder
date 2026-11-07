@@ -118,7 +118,6 @@ header name exports = unlines
   , "module " ++ name ++ "\n  ( " ++ intercalate "\n  , " (map (++ "(..)") exports) ++ "\n  ) where"
   , "import qualified Prelude as P"
   , "import qualified Data.Int as I"
-  , "import qualified Data.Text as T"
   , "import qualified Data.Primitive.PrimArray as A"
   , "import qualified Data.Primitive.SmallArray as S"
   , "import qualified Data.Primitive.Types as Prim"
@@ -200,7 +199,7 @@ emitTypeUsing names prefix expression = case expression of
   IntegerType -> pure "I.Int64"
   NumberType -> pure "M.Number"
   RealType _ -> pure "P.Double"
-  StringType _ -> pure "T.Text"
+  StringType _ -> pure "M.TextValue"
   BinaryType _ -> pure "M.Binary"
   ArrayType _ presence _ element -> aggregate presence element
   ListType _ _ element -> aggregate Required element
@@ -397,7 +396,7 @@ decoderForUsing names prefix expression = case expression of
   IntegerType -> pure "D.integer64"
   NumberType -> pure "D.number"
   RealType _ -> pure "D.real"
-  StringType _ -> pure "D.text"
+  StringType _ -> pure "D.textValue"
   BinaryType _ -> pure "D.binary"
   ArrayType _ presence _ element -> aggregate presence element
   ListType _ _ element -> aggregate Required element
@@ -918,7 +917,7 @@ encoderForUsing names prefix expression = case expression of
   IntegerType -> pure "E.integer64"
   NumberType -> pure "E.number"
   RealType _ -> pure "E.real"
-  StringType _ -> pure "E.text"
+  StringType _ -> pure "E.textValue"
   BinaryType _ -> pure "E.binary"
   ArrayType _ presence _ element -> aggregate presence element
   ListType _ _ element -> aggregate Required element

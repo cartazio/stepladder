@@ -4,9 +4,12 @@
 {-# LANGUAGE DerivingVia #-}
 {-# LANGUAGE TypeFamilies #-}
 -- Author: Carter Schonwald
-module Stepladder.Model.Types (Ref(..), Logical(..), Number(..), Binary(..)) where
+module Stepladder.Model.Types (Ref(..), TextValue(..), Logical(..), Number(..), Binary(..)) where
 
 import Data.Int (Int64)
+import Data.String (IsString(..))
+import Data.Text (Text)
+import qualified Data.Text as Text
 import Data.ByteString.Short (ShortByteString)
 import Data.Primitive.Types (Prim)
 import Foreign.Storable (Storable)
@@ -30,6 +33,16 @@ newtype instance U.Vector (Ref entity) = Refs (U.Vector Int64)
 deriving via (U.As (Ref entity) Int64) instance GM.MVector U.MVector (Ref entity)
 deriving via (U.As (Ref entity) Int64) instance G.Vector U.Vector (Ref entity)
 instance U.Unbox (Ref entity)
+
+-- | Text supplied by the exchange, or its explicit absence ('$'). An empty
+-- string is supplied text. Loading an entity does not require naming it;
+-- operations which need text and schema validation check presence separately.
+-- Unpacking keeps supplied text in this constructor rather than a second box.
+data TextValue = MissingText | SuppliedText {-# UNPACK #-} !Text
+  deriving (Eq, Ord, Show)
+
+instance IsString TextValue where
+  fromString = SuppliedText . Text.pack
 
 data Logical = FalseValue | UnknownValue | TrueValue
   deriving (Eq, Ord, Show, Enum, Bounded)

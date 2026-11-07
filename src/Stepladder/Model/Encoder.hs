@@ -3,7 +3,7 @@
 -- Semantic values to STEP parameters. Validation is a separate operation;
 -- these functions do not walk the model before writing it.
 module Stepladder.Model.Encoder
-  ( Builder, symbol, text, real, integer64, reference, optional
+  ( Builder, symbol, text, textValue, real, integer64, reference, optional
   , packedArray, array, components, boolean, logical, number, binary
   ) where
 
@@ -89,6 +89,10 @@ text value = symbol "'" <> contents <> symbol "'"
       | code >= 32 && code <= 126 = Build.char8 character
       | otherwise = symbol "\\X4\\" <> indexed 8 (\index -> hexDigit (shiftR code (4 * (7-index)))) <> symbol "\\X0\\"
       where code = ord character
+
+textValue :: TextValue -> Builder
+textValue MissingText = symbol "$"
+textValue (SuppliedText value) = text value
 
 hexDigit :: Int -> Builder
 hexDigit value = Build.word8 (fromIntegral (if nibble < 10 then 48+nibble else 55+nibble))
