@@ -1,10 +1,13 @@
 -- Author: Carter Schonwald
 -- Generation-time grouping of the effective serialized attribute layout.
 module Stepladder.Express.Layout
-  ( RecordLayout(..), recordLayout, componentParameters, constructorArity, maxConstructorFields ) where
+  ( RecordLayout(..), recordLayout, componentParameters, constructorArity, maxConstructorFields
+  , ParentView(..), FieldView(..), immediateParentViews
+  ) where
 
 import Data.Foldable (toList)
-import Stepladder.Express.Entity (Attribute)
+import qualified Data.Map.Strict as Map
+import Stepladder.Express.Entity (Attribute, entitySupertypes)
 import Stepladder.Express.Schema
 import Stepladder.Express.Type (TypeName)
 
@@ -12,6 +15,32 @@ data RecordLayout = RecordLayout
   { inheritedRecord :: !(Maybe Declaration)
   , localParameters :: ![AttributeSlot]
   } deriving Show
+
+-- | One immediate parent and its serialized field vocabulary, in parent order.
+-- This is generation-time correspondence, not proof of a value coercion.
+data ParentView = ParentView !Declaration ![FieldView] deriving Show
+
+-- | Parent declaration followed by the child's effective declaration of the
+-- same field. Keep both: redeclarations may rename, narrow, or derive a field.
+-- Computed slots do not imply that an observable value is stored or evaluated.
+data FieldView = FieldView !AttributeSlot !AttributeSlot deriving Show
+
+immediateParentViews :: Declaration -> Either String [ParentView]
+immediateParentViews child = do
+  childSlots <- parameters child
+  let byIdentity = Map.fromList [(identity slot, slot) | slot <- childSlots]
+      project slot = case Map.lookup (identity slot) byIdentity of
+        Just effective -> Right (FieldView slot effective)
+        Nothing -> Left ("missing inherited field " ++ show (identity slot))
+      parentView parent = do
+        slots <- parameters parent
+        ParentView parent <$> traverse project slots
+  case declarationBody child of
+    EntityType entity -> traverse parentView (toList (entitySupertypes entity))
+    DefinedType _ -> Left ("expected entity parent view for " ++ show (declarationName child))
+  where
+    parameters = either (Left . show) (Right . toList) . entityParameterSlots
+    identity slot = (declarationName (slotOrigin slot), slotOriginalName slot)
 
 maxConstructorFields :: Int
 maxConstructorFields = 19

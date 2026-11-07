@@ -42,6 +42,7 @@ checkSchema tokens = do
       _ <- either (fail . show) pure (explicitAttributeSlots declaration)
       _ <- either (fail . show) pure (entityParameterSlots declaration)
       _ <- either (fail . show) pure (compileEntityLayout declaration)
+      _ <- either fail pure (immediateParentViews declaration)
       generatedLayout <- either fail pure (recordLayout declaration)
       unless (constructorArity generatedLayout < 20) (fail "generated record has 20 or more fields")
       ancestors <- either (fail . show) (pure . toList) (entityLineage declaration)
@@ -109,6 +110,15 @@ checkSchema tokens = do
     [entityWith "BASE" [] [field "X"], entityWith "MIDDLE" ["BASE"] [],
      entityWith "LEAF" ["MIDDLE"] [replacement, field "Z"]])
   renamedLeaf <- lookupRequired renamedSchema (TypeName "LEAF")
+  parentViews <- either fail pure (immediateParentViews renamedLeaf)
+  case parentViews of
+    [ParentView parent [FieldView declared effective]] ->
+      unless (declarationName parent == TypeName "MIDDLE" &&
+              slotOriginalName declared == TypeName "X" &&
+              declarationName (slotDeclaration declared) == TypeName "BASE" &&
+              declarationName (slotDeclaration effective) == TypeName "LEAF")
+        (fail "parent view lost original field identity or effective redeclaration")
+    _ -> fail "parent views included transitive ancestors or child-only fields"
   renamedSlots <- either (fail . show) (pure . toList) (explicitAttributeSlots renamedLeaf)
   renamedComponent <- either fail pure (componentParameters renamedLeaf)
   unless (map slotOriginalName renamedComponent == [TypeName "Z"])
@@ -145,6 +155,24 @@ checkSchema tokens = do
   derivedSlots <- either (fail . show) (pure . toList) (entityParameterSlots derivedLeaf)
   unless (map slotMode derivedSlots == [Computed] && map slotOriginalName derivedSlots == [TypeName "X"])
     (fail "derived redeclaration moved a parameter or added a virtual field")
+  derivedViews <- either fail pure (immediateParentViews derivedLeaf)
+  case derivedViews of
+    [ParentView _ [FieldView parentField childField]] ->
+      unless (slotMode parentField == Supplied && slotMode childField == Computed)
+        (fail "parent view hid the need to compute a formerly stored field")
+    _ -> fail "derived parent view added an unrelated virtual field"
+  fieldDiamond <- either (fail . show) pure (bindSchema
+    [entityWith "ROOT" [] [field "X"], entityWith "LEFT" ["ROOT"] [field "L"],
+     entityWith "RIGHT" ["ROOT"] [field "R"], entityWith "TIP" ["RIGHT", "LEFT"] [field "T"]])
+  fieldTip <- lookupRequired fieldDiamond (TypeName "TIP")
+  diamondViews <- either fail pure (immediateParentViews fieldTip)
+  let viewIdentity (ParentView parent fields) =
+        (declarationName parent, [(declarationName (slotOrigin effective), slotOriginalName effective)
+          | FieldView _ effective <- fields])
+  unless (map viewIdentity diamondViews ==
+      [(TypeName "RIGHT", [(TypeName "ROOT", TypeName "X"), (TypeName "RIGHT", TypeName "R")]),
+       (TypeName "LEFT", [(TypeName "ROOT", TypeName "X"), (TypeName "LEFT", TypeName "L")])])
+    (fail "overlapping parent views lost shared identity, parent order, or field restriction")
   pointLineage <- either (fail . show) pure (entityLineage pointDeclaration)
   unless (map declarationName (toList pointLineage) == map TypeName
     ["REPRESENTATION_ITEM", "GEOMETRIC_REPRESENTATION_ITEM", "POINT", "CARTESIAN_POINT"])
