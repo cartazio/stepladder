@@ -1,0 +1,19 @@
+# Author: Carter Schonwald
+baseline = "9a88dc0"
+change = "Check Text emptiness before entering the character-loop builder; directly emit two quotes for empty text."
+decision = "Reject: radial allocation and mean save time worsen; small fractal allocation saving does not justify retaining the branch. Production source restored with the exact reverse patch."
+strategy = "Native Windows GHC 9.14.1 nonprofiling O2; strict file read -> evented complete typed AP214/source-ID map; separate Builder disk save through close."
+method = "Six alternating pairs plus warmups per real input. All 28 full executions canonical reread/write, output hash and entity count verified."
+validation = "Candidate and restored production AP214 model laws pass. Production measurement executable rebuilt successfully."
+patch = "empty-text-rejected.patch"
+radial_results = "ap214-empty-text-radial.json"
+fractal_results = "ap214-empty-text-fractal.json"
+radial_save_seconds = [0.11214556666666667, 0.11372996666666667]
+fractal_save_seconds = [0.017099866666666668, 0.016905866666666665]
+radial_save_bytes = [182435528, 184085512]
+fractal_save_bytes = [37376504, 37214792]
+baseline_inspection = "dist-event-construction/reference-before-inspect/src/Stepladder/Model/Encoder.dump-stg-final"
+candidate_inspection = "dist-event-construction/empty-text-inspect/src/Stepladder/Model/Encoder.dump-stg-final"
+mechanism = "Baseline allocates the character-loop closure before testing remaining length. Candidate checks length first; this also changes worker arguments from boxed Text to its three components. The observed net allocation regression is not yet attributed to a specific closure."
+reference_finding = "Baseline reference emission already has a single 21-byte capacity check for hash plus Int64 decimal. No explicit primitive-composition rewrite was attempted."
+limits = "No peak-memory or hardware-counter measurement. Fractal baseline load has an outlier; this writer experiment establishes no reader speedup."

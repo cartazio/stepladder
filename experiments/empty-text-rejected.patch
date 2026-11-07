@@ -1,0 +1,15 @@
+diff --git a/src/Stepladder/Model/Encoder.hs b/src/Stepladder/Model/Encoder.hs
+index cb3e304..9d2c0bb 100644
+--- a/src/Stepladder/Model/Encoder.hs
++++ b/src/Stepladder/Model/Encoder.hs
+@@ -76,7 +76,9 @@ array :: (a -> Builder) -> SmallArray a -> Builder
+ array encode values = aggregate (sizeofSmallArray values) (encode . indexSmallArray values)
+ 
+ text :: T.Text -> Builder
+-text value = symbol "'" <> contents <> symbol "'"
++text value
++  | T.null value = symbol "''"
++  | otherwise = symbol "'" <> contents <> symbol "'"
+   where
+     contents = Build.builder $ \done ->
+       let go !remaining buffer = case T.uncons remaining of
