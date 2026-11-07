@@ -129,12 +129,13 @@ main = do
           arena <- Arena.new
           indices <- traverse (Arena.append arena) expected
           before <- Arena.snapshot arena
+          packedBefore <- Arena.snapshotPrim arena
           _ <- traverse (Arena.append arena) [42..74]
           after <- Arena.snapshot arena
           values <- traverse (Arena.at arena) [0 .. count - 1]
-          pure (indices, V.toList before, V.toList after, values)
+          pure (indices, V.toList before, primArrayToList packedBefore, V.toList after, values)
     assert "arena growth/snapshot/index law"
-      (result == Right ([0 .. count - 1], expected, expected ++ [42..74], expected))
+      (result == Right ([0 .. count - 1], expected, expected, expected ++ [42..74], expected))
     assert "scoped arena finalization" (fmap V.toList scoped == (Right expected :: Either Arena.Bounds [Int]))
     forM_ [-1, count, count + 1] $ \index -> do
       let resultAt = handleSTE id $ do

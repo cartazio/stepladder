@@ -2,8 +2,7 @@
 {-# LANGUAGE RankNTypes #-}
 {-# LANGUAGE ScopedTypeVariables #-}
 -- Author: Carter Schonwald
--- Packed skew-binary buffers, newest first. Each buffer preserves append order.
--- An insertion merges only the first two buffers, and only when sizes agree.
+-- A flat doubling buffer. Snapshots copy; scoped finalization transfers ownership.
 module Stepladder.Internal.Arena (Arena, Buffer, build, buildWith, buildPrimWith, new, append, snapshot, snapshotPrim, at, Bounds (..)) where
 
 import Control.Monad.STE
@@ -21,21 +20,22 @@ import qualified Data.Vector.Storable.Mutable as MV
 
 data Bounds = BadIndex !Int !Int deriving (Eq, Show)
 
--- Sizes are 2^k - 1, nondecreasing from the front. Only the first two
--- buffers may have equal size. Completed arrays are never mutated.
-data Buffers a = End | Packed !Int !(V.Vector a) !(Buffers a)
-data Buffer s a = Buffer !(MutVar s (Buffers a)) !(MutablePrimArray s Int)
+-- Only growth replaces the descriptor; the append counter is unboxed.
+data Buffer s a = Buffer !(MutVar s (MV.MVector s a)) !(MutablePrimArray s Int)
 type Arena s = Buffer s Int
 
 build :: Storable a => (forall s. Buffer s a -> STE e s ()) -> Either e (V.Vector a)
 build populate = fst <$> buildWith populate
 
--- | Finalize into append order. A sole packed buffer needs no copy.
+-- | Transfer the occupied prefix out of its exclusive scope without copying.
+-- The vector retains spare capacity; ordinary snapshots remain independent.
 buildWith :: Storable a => (forall s. Buffer s a -> STE e s b) -> Either e (V.Vector a, b)
 buildWith populate = handleSTE id $ do
-  arena <- new
+  arena@(Buffer ref counter) <- new
   result <- populate arena
-  frozen <- snapshot arena
+  buffer <- readMutVar ref
+  used <- readPrimArray counter 0
+  frozen <- V.unsafeFreeze (MV.slice 0 used buffer)
   pure (frozen, result)
 
 -- | Finalize directly to the numeric model's primitive representation.
@@ -48,70 +48,52 @@ buildPrimWith populate = handleSTE id $ do
   frozen <- snapshotPrim arena
   pure (frozen, result)
 
--- | Copy completed buffers into packed domain storage without an intermediate
+-- | Copy the occupied prefix into packed domain storage without an intermediate
 -- flattened vector. Prim and Storable layouts must agree for the element type.
 snapshotPrim :: (Prim a, Storable a) => Buffer s a -> STE e s (PrimArray a)
 snapshotPrim (Buffer ref counter) = do
-  buffers <- readMutVar ref
+  buffer <- readMutVar ref
   used <- readPrimArray counter 0
+  -- This temporary view never escapes and is only read during the copy.
+  source <- V.unsafeFreeze (MV.slice 0 used buffer)
   unsafeIOToPrim $ do
     target <- newPrimArray used
-    let copyBuffers !_ End = pure ()
-        copyBuffers !end (Packed size array rest) = do
-          let start = end - size
-          V.unsafeWith array $ \pointer -> copyPtrToMutablePrimArray target start pointer size
-          copyBuffers start rest
-    copyBuffers used buffers
+    V.unsafeWith source $ \pointer -> copyPtrToMutablePrimArray target 0 pointer used
     unsafeFreezePrimArray target
 
-new :: STE e s (Buffer s a)
+new :: Storable a => STE e s (Buffer s a)
 new = do
-  buffers <- newMutVar End
+  buffer <- MV.unsafeNew 16
+  buffers <- newMutVar buffer
   used <- newPrimArray 1
   writePrimArray used 0 0
   pure (Buffer buffers used)
 
 append :: Storable a => Buffer s a -> a -> STE e s Int
 append (Buffer ref counter) !value = do
-  buffers <- readMutVar ref
+  old <- readMutVar ref
   used <- readPrimArray counter 0
-  next <- case buffers of
-    Packed width newer (Packed otherWidth older rest)
-      | width == otherWidth -> do
-          let size = 2 * width + 1
-          -- Both copied ranges and the final value initialize the whole buffer.
-          merged <- MV.unsafeNew size
-          copyPacked (MV.slice 0 width merged) older
-          copyPacked (MV.slice width width merged) newer
-          MV.write merged (size - 1) value
-          frozen <- V.unsafeFreeze merged
-          pure (Packed size frozen rest)
-    _ -> do
-      single <- MV.unsafeNew 1
-      MV.write single 0 value
-      frozen <- V.unsafeFreeze single
-      pure (Packed 1 frozen buffers)
-  writeMutVar ref next
+  buffer <- if used == MV.length old
+    then do
+      grown <- MV.unsafeNew (2 * MV.length old)
+      source <- V.unsafeFreeze old
+      copyPacked (MV.slice 0 used grown) source
+      writeMutVar ref grown
+      pure grown
+    else pure old
+  MV.write buffer used value
   writePrimArray counter 0 (used + 1)
   pure used
 
 -- | Immutable snapshots remain valid after subsequent appends.
 snapshot :: Storable a => Buffer s a -> STE e s (V.Vector a)
 snapshot (Buffer ref counter) = do
-  buffers <- readMutVar ref
-  case buffers of
-    Packed _ array End -> pure array
-    _ -> do
-      used <- readPrimArray counter 0
-      -- The packed ranges partition [0, used); no uninitialized element escapes.
-      result <- MV.unsafeNew used
-      let copyBuffers !_ End = pure ()
-          copyBuffers !end (Packed size array rest) = do
-            let start = end - size
-            copyPacked (MV.slice start size result) array
-            copyBuffers start rest
-      copyBuffers used buffers
-      V.unsafeFreeze result
+  buffer <- readMutVar ref
+  used <- readPrimArray counter 0
+  result <- MV.unsafeNew used
+  source <- V.unsafeFreeze (MV.slice 0 used buffer)
+  copyPacked result source
+  V.unsafeFreeze result
 
 at :: Storable a => Buffer s a -> Int -> STE Bounds s a
 at (Buffer ref counter) i = do
@@ -119,15 +101,11 @@ at (Buffer ref counter) i = do
   if i < 0 || i >= used
     then throwSTE (BadIndex i used)
     else do
-      buffers <- readMutVar ref
-      let findBuffer !_ End = throwSTE (BadIndex i used)
-          findBuffer !end (Packed size array rest)
-            | i >= end - size = pure (V.unsafeIndex array (i - end + size))
-            | otherwise = findBuffer (end - size) rest
-      findBuffer used buffers
+      buffer <- readMutVar ref
+      MV.read buffer i
 
 -- Bound uninterrupted foreign-copy work. Yield only between large-copy chunks;
--- small carries use a single bulk copy. This is a byte budget, not a time bound.
+-- small buffers use a single bulk copy. This is a byte budget, not a time bound.
 copyPacked :: forall a e s. Storable a => MV.MVector s a -> V.Vector a -> STE e s ()
 copyPacked target source = unsafeIOToPrim $
   withForeignPtr targetRef $ \destination ->
