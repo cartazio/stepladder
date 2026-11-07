@@ -1036,3 +1036,20 @@ sliced_chunked_fractal_candidate_load_seconds = 0.06502548333333334
 sliced_chunked_fractal_candidate_load_allocated_bytes = 193717400
 sliced_chunked_fractal_candidate_save_seconds = 0.028627600000000003
 sliced_chunked_fractal_candidate_save_allocated_bytes = 72356424
+
+[read_call_trace]
+date = "2026-11-07"
+runtime_source = "69d0005"
+strategy = "Native Windows O2; lazy hGetSome chunks -> evented full typed AP214 source-ID map; separate Builder save through close. Diagnostic only."
+artifacts = ["ap214-read-trace-radial.json", "ap214-read-trace-fractal.json"]
+method = "Same trace executable in both runner slots, six full executions per corpus including two warmups; four post-warmup observations. Individual hGetSome intervals use monotonic nanoseconds. Both load and verification traces retained with hashes and raw logs."
+verification = "All twelve complete executions passed canonical reread/write, entity-count and output-hash checks. Trace parser checks EOF, byte totals against files and hashes against runner provenance."
+limitations = "Instrumented load includes trace printing. Read intervals may include scheduling and GC; not kernel-only timings. Diagnostic directly produces lazy chunk lists, whereas bytestring hGetContents produces lazy ByteString then toChunks. No cold-cache, first-paint or speedup claim."
+conclusion = "Every original input trace has full requested reads except one final short payload and EOF. Measured read intervals alone are much smaller than the previous sliced-buffer versus lazy-handle gap; remaining overhead not attributed."
+requested_bytes = 32752
+radial_calls_including_eof = 410
+fractal_calls_including_eof = 58
+radial_postwarmup_read_nanoseconds = [10868600, 13391900, 10615600, 12886600]
+fractal_postwarmup_read_nanoseconds = [1597400, 2122600, 1649200, 1840100]
+radial_postwarmup_instrumented_load_seconds = [0.4215256, 0.4290978, 0.4207861, 0.4300545]
+fractal_postwarmup_instrumented_load_seconds = [0.0632318, 0.064835, 0.0631947, 0.0641923]

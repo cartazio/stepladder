@@ -1,0 +1,3269 @@
+{
+  "Scope": "Diagnostic hGetSome intervals during complete typed AP214 load/save. Same executable in both runner slots; not a strategy comparison. Phase load timing includes trace printing. Intervals can include runtime scheduling and GC; not kernel-only IO.",
+  "Provenance": {
+    "InputSHA256": "931E8A197C29DF305AA9EABA1612EDE7DA225D6ED14B989F4423F9125D26CA14",
+    "BaselineSHA256": "DB3781FFA9EA21661F2DBBEF08E6298E171AA3490E2A5A3D8FD453813998A698",
+    "CandidateSHA256": "DB3781FFA9EA21661F2DBBEF08E6298E171AA3490E2A5A3D8FD453813998A698",
+    "Strategies": {
+      "candidate": "timed-chunked-handle-read/evented-typed-AP214/source-ID-map; save=Builder/file-close",
+      "baseline": "timed-chunked-handle-read/evented-typed-AP214/source-ID-map; save=Builder/file-close"
+    },
+    "Order": "One warmup each, then alternating candidate/baseline and baseline/candidate pairs",
+    "Runs": [
+      {
+        "Pair": 0,
+        "Variant": "baseline",
+        "Warmup": true,
+        "Fields": {
+          "load_seconds": "6.294e-2",
+          "load_allocated_bytes": "193775360",
+          "read_trace": "(\"C:\\\\Users\\\\carte\\\\Documents\\\\fdm_flotilla_tools\\\\stepladder\\\\dist-event-construction\\\\read-trace-fractal\\\\0-baseline.step\",32752,[(32752,35600),(32752,20500),(32752,22900),(32752,21200),(32752,21300),(32752,26800),(32752,21400),(32752,19200),(32752,21100),(32752,19600),(32752,28600),(32752,27100),(32752,20600),(32752,19300),(32752,19500),(32752,19900),(32752,22200),(32752,19900),(32752,24400),(32752,23400),(32752,20400),(32752,18700),(32752,18900),(32752,19100),(32752,20700),(32752,19300),(32752,18800),(32752,19200),(32752,19500),(32752,19900),(32752,39300),(32752,28600),(32752,20000),(32752,27100),(32752,29900),(32752,28800),(32752,26800),(32752,19000),(32752,26500),(32752,29400),(32752,19700),(32752,18000),(32752,19200),(32752,18600),(32752,22100),(32752,18500),(32752,18200),(32752,19100),(32752,18900),(32752,18800),(32752,19100),(32752,17800),(32752,19700),(32752,17600),(32752,18300),(32752,18000),(24895,18600),(0,22300)])",
+          "save_seconds": "2.70784e-2",
+          "load_live_bytes_after_gc": "6359584",
+          "save_allocated_bytes": "72356104",
+          "entities": "31006",
+          "strategy": "timed-chunked-handle-read/evented-typed-AP214/source-ID-map; save=Builder/file-close",
+          "save_live_bytes_after_gc": "209648",
+          "verification": "canonical-reread-write-equal"
+        },
+        "OutputSHA256": "D48B662EAC452103B8D75ADADFC8ED38A9D802A5E6D5038BF7F4E84F423C9E15"
+      },
+      {
+        "Pair": 0,
+        "Variant": "candidate",
+        "Warmup": true,
+        "Fields": {
+          "load_seconds": "6.53706e-2",
+          "load_allocated_bytes": "193775360",
+          "read_trace": "(\"C:\\\\Users\\\\carte\\\\Documents\\\\fdm_flotilla_tools\\\\stepladder\\\\dist-event-construction\\\\read-trace-fractal\\\\0-candidate.step\",32752,[(32752,34900),(32752,24300),(32752,21200),(32752,33300),(32752,26900),(32752,25400),(32752,26600),(32752,30200),(32752,28500),(32752,25100),(32752,24000),(32752,25600),(32752,24400),(32752,23700),(32752,24000),(32752,23400),(32752,25900),(32752,25000),(32752,24000),(32752,23900),(32752,23900),(32752,24200),(32752,27700),(32752,24700),(32752,25900),(32752,23800),(32752,24200),(32752,24300),(32752,24800),(32752,23700),(32752,29200),(32752,23600),(32752,26100),(32752,25100),(32752,25000),(32752,24600),(32752,25600),(32752,23000),(32752,23200),(32752,23300),(32752,25700),(32752,23900),(32752,24700),(32752,23100),(32752,22700),(32752,23600),(32752,23300),(32752,23400),(32752,52200),(32752,40600),(32752,25900),(32752,23100),(32752,29300),(32752,25400),(32752,23900),(32752,22300),(24895,24800),(0,22800)])",
+          "save_seconds": "3.14165e-2",
+          "load_live_bytes_after_gc": "6359608",
+          "save_allocated_bytes": "72356168",
+          "entities": "31006",
+          "strategy": "timed-chunked-handle-read/evented-typed-AP214/source-ID-map; save=Builder/file-close",
+          "save_live_bytes_after_gc": "209672",
+          "verification": "canonical-reread-write-equal"
+        },
+        "OutputSHA256": "D48B662EAC452103B8D75ADADFC8ED38A9D802A5E6D5038BF7F4E84F423C9E15"
+      },
+      {
+        "Pair": 1,
+        "Variant": "candidate",
+        "Warmup": false,
+        "Fields": {
+          "load_seconds": "6.32318e-2",
+          "load_allocated_bytes": "193775360",
+          "read_trace": "(\"C:\\\\Users\\\\carte\\\\Documents\\\\fdm_flotilla_tools\\\\stepladder\\\\dist-event-construction\\\\read-trace-fractal\\\\1-candidate.step\",32752,[(32752,32700),(32752,24700),(32752,21700),(32752,26800),(32752,21600),(32752,22800),(32752,20300),(32752,20500),(32752,21600),(32752,19500),(32752,19600),(32752,20100),(32752,18800),(32752,19300),(32752,25200),(32752,20000),(32752,21400),(32752,21100),(32752,19200),(32752,19600),(32752,19700),(32752,19800),(32752,19200),(32752,20700),(32752,20600),(32752,19000),(32752,18600),(32752,24800),(32752,23500),(32752,20100),(32752,20200),(32752,19200),(32752,20700),(32752,19500),(32752,19000),(32752,19100),(32752,18500),(32752,18000),(32752,19200),(32752,19100),(32752,25800),(32752,24500),(32752,26000),(32752,20400),(32752,18200),(32752,18000),(32752,18600),(32752,22300),(32752,19100),(32752,18200),(32752,18900),(32752,18200),(32752,19200),(32752,18200),(32752,18700),(32752,18600),(24895,19400),(0,21700)])",
+          "save_seconds": "2.72843e-2",
+          "load_live_bytes_after_gc": "6359608",
+          "save_allocated_bytes": "72356168",
+          "entities": "31006",
+          "strategy": "timed-chunked-handle-read/evented-typed-AP214/source-ID-map; save=Builder/file-close",
+          "save_live_bytes_after_gc": "209672",
+          "verification": "canonical-reread-write-equal"
+        },
+        "OutputSHA256": "D48B662EAC452103B8D75ADADFC8ED38A9D802A5E6D5038BF7F4E84F423C9E15"
+      },
+      {
+        "Pair": 1,
+        "Variant": "baseline",
+        "Warmup": false,
+        "Fields": {
+          "load_seconds": "6.4835e-2",
+          "load_allocated_bytes": "193775360",
+          "read_trace": "(\"C:\\\\Users\\\\carte\\\\Documents\\\\fdm_flotilla_tools\\\\stepladder\\\\dist-event-construction\\\\read-trace-fractal\\\\1-baseline.step\",32752,[(32752,37500),(32752,30200),(32752,26400),(32752,26300),(32752,26100),(32752,26300),(32752,25500),(32752,25300),(32752,29200),(32752,25100),(32752,23900),(32752,25500),(32752,24400),(32752,24100),(32752,27400),(32752,24600),(32752,25100),(32752,25700),(32752,24300),(32752,23400),(32752,24100),(32752,23800),(32752,23400),(32752,23700),(32752,25100),(32752,23900),(32752,23400),(32752,24300),(32752,23600),(32752,24000),(32752,43500),(32752,31300),(32752,23900),(32752,30600),(32752,30200),(32752,29900),(32752,31100),(32752,23800),(32752,30600),(32752,30500),(32752,25200),(32752,26300),(32752,24000),(32752,23800),(32752,23200),(32752,23400),(32752,23000),(32752,23600),(32752,23800),(32752,23500),(32752,23900),(32752,22300),(32752,23700),(32752,22200),(32752,23200),(32752,22800),(24895,24900),(0,52500)])",
+          "save_seconds": "3.15769e-2",
+          "load_live_bytes_after_gc": "6359584",
+          "save_allocated_bytes": "72356104",
+          "entities": "31006",
+          "strategy": "timed-chunked-handle-read/evented-typed-AP214/source-ID-map; save=Builder/file-close",
+          "save_live_bytes_after_gc": "209648",
+          "verification": "canonical-reread-write-equal"
+        },
+        "OutputSHA256": "D48B662EAC452103B8D75ADADFC8ED38A9D802A5E6D5038BF7F4E84F423C9E15"
+      },
+      {
+        "Pair": 2,
+        "Variant": "baseline",
+        "Warmup": false,
+        "Fields": {
+          "load_seconds": "6.31947e-2",
+          "load_allocated_bytes": "193775360",
+          "read_trace": "(\"C:\\\\Users\\\\carte\\\\Documents\\\\fdm_flotilla_tools\\\\stepladder\\\\dist-event-construction\\\\read-trace-fractal\\\\2-baseline.step\",32752,[(32752,37700),(32752,20600),(32752,20400),(32752,19200),(32752,19800),(32752,19800),(32752,19600),(32752,18900),(32752,20700),(32752,21400),(32752,19000),(32752,19300),(32752,18300),(32752,18200),(32752,18900),(32752,19200),(32752,20800),(32752,19200),(32752,18700),(32752,19000),(32752,19400),(32752,21100),(32752,18500),(32752,18200),(32752,20700),(32752,18800),(32752,17800),(32752,18900),(32752,19100),(32752,18800),(32752,39800),(32752,27200),(32752,19600),(32752,26300),(32752,25300),(32752,27800),(32752,25800),(32752,18200),(32752,25800),(32752,25600),(32752,19700),(32752,18700),(32752,18300),(32752,18900),(32752,18000),(32752,17800),(32752,17200),(32752,18800),(32752,19100),(32752,18300),(32752,22400),(32752,16600),(32752,18900),(32752,17400),(32752,18200),(32752,18400),(24895,19200),(0,21800)])",
+          "save_seconds": "2.6878e-2",
+          "load_live_bytes_after_gc": "6359584",
+          "save_allocated_bytes": "72354568",
+          "entities": "31006",
+          "strategy": "timed-chunked-handle-read/evented-typed-AP214/source-ID-map; save=Builder/file-close",
+          "save_live_bytes_after_gc": "209648",
+          "verification": "canonical-reread-write-equal"
+        },
+        "OutputSHA256": "D48B662EAC452103B8D75ADADFC8ED38A9D802A5E6D5038BF7F4E84F423C9E15"
+      },
+      {
+        "Pair": 2,
+        "Variant": "candidate",
+        "Warmup": false,
+        "Fields": {
+          "load_seconds": "6.41923e-2",
+          "load_allocated_bytes": "193775360",
+          "read_trace": "(\"C:\\\\Users\\\\carte\\\\Documents\\\\fdm_flotilla_tools\\\\stepladder\\\\dist-event-construction\\\\read-trace-fractal\\\\2-candidate.step\",32752,[(32752,43300),(32752,27600),(32752,25700),(32752,26700),(32752,26100),(32752,25500),(32752,25500),(32752,25700),(32752,26600),(32752,24700),(32752,23700),(32752,24000),(32752,26500),(32752,22900),(32752,23300),(32752,23500),(32752,25500),(32752,24100),(32752,23000),(32752,23000),(32752,23700),(32752,23400),(32752,23600),(32752,22800),(32752,33500),(32752,23700),(32752,25700),(32752,26300),(32752,24900),(32752,23900),(32752,24800),(32752,22900),(32752,25200),(32752,24600),(32752,24200),(32752,23400),(32752,24400),(32752,23200),(32752,49700),(32752,23400),(32752,24800),(32752,24200),(32752,24000),(32752,23200),(32752,21900),(32752,22600),(32752,22400),(32752,23200),(32752,25200),(32752,23000),(32752,23300),(32752,22200),(32752,27800),(32752,23800),(32752,23100),(32752,22100),(24895,24900),(0,23100)])",
+          "save_seconds": "3.13905e-2",
+          "load_live_bytes_after_gc": "6359608",
+          "save_allocated_bytes": "72356168",
+          "entities": "31006",
+          "strategy": "timed-chunked-handle-read/evented-typed-AP214/source-ID-map; save=Builder/file-close",
+          "save_live_bytes_after_gc": "209672",
+          "verification": "canonical-reread-write-equal"
+        },
+        "OutputSHA256": "D48B662EAC452103B8D75ADADFC8ED38A9D802A5E6D5038BF7F4E84F423C9E15"
+      }
+    ]
+  },
+  "Runs": [
+    {
+      "Pair": 0,
+      "Variant": "baseline",
+      "Warmup": true,
+      "Fields": {
+        "load_seconds": "6.294e-2",
+        "load_allocated_bytes": "193775360",
+        "read_trace": "(\"C:\\\\Users\\\\carte\\\\Documents\\\\fdm_flotilla_tools\\\\stepladder\\\\dist-event-construction\\\\read-trace-fractal\\\\0-baseline.step\",32752,[(32752,35600),(32752,20500),(32752,22900),(32752,21200),(32752,21300),(32752,26800),(32752,21400),(32752,19200),(32752,21100),(32752,19600),(32752,28600),(32752,27100),(32752,20600),(32752,19300),(32752,19500),(32752,19900),(32752,22200),(32752,19900),(32752,24400),(32752,23400),(32752,20400),(32752,18700),(32752,18900),(32752,19100),(32752,20700),(32752,19300),(32752,18800),(32752,19200),(32752,19500),(32752,19900),(32752,39300),(32752,28600),(32752,20000),(32752,27100),(32752,29900),(32752,28800),(32752,26800),(32752,19000),(32752,26500),(32752,29400),(32752,19700),(32752,18000),(32752,19200),(32752,18600),(32752,22100),(32752,18500),(32752,18200),(32752,19100),(32752,18900),(32752,18800),(32752,19100),(32752,17800),(32752,19700),(32752,17600),(32752,18300),(32752,18000),(24895,18600),(0,22300)])",
+        "save_seconds": "2.70784e-2",
+        "load_live_bytes_after_gc": "6359584",
+        "save_allocated_bytes": "72356104",
+        "entities": "31006",
+        "strategy": "timed-chunked-handle-read/evented-typed-AP214/source-ID-map; save=Builder/file-close",
+        "save_live_bytes_after_gc": "209648",
+        "verification": "canonical-reread-write-equal"
+      },
+      "Phases": [
+        {
+          "Phase": "load",
+          "FileSHA256": "931E8A197C29DF305AA9EABA1612EDE7DA225D6ED14B989F4423F9125D26CA14",
+          "Bytes": 1845084,
+          "RequestedBytes": 32752,
+          "Calls": 58,
+          "ShortPayloadReads": 1,
+          "ReadNanoseconds": 1691900.0,
+          "MedianNanoseconds": 20400,
+          "P95Nanoseconds": 34200,
+          "MaxNanoseconds": 366900,
+          "Samples": [
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 366900
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 33100
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 28800
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 21000
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 20200
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 19500
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 26900
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 27700
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 29000
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 29400
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 28600
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 20200
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 19000
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 19600
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 19000
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 18900
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 28300
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 26300
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 20100
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 19500
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 19100
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 21100
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 20000
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 20100
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 34200
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 22900
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 18400
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 21000
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 21300
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 27900
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 19800
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 19900
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 56800
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 31200
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 26900
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 29700
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 29100
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 28100
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 27100
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 20300
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 20400
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 19800
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 20000
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 19000
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 18900
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 19300
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 19200
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 18400
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 20600
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 19900
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 18500
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 22400
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 19800
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 21300
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 18900
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 18600
+            },
+            {
+              "Bytes": 10972,
+              "Nanoseconds": 20800
+            },
+            {
+              "Bytes": 0,
+              "Nanoseconds": 19200
+            }
+          ]
+        },
+        {
+          "Phase": "verification",
+          "FileSHA256": "D48B662EAC452103B8D75ADADFC8ED38A9D802A5E6D5038BF7F4E84F423C9E15",
+          "Bytes": 1859007,
+          "RequestedBytes": 32752,
+          "Calls": 58,
+          "ShortPayloadReads": 1,
+          "ReadNanoseconds": 1266900.0,
+          "MedianNanoseconds": 19900,
+          "P95Nanoseconds": 29900,
+          "MaxNanoseconds": 39300,
+          "Samples": [
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 35600
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 20500
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 22900
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 21200
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 21300
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 26800
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 21400
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 19200
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 21100
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 19600
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 28600
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 27100
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 20600
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 19300
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 19500
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 19900
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 22200
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 19900
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 24400
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 23400
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 20400
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 18700
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 18900
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 19100
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 20700
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 19300
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 18800
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 19200
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 19500
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 19900
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 39300
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 28600
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 20000
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 27100
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 29900
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 28800
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 26800
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 19000
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 26500
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 29400
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 19700
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 18000
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 19200
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 18600
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 22100
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 18500
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 18200
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 19100
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 18900
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 18800
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 19100
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 17800
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 19700
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 17600
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 18300
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 18000
+            },
+            {
+              "Bytes": 24895,
+              "Nanoseconds": 18600
+            },
+            {
+              "Bytes": 0,
+              "Nanoseconds": 22300
+            }
+          ]
+        }
+      ],
+      "RawLog": [
+        "strategy=timed-chunked-handle-read/evented-typed-AP214/source-ID-map; save=Builder/file-close",
+        "read_trace=(\"C:\\\\Users\\\\carte\\\\Documents\\\\fdm_flotilla_tools\\\\stepladder\\\\test\\\\corpus\\\\fractal-vise.step\",32752,[(32752,366900),(32752,33100),(32752,28800),(32752,21000),(32752,20200),(32752,19500),(32752,26900),(32752,27700),(32752,29000),(32752,29400),(32752,28600),(32752,20200),(32752,19000),(32752,19600),(32752,19000),(32752,18900),(32752,28300),(32752,26300),(32752,20100),(32752,19500),(32752,19100),(32752,21100),(32752,20000),(32752,20100),(32752,34200),(32752,22900),(32752,18400),(32752,21000),(32752,21300),(32752,27900),(32752,19800),(32752,19900),(32752,56800),(32752,31200),(32752,26900),(32752,29700),(32752,29100),(32752,28100),(32752,27100),(32752,20300),(32752,20400),(32752,19800),(32752,20000),(32752,19000),(32752,18900),(32752,19300),(32752,19200),(32752,18400),(32752,20600),(32752,19900),(32752,18500),(32752,22400),(32752,19800),(32752,21300),(32752,18900),(32752,18600),(10972,20800),(0,19200)])",
+        "load_seconds=6.294e-2",
+        "load_allocated_bytes=193775360",
+        "load_live_bytes_after_gc=6359584",
+        "entities=31006",
+        "save_seconds=2.70784e-2",
+        "save_allocated_bytes=72356104",
+        "save_live_bytes_after_gc=209648",
+        "read_trace=(\"C:\\\\Users\\\\carte\\\\Documents\\\\fdm_flotilla_tools\\\\stepladder\\\\dist-event-construction\\\\read-trace-fractal\\\\0-baseline.step\",32752,[(32752,35600),(32752,20500),(32752,22900),(32752,21200),(32752,21300),(32752,26800),(32752,21400),(32752,19200),(32752,21100),(32752,19600),(32752,28600),(32752,27100),(32752,20600),(32752,19300),(32752,19500),(32752,19900),(32752,22200),(32752,19900),(32752,24400),(32752,23400),(32752,20400),(32752,18700),(32752,18900),(32752,19100),(32752,20700),(32752,19300),(32752,18800),(32752,19200),(32752,19500),(32752,19900),(32752,39300),(32752,28600),(32752,20000),(32752,27100),(32752,29900),(32752,28800),(32752,26800),(32752,19000),(32752,26500),(32752,29400),(32752,19700),(32752,18000),(32752,19200),(32752,18600),(32752,22100),(32752,18500),(32752,18200),(32752,19100),(32752,18900),(32752,18800),(32752,19100),(32752,17800),(32752,19700),(32752,17600),(32752,18300),(32752,18000),(24895,18600),(0,22300)])",
+        "verification=canonical-reread-write-equal"
+      ]
+    },
+    {
+      "Pair": 0,
+      "Variant": "candidate",
+      "Warmup": true,
+      "Fields": {
+        "load_seconds": "6.53706e-2",
+        "load_allocated_bytes": "193775360",
+        "read_trace": "(\"C:\\\\Users\\\\carte\\\\Documents\\\\fdm_flotilla_tools\\\\stepladder\\\\dist-event-construction\\\\read-trace-fractal\\\\0-candidate.step\",32752,[(32752,34900),(32752,24300),(32752,21200),(32752,33300),(32752,26900),(32752,25400),(32752,26600),(32752,30200),(32752,28500),(32752,25100),(32752,24000),(32752,25600),(32752,24400),(32752,23700),(32752,24000),(32752,23400),(32752,25900),(32752,25000),(32752,24000),(32752,23900),(32752,23900),(32752,24200),(32752,27700),(32752,24700),(32752,25900),(32752,23800),(32752,24200),(32752,24300),(32752,24800),(32752,23700),(32752,29200),(32752,23600),(32752,26100),(32752,25100),(32752,25000),(32752,24600),(32752,25600),(32752,23000),(32752,23200),(32752,23300),(32752,25700),(32752,23900),(32752,24700),(32752,23100),(32752,22700),(32752,23600),(32752,23300),(32752,23400),(32752,52200),(32752,40600),(32752,25900),(32752,23100),(32752,29300),(32752,25400),(32752,23900),(32752,22300),(24895,24800),(0,22800)])",
+        "save_seconds": "3.14165e-2",
+        "load_live_bytes_after_gc": "6359608",
+        "save_allocated_bytes": "72356168",
+        "entities": "31006",
+        "strategy": "timed-chunked-handle-read/evented-typed-AP214/source-ID-map; save=Builder/file-close",
+        "save_live_bytes_after_gc": "209672",
+        "verification": "canonical-reread-write-equal"
+      },
+      "Phases": [
+        {
+          "Phase": "load",
+          "FileSHA256": "931E8A197C29DF305AA9EABA1612EDE7DA225D6ED14B989F4423F9125D26CA14",
+          "Bytes": 1845084,
+          "RequestedBytes": 32752,
+          "Calls": 58,
+          "ShortPayloadReads": 1,
+          "ReadNanoseconds": 2092700.0,
+          "MedianNanoseconds": 26400,
+          "P95Nanoseconds": 56500,
+          "MaxNanoseconds": 455500,
+          "Samples": [
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 455500
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 73700
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 32300
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 28500
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 26400
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 26200
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 32500
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 33600
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 34400
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 33900
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 33200
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 26100
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 25500
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 26100
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 24900
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 26500
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 33200
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 26800
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 27200
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 27700
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 26600
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 26500
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 26000
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 25300
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 26500
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 25900
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 24500
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 25300
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 25200
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 37900
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 24900
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 28400
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 31600
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 30800
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 56500
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 40500
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 29400
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 32400
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 34600
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 33000
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 24800
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 23200
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 22300
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 23200
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 22400
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 22700
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 22800
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 26400
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 26200
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 25200
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 22500
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 24300
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 22200
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 24300
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 21900
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 22200
+            },
+            {
+              "Bytes": 10972,
+              "Nanoseconds": 23700
+            },
+            {
+              "Bytes": 0,
+              "Nanoseconds": 26400
+            }
+          ]
+        },
+        {
+          "Phase": "verification",
+          "FileSHA256": "D48B662EAC452103B8D75ADADFC8ED38A9D802A5E6D5038BF7F4E84F423C9E15",
+          "Bytes": 1859007,
+          "RequestedBytes": 32752,
+          "Calls": 58,
+          "ShortPayloadReads": 1,
+          "ReadNanoseconds": 1496900.0,
+          "MedianNanoseconds": 24600,
+          "P95Nanoseconds": 34900,
+          "MaxNanoseconds": 52200,
+          "Samples": [
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 34900
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 24300
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 21200
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 33300
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 26900
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 25400
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 26600
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 30200
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 28500
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 25100
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 24000
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 25600
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 24400
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 23700
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 24000
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 23400
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 25900
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 25000
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 24000
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 23900
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 23900
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 24200
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 27700
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 24700
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 25900
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 23800
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 24200
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 24300
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 24800
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 23700
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 29200
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 23600
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 26100
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 25100
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 25000
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 24600
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 25600
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 23000
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 23200
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 23300
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 25700
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 23900
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 24700
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 23100
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 22700
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 23600
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 23300
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 23400
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 52200
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 40600
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 25900
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 23100
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 29300
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 25400
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 23900
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 22300
+            },
+            {
+              "Bytes": 24895,
+              "Nanoseconds": 24800
+            },
+            {
+              "Bytes": 0,
+              "Nanoseconds": 22800
+            }
+          ]
+        }
+      ],
+      "RawLog": [
+        "strategy=timed-chunked-handle-read/evented-typed-AP214/source-ID-map; save=Builder/file-close",
+        "read_trace=(\"C:\\\\Users\\\\carte\\\\Documents\\\\fdm_flotilla_tools\\\\stepladder\\\\test\\\\corpus\\\\fractal-vise.step\",32752,[(32752,455500),(32752,73700),(32752,32300),(32752,28500),(32752,26400),(32752,26200),(32752,32500),(32752,33600),(32752,34400),(32752,33900),(32752,33200),(32752,26100),(32752,25500),(32752,26100),(32752,24900),(32752,26500),(32752,33200),(32752,26800),(32752,27200),(32752,27700),(32752,26600),(32752,26500),(32752,26000),(32752,25300),(32752,26500),(32752,25900),(32752,24500),(32752,25300),(32752,25200),(32752,37900),(32752,24900),(32752,28400),(32752,31600),(32752,30800),(32752,56500),(32752,40500),(32752,29400),(32752,32400),(32752,34600),(32752,33000),(32752,24800),(32752,23200),(32752,22300),(32752,23200),(32752,22400),(32752,22700),(32752,22800),(32752,26400),(32752,26200),(32752,25200),(32752,22500),(32752,24300),(32752,22200),(32752,24300),(32752,21900),(32752,22200),(10972,23700),(0,26400)])",
+        "load_seconds=6.53706e-2",
+        "load_allocated_bytes=193775360",
+        "load_live_bytes_after_gc=6359608",
+        "entities=31006",
+        "save_seconds=3.14165e-2",
+        "save_allocated_bytes=72356168",
+        "save_live_bytes_after_gc=209672",
+        "read_trace=(\"C:\\\\Users\\\\carte\\\\Documents\\\\fdm_flotilla_tools\\\\stepladder\\\\dist-event-construction\\\\read-trace-fractal\\\\0-candidate.step\",32752,[(32752,34900),(32752,24300),(32752,21200),(32752,33300),(32752,26900),(32752,25400),(32752,26600),(32752,30200),(32752,28500),(32752,25100),(32752,24000),(32752,25600),(32752,24400),(32752,23700),(32752,24000),(32752,23400),(32752,25900),(32752,25000),(32752,24000),(32752,23900),(32752,23900),(32752,24200),(32752,27700),(32752,24700),(32752,25900),(32752,23800),(32752,24200),(32752,24300),(32752,24800),(32752,23700),(32752,29200),(32752,23600),(32752,26100),(32752,25100),(32752,25000),(32752,24600),(32752,25600),(32752,23000),(32752,23200),(32752,23300),(32752,25700),(32752,23900),(32752,24700),(32752,23100),(32752,22700),(32752,23600),(32752,23300),(32752,23400),(32752,52200),(32752,40600),(32752,25900),(32752,23100),(32752,29300),(32752,25400),(32752,23900),(32752,22300),(24895,24800),(0,22800)])",
+        "verification=canonical-reread-write-equal"
+      ]
+    },
+    {
+      "Pair": 1,
+      "Variant": "candidate",
+      "Warmup": false,
+      "Fields": {
+        "load_seconds": "6.32318e-2",
+        "load_allocated_bytes": "193775360",
+        "read_trace": "(\"C:\\\\Users\\\\carte\\\\Documents\\\\fdm_flotilla_tools\\\\stepladder\\\\dist-event-construction\\\\read-trace-fractal\\\\1-candidate.step\",32752,[(32752,32700),(32752,24700),(32752,21700),(32752,26800),(32752,21600),(32752,22800),(32752,20300),(32752,20500),(32752,21600),(32752,19500),(32752,19600),(32752,20100),(32752,18800),(32752,19300),(32752,25200),(32752,20000),(32752,21400),(32752,21100),(32752,19200),(32752,19600),(32752,19700),(32752,19800),(32752,19200),(32752,20700),(32752,20600),(32752,19000),(32752,18600),(32752,24800),(32752,23500),(32752,20100),(32752,20200),(32752,19200),(32752,20700),(32752,19500),(32752,19000),(32752,19100),(32752,18500),(32752,18000),(32752,19200),(32752,19100),(32752,25800),(32752,24500),(32752,26000),(32752,20400),(32752,18200),(32752,18000),(32752,18600),(32752,22300),(32752,19100),(32752,18200),(32752,18900),(32752,18200),(32752,19200),(32752,18200),(32752,18700),(32752,18600),(24895,19400),(0,21700)])",
+        "save_seconds": "2.72843e-2",
+        "load_live_bytes_after_gc": "6359608",
+        "save_allocated_bytes": "72356168",
+        "entities": "31006",
+        "strategy": "timed-chunked-handle-read/evented-typed-AP214/source-ID-map; save=Builder/file-close",
+        "save_live_bytes_after_gc": "209672",
+        "verification": "canonical-reread-write-equal"
+      },
+      "Phases": [
+        {
+          "Phase": "load",
+          "FileSHA256": "931E8A197C29DF305AA9EABA1612EDE7DA225D6ED14B989F4423F9125D26CA14",
+          "Bytes": 1845084,
+          "RequestedBytes": 32752,
+          "Calls": 58,
+          "ShortPayloadReads": 1,
+          "ReadNanoseconds": 1597400.0,
+          "MedianNanoseconds": 17900,
+          "P95Nanoseconds": 41300,
+          "MaxNanoseconds": 355800,
+          "Samples": [
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 355800
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 30200
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 26100
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 18400
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 17800
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 17800
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 25300
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 26400
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 26500
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 24900
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 24400
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 17400
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 17200
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 16800
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 17300
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 17400
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 25400
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 16800
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 17200
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 17500
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 19400
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 17200
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 16900
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 17900
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 18900
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 17100
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 16500
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 16900
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 17300
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 37200
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 18100
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 18400
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 63000
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 32000
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 32500
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 41300
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 24900
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 24600
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 28600
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 17900
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 17900
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 17600
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 17100
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 16500
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 17000
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 16500
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 16300
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 16400
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 35900
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 25300
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 19500
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 18000
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 16500
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 16900
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 16400
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 17100
+            },
+            {
+              "Bytes": 10972,
+              "Nanoseconds": 22700
+            },
+            {
+              "Bytes": 0,
+              "Nanoseconds": 20600
+            }
+          ]
+        },
+        {
+          "Phase": "verification",
+          "FileSHA256": "D48B662EAC452103B8D75ADADFC8ED38A9D802A5E6D5038BF7F4E84F423C9E15",
+          "Bytes": 1859007,
+          "RequestedBytes": 32752,
+          "Calls": 58,
+          "ShortPayloadReads": 1,
+          "ReadNanoseconds": 1199000.0,
+          "MedianNanoseconds": 19700,
+          "P95Nanoseconds": 26000,
+          "MaxNanoseconds": 32700,
+          "Samples": [
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 32700
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 24700
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 21700
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 26800
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 21600
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 22800
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 20300
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 20500
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 21600
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 19500
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 19600
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 20100
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 18800
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 19300
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 25200
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 20000
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 21400
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 21100
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 19200
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 19600
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 19700
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 19800
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 19200
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 20700
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 20600
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 19000
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 18600
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 24800
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 23500
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 20100
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 20200
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 19200
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 20700
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 19500
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 19000
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 19100
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 18500
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 18000
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 19200
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 19100
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 25800
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 24500
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 26000
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 20400
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 18200
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 18000
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 18600
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 22300
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 19100
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 18200
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 18900
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 18200
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 19200
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 18200
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 18700
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 18600
+            },
+            {
+              "Bytes": 24895,
+              "Nanoseconds": 19400
+            },
+            {
+              "Bytes": 0,
+              "Nanoseconds": 21700
+            }
+          ]
+        }
+      ],
+      "RawLog": [
+        "strategy=timed-chunked-handle-read/evented-typed-AP214/source-ID-map; save=Builder/file-close",
+        "read_trace=(\"C:\\\\Users\\\\carte\\\\Documents\\\\fdm_flotilla_tools\\\\stepladder\\\\test\\\\corpus\\\\fractal-vise.step\",32752,[(32752,355800),(32752,30200),(32752,26100),(32752,18400),(32752,17800),(32752,17800),(32752,25300),(32752,26400),(32752,26500),(32752,24900),(32752,24400),(32752,17400),(32752,17200),(32752,16800),(32752,17300),(32752,17400),(32752,25400),(32752,16800),(32752,17200),(32752,17500),(32752,19400),(32752,17200),(32752,16900),(32752,17900),(32752,18900),(32752,17100),(32752,16500),(32752,16900),(32752,17300),(32752,37200),(32752,18100),(32752,18400),(32752,63000),(32752,32000),(32752,32500),(32752,41300),(32752,24900),(32752,24600),(32752,28600),(32752,17900),(32752,17900),(32752,17600),(32752,17100),(32752,16500),(32752,17000),(32752,16500),(32752,16300),(32752,16400),(32752,35900),(32752,25300),(32752,19500),(32752,18000),(32752,16500),(32752,16900),(32752,16400),(32752,17100),(10972,22700),(0,20600)])",
+        "load_seconds=6.32318e-2",
+        "load_allocated_bytes=193775360",
+        "load_live_bytes_after_gc=6359608",
+        "entities=31006",
+        "save_seconds=2.72843e-2",
+        "save_allocated_bytes=72356168",
+        "save_live_bytes_after_gc=209672",
+        "read_trace=(\"C:\\\\Users\\\\carte\\\\Documents\\\\fdm_flotilla_tools\\\\stepladder\\\\dist-event-construction\\\\read-trace-fractal\\\\1-candidate.step\",32752,[(32752,32700),(32752,24700),(32752,21700),(32752,26800),(32752,21600),(32752,22800),(32752,20300),(32752,20500),(32752,21600),(32752,19500),(32752,19600),(32752,20100),(32752,18800),(32752,19300),(32752,25200),(32752,20000),(32752,21400),(32752,21100),(32752,19200),(32752,19600),(32752,19700),(32752,19800),(32752,19200),(32752,20700),(32752,20600),(32752,19000),(32752,18600),(32752,24800),(32752,23500),(32752,20100),(32752,20200),(32752,19200),(32752,20700),(32752,19500),(32752,19000),(32752,19100),(32752,18500),(32752,18000),(32752,19200),(32752,19100),(32752,25800),(32752,24500),(32752,26000),(32752,20400),(32752,18200),(32752,18000),(32752,18600),(32752,22300),(32752,19100),(32752,18200),(32752,18900),(32752,18200),(32752,19200),(32752,18200),(32752,18700),(32752,18600),(24895,19400),(0,21700)])",
+        "verification=canonical-reread-write-equal"
+      ]
+    },
+    {
+      "Pair": 1,
+      "Variant": "baseline",
+      "Warmup": false,
+      "Fields": {
+        "load_seconds": "6.4835e-2",
+        "load_allocated_bytes": "193775360",
+        "read_trace": "(\"C:\\\\Users\\\\carte\\\\Documents\\\\fdm_flotilla_tools\\\\stepladder\\\\dist-event-construction\\\\read-trace-fractal\\\\1-baseline.step\",32752,[(32752,37500),(32752,30200),(32752,26400),(32752,26300),(32752,26100),(32752,26300),(32752,25500),(32752,25300),(32752,29200),(32752,25100),(32752,23900),(32752,25500),(32752,24400),(32752,24100),(32752,27400),(32752,24600),(32752,25100),(32752,25700),(32752,24300),(32752,23400),(32752,24100),(32752,23800),(32752,23400),(32752,23700),(32752,25100),(32752,23900),(32752,23400),(32752,24300),(32752,23600),(32752,24000),(32752,43500),(32752,31300),(32752,23900),(32752,30600),(32752,30200),(32752,29900),(32752,31100),(32752,23800),(32752,30600),(32752,30500),(32752,25200),(32752,26300),(32752,24000),(32752,23800),(32752,23200),(32752,23400),(32752,23000),(32752,23600),(32752,23800),(32752,23500),(32752,23900),(32752,22300),(32752,23700),(32752,22200),(32752,23200),(32752,22800),(24895,24900),(0,52500)])",
+        "save_seconds": "3.15769e-2",
+        "load_live_bytes_after_gc": "6359584",
+        "save_allocated_bytes": "72356104",
+        "entities": "31006",
+        "strategy": "timed-chunked-handle-read/evented-typed-AP214/source-ID-map; save=Builder/file-close",
+        "save_live_bytes_after_gc": "209648",
+        "verification": "canonical-reread-write-equal"
+      },
+      "Phases": [
+        {
+          "Phase": "load",
+          "FileSHA256": "931E8A197C29DF305AA9EABA1612EDE7DA225D6ED14B989F4423F9125D26CA14",
+          "Bytes": 1845084,
+          "RequestedBytes": 32752,
+          "Calls": 58,
+          "ShortPayloadReads": 1,
+          "ReadNanoseconds": 2122600.0,
+          "MedianNanoseconds": 27200,
+          "P95Nanoseconds": 44700,
+          "MaxNanoseconds": 425500,
+          "Samples": [
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 425500
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 39500
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 34600
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 28700
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 25300
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 25100
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 31900
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 32800
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 34700
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 32100
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 31900
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 26300
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 24600
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 27000
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 24300
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 25600
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 32900
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 31100
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 28000
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 27200
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 26300
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 25200
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 24700
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 25400
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 28100
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 44700
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 25200
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 24200
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 25000
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 37200
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 24600
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 28000
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 66600
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 33500
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 39900
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 32300
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 38400
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 34200
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 39300
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 27300
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 30100
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 26900
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 24200
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 25200
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 24900
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 24200
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 24600
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 24400
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 26900
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 24000
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 24500
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 24700
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 27300
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 26900
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 23700
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 35100
+            },
+            {
+              "Bytes": 10972,
+              "Nanoseconds": 39700
+            },
+            {
+              "Bytes": 0,
+              "Nanoseconds": 26100
+            }
+          ]
+        },
+        {
+          "Phase": "verification",
+          "FileSHA256": "D48B662EAC452103B8D75ADADFC8ED38A9D802A5E6D5038BF7F4E84F423C9E15",
+          "Bytes": 1859007,
+          "RequestedBytes": 32752,
+          "Calls": 58,
+          "ShortPayloadReads": 1,
+          "ReadNanoseconds": 1526300.0,
+          "MedianNanoseconds": 24400,
+          "P95Nanoseconds": 37500,
+          "MaxNanoseconds": 52500,
+          "Samples": [
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 37500
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 30200
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 26400
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 26300
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 26100
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 26300
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 25500
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 25300
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 29200
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 25100
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 23900
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 25500
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 24400
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 24100
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 27400
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 24600
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 25100
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 25700
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 24300
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 23400
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 24100
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 23800
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 23400
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 23700
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 25100
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 23900
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 23400
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 24300
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 23600
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 24000
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 43500
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 31300
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 23900
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 30600
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 30200
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 29900
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 31100
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 23800
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 30600
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 30500
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 25200
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 26300
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 24000
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 23800
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 23200
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 23400
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 23000
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 23600
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 23800
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 23500
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 23900
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 22300
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 23700
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 22200
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 23200
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 22800
+            },
+            {
+              "Bytes": 24895,
+              "Nanoseconds": 24900
+            },
+            {
+              "Bytes": 0,
+              "Nanoseconds": 52500
+            }
+          ]
+        }
+      ],
+      "RawLog": [
+        "strategy=timed-chunked-handle-read/evented-typed-AP214/source-ID-map; save=Builder/file-close",
+        "read_trace=(\"C:\\\\Users\\\\carte\\\\Documents\\\\fdm_flotilla_tools\\\\stepladder\\\\test\\\\corpus\\\\fractal-vise.step\",32752,[(32752,425500),(32752,39500),(32752,34600),(32752,28700),(32752,25300),(32752,25100),(32752,31900),(32752,32800),(32752,34700),(32752,32100),(32752,31900),(32752,26300),(32752,24600),(32752,27000),(32752,24300),(32752,25600),(32752,32900),(32752,31100),(32752,28000),(32752,27200),(32752,26300),(32752,25200),(32752,24700),(32752,25400),(32752,28100),(32752,44700),(32752,25200),(32752,24200),(32752,25000),(32752,37200),(32752,24600),(32752,28000),(32752,66600),(32752,33500),(32752,39900),(32752,32300),(32752,38400),(32752,34200),(32752,39300),(32752,27300),(32752,30100),(32752,26900),(32752,24200),(32752,25200),(32752,24900),(32752,24200),(32752,24600),(32752,24400),(32752,26900),(32752,24000),(32752,24500),(32752,24700),(32752,27300),(32752,26900),(32752,23700),(32752,35100),(10972,39700),(0,26100)])",
+        "load_seconds=6.4835e-2",
+        "load_allocated_bytes=193775360",
+        "load_live_bytes_after_gc=6359584",
+        "entities=31006",
+        "save_seconds=3.15769e-2",
+        "save_allocated_bytes=72356104",
+        "save_live_bytes_after_gc=209648",
+        "read_trace=(\"C:\\\\Users\\\\carte\\\\Documents\\\\fdm_flotilla_tools\\\\stepladder\\\\dist-event-construction\\\\read-trace-fractal\\\\1-baseline.step\",32752,[(32752,37500),(32752,30200),(32752,26400),(32752,26300),(32752,26100),(32752,26300),(32752,25500),(32752,25300),(32752,29200),(32752,25100),(32752,23900),(32752,25500),(32752,24400),(32752,24100),(32752,27400),(32752,24600),(32752,25100),(32752,25700),(32752,24300),(32752,23400),(32752,24100),(32752,23800),(32752,23400),(32752,23700),(32752,25100),(32752,23900),(32752,23400),(32752,24300),(32752,23600),(32752,24000),(32752,43500),(32752,31300),(32752,23900),(32752,30600),(32752,30200),(32752,29900),(32752,31100),(32752,23800),(32752,30600),(32752,30500),(32752,25200),(32752,26300),(32752,24000),(32752,23800),(32752,23200),(32752,23400),(32752,23000),(32752,23600),(32752,23800),(32752,23500),(32752,23900),(32752,22300),(32752,23700),(32752,22200),(32752,23200),(32752,22800),(24895,24900),(0,52500)])",
+        "verification=canonical-reread-write-equal"
+      ]
+    },
+    {
+      "Pair": 2,
+      "Variant": "baseline",
+      "Warmup": false,
+      "Fields": {
+        "load_seconds": "6.31947e-2",
+        "load_allocated_bytes": "193775360",
+        "read_trace": "(\"C:\\\\Users\\\\carte\\\\Documents\\\\fdm_flotilla_tools\\\\stepladder\\\\dist-event-construction\\\\read-trace-fractal\\\\2-baseline.step\",32752,[(32752,37700),(32752,20600),(32752,20400),(32752,19200),(32752,19800),(32752,19800),(32752,19600),(32752,18900),(32752,20700),(32752,21400),(32752,19000),(32752,19300),(32752,18300),(32752,18200),(32752,18900),(32752,19200),(32752,20800),(32752,19200),(32752,18700),(32752,19000),(32752,19400),(32752,21100),(32752,18500),(32752,18200),(32752,20700),(32752,18800),(32752,17800),(32752,18900),(32752,19100),(32752,18800),(32752,39800),(32752,27200),(32752,19600),(32752,26300),(32752,25300),(32752,27800),(32752,25800),(32752,18200),(32752,25800),(32752,25600),(32752,19700),(32752,18700),(32752,18300),(32752,18900),(32752,18000),(32752,17800),(32752,17200),(32752,18800),(32752,19100),(32752,18300),(32752,22400),(32752,16600),(32752,18900),(32752,17400),(32752,18200),(32752,18400),(24895,19200),(0,21800)])",
+        "save_seconds": "2.6878e-2",
+        "load_live_bytes_after_gc": "6359584",
+        "save_allocated_bytes": "72354568",
+        "entities": "31006",
+        "strategy": "timed-chunked-handle-read/evented-typed-AP214/source-ID-map; save=Builder/file-close",
+        "save_live_bytes_after_gc": "209648",
+        "verification": "canonical-reread-write-equal"
+      },
+      "Phases": [
+        {
+          "Phase": "load",
+          "FileSHA256": "931E8A197C29DF305AA9EABA1612EDE7DA225D6ED14B989F4423F9125D26CA14",
+          "Bytes": 1845084,
+          "RequestedBytes": 32752,
+          "Calls": 58,
+          "ShortPayloadReads": 1,
+          "ReadNanoseconds": 1649200.0,
+          "MedianNanoseconds": 19800,
+          "P95Nanoseconds": 37400,
+          "MaxNanoseconds": 357900,
+          "Samples": [
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 357900
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 37400
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 29600
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 20800
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 20300
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 20200
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 28000
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 27100
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 28900
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 27000
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 27800
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 20200
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 19200
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 20100
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 19100
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 19500
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 28000
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 27300
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 19200
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 19500
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 19800
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 19700
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 19400
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 19100
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 21300
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 19500
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 49500
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 30400
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 25600
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 34900
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 19800
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 19400
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 29300
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 37200
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 28600
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 28500
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 26000
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 23800
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 28400
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 18800
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 17700
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 16900
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 17200
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 16900
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 16900
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 17000
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 17000
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 16500
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 18600
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 20000
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 17100
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 17300
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 16100
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 16900
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 17200
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 16500
+            },
+            {
+              "Bytes": 10972,
+              "Nanoseconds": 17800
+            },
+            {
+              "Bytes": 0,
+              "Nanoseconds": 19500
+            }
+          ]
+        },
+        {
+          "Phase": "verification",
+          "FileSHA256": "D48B662EAC452103B8D75ADADFC8ED38A9D802A5E6D5038BF7F4E84F423C9E15",
+          "Bytes": 1859007,
+          "RequestedBytes": 32752,
+          "Calls": 58,
+          "ShortPayloadReads": 1,
+          "ReadNanoseconds": 1199100.0,
+          "MedianNanoseconds": 19200,
+          "P95Nanoseconds": 27800,
+          "MaxNanoseconds": 39800,
+          "Samples": [
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 37700
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 20600
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 20400
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 19200
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 19800
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 19800
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 19600
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 18900
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 20700
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 21400
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 19000
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 19300
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 18300
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 18200
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 18900
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 19200
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 20800
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 19200
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 18700
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 19000
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 19400
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 21100
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 18500
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 18200
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 20700
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 18800
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 17800
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 18900
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 19100
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 18800
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 39800
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 27200
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 19600
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 26300
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 25300
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 27800
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 25800
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 18200
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 25800
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 25600
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 19700
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 18700
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 18300
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 18900
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 18000
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 17800
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 17200
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 18800
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 19100
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 18300
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 22400
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 16600
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 18900
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 17400
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 18200
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 18400
+            },
+            {
+              "Bytes": 24895,
+              "Nanoseconds": 19200
+            },
+            {
+              "Bytes": 0,
+              "Nanoseconds": 21800
+            }
+          ]
+        }
+      ],
+      "RawLog": [
+        "strategy=timed-chunked-handle-read/evented-typed-AP214/source-ID-map; save=Builder/file-close",
+        "read_trace=(\"C:\\\\Users\\\\carte\\\\Documents\\\\fdm_flotilla_tools\\\\stepladder\\\\test\\\\corpus\\\\fractal-vise.step\",32752,[(32752,357900),(32752,37400),(32752,29600),(32752,20800),(32752,20300),(32752,20200),(32752,28000),(32752,27100),(32752,28900),(32752,27000),(32752,27800),(32752,20200),(32752,19200),(32752,20100),(32752,19100),(32752,19500),(32752,28000),(32752,27300),(32752,19200),(32752,19500),(32752,19800),(32752,19700),(32752,19400),(32752,19100),(32752,21300),(32752,19500),(32752,49500),(32752,30400),(32752,25600),(32752,34900),(32752,19800),(32752,19400),(32752,29300),(32752,37200),(32752,28600),(32752,28500),(32752,26000),(32752,23800),(32752,28400),(32752,18800),(32752,17700),(32752,16900),(32752,17200),(32752,16900),(32752,16900),(32752,17000),(32752,17000),(32752,16500),(32752,18600),(32752,20000),(32752,17100),(32752,17300),(32752,16100),(32752,16900),(32752,17200),(32752,16500),(10972,17800),(0,19500)])",
+        "load_seconds=6.31947e-2",
+        "load_allocated_bytes=193775360",
+        "load_live_bytes_after_gc=6359584",
+        "entities=31006",
+        "save_seconds=2.6878e-2",
+        "save_allocated_bytes=72354568",
+        "save_live_bytes_after_gc=209648",
+        "read_trace=(\"C:\\\\Users\\\\carte\\\\Documents\\\\fdm_flotilla_tools\\\\stepladder\\\\dist-event-construction\\\\read-trace-fractal\\\\2-baseline.step\",32752,[(32752,37700),(32752,20600),(32752,20400),(32752,19200),(32752,19800),(32752,19800),(32752,19600),(32752,18900),(32752,20700),(32752,21400),(32752,19000),(32752,19300),(32752,18300),(32752,18200),(32752,18900),(32752,19200),(32752,20800),(32752,19200),(32752,18700),(32752,19000),(32752,19400),(32752,21100),(32752,18500),(32752,18200),(32752,20700),(32752,18800),(32752,17800),(32752,18900),(32752,19100),(32752,18800),(32752,39800),(32752,27200),(32752,19600),(32752,26300),(32752,25300),(32752,27800),(32752,25800),(32752,18200),(32752,25800),(32752,25600),(32752,19700),(32752,18700),(32752,18300),(32752,18900),(32752,18000),(32752,17800),(32752,17200),(32752,18800),(32752,19100),(32752,18300),(32752,22400),(32752,16600),(32752,18900),(32752,17400),(32752,18200),(32752,18400),(24895,19200),(0,21800)])",
+        "verification=canonical-reread-write-equal"
+      ]
+    },
+    {
+      "Pair": 2,
+      "Variant": "candidate",
+      "Warmup": false,
+      "Fields": {
+        "load_seconds": "6.41923e-2",
+        "load_allocated_bytes": "193775360",
+        "read_trace": "(\"C:\\\\Users\\\\carte\\\\Documents\\\\fdm_flotilla_tools\\\\stepladder\\\\dist-event-construction\\\\read-trace-fractal\\\\2-candidate.step\",32752,[(32752,43300),(32752,27600),(32752,25700),(32752,26700),(32752,26100),(32752,25500),(32752,25500),(32752,25700),(32752,26600),(32752,24700),(32752,23700),(32752,24000),(32752,26500),(32752,22900),(32752,23300),(32752,23500),(32752,25500),(32752,24100),(32752,23000),(32752,23000),(32752,23700),(32752,23400),(32752,23600),(32752,22800),(32752,33500),(32752,23700),(32752,25700),(32752,26300),(32752,24900),(32752,23900),(32752,24800),(32752,22900),(32752,25200),(32752,24600),(32752,24200),(32752,23400),(32752,24400),(32752,23200),(32752,49700),(32752,23400),(32752,24800),(32752,24200),(32752,24000),(32752,23200),(32752,21900),(32752,22600),(32752,22400),(32752,23200),(32752,25200),(32752,23000),(32752,23300),(32752,22200),(32752,27800),(32752,23800),(32752,23100),(32752,22100),(24895,24900),(0,23100)])",
+        "save_seconds": "3.13905e-2",
+        "load_live_bytes_after_gc": "6359608",
+        "save_allocated_bytes": "72356168",
+        "entities": "31006",
+        "strategy": "timed-chunked-handle-read/evented-typed-AP214/source-ID-map; save=Builder/file-close",
+        "save_live_bytes_after_gc": "209672",
+        "verification": "canonical-reread-write-equal"
+      },
+      "Phases": [
+        {
+          "Phase": "load",
+          "FileSHA256": "931E8A197C29DF305AA9EABA1612EDE7DA225D6ED14B989F4423F9125D26CA14",
+          "Bytes": 1845084,
+          "RequestedBytes": 32752,
+          "Calls": 58,
+          "ShortPayloadReads": 1,
+          "ReadNanoseconds": 1840100.0,
+          "MedianNanoseconds": 23600,
+          "P95Nanoseconds": 34600,
+          "MaxNanoseconds": 377700,
+          "Samples": [
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 377700
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 32800
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 31700
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 24800
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 22500
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 23200
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 30700
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 32100
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 30100
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 29200
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 29500
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 23300
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 22900
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 23300
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 22500
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 24200
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 29800
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 24500
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 24400
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 23600
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 27300
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 23200
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 22500
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 22300
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 23400
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 23300
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 22000
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 22000
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 22600
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 30200
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 22600
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 30900
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 32300
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 29700
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 33700
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 33600
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 39600
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 29400
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 34600
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 23800
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 24000
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 21500
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 22400
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 21400
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 22100
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 21600
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 22400
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 21600
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 24800
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 22100
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 22700
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 24900
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 21900
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 23200
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 21800
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 22000
+            },
+            {
+              "Bytes": 10972,
+              "Nanoseconds": 22500
+            },
+            {
+              "Bytes": 0,
+              "Nanoseconds": 25400
+            }
+          ]
+        },
+        {
+          "Phase": "verification",
+          "FileSHA256": "D48B662EAC452103B8D75ADADFC8ED38A9D802A5E6D5038BF7F4E84F423C9E15",
+          "Bytes": 1859007,
+          "RequestedBytes": 32752,
+          "Calls": 58,
+          "ShortPayloadReads": 1,
+          "ReadNanoseconds": 1459000.0,
+          "MedianNanoseconds": 24000,
+          "P95Nanoseconds": 33500,
+          "MaxNanoseconds": 49700,
+          "Samples": [
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 43300
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 27600
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 25700
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 26700
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 26100
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 25500
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 25500
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 25700
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 26600
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 24700
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 23700
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 24000
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 26500
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 22900
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 23300
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 23500
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 25500
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 24100
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 23000
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 23000
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 23700
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 23400
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 23600
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 22800
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 33500
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 23700
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 25700
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 26300
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 24900
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 23900
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 24800
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 22900
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 25200
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 24600
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 24200
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 23400
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 24400
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 23200
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 49700
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 23400
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 24800
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 24200
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 24000
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 23200
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 21900
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 22600
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 22400
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 23200
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 25200
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 23000
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 23300
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 22200
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 27800
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 23800
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 23100
+            },
+            {
+              "Bytes": 32752,
+              "Nanoseconds": 22100
+            },
+            {
+              "Bytes": 24895,
+              "Nanoseconds": 24900
+            },
+            {
+              "Bytes": 0,
+              "Nanoseconds": 23100
+            }
+          ]
+        }
+      ],
+      "RawLog": [
+        "strategy=timed-chunked-handle-read/evented-typed-AP214/source-ID-map; save=Builder/file-close",
+        "read_trace=(\"C:\\\\Users\\\\carte\\\\Documents\\\\fdm_flotilla_tools\\\\stepladder\\\\test\\\\corpus\\\\fractal-vise.step\",32752,[(32752,377700),(32752,32800),(32752,31700),(32752,24800),(32752,22500),(32752,23200),(32752,30700),(32752,32100),(32752,30100),(32752,29200),(32752,29500),(32752,23300),(32752,22900),(32752,23300),(32752,22500),(32752,24200),(32752,29800),(32752,24500),(32752,24400),(32752,23600),(32752,27300),(32752,23200),(32752,22500),(32752,22300),(32752,23400),(32752,23300),(32752,22000),(32752,22000),(32752,22600),(32752,30200),(32752,22600),(32752,30900),(32752,32300),(32752,29700),(32752,33700),(32752,33600),(32752,39600),(32752,29400),(32752,34600),(32752,23800),(32752,24000),(32752,21500),(32752,22400),(32752,21400),(32752,22100),(32752,21600),(32752,22400),(32752,21600),(32752,24800),(32752,22100),(32752,22700),(32752,24900),(32752,21900),(32752,23200),(32752,21800),(32752,22000),(10972,22500),(0,25400)])",
+        "load_seconds=6.41923e-2",
+        "load_allocated_bytes=193775360",
+        "load_live_bytes_after_gc=6359608",
+        "entities=31006",
+        "save_seconds=3.13905e-2",
+        "save_allocated_bytes=72356168",
+        "save_live_bytes_after_gc=209672",
+        "read_trace=(\"C:\\\\Users\\\\carte\\\\Documents\\\\fdm_flotilla_tools\\\\stepladder\\\\dist-event-construction\\\\read-trace-fractal\\\\2-candidate.step\",32752,[(32752,43300),(32752,27600),(32752,25700),(32752,26700),(32752,26100),(32752,25500),(32752,25500),(32752,25700),(32752,26600),(32752,24700),(32752,23700),(32752,24000),(32752,26500),(32752,22900),(32752,23300),(32752,23500),(32752,25500),(32752,24100),(32752,23000),(32752,23000),(32752,23700),(32752,23400),(32752,23600),(32752,22800),(32752,33500),(32752,23700),(32752,25700),(32752,26300),(32752,24900),(32752,23900),(32752,24800),(32752,22900),(32752,25200),(32752,24600),(32752,24200),(32752,23400),(32752,24400),(32752,23200),(32752,49700),(32752,23400),(32752,24800),(32752,24200),(32752,24000),(32752,23200),(32752,21900),(32752,22600),(32752,22400),(32752,23200),(32752,25200),(32752,23000),(32752,23300),(32752,22200),(32752,27800),(32752,23800),(32752,23100),(32752,22100),(24895,24900),(0,23100)])",
+        "verification=canonical-reread-write-equal"
+      ]
+    }
+  ]
+}

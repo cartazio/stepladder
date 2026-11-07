@@ -154,6 +154,14 @@ executable stepladder-ap214-sliced-measure
   ghc-options: -rtsopts
   build-depends: stepladder:ap214, bytestring, directory
 
+executable stepladder-ap214-read-trace
+  import: settings
+  hs-source-dirs: app-ap203-measure
+  main-is: Main.hs
+  cpp-options: -DUSE_AP214 -DCHUNKED_INPUT -DTRACE_INPUT
+  ghc-options: -rtsopts
+  build-depends: stepladder:ap214, bytestring, directory
+
 executable stepladder-ap214-direct-measure
   import: settings
   hs-source-dirs: app-ap203-measure

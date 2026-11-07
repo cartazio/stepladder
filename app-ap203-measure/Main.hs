@@ -6,13 +6,19 @@ module Main (main) where
 
 import Control.Exception (evaluate)
 import Control.Monad (unless)
-#ifndef CHUNKED_INPUT
+#if !defined(CHUNKED_INPUT) || defined(TRACE_INPUT)
 import qualified Data.ByteString as B
 #endif
 import qualified Data.ByteString.Builder as Builder
 import qualified Data.ByteString.Lazy as Lazy
-#ifdef SLICED_INPUT
+#if defined(SLICED_INPUT) || defined(TRACE_INPUT)
 import Data.ByteString.Lazy.Internal (defaultChunkSize)
+#endif
+#ifdef TRACE_INPUT
+import Data.IORef
+import Data.Word (Word64)
+import System.IO (Handle)
+import System.IO.Unsafe (unsafeInterleaveIO)
 #endif
 import qualified Data.Map.Strict as Map
 import GHC.Clock (getMonotonicTimeNSec)
@@ -30,8 +36,14 @@ import qualified Stepladder.AP203.Model as Model
 load :: FilePath -> IO Model.Model
 #ifdef CHUNKED_INPUT
 load path = withBinaryFile path ReadMode $ \handle -> do
+#ifdef TRACE_INPUT
+  readLog <- newIORef []
+  chunks <- tracedChunks handle readLog
+  model <- either (fail . show) pure (Model.readChunks chunks)
+#else
   bytes <- Lazy.hGetContents handle
   model <- either (fail . show) pure (Model.readChunks (Lazy.toChunks bytes))
+#endif
 #else
 load path = do
   bytes <- B.readFile path
@@ -46,7 +58,24 @@ load path = do
   -- Force the complete exchange and final entity map before closing the handle.
   -- Strict generated fields and packed arrays are built before insertion.
   _ <- evaluate (Map.size (snd model))
+#ifdef TRACE_INPUT
+  samples <- reverse <$> readIORef readLog
+  putStrLn ("read_trace=" ++ show (path, defaultChunkSize, samples))
+#endif
   pure model
+
+#ifdef TRACE_INPUT
+-- Diagnostic only: retain individual completed read durations and byte counts.
+-- The caller owns the handle and forces the full parser before leaving its scope.
+tracedChunks :: Handle -> IORef [(Int, Word64)] -> IO [B.ByteString]
+tracedChunks handle readLog = unsafeInterleaveIO $ do
+  start <- getMonotonicTimeNSec
+  bytes <- B.hGetSome handle defaultChunkSize
+  stop <- getMonotonicTimeNSec
+  let !sample = (B.length bytes, stop - start)
+  modifyIORef' readLog (sample :)
+  if B.null bytes then pure [] else (bytes :) <$> tracedChunks handle readLog
+#endif
 
 #ifdef SLICED_INPUT
 -- Isolate parser boundary costs while keeping the strict whole-file IO path.
@@ -87,6 +116,8 @@ main = do
 #ifdef USE_AP214
 #ifdef DIRECT_READER
       putStrLn "strategy=file-read/token-tape/direct-typed-AP214/source-ID-map; save=Builder/file-close"
+#elif defined(TRACE_INPUT)
+      putStrLn "strategy=timed-chunked-handle-read/evented-typed-AP214/source-ID-map; save=Builder/file-close"
 #elif defined(CHUNKED_INPUT)
       putStrLn "strategy=chunked-handle-read/evented-typed-AP214/source-ID-map; save=Builder/file-close"
 #elif defined(SLICED_INPUT)
