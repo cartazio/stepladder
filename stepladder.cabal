@@ -60,7 +60,8 @@ library
                  Stepladder.Internal.Diagnostic
   build-depends: parsec >=3.1 && <3.2, primitive >=0.9 && <0.10,
                  transformers >=0.6 && <0.7, bytestring >=0.12 && <0.13,
-                 monad-ste ==0.1.0.0, deepseq, vector >=0.13 && <0.14, ralist ==0.4.1.0
+                 monad-ste ==0.1.0.0, deepseq, vector >=0.13 && <0.14, ralist ==0.4.1.0,
+                 structs >=0.1.10 && <0.2
 
 library express
   import: settings

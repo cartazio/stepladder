@@ -1,7 +1,6 @@
 {-# LANGUAGE BangPatterns #-}
 {-# LANGUAGE CPP #-}
 {-# LANGUAGE RankNTypes #-}
-{-# LANGUAGE RoleAnnotations #-}
 -- Author: Carter Schonwald
 -- Full exchange-document construction from the accessor-path event stream.
 -- Completed children become document-local Core handles immediately. No recursive
@@ -15,9 +14,7 @@ import Data.Functor.Identity (Identity(..))
 #ifdef SEPARATE_CONSTRUCTION_FIELDS
 import Data.Primitive.MutVar
 #else
-import Data.Primitive.SmallArray
-import GHC.Exts (Any)
-import Unsafe.Coerce (unsafeCoerce)
+import qualified Data.Struct as Struct
 #endif
 import Stepladder.Internal.Diagnostic (LoadFailure(..))
 import qualified Data.ByteString as B
@@ -82,23 +79,22 @@ write :: Select a -> Live s -> a -> STE StreamError s ()
 write select (Live fields) !value = writeMutVar (select fields) value
 {-# INLINE write #-}
 #else
--- Private typed offsets into one GC-traced pointer payload. Each offset has one
--- fixed type for its entire lifetime. Only the layout below constructs Fields;
--- nominal role prevents coercing an accessor to a different field type.
-type role Field nominal
-newtype Field a = Field Int
-newtype Live s = Live (SmallMutableArray s Any)
+-- structs owns the mutable heap representation. This module owns the private
+-- field layout and initializes every field before publishing a live builder.
+newtype Live s = Live (Struct.Object s)
+instance Struct.Struct Live
 
-layout :: Construction Field
-layout = Construction (Field 0) (Field 1) (Field 2) (Field 3) (Field 4)
-                      (Field 5) (Field 6) (Field 7) (Field 8) (Field 9)
+layout :: Construction (Struct.Field Live)
+layout = Construction (Struct.field 0) (Struct.field 1) (Struct.field 2)
+                      (Struct.field 3) (Struct.field 4) (Struct.field 5)
+                      (Struct.field 6) (Struct.field 7) (Struct.field 8) (Struct.field 9)
 {-# INLINE layout #-}
 
 thawConstruction :: Construction Identity -> STE StreamError s (Live s)
 thawConstruction source = do
   -- All slots contain valid GC pointers even during initialization. Nothing
   -- reads the payload until every slot has received its correctly typed value.
-  live <- Live <$> newSmallArray 10 (unsafeCoerce ())
+  live <- Struct.alloc 10
   write tables live (runIdentity (tables source))
   write headers live (runIdentity (headers source))
   write sections live (runIdentity (sections source))
@@ -112,21 +108,16 @@ thawConstruction source = do
   pure live
 
 snapshotConstruction :: Live s -> STE StreamError s (Construction Identity)
-snapshotConstruction live = traverseConstruction (fmap Identity . (`readSlot` live)) layout
-
-readSlot :: Field a -> Live s -> STE StreamError s a
-readSlot (Field offset) (Live payload) = unsafeCoerce <$> readSmallArray payload offset
-{-# INLINE readSlot #-}
+snapshotConstruction live = traverseConstruction (fmap Identity . (`Struct.getField` live)) layout
 
 readField :: Select a -> Live s -> STE StreamError s a
-readField select = readSlot (select layout)
+readField select = Struct.getField (select layout)
 {-# INLINE readField #-}
 
 -- Store evaluated roots, never suspended updates retaining old state. Lists and
 -- occurrence tables remain persistent and can be shared by chunk snapshots.
 write :: Select a -> Live s -> a -> STE StreamError s ()
-write select (Live payload) !value = case select layout of
-  Field offset -> writeSmallArray payload offset (unsafeCoerce value)
+write select live !value = Struct.setField (select layout) live value
 {-# INLINE write #-}
 #endif
 
