@@ -1,4 +1,5 @@
 {-# LANGUAGE BangPatterns #-}
+{-# LANGUAGE CPP #-}
 {-# LANGUAGE RankNTypes #-}
 {-# LANGUAGE RoleAnnotations #-}
 -- Author: Carter Schonwald
@@ -11,9 +12,13 @@ module Stepladder.Reader.Stream
 import Control.Monad (foldM)
 import Control.Monad.STE (STE, handleSTE, throwSTE)
 import Data.Functor.Identity (Identity(..))
+#ifdef SEPARATE_CONSTRUCTION_FIELDS
+import Data.Primitive.MutVar
+#else
 import Data.Primitive.SmallArray
 import GHC.Exts (Any)
 import Unsafe.Coerce (unsafeCoerce)
+#endif
 import Stepladder.Internal.Diagnostic (LoadFailure(..))
 import qualified Data.ByteString as B
 import qualified Data.List.NonEmpty as N
@@ -56,6 +61,27 @@ traverseConstruction field source = Construction
   <*> field (parent source)
 {-# INLINE traverseConstruction #-}
 
+-- A selector works for any interpretation of the field types. Storage changes
+-- below do not duplicate the event consumer or its snapshot semantics.
+type Select a = forall f. Construction f -> f a
+
+#ifdef SEPARATE_CONSTRUCTION_FIELDS
+newtype Live s = Live (Construction (MutVar s))
+
+thawConstruction :: Construction Identity -> STE StreamError s (Live s)
+thawConstruction = fmap Live . traverseConstruction (newMutVar . runIdentity)
+
+snapshotConstruction :: Live s -> STE StreamError s (Construction Identity)
+snapshotConstruction (Live fields) = traverseConstruction (fmap Identity . readMutVar) fields
+
+readField :: Select a -> Live s -> STE StreamError s a
+readField select (Live fields) = readMutVar (select fields)
+{-# INLINE readField #-}
+
+write :: Select a -> Live s -> a -> STE StreamError s ()
+write select (Live fields) !value = writeMutVar (select fields) value
+{-# INLINE write #-}
+#else
 -- Private typed offsets into one GC-traced pointer payload. Each offset has one
 -- fixed type for its entire lifetime. Only the layout below constructs Fields;
 -- nominal role prevents coercing an accessor to a different field type.
@@ -92,18 +118,19 @@ readSlot :: Field a -> Live s -> STE StreamError s a
 readSlot (Field offset) (Live payload) = unsafeCoerce <$> readSmallArray payload offset
 {-# INLINE readSlot #-}
 
-readField :: (Construction Field -> Field a) -> Live s -> STE StreamError s a
+readField :: Select a -> Live s -> STE StreamError s a
 readField select = readSlot (select layout)
 {-# INLINE readField #-}
 
 -- Store evaluated roots, never suspended updates retaining old state. Lists and
 -- occurrence tables remain persistent and can be shared by chunk snapshots.
-write :: (Construction Field -> Field a) -> Live s -> a -> STE StreamError s ()
+write :: Select a -> Live s -> a -> STE StreamError s ()
 write select (Live payload) !value = case select layout of
   Field offset -> writeSmallArray payload offset (unsafeCoerce value)
 {-# INLINE write #-}
+#endif
 
-modify :: (Construction Field -> Field a) -> Live s -> (a -> a) -> STE StreamError s ()
+modify :: Select a -> Live s -> (a -> a) -> STE StreamError s ()
 modify select live update = readField select live >>= write select live . update
 {-# INLINE modify #-}
 

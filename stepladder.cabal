@@ -27,9 +27,16 @@ flag unbox-byte-cursor
   default: True
   manual: True
 
+flag separate-construction-fields
+  description: Control experiment: store reader construction fields in separate MutVars
+  default: False
+  manual: True
+
 common settings
   default-language: GHC2024
   ghc-options: -Wall
+  if flag(separate-construction-fields)
+    cpp-options: -DSEPARATE_CONSTRUCTION_FIELDS
   if flag(specialize-byte-scans)
     cpp-options: -DSPECIALIZE_BYTE_SCANS
   if flag(unbox-byte-cursor)
