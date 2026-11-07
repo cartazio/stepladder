@@ -1,0 +1,26 @@
+diff --git a/src/Stepladder/Internal/Incremental.hs b/src/Stepladder/Internal/Incremental.hs
+index e148050..00d6baa 100644
+--- a/src/Stepladder/Internal/Incremental.hs
++++ b/src/Stepladder/Internal/Incremental.hs
+@@ -15,6 +15,7 @@ module Stepladder.Internal.Incremental
+ 
+ import qualified Data.ByteString as B
+ import qualified Data.ByteString.Internal as BI
++import qualified Data.ByteString.Unsafe as BU
+ import Data.Word (Word8)
+ import Foreign.Storable (pokeByteOff)
+ #ifdef UNBOX_BYTE_CURSOR
+@@ -99,10 +100,11 @@ logicalChunk bytes
+   | B.any control bytes = BI.unsafeCreateUptoN size $ \target ->
+       let copy !input !output
+             | input == size = pure output
+-            | control (B.index bytes input) = copy (input+1) output
++            -- input starts at zero and increments only below size.
++            | control (BU.unsafeIndex bytes input) = copy (input+1) output
+             | otherwise = do
+                 -- output <= input < size; every exposed output byte is written.
+-                pokeByteOff target output (B.index bytes input)
++                pokeByteOff target output (BU.unsafeIndex bytes input)
+                 copy (input+1) (output+1)
+       in copy 0 0
+   | otherwise = bytes

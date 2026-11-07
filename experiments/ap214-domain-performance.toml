@@ -1211,3 +1211,24 @@ fractal_baseline_load_seconds = 0.056100199999999996
 fractal_candidate_load_seconds = 0.05644011666666667
 fractal_baseline_allocated_bytes = 193519808
 fractal_candidate_allocated_bytes = 195329264
+
+[control_bounds_rejected]
+date = "2026-11-07"
+baseline_source = "67db90b"
+patch = "control-bounds-rejected.patch"
+artifacts = ["ap214-control-bounds-radial.json", "ap214-control-bounds-fractal.json"]
+strategy = "Strict whole-file read -> evented full typed AP214/source-ID map; separate Builder save. Only private logicalChunk reads changed from B.index to unsafeIndex under loop invariant0<=input<size."
+method = "Native Windows O2, six alternating pairs after warmups per corpus; all28 complete runs canonical/hash/countverified."
+verification = "internal-laws and ap214-laws PASS including exhaustive short byte inputs and partition invariance. Checked reverse patch restored original, production rebuilt exit0."
+mechanism = "Baseline STG copy worker tests input==size then input<0 and input>=size before readWord8OffAddr#. Candidate retains only termination test before byte read. Removing checks did not improve complete load timing."
+dumps = ["dist-event-construction/control-bounds-before.dump-stg-final", "dist-event-construction/control-bounds-after.dump-stg-final"]
+inspection_command = "cabal exec --builddir=dist-event-construction -- ghc --make -no-link -O2 src/Stepladder/Internal/Incremental.hs -isrc -outputdir dist-event-construction/stream-boundary-inspect -ddump-stg-final -ddump-cmm -ddump-to-file"
+decision = "Rejected: no measured speed benefit; do not equate fewer generated branches with faster end-to-end loading. No branch-predictor counter claim."
+radial_baseline_load_seconds = 0.36016526666666665
+radial_candidate_load_seconds = 0.36380855000000006
+radial_baseline_allocated_bytes = 1075113464
+radial_candidate_allocated_bytes = 1075109648
+fractal_baseline_load_seconds = 0.055412866666666664
+fractal_candidate_load_seconds = 0.056171
+fractal_baseline_allocated_bytes = 193519808
+fractal_candidate_allocated_bytes = 193519808
