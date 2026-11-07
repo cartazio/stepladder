@@ -20,6 +20,7 @@ checkSchema tokens = do
       declaration <- lookupRequired schema name
       _ <- either (fail . show) pure (explicitAttributeSlots declaration)
       _ <- either (fail . show) pure (entityParameterSlots declaration)
+      _ <- either (fail . show) pure (compileEntityLayout declaration)
       ancestors <- either (fail . show) (pure . toList) (entityLineage declaration)
       let check seen [] = unless (take 1 seen == [declarationName declaration])
             (fail "lineage does not end with requested entity")
@@ -43,12 +44,30 @@ checkSchema tokens = do
   pointSlots <- either (fail . show) (pure . toList) (explicitAttributeSlots pointDeclaration)
   unless (map slotOriginalName pointSlots == map TypeName ["NAME", "COORDINATES"])
     (fail "Cartesian point inherited parameter slots differ")
+  pointPlan <- either (fail . show) (pure . toList) (compileEntityLayout pointDeclaration)
+  case map parameterType pointPlan of
+    [StringType Nothing, ListType _ Repeated (RealType Nothing)] -> pure ()
+    result -> fail ("point reader plan did not resolve numeric element type: " ++ show result)
   let entityWith name parents attributes = (TypeName name, EntityType
         (EntityLayout (TypeName name) Concrete Nothing
           (smallArrayFromList (map TypeName parents)) (smallArrayFromList attributes) (smallArrayFromList [])))
       field name = Attribute (DeclaredAttribute (TypeName name)) Required IntegerType
       replacement = Attribute (RedeclaredAttribute (TypeName "MIDDLE") (TypeName "X")
         (Just (TypeName "Y"))) Required (RealType Nothing)
+  recursivePlans <- either (fail . show) pure (bindSchema
+    [(TypeName "LOOP", DefinedType (ListType Nothing Repeated (NamedType (TypeName "LOOP"))))
+    ,(TypeName "CHOICE", DefinedType (SelectType (smallArrayFromList [TypeName "CHOICE"])))
+    ,entityWith "BAD" [] [Attribute (DeclaredAttribute (TypeName "VALUE")) Required (NamedType (TypeName "LOOP"))]
+    ,entityWith "GOOD" [] [Attribute (DeclaredAttribute (TypeName "VALUE")) Required (NamedType (TypeName "CHOICE"))]])
+  badPlan <- lookupRequired recursivePlans (TypeName "BAD")
+  case compileEntityLayout badPlan of
+    Left (RecursiveValueType names) | names == map TypeName ["LOOP","LOOP"] -> pure ()
+    result -> fail ("recursive aggregate expansion not diagnosed: " ++ show result)
+  goodPlan <- lookupRequired recursivePlans (TypeName "GOOD")
+  choices <- either (fail . show) (pure . toList) (compileEntityLayout goodPlan)
+  case map parameterType choices of
+    [SelectType alternatives] | map declarationName (toList alternatives) == [TypeName "CHOICE"] -> pure ()
+    result -> fail ("recursive SELECT did not remain finite: " ++ show result)
   renamedSchema <- either (fail . show) pure (bindSchema
     [entityWith "BASE" [] [field "X"], entityWith "MIDDLE" ["BASE"] [],
      entityWith "LEAF" ["MIDDLE"] [replacement, field "Z"]])

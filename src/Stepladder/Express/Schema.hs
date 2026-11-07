@@ -8,6 +8,7 @@ module Stepladder.Express.Schema
   , resolveAlias, LineageError(..), entityLineage
   , AttributeSlot(..), LayoutError(..), explicitAttributeSlots
   , SlotMode(..), entityParameterSlots
+  , ParameterPlan(..), PlanError(..), compileEntityLayout
   ) where
 
 import Control.Monad (foldM)
@@ -69,6 +70,41 @@ data LayoutError
   | AmbiguousAttributeTarget !TypeName !TypeName !TypeName
   | DuplicateAttribute !TypeName !TypeName
   deriving (Eq, Show)
+
+-- | Semantic identity/constraints remain on the slot; the resolved type tells
+-- a reader which scalar or aggregate decoder to use. Entity references and
+-- SELECT alternatives stay schema-owned references rather than expanded trees.
+data ParameterPlan = ParameterPlan
+  { parameterSlot :: !AttributeSlot
+  , parameterType :: !(TypeExpr Declaration)
+  } deriving (Show)
+
+data PlanError = PlanLayout !LayoutError | RecursiveValueType ![TypeName]
+  deriving (Eq, Show)
+
+-- | Compile once per entity kind, before reading its instances. Resolve aliases
+-- inside aggregates, preserving bounds, optionality, uniqueness, and widths.
+-- No numeric bounds or derived expressions are evaluated by this operation.
+compileEntityLayout :: Declaration -> Either PlanError (SmallArray ParameterPlan)
+compileEntityLayout declaration = do
+  slots <- either (Left . PlanLayout) Right (entityParameterSlots declaration)
+  traverse (\slot -> ParameterPlan slot <$> resolve Set.empty [] (attributeType (slotAttribute slot))) slots
+  where
+    resolve seen path expression = case expression of
+      NamedType target@(Declaration schema binding) -> case snd (entryAt schema binding) of
+        EntityType _ -> Right (NamedType target)
+        DefinedType body
+          | Set.member binding seen -> Left (RecursiveValueType (reverse (declarationName target:path)))
+          | otherwise -> resolve (Set.insert binding seen) (declarationName target:path)
+              (fmap (Declaration schema) body)
+      ArrayType bounds presence uniqueness element ->
+        ArrayType bounds presence uniqueness <$> resolve seen path element
+      ListType bounds uniqueness element -> ListType bounds uniqueness <$> resolve seen path element
+      SetType bounds element -> SetType bounds <$> resolve seen path element
+      BagType bounds element -> BagType bounds <$> resolve seen path element
+      -- SELECT is a finite dispatch table even when alternatives refer back to
+      -- it. The selected branch is resolved when compiling that branch's decoder.
+      _ -> Right expression
 
 -- | Flatten explicit declarations in inherited parameter order. A qualified
 -- redeclaration resolves in the named ancestor's scope, including inherited or
