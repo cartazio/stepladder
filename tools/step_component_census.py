@@ -3,8 +3,9 @@
 Inspect real inputs without constructing a generic model. Strings, binary
 literals and comments are opaque; component names are collected only at the
 outer depth of a complex DATA instance. No line-layout assumptions are made.
-Missing-attribute counts cover only whole record arguments, not nested aggregate
-elements, and do not classify whether the schema permits their absence.
+Missing values are counted separately for whole arguments and nested parameters.
+Nesting depth includes typed parameters as well as aggregates; this lexical
+census does not classify whether the schema permits absence.
 """
 
 from __future__ import annotations
@@ -29,6 +30,8 @@ def census(source: bytes | mmap.mmap) -> dict[str, object]:
     examples: dict[tuple[str, ...], int] = {}
     missing: Counter[tuple[str, str, int]] = Counter()
     missing_examples: dict[tuple[str, str, int], int] = {}
+    nested_missing: Counter[tuple[str, str, int, int]] = Counter()
+    nested_examples: dict[tuple[str, str, int, int], int] = {}
     record = ""
     argument = 0
     state = "outside"
@@ -73,6 +76,10 @@ def census(source: bytes | mmap.mmap) -> dict[str, object]:
                 key = ("internal", record, argument)
                 missing[key] += 1
                 missing_examples.setdefault(key, identity)
+            elif token == b"$" and depth > 1:
+                nested_key = ("internal", record, argument, depth - 1)
+                nested_missing[nested_key] += 1
+                nested_examples.setdefault(nested_key, identity)
             elif token == b";":
                 state = "entity"
         elif state == "complex":
@@ -91,6 +98,10 @@ def census(source: bytes | mmap.mmap) -> dict[str, object]:
                 key = ("external", record, argument)
                 missing[key] += 1
                 missing_examples.setdefault(key, identity)
+            elif token == b"$" and depth > 2:
+                nested_key = ("external", record, argument, depth - 2)
+                nested_missing[nested_key] += 1
+                nested_examples.setdefault(nested_key, identity)
             elif depth == 1:
                 record, argument = token.decode("ascii"), 0
                 names.append(record)
@@ -113,6 +124,12 @@ def census(source: bytes | mmap.mmap) -> dict[str, object]:
             {"components": list(signature), "count": count, "example_id": examples[signature]}
             for signature, count in sorted(complex_counts.items(), key=lambda item: (-item[1], item[0]))
         ],
+        "missing_nested_parameters": [
+            {"mapping": mapping, "record": record_name, "argument_zero_based": index,
+             "nesting_depth": nesting, "count": count,
+             "example_id": nested_examples[(mapping, record_name, index, nesting)]}
+            for (mapping, record_name, index, nesting), count in sorted(nested_missing.items())
+        ],
     }
 
 
@@ -134,6 +151,21 @@ ENDSEC;DATA;
         {"mapping": "external", "record": "C", "argument_zero_based": 1, "count": 1, "example_id": 2},
         {"mapping": "internal", "record": "A", "argument_zero_based": 0, "count": 1, "example_id": 1},
         {"mapping": "internal", "record": "A", "argument_zero_based": 3, "count": 1, "example_id": 1},
+    ]
+    nested = census(b"DATA;#1=A(($,TYPE_NAME($)),'$');"
+                    b"#2=(B((1,$),($))C((($)),\"$\"));ENDSEC;")
+    assert nested["missing_record_attributes"] == []
+    assert nested["missing_nested_parameters"] == [
+        {"mapping": "external", "record": "B", "argument_zero_based": 0,
+         "nesting_depth": 1, "count": 1, "example_id": 2},
+        {"mapping": "external", "record": "B", "argument_zero_based": 1,
+         "nesting_depth": 1, "count": 1, "example_id": 2},
+        {"mapping": "external", "record": "C", "argument_zero_based": 0,
+         "nesting_depth": 2, "count": 1, "example_id": 2},
+        {"mapping": "internal", "record": "A", "argument_zero_based": 0,
+         "nesting_depth": 1, "count": 1, "example_id": 1},
+        {"mapping": "internal", "record": "A", "argument_zero_based": 0,
+         "nesting_depth": 2, "count": 1, "example_id": 1},
     ]
 
 
