@@ -34,3 +34,14 @@ product_definition_shape_name_inherited_from_property_definition = 726
 optional = ["item_defined_transformation.description", "representation_relationship.description", "product.description", "product_definition_formation.description", "property_definition.description", "si_unit.prefix"]
 geometry_counterexample = "mycnc-import.toml records two missing required edge_curve.edge_geometry references; this is not exclusively a missing-name problem."
 nesting = "Existing full census found no nested dollar parameters in Voron or Scania. This does not limit what a general importer must represent."
+
+[construction_boundary]
+inspected_source = "3da81dd"
+real_record = "test/large/Voron_2.4r2_Assembly.step:1430: #736=ITEM_DEFINED_TRANSFORMATION($,$,#1852273,#1852399);"
+domain = "schema-ap214/Stepladder/AP214.hs:6370 has required Label name, optional Text description, and two unpacked typed references. There is no missing-required-name value in this complete entity type."
+reader = "schema-ap214/Stepladder/AP214/Events.hs:4915 sends name to decodeLabel and description through D.optional. The first dollar therefore fails before references are constructed."
+primitive = "src/Stepladder/Internal/EventDecoder.hs:134 optional consumes a dollar Atom directly; other events are forwarded to the supplied decoder. No backtracking or lexer rewrite is needed to represent a missing whole attribute."
+generator = "src/Stepladder/Express/Haskell.hs generates optional wrappers from attributePresence in domain types, readers and writers, including external component contributions. Changing only generated AP214.Events would leave incompatible domain/writer and component representations."
+packing = "emitTypeUsing selects PrimArray for required primitive aggregate elements. Whole-attribute absence can wrap that array while preserving packed elements; nested missing elements are a separate representation problem."
+derived = "Component.Field distinguishes Derived from Supplied; optional supplied fields use Field (Maybe a). Any incomplete import design must keep star and dollar distinct."
+design_status = "Interactive choice resurfaced with the concrete Voron record: complete entities plus typed partial records, versus potentially missing required fields on every entity. No public representation change implemented."
