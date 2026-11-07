@@ -6,7 +6,8 @@ param(
     [Parameter(Mandatory)][string]$Candidate,
     [ValidateSet('direct','stream')][string]$Backend = 'stream',
     [string]$InputName = 'Voron_2.4r2_Assembly.step',
-    [ValidateRange(1,20)][int]$Trials = 3
+    [ValidateRange(1,20)][int]$Trials = 3,
+    [string[]]$RtsArguments = @()
 )
 $ErrorActionPreference = 'Stop'
 $repo = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..')).ProviderPath
@@ -20,6 +21,7 @@ $null = New-Item -ItemType Directory -Path $run
 $hashes = @($binaries.Path + @($inputFile) | Get-FileHash -Algorithm SHA256)
 @{
     Binaries=$binaries; Hashes=$hashes; Trials=$Trials
+    RtsArguments=@('-T','-s') + $RtsArguments
     Strategy=if ($Backend -eq 'stream') { '64 KiB file reads -> lexical spans -> structural events -> forced generic Core' }
              else { 'Whole-file bytes -> token tape -> direct forced generic Core' }
     Cache='Warm/uncontrolled; hashing precedes measurement'
@@ -37,7 +39,7 @@ foreach ($trial in 1..$Trials) {
     $order = @($binaries)
     if ($trial % 2 -eq 0) { [array]::Reverse($order) }
     foreach ($binary in $order) {
-        $lines = @(& $binary.Path $Backend $inputFile +RTS -T -s 2>&1)
+        $lines = @(& $binary.Path $Backend $inputFile +RTS -T -s @RtsArguments 2>&1)
         $exitCode = $LASTEXITCODE
         $log = Join-Path $run "$($binary.Name)-$trial.log"
         $lines | Set-Content -LiteralPath $log
