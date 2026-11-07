@@ -1,0 +1,46 @@
+diff --git a/src/Stepladder/Model/Stream.hs b/src/Stepladder/Model/Stream.hs
+index 8f767d9..486c58a 100644
+--- a/src/Stepladder/Model/Stream.hs
++++ b/src/Stepladder/Model/Stream.hs
+@@ -28,7 +28,7 @@ data Construction s tag c where
+   Outside :: Construction s tag c
+   Header :: !(E.Progress s a) -> !(a -> HeaderState) -> Construction s tag c
+   Awaiting :: {-# UNPACK #-} !Int64 -> Construction s tag c
+-  Reading :: {-# UNPACK #-} !Int64 -> !(tag a) -> !(E.Progress s a) -> Construction s tag c
++  Reading :: {-# UNPACK #-} !Int64 -> !(tag a) -> !(MutVar s (E.Progress s a)) -> Construction s tag c
+   Ready :: {-# UNPACK #-} !Int64 -> !(tag a) -> !a -> Construction s tag c
+   Between :: {-# UNPACK #-} !Int64 -> !(R.Step s c) -> Construction s tag c
+   Component :: {-# UNPACK #-} !Int64 -> !(E.Progress s field)
+@@ -129,9 +129,11 @@ foldExchangeWithRecords lookupEntity decode records consume consumeComplex initi
+       construction <- readMutVar root
+       let keep !next = writeMutVar root next >> continue ()
+       case construction of
+-        Reading identity tag progress -> do
++        Reading _ _ progressRoot -> do
++          progress <- readMutVar progressRoot
+           next <- E.feed progress item
+-          keep (Reading identity tag next)
++          writeMutVar progressRoot next
++          continue ()
+         Header progress complete -> do
+           next <- E.feed progress item
+           keep (Header next complete)
+@@ -167,14 +169,16 @@ foldExchangeWithRecords lookupEntity decode records consume consumeComplex initi
+         D.BeginRecord D.SimpleRecord name -> case construction of
+           Awaiting identity -> lookupEntity name (bad ("unknown entity " ++ show name)) $ \tag -> do
+             progress <- {-# SCC "start_typed_decoder" #-} E.start (decode tag)
++            progressRoot <- newMutVar progress
+             {-# SCC "publish_typed_decoder" #-}
+-              let !next = Reading identity tag progress
++              let !next = Reading identity tag progressRoot
+               in writeMutVar constructionRoot next
+             {-# SCC "resume_after_entity_start" #-} continue ()
+           _ -> bad "entity identity before record"
+         D.Parameter itemParameter -> parameter constructionRoot () itemParameter continue
+         D.EndRecord -> case construction of
+-          Reading identity tag progress -> do
++          Reading identity tag progressRoot -> do
++            progress <- readMutVar progressRoot
+             !value <- E.finish progress
+             keep (Ready identity tag value)
+           Header progress complete -> do

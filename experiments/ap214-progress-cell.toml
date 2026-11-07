@@ -1,0 +1,29 @@
+# Author: Carter Schonwald
+baseline = "76016a7 (runtime01eb463)"
+decision = "Rejected: lower allocation but no load speed improvement; restore simpler representation."
+change = "Private Reading constructor keeps one STE-local MutVar Progress per simple entity. Parameter processing updates that cell instead of allocating Reading identity tag next on every event. Header and complex component paths unchanged."
+patch = "progress-cell-rejected.patch"
+strategy = "Strict file read -> evented full typed AP214/source-ID Map; separate same-model Builder disk save through file close"
+method = "Native Windows GHC9.14.1 O2. One warmup each then six alternating pairs per input, all 28 full executions canonical/hash/count verified."
+tests = "AP214 laws pass candidate and restored baseline, including full-model chunk splits. Candidate and restored production executable build successfully. Checked reverse patch restores zero runtime diff."
+limits = "Fractal file is AP242-declared but this historical comparison uses the common supported AP214 layout in both executables; actual AP242 reader has separate tests/results. No peak-memory or per-closure attribution claim for candidate. No save speed claim."
+
+[inspection]
+directory = "dist-event-construction/structure-current-inspect/src/Stepladder/Internal"
+command = "cabal exec --builddir=dist-event-construction -- ghc --make -no-link -O2 src/Stepladder/Internal/Structure.hs -isrc -outputdir dist-event-construction/structure-current-inspect -ddump-stg-final -ddump-cmm -ddump-to-file"
+finding = "Current isolated O2 Structure scalar branch allocates Separator32B, continuation24B, Atom48B:104B total. STG at lines3535-3578 and Cmm near8682 show ordinary constructors/function closure, not updateable aggregation thunks. This is isolated generated code evidence, not a whole-executable closure census."
+boundary = "Progress.Await accepts S.Event; removing Atom only at recognizer call site would reconstruct it at decoder boundary. A true allocation-eliminating interface must reach both recognizer and decoder suspension. No such rewrite implemented here."
+
+[radial]
+results = "ap214-progress-cell-radial.json"
+load_seconds_baseline_candidate = [0.35011835, 0.35266746666666665]
+load_bytes_baseline_candidate = [1015293800, 988029992]
+save_seconds_baseline_candidate = [0.11753321666666668, 0.11720328333333334]
+save_bytes_baseline_candidate = [222653384, 222653448]
+
+[fractal]
+results = "ap214-progress-cell-fractal.json"
+load_seconds_baseline_candidate = [0.055846416666666655, 0.05594236666666666]
+load_bytes_baseline_candidate = [185177128, 179486160]
+save_seconds_baseline_candidate = [0.018043716666666668, 0.01782211666666667]
+save_bytes_baseline_candidate = [45505704, 45505768]
