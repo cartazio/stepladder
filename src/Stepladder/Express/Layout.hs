@@ -4,9 +4,11 @@ module Stepladder.Express.Layout
   ( RecordLayout(..), recordLayout, componentParameters, constructorArity, maxConstructorFields
   , ParentView(..), FieldView(..), immediateParentViews
   , Extent(..), aggregateExtent
+  , ExternalComponent(..), externalComponents
   ) where
 
 import Data.Foldable (toList)
+import Data.List (sortOn)
 import qualified Data.Map.Strict as Map
 import Stepladder.Express.Entity (Attribute, entitySupertypes)
 import Stepladder.Express.Schema
@@ -88,6 +90,26 @@ componentParameters :: Declaration -> Either String [AttributeSlot]
 componentParameters declaration = do
   slots <- either (Left . show) (Right . toList) (entityParameterSlots declaration)
   pure [slot | slot <- slots, declarationName (slotOrigin slot) == declarationName declaration]
+
+-- | One external wire component of a known named leaf. Each field carries its
+-- zero-based position in that leaf's full parameter layout and its effective
+-- declaration, including descendant narrowing and derived '*' markers.
+-- These are generation-time lists; no per-instance mapping is implied.
+data ExternalComponent = ExternalComponent !Declaration ![(Int, AttributeSlot)]
+  deriving Show
+
+-- | Part 21 external mapping for the ancestry of one named entity. Preserve
+-- empty components and sort by canonical entity name, not inheritance order.
+-- A combination of incomparable leaves requires a separate composition step.
+externalComponents :: Declaration -> Either String [ExternalComponent]
+externalComponents declaration = do
+  lineage <- either (Left . show) (Right . toList) (entityLineage declaration)
+  slots <- either (Left . show) (Right . toList) (entityParameterSlots declaration)
+  let byOrigin = Map.fromListWith (flip (++))
+        [(declarationName (slotOrigin slot), [(position, slot)])
+        | (position, slot) <- zip [0..] slots]
+  pure [ExternalComponent owner (Map.findWithDefault [] (declarationName owner) byOrigin)
+       | owner <- sortOn declarationName lineage]
 
 constructorArity :: RecordLayout -> Int
 constructorArity (RecordLayout inherited parameters) =

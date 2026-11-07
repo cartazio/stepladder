@@ -5,6 +5,7 @@ import Control.Monad (unless, forM_)
 import qualified Data.ByteString.Char8 as B
 import Data.Char (toUpper)
 import Data.Foldable (toList)
+import Data.List (sort, sortOn)
 import Data.Primitive.SmallArray (smallArrayFromList)
 import qualified Stepladder.Express.Lexer as L
 import Stepladder.Express.Type
@@ -35,9 +36,30 @@ checkBenchmarkSchemas = forM_
         declaration <- lookupRequired schema name
         _ <- either (fail . show) pure (compileEntityLayout declaration)
         _ <- either fail pure (componentParameters declaration)
+        checkExternalMapping declaration
         _ <- either fail pure (immediateParentViews declaration)
         pure ()
     putStrLn (file ++ ": " ++ show (length declarations) ++ " declarations bound; entity layouts compiled")
+
+-- Every domain parameter occurs once, and regrouping preserves its effective
+-- declaration. Empty ancestors remain represented even though they add no slot.
+checkExternalMapping :: Declaration -> IO ()
+checkExternalMapping declaration = do
+  components <- either fail pure (externalComponents declaration)
+  lineage <- either (fail . show) (pure . toList) (entityLineage declaration)
+  slots <- either (fail . show) (pure . toList) (entityParameterSlots declaration)
+  let owners = [declarationName owner | ExternalComponent owner _ <- components]
+      flattened = concat [fields | ExternalComponent _ fields <- components]
+      signature slot = (declarationName (slotOrigin slot), slotOriginalName slot,
+        declarationName (slotDeclaration slot), fmap declarationName (slotAttribute slot), slotMode slot)
+  unless (owners == sort (map declarationName lineage) &&
+          map fst (sortOn fst flattened) == [0 .. length slots - 1] &&
+          map (signature . snd) (sortOn fst flattened) == map signature slots)
+    (fail ("external layout is not a lossless parameter permutation: " ++ show declaration))
+  forM_ components $ \(ExternalComponent owner fields) -> do
+    declared <- either fail pure (componentParameters owner)
+    unless (map (slotOriginalName . snd) fields == map slotOriginalName declared)
+      (fail ("external component changed original field order: " ++ show owner))
 
 checkSchema :: L.Tokens -> IO ()
 checkSchema tokens = do
@@ -85,6 +107,7 @@ checkSchema tokens = do
       _ <- either (fail . show) pure (compileEntityLayout declaration)
       _ <- either fail pure (immediateParentViews declaration)
       generatedLayout <- either fail pure (recordLayout declaration)
+      checkExternalMapping declaration
       unless (constructorArity generatedLayout < 20) (fail "generated record has 20 or more fields")
       ancestors <- either (fail . show) (pure . toList) (entityLineage declaration)
       let check seen [] = unless (take 1 seen == [declarationName declaration])
@@ -117,6 +140,11 @@ checkSchema tokens = do
   pointComponent <- either fail pure (componentParameters pointDeclaration)
   unless (map slotOriginalName pointComponent == [TypeName "COORDINATES"])
     (fail "external Cartesian point component repeated inherited name")
+  pointExternal <- either fail pure (externalComponents pointDeclaration)
+  unless ([(declarationName owner, map fst fields) | ExternalComponent owner fields <- pointExternal] ==
+      [(TypeName "CARTESIAN_POINT", [1]), (TypeName "GEOMETRIC_REPRESENTATION_ITEM", []),
+       (TypeName "POINT", []), (TypeName "REPRESENTATION_ITEM", [0])])
+    (fail "external mapping lost alphabetical order, empty ancestors or domain positions")
   forM_ [("representation_item", ["NAME"]), ("named_unit", ["DIMENSIONS"]),
          ("si_unit", ["PREFIX", "NAME"]), ("length_unit", []),
          -- Component shapes present in the real Voron and Scania files.
@@ -201,6 +229,13 @@ checkSchema tokens = do
   derivedSlots <- either (fail . show) (pure . toList) (entityParameterSlots derivedLeaf)
   unless (map slotMode derivedSlots == [Computed] && map slotOriginalName derivedSlots == [TypeName "X"])
     (fail "derived redeclaration moved a parameter or added a virtual field")
+  derivedExternal <- either fail pure (externalComponents derivedLeaf)
+  case derivedExternal of
+    [ExternalComponent base [(0, effective)], ExternalComponent leafOwner []] ->
+      unless (declarationName base == TypeName "BASE" && declarationName leafOwner == derivedOwner &&
+              slotMode effective == Computed && declarationName (slotDeclaration effective) == derivedOwner)
+        (fail "external ancestor field lost descendant-derived marker")
+    _ -> fail "external derived mapping added or lost fields"
   derivedViews <- either fail pure (immediateParentViews derivedLeaf)
   case derivedViews of
     [ParentView _ [FieldView parentField childField]] ->
