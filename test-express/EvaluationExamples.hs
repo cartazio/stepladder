@@ -15,6 +15,12 @@ checkEvaluation :: L.Tokens -> IO ()
 checkEvaluation tape = do
   source <- either (fail . show) pure (parseSchemaSource tape)
   scope <- either (fail . show) pure (schemaScope source)
+  shadowedBound <- prepared "FUNCTION f : INTEGER; LOCAL i : INTEGER := 2; total : INTEGER := 0; END_LOCAL; REPEAT i := i TO 3; total := total + 1; END_REPEAT; RETURN(total); END_FUNCTION;"
+  unless (executeScalar shadowedBound (smallArrayFromList []) == Right (IntegerValue 0))
+    (fail "REPEAT bound resolved its counter to an outer variable")
+  reentered <- prepared "FUNCTION f : INTEGER; LOCAL total : INTEGER := 0; END_LOCAL; REPEAT j := 1 TO 2; REPEAT i := g(j,i) TO 1; total := total + 1; END_REPEAT; END_REPEAT; RETURN(total); END_FUNCTION; FUNCTION g(j,i : INTEGER) : INTEGER; IF j = 1 THEN RETURN(1); END_IF; RETURN(i); END_FUNCTION;"
+  unless (executeScalar reentered (smallArrayFromList []) == Right (IntegerValue 1))
+    (fail "REPEAT bound observed a counter value from a previous entry")
   recursive <- prepared "FUNCTION f(n : INTEGER) : INTEGER; IF n = 0 THEN RETURN(1); END_IF; RETURN(n * f(n-1)); END_FUNCTION;"
   unless (executeScalar recursive (smallArrayFromList [IntegerValue 8]) == Right (IntegerValue 40320))
     (fail "recursive calls did not preserve invocation frames")

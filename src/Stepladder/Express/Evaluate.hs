@@ -227,8 +227,11 @@ statement scope slots counters inLoop (S.Statement position node) = case node of
         index <- get
         put (index+1)
         let slot = Slot index
-        control <- Increment slot <$> expr lower <*> expr upper <*> traverse expr step
-        pure (Just control,Map.insert name slot slots,Set.insert name counters)
+            inner = Map.insert name slot slots
+            bound = lift . expression scope inner
+        -- 10.3.10: the counter's scope includes the control expressions.
+        control <- Increment slot <$> bound lower <*> bound upper <*> traverse bound step
+        pure (Just control,inner,Set.insert name counters)
     Repeat prepared <$> traverse (lift . expression scope inner) before
       <*> traverse (lift . expression scope inner) after
       <*> traverse (statement scope inner readOnly True) body
@@ -367,6 +370,9 @@ invoke program@(Program functions) (FunctionId functionIndex) arguments = do
         case increment of
           Nothing -> unbounded ()
           Just (Increment (Slot index) lower upper step) -> do
+            -- Each entry creates a fresh logical counter, even when its frame
+            -- slot is reused by an enclosing loop. Bounds cannot see stale data.
+            writeSmallArray frame index IndeterminateValue
             start <- numeric lower
             end <- numeric upper
             stride <- maybe (pure (Just 1)) numeric step
