@@ -9,6 +9,7 @@ import Data.List (sort, sortOn)
 import Data.List.NonEmpty (NonEmpty(..))
 import Data.Primitive.SmallArray (smallArrayFromList)
 import qualified Stepladder.Express.Lexer as L
+import ExpressionFixtures
 import Stepladder.Express.Type
 import Stepladder.Express.Entity
 import Stepladder.Express.Schema
@@ -116,12 +117,12 @@ checkCommonCompositions schema = forM_
 checkSchema :: L.Tokens -> IO ()
 checkSchema tokens = do
   checkBenchmarkSchemas
-  let range lo hi = Bounds (BoundInteger lo) (BoundInteger hi)
+  let range lo hi = Bounds (integerBound lo) (integerBound hi)
   unless (aggregateExtent (ArrayType (range (-2) 0) Required Repeated (RealType Nothing)) == Right (Just (ExactExtent 3)) &&
           aggregateExtent (ListType (Just (range 1 3)) Repeated (RealType Nothing)) == Right (Just (BoundedExtent 1 3)) &&
           aggregateExtent (ListType (Just (range 3 3)) Repeated (RealType Nothing)) == Right (Just (ExactExtent 3)) &&
           aggregateExtent (ListType Nothing Repeated IntegerType) == Right (Just (UnboundedExtent 0)) &&
-          aggregateExtent (ArrayType (Bounds (BoundInteger 1) (BoundName (TypeName "N"))) Required Repeated IntegerType) == Right (Just UnresolvedExtent) &&
+          aggregateExtent (ArrayType (Bounds (integerBound 1) (nameBound (TypeName "N"))) Required Repeated IntegerType) == Right (Just UnresolvedExtent) &&
           aggregateExtent IntegerType == Right Nothing)
     (fail "aggregate extent confused indices, cardinality, or unresolved bounds")
   forM_ [ListType (Just (range (-1) 3)) Repeated IntegerType,

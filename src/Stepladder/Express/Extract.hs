@@ -1,104 +1,42 @@
-{-# LANGUAGE OverloadedStrings #-}
 -- Author: Carter Schonwald
--- Layout extraction, not EXPRESS expression validation or execution.
-module Stepladder.Express.Extract (SchemaLayout(..), extractLayout) where
+-- Storage-layout projection from retained EXPRESS source declarations.
+module Stepladder.Express.Extract (SchemaLayout(..), extractLayout, layoutFromSource) where
 
-import qualified Data.ByteString.Char8 as B
-import Data.Primitive.SmallArray (SmallArray, smallArrayFromList)
+import Data.Primitive.SmallArray (SmallArray, smallArrayFromList, sizeofSmallArray)
+import Data.Foldable (toList)
 import qualified Stepladder.Express.Lexer as L
 import Stepladder.Express.Entity
 import Stepladder.Express.Schema (DeclarationBody(..))
 import Stepladder.Express.Type
-import Stepladder.Internal.Express.Parser
+import qualified Stepladder.Express.Source as Source
 
 data SchemaLayout = SchemaLayout
   { schemaLayoutName :: !TypeName
   , schemaLayoutDeclarations :: !(SmallArray (TypeName, DeclarationBody TypeName))
   } deriving (Eq, Show)
 
--- | Extract one self-contained schema's type and entity layouts, including
--- derived headers. Declaration delimiters and formula grouping are checked;
--- expression meaning, WHERE rules and algorithm bodies are not validated.
--- USE/REFERENCE imports are rejected, rather than silently losing their scope.
--- The source token tape remains the caller's source for later expression work.
+-- A projection, not a second interpretation of rules. Imported declarations
+-- must be resolved before the self-contained layout binder can consume them.
+layoutFromSource :: Source.SchemaSource -> Either String SchemaLayout
+layoutFromSource source
+  | sizeofSmallArray (Source.sourceInterfaces source) /= 0 = Left "resolve schema imports before layout projection"
+  | otherwise = Right (SchemaLayout (Source.sourceName source)
+      (smallArrayFromList (concatMap project (toList (Source.sourceDeclarations source)))))
+  where
+    project (Source.SourceType label valueType _) = [(label, DefinedType valueType)]
+    project (Source.SourceEntity entity) =
+      let label = Source.sourceEntityName entity
+          headers = fmap (\(Source.DerivedAttribute header _) -> header) (Source.sourceDerived entity)
+          layout = EntityLayout label (Source.sourceInstantiation entity)
+            (Source.sourceSubtypeConstraint entity) (Source.sourceSupertypes entity)
+            (Source.sourceExplicit entity) headers
+      in [(label,EntityType layout)]
+    project _ = []
+
+-- | Parse one self-contained schema, then project its layouts. Call
+-- 'Source.parseSchemaSource' directly when rules and executable bodies are
+-- needed. Parsing does not establish name/type correctness or evaluate rules.
 extractLayout :: L.Tokens -> Either ParseError SchemaLayout
 extractLayout tokens = do
-  (layout, end) <- runParserAt schema tokens 0
-  if end == L.tokenCount tokens then Right layout
-    else Left (ParseError end (maybe (L.sourceLength tokens) (\(_,offset,_) -> offset) (L.tokenAt tokens end)) "end of schema input")
-
-schema :: Parser SchemaLayout
-schema = do
-  expect "SCHEMA"
-  label <- name
-  expect ";"
-  SchemaLayout label <$> declarations []
-
-declarations :: [(TypeName, DeclarationBody TypeName)] -> Parser (SmallArray (TypeName, DeclarationBody TypeName))
-declarations reversed = do
-  next <- spelling
-  case next of
-    "END_SCHEMA" -> advance >> expect ";" >> pure (smallArrayFromList (reverse reversed))
-    "TYPE" -> do
-      advance
-      label <- name
-      expect "="
-      body <- subparse parseTypeAt
-      expect ";"
-      skipBody "END_TYPE"
-      declarations ((label, DefinedType body):reversed)
-    "ENTITY" -> do
-      body <- subparse parseEntityLayoutAt
-      hasDerived <- accept "DERIVE"
-      headers <- if hasDerived then derivedHeaders [] else pure (smallArrayFromList [])
-      skipBody "END_ENTITY"
-      declarations ((entityTypeName body, EntityType (body {entityDerivedHeaders = headers})):reversed)
-    "FUNCTION" -> advance >> skipBody "END_FUNCTION" >> declarations reversed
-    "PROCEDURE" -> advance >> skipBody "END_PROCEDURE" >> declarations reversed
-    "RULE" -> advance >> skipBody "END_RULE" >> declarations reversed
-    "CONSTANT" -> advance >> skipBody "END_CONSTANT" >> declarations reversed
-    "SUBTYPE_CONSTRAINT" -> advance >> skipBody "END_SUBTYPE_CONSTRAINT" >> declarations reversed
-    "USE" -> bad "self-contained schema (USE imports require a schema environment)"
-    "REFERENCE" -> bad "self-contained schema (REFERENCE imports require a schema environment)"
-    _ -> bad "schema declaration or END_SCHEMA"
-
-skipBody :: B.ByteString -> Parser ()
-skipBody end = do
-  next <- spelling
-  if next == end then advance >> expect ";"
-  else if B.null next || next == "END_SCHEMA" then bad (B.unpack end)
-  else case next of
-    "FUNCTION" -> nested "END_FUNCTION"
-    "PROCEDURE" -> nested "END_PROCEDURE"
-    "TYPE" -> nested "END_TYPE"
-    "ENTITY" -> nested "END_ENTITY"
-    "CONSTANT" -> nested "END_CONSTANT"
-    _ | next `elem` ["END_FUNCTION", "END_PROCEDURE", "END_TYPE", "END_ENTITY",
-                     "END_CONSTANT", "END_RULE", "END_SUBTYPE_CONSTRAINT"] -> bad (B.unpack end)
-      | otherwise -> advance >> skipBody end
-  where
-    nested close = advance >> skipBody close >> skipBody end
-
-derivedHeaders :: [DerivedHeader TypeName] -> Parser (SmallArray (DerivedHeader TypeName))
-derivedHeaders reversed = do
-  next <- spelling
-  if next `elem` ["INVERSE","UNIQUE","WHERE","END_ENTITY"]
-    then pure (smallArrayFromList (reverse reversed))
-    else do
-      header <- subparse parseDerivedHeaderAt
-      expression False []
-      derivedHeaders (header:reversed)
-  where
-    expression seen closers = do
-      token <- spelling
-      case token of
-        ";" | seen && null closers -> advance
-        "(" -> advance >> expression True (")":closers)
-        "[" -> advance >> expression True ("]":closers)
-        "{" -> advance >> expression True ("}":closers)
-        close | close `elem` [")", "]", "}"] -> case closers of
-          expected:rest | close == expected -> advance >> expression True rest
-          _ -> bad "matching expression delimiter"
-        _ | B.null token || token `elem` [";","END_ENTITY","END_SCHEMA","INVERSE","WHERE","UNIQUE"] ->
-              bad "derived expression followed by semicolon"
-          | otherwise -> advance >> expression True closers
+  source <- Source.parseSchemaSource tokens
+  either (Left . ParseError 0 0) Right (layoutFromSource source)

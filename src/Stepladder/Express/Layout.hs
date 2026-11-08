@@ -10,6 +10,7 @@ module Stepladder.Express.Layout
   ) where
 
 import Control.Monad (foldM)
+import qualified Data.ByteString.Char8 as B
 import Data.Foldable (toList)
 import Data.List (sortOn)
 import Data.List.NonEmpty (NonEmpty)
@@ -18,6 +19,7 @@ import qualified Data.Set as Set
 import Stepladder.Express.Entity (Attribute, entitySupertypes)
 import Stepladder.Express.Schema
 import Stepladder.Express.Type (TypeName, TypeExpr(..), Bounds(..), BoundExpr(..))
+import qualified Stepladder.Express.Expression as E
 
 -- | Cardinality knowledge available before reading instances. Unresolved
 -- expressions remain in the source TypeExpr; this classification never guesses
@@ -38,9 +40,17 @@ aggregateExtent expression = case expression of
   BagType bounds _ -> Just <$> cardinality bounds
   _ -> Right Nothing
   where
-    literal (BoundInteger value) = Just value
-    literal (BoundNegate value) = negate <$> literal value
-    literal _ = Nothing
+    literal (BoundExpr value) = integer value
+    integer (E.Expression _ node) = case node of
+      E.Literal E.IntegerLiteral text -> case B.readInteger text of
+        Just (value,rest) | B.null rest -> Just value
+        _ -> Nothing
+      E.Unary E.Negative value -> negate <$> integer value
+      E.Unary E.Positive value -> integer value
+      E.Parenthesized value -> integer value
+      _ -> Nothing
+    unbounded (BoundExpr (E.Expression _ (E.Constant E.Indeterminate))) = True
+    unbounded _ = False
     cardinality Nothing = Right (UnboundedExtent 0)
     cardinality (Just (Bounds lower upper)) = case (literal lower, literal upper) of
       (Just lo, _) | lo < 0 -> Left "negative aggregate minimum cardinality"
@@ -49,7 +59,7 @@ aggregateExtent expression = case expression of
         | hi < lo -> Left "aggregate maximum cardinality below minimum"
         | hi == lo -> Right (ExactExtent lo)
         | otherwise -> Right (BoundedExtent lo hi)
-      (Just lo, Nothing) | upper == IndeterminateBound -> Right (UnboundedExtent lo)
+      (Just lo, Nothing) | unbounded upper -> Right (UnboundedExtent lo)
       _ -> Right UnresolvedExtent
 
 data RecordLayout = RecordLayout

@@ -207,6 +207,10 @@ emitTypeUsing names prefix expression = case expression of
   BagType _ element -> aggregate Required element
   EnumerationType _ -> Left "anonymous enumeration requires a named schema declaration"
   SelectType _ -> Left "anonymous SELECT requires a named schema declaration"
+  GenericType _ -> Left "GENERIC parameter requires specialization before storage generation"
+  GenericEntityType _ -> Left "GENERIC_ENTITY parameter requires specialization before storage generation"
+  AggregateType _ _ -> Left "AGGREGATE parameter requires specialization before storage generation"
+  GeneralArrayType _ _ _ -> Left "generalized ARRAY parameter requires bounds before storage generation"
   where
     aggregate presence element = do
       valueType <- emitTypeUsing names prefix element

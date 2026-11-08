@@ -1,7 +1,7 @@
 {-# LANGUAGE OverloadedStrings #-}
 module Stepladder.Internal.Express.Parser
-  ( Parser, runParserAt, subparse, peek, spelling, upper, advance, bad
-  , accept, expect, name, delimited
+  ( Parser, runParserAt, subparse, peek, peekAhead, spelling, upper, advance, bad
+  , accept, expect, name, delimited, sourceStart, sourceEnd
   ) where
 
 import Control.Monad (unless)
@@ -30,10 +30,13 @@ subparse parser = do
   pure result
 
 peek :: Parser (Maybe (L.TokenKind, Int, B.ByteString))
-peek = do
+peek = peekAhead 0
+
+peekAhead :: Int -> Parser (Maybe (L.TokenKind, Int, B.ByteString))
+peekAhead distance = do
   tokens <- ask
   index <- lift get
-  pure (L.tokenAt tokens index)
+  pure (L.tokenAt tokens (index+distance))
 
 spelling :: Parser B.ByteString
 spelling = maybe B.empty (upper . third) <$> peek
@@ -44,6 +47,20 @@ upper = B.map (\c -> if c >= 'a' && c <= 'z' then toEnum (fromEnum c - 32) else 
 
 advance :: Parser ()
 advance = lift (modify' (+1))
+
+-- Byte boundaries of the next token and the last consumed token. Separating
+-- comments and whitespace are not part of an expression's source span.
+sourceStart :: Parser Int
+sourceStart = do
+  tokens <- ask
+  index <- lift get
+  pure (maybe (L.sourceLength tokens) (\(_,offset,_) -> offset) (L.tokenAt tokens index))
+
+sourceEnd :: Parser Int
+sourceEnd = do
+  tokens <- ask
+  index <- lift get
+  pure (maybe 0 (\(_,offset,text) -> offset + B.length text) (L.tokenAt tokens (index-1)))
 
 bad :: String -> Parser a
 bad expected = do

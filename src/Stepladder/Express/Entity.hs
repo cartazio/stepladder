@@ -6,7 +6,7 @@
 module Stepladder.Express.Entity
   ( EntityLayout(..), Instantiation(..), SubtypeConstraint(..)
   , Attribute(..), AttributeName(..), parseEntityLayoutAt
-  , DerivedHeader(..), parseDerivedHeaderAt
+  , DerivedHeader(..), parseDerivedHeaderAt, parseAttributeNameAt, parseSubtypeExpressionAt
   ) where
 
 import Data.Primitive.SmallArray (SmallArray, smallArrayFromList)
@@ -117,6 +117,12 @@ attributeNameParser = do
     replacement <- if renamed then Just <$> name else pure Nothing
     pure (RedeclaredAttribute parent original replacement)
     else DeclaredAttribute <$> name
+
+parseAttributeNameAt :: L.Tokens -> Int -> Either ParseError (AttributeName TypeName, Int)
+parseAttributeNameAt = runParserAt attributeNameParser
+
+parseSubtypeExpressionAt :: L.Tokens -> Int -> Either ParseError (SubtypeConstraint TypeName, Int)
+parseSubtypeExpressionAt = runParserAt (subtypeExpression 0)
 
 subtypeExpression :: Int -> Parser (SubtypeConstraint TypeName)
 subtypeExpression minimumPrecedence = factor >>= more

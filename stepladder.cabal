@@ -81,8 +81,9 @@ library express
   import: settings
   visibility: public
   hs-source-dirs: src
-  exposed-modules: Stepladder.Express.Lexer, Stepladder.Express.Type,
-                   Stepladder.Express.Syntax, Stepladder.Express.Entity,
+  exposed-modules: Stepladder.Express.Lexer, Stepladder.Express.Type, Stepladder.Express.Expression, Stepladder.Express.Scope, Stepladder.Express.Evaluate,
+                   Stepladder.Express.Syntax, Stepladder.Express.Entity, Stepladder.Express.Statement,
+                   Stepladder.Express.Routine, Stepladder.Express.Source,
                    Stepladder.Express.Schema,
                    Stepladder.Express.Extract, Stepladder.Express.Haskell,
                    Stepladder.Express.Names, Stepladder.Express.Layout
@@ -284,7 +285,7 @@ test-suite express-laws
   type: exitcode-stdio-1.0
   hs-source-dirs: test-express
   main-is: Main.hs
-  other-modules: TypeLaws, EntityLaws, SchemaLaws
+  other-modules: TypeLaws, EntityLaws, SchemaLaws, ExpressionExamples, StatementExamples, RoutineExamples, SourceExamples, ExpressionFixtures, ScopeExamples, EvaluationExamples
   build-depends: stepladder:express, bytestring, primitive >=0.9 && <0.10
 
 test-suite examples

@@ -8,6 +8,7 @@ import qualified Data.Map.Strict as Map
 import Data.Primitive.SmallArray (smallArrayFromList, sizeofSmallArray)
 import qualified Stepladder.Express.Lexer as L
 import Stepladder.Express.Entity
+import ExpressionFixtures
 import Stepladder.Express.Type
 
 checkEntities :: L.Tokens -> IO ()
@@ -36,13 +37,13 @@ checkEntities schema = do
   unless (entitySupertypes point == smallArrayFromList [TypeName "POINT"]
        && entityExplicitAttributes point == smallArrayFromList
          [Attribute (DeclaredAttribute (TypeName "COORDINATES")) Required
-           (ListType (Just (Bounds (BoundInteger 1) (BoundInteger 3))) Repeated (NamedType (TypeName "LENGTH_MEASURE")))])
+           (ListType (Just (Bounds (integerBound 1) (integerBound 3))) Repeated (NamedType (TypeName "LENGTH_MEASURE")))])
     (fail "cartesian_point layout differs")
   curve <- lookupEntity entities "B_SPLINE_CURVE"
   unless (entityExplicitAttributes curve == smallArrayFromList
       [ attribute "DEGREE" "INTEGER"
       , Attribute (DeclaredAttribute (TypeName "CONTROL_POINTS_LIST")) Required
-          (ListType (Just (Bounds (BoundInteger 2) IndeterminateBound)) Repeated (NamedType (TypeName "CARTESIAN_POINT")))
+          (ListType (Just (Bounds (integerBound 2) unknownBound)) Repeated (NamedType (TypeName "CARTESIAN_POINT")))
       , attribute "CURVE_FORM" "B_SPLINE_CURVE_FORM"
       , attribute "CLOSED_CURVE" "LOGICAL"
       , attribute "SELF_INTERSECT" "LOGICAL"
@@ -55,7 +56,7 @@ checkEntities schema = do
   let named = SubtypeName . TypeName
       expectedConstraint = AndOr (OneOf (smallArrayFromList [named "A",named "B"])) (AllOf (named "C") (named "D"))
       field label = Attribute (DeclaredAttribute (TypeName label)) Optional
-        (ListType (Just (Bounds (BoundInteger 1) IndeterminateBound)) Repeated (RealType Nothing))
+        (ListType (Just (Bounds (integerBound 1) unknownBound)) Repeated (RealType Nothing))
   unless (entityInstantiation layout == Abstract
        && entitySubtypeConstraint layout == Just expectedConstraint
        && entitySupertypes layout == smallArrayFromList [TypeName "LEFT",TypeName "RIGHT"]

@@ -8,6 +8,12 @@ import Stepladder.Express.Lexer
 import TypeLaws (checkTypes)
 import EntityLaws (checkEntities)
 import SchemaLaws (checkSchema)
+import ExpressionExamples (checkExpressions)
+import StatementExamples (checkStatements)
+import RoutineExamples (checkRoutines)
+import SourceExamples (checkSource)
+import ScopeExamples (checkScopes)
+import EvaluationExamples (checkEvaluation)
 
 main :: IO ()
 main = do
@@ -54,6 +60,12 @@ main = do
           spans (i+1) (offset+B.length spelling)
   spans 0 0
   checkTypes schema
+  checkExpressions schema
+  checkStatements schema
+  checkRoutines schema
+  checkSource schema
+  checkScopes schema
+  checkEvaluation schema
   checkEntities schema
   checkSchema schema
   putStrLn ("EXPRESS lexer: literal/comment/operator checks and complete AP242 spans passed; "
