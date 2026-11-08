@@ -6,7 +6,7 @@
 module Stepladder.Express.Scope
   ( Scope, Scoped, definingScope, scopedValue, Binding(..), ScopeError(..), EnumerationMember
   , enumerationType, enumerationOrdinal
-  , BindingAddress, bindingAddress
+  , BindingAddress, bindingAddress, scopeAddress
   , schemaScope, routineScope, ruleScope, lookupBinding, lookupType, resolveTypeNames, resolveTypeHead, enumerationCandidates
   ) where
 
@@ -27,6 +27,11 @@ data Scope = Scope !TypeName !(Maybe Scope) !(Map.Map TypeName Binding)
 -- schema revisions. Used while preparing tables; runtime references use indices.
 -- Components run from the binding outward, sharing no source-offset assumptions.
 newtype BindingAddress = BindingAddress [TypeName] deriving (Eq, Ord, Show)
+
+-- A routine scope has the same address as its declaration in its parent.
+-- This identifies lexical ownership; it is not a runtime activation identity.
+scopeAddress :: Scope -> BindingAddress
+scopeAddress = BindingAddress . ancestry
 
 bindingAddress :: TypeName -> Scope -> Maybe BindingAddress
 bindingAddress name scope = do

@@ -40,18 +40,20 @@ data ScalarValue = IntegerValue !Integer | LogicalValue !Logical | Indeterminate
 data ScalarType = IntegerScalar | BooleanScalar | LogicalScalar deriving (Eq, Show)
 
 data ScalarFunction = ScalarFunction !FunctionId !Program
-newtype FunctionId = FunctionId Int
+newtype FunctionId = FunctionId Int deriving (Eq, Ord)
 newtype Program = Program (SmallArray FunctionBody)
-data FunctionBody = FunctionBody !Int !(SmallArray ScalarType) !ScalarType
+data FunctionBody = FunctionBody !(Maybe FunctionId) !Int !(SmallArray ScalarType) !ScalarType
   !(SmallArray Initialization) !(SmallArray Instruction)
 
 data Compilation = Compilation !(Map.Map BindingAddress FunctionId) !(IntMap.IntMap FunctionBody)
+  !(Map.Map BindingAddress (FunctionId,Slot))
 type Compile = StateT Compilation (Either PreparationError)
 
 compile :: Compile a -> Either PreparationError (a,Program)
 compile action = do
-  (result,Compilation _ bodies) <- runStateT action (Compilation Map.empty IntMap.empty)
-  pure (result,Program (smallArrayFromList (IntMap.elems bodies)))
+  (result,Compilation _ bodies _) <- runStateT action (Compilation Map.empty IntMap.empty Map.empty)
+  ordered <- orderInitializers bodies
+  pure (result,Program (smallArrayFromList (IntMap.elems ordered)))
 
 data ScalarDomain = ScalarDomain !ScalarType !(SmallArray ScalarRule) !Program
 data ScalarRule = ScalarRule !TypeName !(Maybe TypeName) !E.SourceSpan !Expression
@@ -87,16 +89,23 @@ prepareScalarDomain scope name = do
 checkScalarDomain :: ScalarDomain -> ScalarValue -> Either EvaluationError (SmallArray RuleResult)
 checkScalarDomain (ScalarDomain valueType rules program) value = handleSTE id $ do
   unless (accepts valueType value) (throwSTE (InvalidArgument 0))
-  frame <- newSmallArray 1 value
+  cells <- newSmallArray 1 value
+  let frame = Frame Nothing (smallArrayFromList [valueType]) cells Nothing
   let check (ScalarRule owner label position predicate) = do
         result <- evaluateIn program frame predicate
         outcome <- either throwSTE pure (logicalOperand position result)
         pure (RuleResult owner label position outcome)
   traverse check rules
 
-newtype Slot = Slot Int
+newtype Slot = Slot Int deriving (Eq, Ord)
+
+-- Runtime parent links are lexical. Their cells are shared by nested calls,
+-- while recursive invocations still allocate distinct frames.
+data Frame s = Frame !(Maybe FunctionId) !(SmallArray ScalarType)
+  !(SmallMutableArray s ScalarValue) !(Maybe (Frame s))
 data Expression = Expression !E.SourceSpan !Operation
 data Operation = Literal !ScalarValue | ReadSlot !Slot
+  | ReadOuter !FunctionId !Slot
   | Call !FunctionId !(SmallArray Expression)
   | Unary !E.UnaryOperator !Expression
   | Binary !BinaryOperator !Expression !Expression
@@ -107,6 +116,7 @@ data LogicalOperator = Conjunction | Disjunction | ExclusiveOr
 data Relation = Equal | NotEqual | Less | LessEqual | Greater | GreaterEqual
 data Instruction = Yield !Expression
   | Store !Slot !Expression
+  | StoreOuter !FunctionId !Slot !Expression
   | Choose !Expression !(SmallArray Instruction) !(SmallArray Instruction)
   | Select !Expression !(SmallArray Alternative) !(Maybe Instruction)
   | Repeat !(Maybe Increment) !(Maybe Expression) !(Maybe Expression) !(SmallArray Instruction)
@@ -118,7 +128,7 @@ data Transfer = Continue | Returned !ScalarValue | Skipped | Escaped
 
 data Alternative = Alternative !(SmallArray Expression) !Instruction
 
-data Initialization = Initialization !Slot !Expression
+data Initialization = Initialization !TypeName !Slot !Expression
 
 data PreparationError = ScopeFailure !ScopeError | ExpectedFunction !TypeName
   | UnsupportedType !(TypeExpr TypeName)
@@ -131,6 +141,7 @@ data EvaluationError = WrongArity !Int !Int | InvalidArgument !Int
   | InvalidResult | InvalidOperands !E.SourceSpan
   | UndefinedArithmetic !E.SourceSpan | MissingReturn
   | InvalidAssignment !E.SourceSpan
+  | MissingLexicalFrame
   deriving (Eq, Show)
 
 prepareScalarFunction :: Scope -> TypeName -> Either PreparationError ScalarFunction
@@ -145,20 +156,20 @@ prepareCall scope name = case (lookupBinding name scope,bindingAddress name scop
   (Just target,Just address)
     | DeclarationBinding (SourceRoutine routine) <- scopedValue target,
       Function _ <- routineKind routine -> do
-        Compilation known bodies <- get
+        Compilation known bodies locations <- get
         case Map.lookup address known of
           Just index -> pure index
           Nothing -> do
             let index = Map.size known
                 identifier = FunctionId index
-            put (Compilation (Map.insert address identifier known) bodies)
-            body <- prepareBody (definingScope target) routine
-            modify' (\(Compilation names compiled) -> Compilation names (IntMap.insert index body compiled))
+            put (Compilation (Map.insert address identifier known) bodies locations)
+            body <- prepareBody identifier (Map.lookup (scopeAddress (definingScope target)) known) (definingScope target) routine
+            modify' (\(Compilation names compiled cells) -> Compilation names (IntMap.insert index body compiled) cells)
             pure identifier
   _ -> lift (Left (ExpectedFunction name))
 
-prepareBody :: Scope -> Routine SourceDeclaration -> Compile FunctionBody
-prepareBody owner routine = case routineKind routine of
+prepareBody :: FunctionId -> Maybe FunctionId -> Scope -> Routine SourceDeclaration -> Compile FunctionBody
+prepareBody identifier parent owner routine = case routineKind routine of
   Function resultType -> do
     inner <- lift (either (Left . ScopeFailure) Right (routineScope owner routine))
     let body = routineAlgorithm routine
@@ -168,35 +179,85 @@ prepareBody owner routine = case routineKind routine of
                                                 label <- toList names]
         bindings = parameters ++ [(label,valueType) | (label,valueType,_) <- locals]
         slots = Map.fromList [(label,Slot index) | (index,(label,_)) <- zip [0..] bindings]
+        locations = Map.fromList [(address,(identifier,slot)) | (label,slot) <- Map.toList slots,
+                                  Just address <- [bindingAddress label inner]]
+    modify' (\(Compilation names bodies cells) -> Compilation names bodies (Map.union locations cells))
     unless (sizeofSmallArray (algorithmConstants body) == 0)
       (lift (Left (UnsupportedConstruct (routineSpan routine) "constants")))
     types <- lift (traverse (scalarType inner . snd) bindings)
     result <- lift (scalarType inner resultType)
     initializers <- traverse (initialize inner slots) [(index,label,value) |
       (index,(label,_,Just value)) <- zip [length parameters..] locals]
-    ordered <- lift (traverse acyclic (stronglyConnComp initializers))
     (instructions,extent) <- runStateT
       (traverse (statement inner slots Set.empty False) (algorithmStatements body)) (length bindings)
     let frameTypes = types ++ replicate (extent - length bindings) IntegerScalar
-    pure (FunctionBody (length parameters) (smallArrayFromList frameTypes) result (smallArrayFromList ordered) instructions)
+    pure (FunctionBody parent (length parameters) (smallArrayFromList frameTypes) result (smallArrayFromList initializers) instructions)
   _ -> lift (Left (ExpectedFunction (routineName routine)))
   where
     initialize inner slots (index,label,value) = do
       prepared <- expression inner slots value
-      pure ((label,Initialization (Slot index) prepared),index,slotReads prepared)
-    acyclic (AcyclicSCC (_,value)) = Right value
-    acyclic (CyclicSCC values) = Left (CyclicInitialization (map fst values))
+      pure (Initialization label (Slot index) prepared)
 
 -- Dependencies are prepared slot identities, not source spellings. Parameters
 -- and uninitialized locals have no initializer node and are already available.
-slotReads :: Expression -> [Int]
-slotReads (Expression _ operation) = case operation of
-  Literal _ -> []
-  ReadSlot (Slot index) -> [index]
-  Call _ arguments -> concatMap slotReads (toList arguments)
-  Unary _ value -> slotReads value
-  Binary _ left right -> slotReads left ++ slotReads right
-  Interval _ _ lower item upper -> slotReads lower ++ slotReads item ++ slotReads upper
+type Reads = Set.Set (FunctionId,Slot)
+
+expressionReads :: Map.Map FunctionId Reads -> FunctionId -> Expression -> Reads
+expressionReads calls owner (Expression _ operation) = case operation of
+  Literal _ -> Set.empty
+  ReadSlot slot -> Set.singleton (owner,slot)
+  ReadOuter target slot -> Set.singleton (target,slot)
+  Call target arguments -> Map.findWithDefault Set.empty target calls `Set.union` many arguments
+  Unary _ value -> readExpr value
+  Binary _ left right -> readExpr left `Set.union` readExpr right
+  Interval _ _ lower item upper -> Set.unions [readExpr lower,readExpr item,readExpr upper]
+  where
+    readExpr = expressionReads calls owner
+    many = Set.unions . map readExpr . toList
+
+-- A callee's own cells belong to its fresh invocation, not its caller. Only
+-- free reads propagate through calls. The finite-set fixed point handles mutual
+-- recursion without recursively expanding bodies or tying runtime knots.
+orderInitializers :: IntMap.IntMap FunctionBody -> Either PreparationError (IntMap.IntMap FunctionBody)
+orderInitializers bodies = IntMap.traverseWithKey order bodies
+  where
+    freeReads = settle Map.empty
+    settle previous =
+      let next = Map.fromList [(FunctionId index, Set.filter ((/= FunctionId index) . fst)
+                   (bodyReads previous (FunctionId index) body)) | (index,body) <- IntMap.toList bodies]
+      in if next == previous then next else settle next
+    bodyReads calls owner (FunctionBody _ _ _ _ initializers instructions) =
+      Set.unions (map (\(Initialization _ _ value) -> expressionReads calls owner value) (toList initializers)
+                  ++ map (instructionReads calls owner) (toList instructions))
+    order index (FunctionBody parent arity types result initializers instructions) = do
+      let node initial@(Initialization _ slot value) = (initial,slot,
+            [dependency | (target,dependency) <- Set.toList (expressionReads freeReads (FunctionId index) value),
+                          target == FunctionId index])
+      ordered <- traverse acyclic (stronglyConnComp (map node (toList initializers)))
+      pure (FunctionBody parent arity types result (smallArrayFromList ordered) instructions)
+    acyclic (AcyclicSCC initial) = Right initial
+    acyclic (CyclicSCC values) = Left (CyclicInitialization [name | Initialization name _ _ <- values])
+
+instructionReads :: Map.Map FunctionId Reads -> FunctionId -> Instruction -> Reads
+instructionReads calls owner instruction = case instruction of
+  Yield value -> expr value
+  Store _ value -> expr value
+  StoreOuter _ _ value -> expr value
+  Choose predicate yes no -> Set.unions [expr predicate,block yes,block no]
+  Select selector alternatives fallback -> Set.unions
+    (expr selector : maybe [] (pure . nested) fallback ++
+     [Set.unions (nested body : map expr (toList labels)) | Alternative labels body <- toList alternatives])
+  Repeat increment before after body -> Set.unions
+    (block body : map expr (toList before ++ toList after) ++ case increment of
+       Nothing -> []
+       Just (Increment _ lower upper step) -> map expr (lower:upper:toList step))
+  Sequence body -> block body
+  Skip -> Set.empty
+  Escape -> Set.empty
+  where
+    expr = expressionReads calls owner
+    nested = instructionReads calls owner
+    block = Set.unions . map nested . toList
 
 scalarType :: Scope -> TypeExpr TypeName -> Either PreparationError ScalarType
 scalarType scope input = do
@@ -213,7 +274,9 @@ statement scope slots counters inLoop (S.Statement position node) = case node of
   S.Assign (S.Place name qualifiers) value | sizeofSmallArray qualifiers == 0 ->
     if Set.member name counters then unsupported "assignment to loop counter"
     else case Map.lookup name slots of
-      Nothing -> lift (lift (Left (missingVariable scope position name)))
+      Nothing -> do
+        (owner,slot) <- lift (outerVariable scope position name)
+        StoreOuter owner slot <$> expr value
       Just slot -> Store slot <$> expr value
   S.Return (Just value) -> Yield <$> expr value
   S.If condition yes no -> Choose <$> expr condition <*> traverse nested yes <*> traverse nested no
@@ -256,7 +319,9 @@ expression scope slots (E.Expression position node) = Expression position <$> ca
   E.Constant E.Indeterminate -> pure (Literal IndeterminateValue)
   E.Constant E.Self -> maybe (lift (Left (UnresolvedValue position (TypeName "SELF"))))
     (pure . ReadSlot) (Map.lookup (TypeName "SELF") slots)
-  E.Reference name -> maybe (lift (Left (missingVariable scope position name))) (pure . ReadSlot) (Map.lookup name slots)
+  E.Reference name -> case Map.lookup name slots of
+    Just slot -> pure (ReadSlot slot)
+    Nothing -> uncurry ReadOuter <$> outerVariable scope position name
   E.Call name arguments
     | Map.member name slots -> lift (Left (ExpectedFunction name))
     | otherwise -> Call <$> prepareCall scope name <*> traverse (expression scope slots) arguments
@@ -275,13 +340,20 @@ expression scope slots (E.Expression position node) = Expression position <$> ca
     unsupported :: String -> Compile a
     unsupported = lift . Left . UnsupportedConstruct position
 
--- A lexical binding may exist even though this interpreter increment cannot
--- yet address its enclosing activation. Do not misreport that as a missing name.
+-- An independently supplied nested scope may refer to an enclosing routine
+-- outside the prepared program. Do not misreport that as a missing name.
 missingVariable :: Scope -> E.SourceSpan -> TypeName -> PreparationError
 missingVariable scope position name = case scopedValue <$> lookupBinding name scope of
   Just (ParameterBinding _ _) -> UnsupportedCapture position name
   Just (LocalBinding _) -> UnsupportedCapture position name
   _ -> UnresolvedValue position name
+
+outerVariable :: Scope -> E.SourceSpan -> TypeName -> Compile (FunctionId,Slot)
+outerVariable scope position name = do
+  Compilation _ _ locations <- get
+  case bindingAddress name scope >>= (`Map.lookup` locations) of
+    Just location -> pure location
+    Nothing -> lift (Left (missingVariable scope position name))
 
 binaryOperator :: E.BinaryOperator -> Maybe BinaryOperator
 binaryOperator operator = case operator of
@@ -303,26 +375,31 @@ binaryOperator operator = case operator of
   E.GreaterEqual -> Just (Comparison GreaterEqual)
   _ -> Nothing
 
+-- Start a standalone invocation. Supplying a declaration scope does not supply
+-- a live outer activation; unresolved runtime ownership is reported explicitly.
 executeScalar :: ScalarFunction -> SmallArray ScalarValue -> Either EvaluationError ScalarValue
-executeScalar (ScalarFunction entry program) arguments = handleSTE id (invoke program entry arguments)
+executeScalar (ScalarFunction entry program) arguments = handleSTE id (invoke program Nothing entry arguments)
 
-invoke :: Program -> FunctionId -> SmallArray ScalarValue -> STE EvaluationError s ScalarValue
-invoke program@(Program functions) (FunctionId functionIndex) arguments = do
-  let FunctionBody required slotTypes resultType initializers body = indexSmallArray functions functionIndex
+invoke :: Program -> Maybe (Frame s) -> FunctionId -> SmallArray ScalarValue -> STE EvaluationError s ScalarValue
+invoke program@(Program functions) caller identifier@(FunctionId functionIndex) arguments = do
+  let FunctionBody parent required slotTypes resultType initializers body = indexSmallArray functions functionIndex
   let supplied = sizeofSmallArray arguments
   unless (required == supplied) (throwSTE (WrongArity required supplied))
   -- Each invocation owns its frame. No mutable storage escapes handleSTE.
-  frame <- newSmallArray (sizeofSmallArray slotTypes) IndeterminateValue
+  enclosing <- traverse (\target -> findFrame target caller) parent
+  cells <- newSmallArray (sizeofSmallArray slotTypes) IndeterminateValue
+  let frame = Frame (Just identifier) slotTypes cells enclosing
   let install i | i == required = pure ()
                 | accepts (indexSmallArray slotTypes i) (indexSmallArray arguments i) = do
-                    writeSmallArray frame i (indexSmallArray arguments i)
+                    writeSmallArray cells i (indexSmallArray arguments i)
                     install (i+1)
                 | otherwise = throwSTE (InvalidArgument i)
-      store (Slot index) expression' = do
+      store destination (Slot index) expression' = do
         value <- evaluate expression'
-        unless (accepts (indexSmallArray slotTypes index) value)
+        let Frame _ types targetCells _ = destination
+        unless (accepts (indexSmallArray types index) value)
           (throwSTE (InvalidAssignment (positionOf expression')))
-        value `seq` writeSmallArray frame index value
+        value `seq` writeSmallArray targetCells index value
       block instructions = go 0
         where
           go i | i == sizeofSmallArray instructions = pure Continue
@@ -330,7 +407,11 @@ invoke program@(Program functions) (FunctionId functionIndex) arguments = do
                    result <- instruction (indexSmallArray instructions i)
                    case result of Continue -> go (i+1); _ -> pure result
       instruction (Yield value) = Returned <$> evaluate value
-      instruction (Store slot value) = store slot value >> pure Continue
+      instruction (Store slot value) = store frame slot value >> pure Continue
+      instruction (StoreOuter owner slot value) = do
+        destination <- findFrame owner enclosing
+        store destination slot value
+        pure Continue
       instruction Skip = pure Skipped
       instruction Escape = pure Escaped
       instruction (Sequence instructions) = block instructions
@@ -365,14 +446,14 @@ invoke program@(Program functions) (FunctionId functionIndex) arguments = do
             bounded index upper step current
               | (step > 0 && current > upper) || (step < 0 && current < upper) = pure Continue
               | otherwise = do
-                  writeSmallArray frame index (IntegerValue current)
+                  writeSmallArray cells index (IntegerValue current)
                   iteration (bounded index upper step (current+step))
         case increment of
           Nothing -> unbounded ()
           Just (Increment (Slot index) lower upper step) -> do
             -- Each entry creates a fresh logical counter, even when its frame
             -- slot is reused by an enclosing loop. Bounds cannot see stale data.
-            writeSmallArray frame index IndeterminateValue
+            writeSmallArray cells index IndeterminateValue
             start <- numeric lower
             end <- numeric upper
             stride <- maybe (pure (Just 1)) numeric step
@@ -396,7 +477,7 @@ invoke program@(Program functions) (FunctionId functionIndex) arguments = do
             if equal == LogicalValue TrueValue then pure True else matches selector labels (i+1)
       evaluate = evaluateIn program frame
   install 0
-  mapM_ (\(Initialization slot value) -> store slot value) initializers
+  mapM_ (\(Initialization _ slot value) -> store frame slot value) initializers
   returned <- block body
   case returned of
     Returned value | accepts resultType value -> pure value
@@ -404,12 +485,15 @@ invoke program@(Program functions) (FunctionId functionIndex) arguments = do
     _ -> throwSTE MissingReturn
 
 -- Shared by function bodies and domain predicates. All slots are private and
--- prepared within the frame's extent; this evaluator never writes the frame.
-evaluateIn :: Program -> SmallMutableArray s ScalarValue -> Expression -> STE EvaluationError s ScalarValue
-evaluateIn program frame (Expression position operation) = case operation of
+-- prepared within the frame's extent. Calls can mutate lexical ancestors.
+evaluateIn :: Program -> Frame s -> Expression -> STE EvaluationError s ScalarValue
+evaluateIn program frame@(Frame _ _ cells parent) (Expression position operation) = case operation of
   Literal value -> pure value
-  ReadSlot (Slot index) -> readSmallArray frame index
-  Call target arguments -> traverse (evaluateIn program frame) arguments >>= invoke program target
+  ReadSlot (Slot index) -> readSmallArray cells index
+  ReadOuter owner (Slot index) -> do
+    Frame _ _ outer _ <- findFrame owner parent
+    readSmallArray outer index
+  Call target arguments -> traverse (evaluateIn program frame) arguments >>= invoke program (Just frame) target
   Unary operator value -> do
     operand <- evaluateIn program frame value
     either throwSTE pure (unary position operator operand)
@@ -426,6 +510,12 @@ evaluateIn program frame (Expression position operation) = case operation of
     left <- either throwSTE pure (binary position (relation lowerOp) a b)
     right <- either throwSTE pure (binary position (relation upperOp) b c)
     either throwSTE pure (binary position (Logic Conjunction) left right)
+
+findFrame :: FunctionId -> Maybe (Frame s) -> STE EvaluationError s (Frame s)
+findFrame _ Nothing = throwSTE MissingLexicalFrame
+findFrame target (Just frame@(Frame owner _ _ parent))
+  | owner == Just target = pure frame
+  | otherwise = findFrame target parent
 
 positionOf :: Expression -> E.SourceSpan
 positionOf (Expression position _) = position

@@ -34,14 +34,39 @@ checkEvaluation tape = do
   wrongCall <- prepared "FUNCTION f : INTEGER; RETURN(g()); END_FUNCTION; FUNCTION g(x : INTEGER) : INTEGER; RETURN(x); END_FUNCTION;"
   unless (executeScalar wrongCall (smallArrayFromList []) == Left (WrongArity 1 0))
     (fail "callee arity was not checked")
-  forM_ [("FUNCTION f(x : INTEGER) : INTEGER; FUNCTION g : INTEGER; RETURN(x); END_FUNCTION; RETURN(g()); END_FUNCTION;",True),
-         ("FUNCTION f(x : INTEGER) : INTEGER; FUNCTION g : INTEGER; x := 1; RETURN(0); END_FUNCTION; RETURN(g()); END_FUNCTION;",True),
-         ("FUNCTION f : INTEGER; REPEAT g := 1 TO 2; RETURN(g()); END_REPEAT; RETURN(0); END_FUNCTION; FUNCTION g : INTEGER; RETURN(1); END_FUNCTION;",False)] $ \(body,capture) -> do
+  forM_ [("FUNCTION f(x : INTEGER) : INTEGER; FUNCTION g : INTEGER; RETURN(x); END_FUNCTION; RETURN(g()); END_FUNCTION;",7),
+         ("FUNCTION f(x : INTEGER) : INTEGER; FUNCTION g : INTEGER; x := x + 1; RETURN(0); END_FUNCTION; LOCAL discard : INTEGER; END_LOCAL; discard := g(); RETURN(x); END_FUNCTION;",8),
+         ("FUNCTION f(x : INTEGER) : INTEGER; FUNCTION g : INTEGER; RETURN(x); END_FUNCTION; FUNCTION h(x : INTEGER) : INTEGER; RETURN(g()); END_FUNCTION; RETURN(h(99)); END_FUNCTION;",7),
+         ("FUNCTION f(x : INTEGER) : INTEGER; FUNCTION g(n : INTEGER) : INTEGER; IF n = 0 THEN RETURN(x); END_IF; x := x + 1; RETURN(g(n-1)); END_FUNCTION; RETURN(g(3)); END_FUNCTION;",10)] $ \(body,expected) -> do
+    capture <- prepared body
+    forM_ [1..2 :: Int] $ \_ -> unless
+      (executeScalar capture (smallArrayFromList [IntegerValue 7]) == Right (IntegerValue expected))
+      (fail "captured cells were copied, dynamically scoped, or leaked between invocations")
+  forM_ [
+    ("FUNCTION f : INTEGER; FUNCTION g : INTEGER; RETURN(y); END_FUNCTION; LOCAL x : INTEGER := g()+1; y : INTEGER := 4; END_LOCAL; RETURN(x); END_FUNCTION;",[],5),
+    ("FUNCTION f : INTEGER; FUNCTION g(n : INTEGER) : INTEGER; IF n = 0 THEN RETURN(y); END_IF; RETURN(h(n-1)); END_FUNCTION; FUNCTION h(n : INTEGER) : INTEGER; RETURN(g(n)); END_FUNCTION; LOCAL x : INTEGER := h(2)+1; y : INTEGER := 4; END_LOCAL; RETURN(x); END_FUNCTION;",[],5),
+    ("FUNCTION f : INTEGER; FUNCTION g : INTEGER; FUNCTION h : INTEGER; x := x+1; RETURN(x); END_FUNCTION; RETURN(h()); END_FUNCTION; LOCAL x : INTEGER := 4; END_LOCAL; RETURN(g()+x); END_FUNCTION;",[],10),
+    ("FUNCTION f(n : INTEGER) : INTEGER; FUNCTION g : INTEGER; RETURN(n); END_FUNCTION; LOCAL discard : INTEGER; END_LOCAL; IF n > 0 THEN discard := f(n-1); END_IF; RETURN(g()); END_FUNCTION;",[IntegerValue 3],3)] $ \(body,arguments,expected) -> do
+      function <- prepared body
+      unless (executeScalar function (smallArrayFromList arguments) == Right (IntegerValue expected))
+        (fail "lexical ancestor selection or transitive initializer dependency differs")
+  forM_ [
+    "FUNCTION f : INTEGER; FUNCTION g : INTEGER; RETURN(x); END_FUNCTION; LOCAL x : INTEGER := g(); END_LOCAL; RETURN(x); END_FUNCTION;",
+    "FUNCTION f : INTEGER; FUNCTION g : INTEGER; RETURN(y); END_FUNCTION; FUNCTION h : INTEGER; RETURN(x); END_FUNCTION; LOCAL x : INTEGER := g(); y : INTEGER := h(); END_LOCAL; RETURN(x); END_FUNCTION;"] $ \body -> do
+      candidate <- parsed ("SCHEMA s; " <> body <> " END_SCHEMA;")
+      environment <- either (fail . show) pure (schemaScope candidate)
+      case prepareScalarFunction environment (TypeName "F") of
+        Left (CyclicInitialization _) -> pure ()
+        _ -> fail "initializer cycle through captured reads was accepted"
+  invalidCapture <- prepared "FUNCTION f : INTEGER; FUNCTION g : INTEGER; x := TRUE; RETURN(0); END_FUNCTION; LOCAL x : INTEGER; END_LOCAL; RETURN(g()); END_FUNCTION;"
+  case executeScalar invalidCapture (smallArrayFromList []) of
+    Left (InvalidAssignment _) -> pure ()
+    _ -> fail "captured assignment bypassed the owning slot's type"
+  forM_ ["FUNCTION f : INTEGER; REPEAT g := 1 TO 2; RETURN(g()); END_REPEAT; RETURN(0); END_FUNCTION; FUNCTION g : INTEGER; RETURN(1); END_FUNCTION;"] $ \body -> do
     candidate <- parsed ("SCHEMA s; " <> body <> " END_SCHEMA;")
     environment <- either (fail . show) pure (schemaScope candidate)
     case prepareScalarFunction environment (TypeName "F") of
-      Left (UnsupportedCapture _ (TypeName "X")) | capture -> pure ()
-      Left (ExpectedFunction (TypeName "G")) | not capture -> pure ()
+      Left (ExpectedFunction (TypeName "G")) -> pure ()
       _ -> fail "capture or function shadowing did not report the specific unsupported/invalid operation"
   callingDomain <- parsed "SCHEMA s; TYPE t = INTEGER; WHERE even_value: f(SELF); END_TYPE; FUNCTION f(n : INTEGER) : BOOLEAN; RETURN(n MOD 2 = 0); END_FUNCTION; END_SCHEMA;"
   callingScope <- either (fail . show) pure (schemaScope callingDomain)
