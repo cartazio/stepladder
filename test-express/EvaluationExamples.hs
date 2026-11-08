@@ -15,6 +15,17 @@ checkEvaluation :: L.Tokens -> IO ()
 checkEvaluation tape = do
   source <- either (fail . show) pure (parseSchemaSource tape)
   scope <- either (fail . show) pure (schemaScope source)
+  expression "EXISTS(?)" (LogicalValue FalseValue)
+  expression "EXISTS(UNKNOWN)" (LogicalValue TrueValue)
+  expression "EXISTS(FALSE)" (LogicalValue TrueValue)
+  expression "EXISTS(0)" (LogicalValue TrueValue)
+  expression "ABS(-9223372036854775808)" (IntegerValue 9223372036854775808)
+  expression "ABS(?)" IndeterminateValue
+  expression "ODD(?)" IndeterminateValue
+  forM_ [-20..20] $ \number -> do
+    expression ("ABS(" <> B.pack (show number) <> ")") (IntegerValue (abs number))
+    expression ("ODD(" <> B.pack (show number) <> ")")
+      (LogicalValue (if odd number then TrueValue else FalseValue))
   shadowedBound <- prepared "FUNCTION f : INTEGER; LOCAL i : INTEGER := 2; total : INTEGER := 0; END_LOCAL; REPEAT i := i TO 3; total := total + 1; END_REPEAT; RETURN(total); END_FUNCTION;"
   unless (executeScalar shadowedBound (smallArrayFromList []) == Right (IntegerValue 0))
     (fail "REPEAT bound resolved its counter to an outer variable")

@@ -107,12 +107,14 @@ data Expression = Expression !E.SourceSpan !Operation
 data Operation = Literal !ScalarValue | ReadSlot !Slot
   | ReadOuter !FunctionId !Slot
   | Call !FunctionId !(SmallArray Expression)
+  | Builtin !ScalarBuiltin !Expression
   | Unary !E.UnaryOperator !Expression
   | Binary !BinaryOperator !Expression !Expression
   | Interval !E.IntervalOperator !E.IntervalOperator !Expression !Expression !Expression
 data BinaryOperator = Arithmetic !Arithmetic | Logic !LogicalOperator | Comparison !Relation
 data Arithmetic = Add | Subtract | Multiply | IntegerDivide | Modulo
 data LogicalOperator = Conjunction | Disjunction | ExclusiveOr
+data ScalarBuiltin = Exists | Absolute | Odd
 data Relation = Equal | NotEqual | Less | LessEqual | Greater | GreaterEqual
 data Instruction = Yield !Expression
   | Store !Slot !Expression
@@ -208,6 +210,7 @@ expressionReads calls owner (Expression _ operation) = case operation of
   ReadSlot slot -> Set.singleton (owner,slot)
   ReadOuter target slot -> Set.singleton (target,slot)
   Call target arguments -> Map.findWithDefault Set.empty target calls `Set.union` many arguments
+  Builtin _ argument -> readExpr argument
   Unary _ value -> readExpr value
   Binary _ left right -> readExpr left `Set.union` readExpr right
   Interval _ _ lower item upper -> Set.unions [readExpr lower,readExpr item,readExpr upper]
@@ -323,6 +326,10 @@ expression scope slots (E.Expression position node) = Expression position <$> ca
     Just slot -> pure (ReadSlot slot)
     Nothing -> uncurry ReadOuter <$> outerVariable scope position name
   E.Call name arguments
+    | Just builtin <- scalarBuiltin name ->
+        if sizeofSmallArray arguments == 1
+          then Builtin builtin <$> expression scope slots (indexSmallArray arguments 0)
+          else unsupported "scalar built-in requires exactly one argument"
     | Map.member name slots -> lift (Left (ExpectedFunction name))
     | otherwise -> Call <$> prepareCall scope name <*> traverse (expression scope slots) arguments
   E.Parenthesized value -> do
@@ -494,6 +501,9 @@ evaluateIn program frame@(Frame _ _ cells parent) (Expression position operation
     Frame _ _ outer _ <- findFrame owner parent
     readSmallArray outer index
   Call target arguments -> traverse (evaluateIn program frame) arguments >>= invoke program (Just frame) target
+  Builtin builtin argument -> do
+    value <- evaluateIn program frame argument
+    either throwSTE pure (applyBuiltin position builtin value)
   Unary operator value -> do
     operand <- evaluateIn program frame value
     either throwSTE pure (unary position operator operand)
@@ -519,6 +529,23 @@ findFrame target (Just frame@(Frame owner _ _ parent))
 
 positionOf :: Expression -> E.SourceSpan
 positionOf (Expression position _) = position
+
+scalarBuiltin :: TypeName -> Maybe ScalarBuiltin
+scalarBuiltin (TypeName "EXISTS") = Just Exists
+scalarBuiltin (TypeName "ABS") = Just Absolute
+scalarBuiltin (TypeName "ODD") = Just Odd
+scalarBuiltin _ = Nothing
+
+-- Part 11 sections 15, 15.1, 15.7 and 15.19: EXISTS observes
+-- indeterminacy; the other built-ins propagate it, including ODD.
+applyBuiltin :: E.SourceSpan -> ScalarBuiltin -> ScalarValue -> Either EvaluationError ScalarValue
+applyBuiltin _ Exists value = Right (LogicalValue
+  (if value == IndeterminateValue then FalseValue else TrueValue))
+applyBuiltin _ _ IndeterminateValue = Right IndeterminateValue
+applyBuiltin _ Absolute (IntegerValue value) = Right (IntegerValue (abs value))
+applyBuiltin _ Odd (IntegerValue value) = Right (LogicalValue
+  (if odd value then TrueValue else FalseValue))
+applyBuiltin position _ _ = Left (InvalidOperands position)
 
 accepts :: ScalarType -> ScalarValue -> Bool
 accepts _ IndeterminateValue = True

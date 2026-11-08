@@ -45,6 +45,9 @@ checkRoutines schema = do
         , "FUNCTION f() : REAL; RETURN(1.); END_FUNCTION;"
         , "PROCEDURE p; LOCAL END_LOCAL; END_PROCEDURE;"
         , "FUNCTION f : REAL; CONSTANT x : REAL; END_CONSTANT; RETURN(x); END_FUNCTION;"
+        , "FUNCTION ABS : INTEGER; RETURN(1); END_FUNCTION;"
+        , "FUNCTION f(PI : INTEGER) : INTEGER; RETURN(1); END_FUNCTION;"
+        , "FUNCTION f : INTEGER; LOCAL EXISTS : INTEGER; END_LOCAL; RETURN(1); END_FUNCTION;"
         ] $ \source -> do
     tape <- lexed source
     case parseRoutineAt tape 0 of

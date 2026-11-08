@@ -175,6 +175,8 @@ primary = do
         "?" -> constant Indeterminate >>= qualifiers
         "PI" -> constant Pi >>= qualifiers
         "CONST_E" -> constant Euler >>= qualifiers
+        _ | isBuiltinFunction text -> located
+              (advance >> expect "(" >> Call (TypeName text) <$> delimited True expression) >>= qualifiers
         _ -> located named >>= qualifiers
   where
     literal kind text = located (advance >> pure (Literal kind text))

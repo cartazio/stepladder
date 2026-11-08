@@ -2,6 +2,7 @@
 module Stepladder.Internal.Express.Parser
   ( Parser, runParserAt, subparse, peek, peekAhead, spelling, upper, advance, bad
   , accept, expect, name, delimited, sourceStart, sourceEnd
+  , isBuiltinFunction, isBuiltinProcedure
   ) where
 
 import Control.Monad (unless)
@@ -100,5 +101,17 @@ delimited allowEmpty item = do
         else expect ")" >> pure (smallArrayFromList (reverse reversed))
 
 reserved :: Set.Set B.ByteString
-reserved = Set.fromList (B.words
+reserved = Set.unions [builtinFunctions,builtinProcedures,Set.fromList (B.words "PI CONST_E"),keywords]
+
+-- Part 11 section 7.2 reserves built-in names as well as language keywords.
+-- Calls admit these spellings explicitly; declaration identifiers never do.
+isBuiltinFunction, isBuiltinProcedure :: B.ByteString -> Bool
+isBuiltinFunction = (`Set.member` builtinFunctions)
+isBuiltinProcedure = (`Set.member` builtinProcedures)
+
+builtinFunctions, builtinProcedures, keywords :: Set.Set B.ByteString
+builtinFunctions = Set.fromList (B.words
+  "ABS ACOS ASIN ATAN BLENGTH COS EXISTS EXP FORMAT HIBOUND HIINDEX LENGTH LOBOUND LOG LOG2 LOG10 LOINDEX NVL ODD ROLESOF SIN SIZEOF SQRT TAN TYPEOF USEDIN VALUE VALUE_IN VALUE_UNIQUE")
+builtinProcedures = Set.fromList (B.words "INSERT REMOVE")
+keywords = Set.fromList (B.words
   "ABSTRACT AGGREGATE ALIAS AND ANDOR ARRAY AS BAG BEGIN BINARY BOOLEAN BY CASE CONSTANT DERIVE DIV ELSE END END_ALIAS END_CASE END_CONSTANT END_ENTITY END_FUNCTION END_IF END_LOCAL END_PROCEDURE END_REPEAT END_RULE END_SCHEMA END_SUBTYPE_CONSTRAINT END_TYPE ENTITY ENUMERATION ESCAPE EXTENSIBLE FALSE FIXED FOR FROM FUNCTION GENERIC GENERIC_ENTITY IF IN INTEGER INVERSE LIKE LIST LOCAL LOGICAL MOD NOT NUMBER OF ONEOF OPTIONAL OR OTHERWISE PROCEDURE QUERY REAL REFERENCE RENAMED REPEAT RETURN RULE SCHEMA SELECT SELF SET SKIP STRING SUBTYPE SUBTYPE_CONSTRAINT SUPERTYPE THEN TO TOTAL_OVER TRUE TYPE UNIQUE UNKNOWN UNTIL USE VAR WHERE WHILE WITH XOR BASED_ON")

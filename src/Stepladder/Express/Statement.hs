@@ -84,6 +84,12 @@ statement = do
           nested <- statements ["END_ALIAS"] True
           close "END_ALIAS"
           pure (Alias binder target nested)
+        _ | isBuiltinProcedure next -> do
+          advance
+          expect "("
+          arguments <- delimited True expr
+          expect ";"
+          pure (Invoke (TypeName next) arguments)
         _ -> do
           left <- expr
           assignment <- accept ":="

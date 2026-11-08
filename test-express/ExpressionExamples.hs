@@ -33,6 +33,7 @@ checkExpressions schema = do
   forM_ [ "", "a < b < c", "2 ** 3 ** 2", "f(,x)", "[x,]"
         , "QUERY(x <* xs |)", "{0 <= x}", "{0 > x > 1}"
         , "x[]", "x[1:]", "SELF\\.x", "END_ENTITY", "NOT NOT a"
+        , "ABS", "EXISTS", "x.ABS", "INSERT(xs,x,1)", "REMOVE(xs,1)"
         ] $ \source -> do
     tape <- lexed source
     case parseExpressionAt tape 0 of
