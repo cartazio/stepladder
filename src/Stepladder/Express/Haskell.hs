@@ -335,7 +335,7 @@ generateUnifiedEntityImplementations root groups commonSource editions = do
   let flags = [flag | (flag,_,_) <- editions]
   if Set.size (Set.fromList flags) /= length flags then Left "duplicate edition flag" else pure ()
   (common,commonNames) <- prepare commonLayout
-  variants <- forM editions $ \(flag,unlinkedSource,requests) -> do
+  preparedEditions <- forM editions $ \(flag,unlinkedSource,requests) -> do
     sourcePlan <- Plan.linkReferences commonSource [(old,new) | (old,new,_) <- requests] unlinkedSource
     let layout = Plan.sourceLayout sourcePlan
     (wire,_) <- prepare layout
@@ -358,8 +358,11 @@ generateUnifiedEntityImplementations root groups commonSource editions = do
     let mappings = [(target,plan request) | request@(_,target,_) <- requests]
     if length mappings /= Map.size (Map.fromList mappings)
       then Left "multiple wire entities for one edition/entity" else pure ()
-    pure (Plan.EditionPlan flag sourcePlan (Map.fromList mappings))
-  let token = DecoderScope "Token." "" "" "decodeToken_"
+    let components = Map.fromList [(target,lookupIn wire source) | (source,target,_) <- requests]
+    pure (Plan.EditionPlan flag sourcePlan (Map.fromList mappings),(flag,components))
+  let variants = map fst preparedEditions
+      componentDeclarations = Map.fromList (map snd preparedEditions)
+      token = DecoderScope "Token." "" "" "decodeToken_"
       event = DecoderScope "Event." "" "" "decodeEvent_"
       writer = EncoderScope "E." "" "" "encode_"
       extra names declaration = do
@@ -456,17 +459,19 @@ generateUnifiedEntityImplementations root groups commonSource editions = do
             targetName = either id (\(stem,key) -> stem ++ N.bindingName bindingNames (owners Map.! key))
         let entityCodec = "entityCodec_" ++ name
             componentCodec = "componentCodec_" ++ name
-            componentShape entity = do
-              records <- externalComponents entity
-              pure [[(slotOriginalName slot,slotMode slot,attributePresence (slotAttribute slot),
-                      fmap declarationName (attributeType (slotAttribute slot))) | (_,slot) <- parameters]
-                   | ExternalComponent owner parameters <- records,
-                     declarationName owner == declarationName entity]
-            componentAvailable edition = case Map.lookup (declarationName declaration) (Plan.entityMappings edition) of
-              Just (Right mapping) -> case (componentShape (wireEntity mapping), componentShape declaration) of
-                (Right oldShape,Right newShape) -> oldShape == newShape
+            componentCompatible old = do
+              oldFields <- componentParameters old
+              newFields <- componentParameters declaration
+              let shape = map (\slot -> (slotOriginalName slot,slotMode slot,
+                    attributePresence (slotAttribute slot),
+                    fmap declarationName (attributeType (slotAttribute slot))))
+              if shape oldFields /= shape newFields then Left "component layouts differ" else
+                mapM_ (\(source,target) -> checkWireAction (attributeType (slotAttribute source))
+                  (attributeType (slotAttribute target))) (zip oldFields newFields)
+            componentAvailable edition = case Map.lookup (Plan.editionFlag edition) componentDeclarations
+              >>= Map.lookup (declarationName declaration) of
+                Just (Right old) -> either (const False) (const True) (componentCompatible old)
                 _ -> False
-              _ -> False
             componentBranches operation success unavailable = concat
               [operation ++ " " ++ Plan.editionFlag edition ++ " = " ++
                 (if componentAvailable edition
