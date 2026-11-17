@@ -383,8 +383,8 @@ emitFieldAccessor function valueType slots canDerive patternFor =
     Template.syntax "  _ -> Left " <> Template.literal "unknown qualified field" <>
     Template.syntax "\n\n"))
 
--- | Keep the definitions and operations of a leaf category together.
--- SCCs constrain legal ownership; they do not each require a source file.
+-- | One implementation per owner; edition is an argument, not a module tree.
+-- This restores the pre-consolidation partition while category ownership is fixed.
 refineDefinitionGroups
   :: [(String,[TypeName])] -> SchemaLayout
   -> Either String [(String,[TypeName])]
@@ -392,25 +392,29 @@ refineDefinitionGroups groups layout = do
   (declarations,_) <- prepare layout
   let assignments = [(name,part) | (part,members) <- groups,name <- members]
       owners = Map.fromList assignments
+      groupMembers = Map.map Set.fromList (Map.fromListWith (++) groups)
       declared = Set.fromList (map declarationName declarations)
-      category part = case reverse (splitModule part) of
-        "Entities" : rest -> intercalate "." (reverse rest)
-        "Values" : rest -> intercalate "." (reverse rest)
-        _ -> part
-      categories = Set.fromList (map (category . fst) groups)
-      isLeaf part = not (any ((part ++ ".") `isPrefixOf`) (Set.toList categories))
-      home part = let parent = category part in if isLeaf parent then parent else part
-      consolidated = Map.toAscList (Map.fromListWith (++)
-        [(home part,members) | (part,members) <- groups])
   if length assignments /= Map.size owners
     then Left "declaration has multiple semantic owners" else pure ()
   if Map.keysSet owners /= declared
     then Left "semantic ownership must cover every declaration exactly once" else pure ()
-  pure consolidated
-  where
-    splitModule text = case break (== '.') text of
-      (part,[]) -> [part]
-      (part,_:rest) -> part : splitModule rest
+  dependencies <- traverse (\declaration -> do
+    children <- storedDependencies declaration
+    pure (declarationName declaration,declarationName declaration,Set.toList children)) declarations
+  refined <- forM (stronglyConnComp dependencies) $ \component -> do
+    let members = Set.toAscList (Set.fromList (case component of
+          AcyclicSCC name -> [name]
+          CyclicSCC names -> names))
+        homes = Set.fromList [owners Map.! name | name <- members]
+        leaf = intercalate "_AND_" [B.unpack name | TypeName name <- members]
+    home <- case Set.toList homes of
+      [one] -> pure one
+      _ -> Left ("recursive declarations require one semantic owner: " ++ show members)
+    let alreadyOneComponent = Set.fromList members ==
+          Map.findWithDefault Set.empty home groupMembers
+    pure (if alreadyOneComponent then (home,members)
+          else (home ++ ".Internal." ++ leaf,members))
+  pure (Map.toAscList (Map.fromListWith (++) refined))
 
 -- Public re-exports and private definitions share one generation pass.
 -- Cabal visibility is data, not an inference from module names or rendered text.

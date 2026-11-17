@@ -69,6 +69,7 @@ library
   build-tool-depends: stepladder:stepladder-schema
   autogen-modules:
     Stepladder.Schema,
+    Stepladder.Entity,
     Stepladder.Edition,
     Stepladder,
     Stepladder.Administration,
@@ -5904,6 +5905,7 @@ library
     Stepladder.Topology.Values.Internal.SHELL
   exposed-modules:
     Stepladder.Schema,
+    Stepladder.Entity,
     Stepladder.Edition,
     Stepladder,
     Stepladder.Administration,
