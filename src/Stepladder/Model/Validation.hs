@@ -47,12 +47,13 @@ data Issue
   | ObligationIssue !Sem.Obligation !String
   | DecodeIssue !Recovery.Diagnostic
   | DuplicateIdentity !Integer !Int
+  | SubtypeIssue !B.ByteString ![B.ByteString] !String
   | AtPosition !Integer !Issue
 
 type Access = Sem.Field -> Either String Eval.ScalarValue
 data Target = Target ![B.ByteString] Access
 type Resolve = Integer -> Either String (Maybe Target)
-type Prepared = Maybe Resolve -> Access -> Heap.Report Issue
+type Prepared = Set.Set T.TypeName -> Maybe Resolve -> Access -> Heap.Report Issue
 type Derive = Maybe Resolve -> Access -> Access
 newtype Validation edition = Validation (Map.Map edition (Map.Map B.ByteString (Prepared,[B.ByteString],Derive)))
 
@@ -87,10 +88,16 @@ prepare plans
     edition (flag,plan) = do
       bound <- either (Left . show) Right (Schema.bindSchema
         (toList (Extract.schemaLayoutDeclarations (Plan.sourceLayout plan))))
-      entities <- traverse (entity plan bound)
-        [name | (name,Schema.EntityType _) <- toList (Extract.schemaLayoutDeclarations (Plan.sourceLayout plan))]
+      let names = [name | (name,Schema.EntityType _) <- toList (Extract.schemaLayoutDeclarations (Plan.sourceLayout plan))]
+      families <- traverse (\name -> do
+        declaration <- maybe (Left "validation entity absent from bound layout") Right (Schema.lookupDeclaration name bound)
+        lineage <- either (Left . show) (Right . toList) (Schema.entityLineage declaration)
+        pure (name,map Schema.declarationName lineage)) names
+      let descendants = Map.fromListWith Set.union
+            [(parent,Set.singleton child) | (child,lineage) <- families,parent <- lineage,parent /= child]
+      entities <- traverse (entity plan bound descendants) names
       pure (flag,Map.fromList entities)
-    entity plan bound label@(T.TypeName name) = do
+    entity plan bound descendants label@(T.TypeName name) = do
       declaration <- maybe (Left "validation entity absent from bound layout") Right (Schema.lookupDeclaration label bound)
       slots <- either (Left . show) (Right . toList) (Schema.entityAttributeSlots declaration)
       lineage <- either (Left . show) (Right . toList) (Schema.entityLineage declaration)
@@ -102,9 +109,13 @@ prepare plans
                              any (`elem` map Schema.declarationName lineage) (toList (Routine.rulePopulations rule))]
           globalCheck = if null globalRules then Heap.Satisfied else
             Heap.Deferred (EntityIssue name "population RULE evaluation requires model-wide evaluation")
+          subtypeRules = [rule | Source.SourceSubtype rule <- toList (Source.sourceDeclarations (Plan.sourceSyntax plan)),
+            Source.subtypeRoot rule `elem` map Schema.declarationName lineage]
       let derive resolve = derivedAccess (referenceAccess resolve)
-      pure (name,((\resolve native -> let access = derive resolve native in Heap.Conjunction
-        (globalCheck : entityChecks (Plan.sourceMeaning plan) residual
+      pure (name,((\actual resolve native -> let access = derive resolve native in Heap.Conjunction
+        (map (\rule -> subtypeCheck descendants actual (Source.subtypeRoot rule)
+          (Source.subtypeAbstract rule) (fmap toList (Source.subtypeTotalOver rule)) (Source.subtypeExpression rule)) subtypeRules ++
+         globalCheck : entityChecks (Plan.sourceMeaning plan) descendants actual residual
           (\path -> Sem.readFieldPath access (referenceAccess resolve) path >>= Sem.resolveObservedValue (Plan.sourceMeaning plan))
           : map (\check -> check resolve access) fieldChecks)),
         [ancestor | declaration <- lineage, let T.TypeName ancestor = Schema.declarationName declaration],derive))
@@ -213,9 +224,10 @@ prepare plans
 
 -- Inspect the root entity obligations only. Field subgraphs are checked by
 -- qualified field observations; SELECT alternatives are not flattened to AND.
-entityChecks :: Sem.Meaning -> Graph.Residual Sem.Name Sem.TypeHead Sem.Field Sem.Obligation
+entityChecks :: Sem.Meaning -> Map.Map T.TypeName (Set.Set T.TypeName) -> Set.Set T.TypeName
+  -> Graph.Residual Sem.Name Sem.TypeHead Sem.Field Sem.Obligation
   -> (Sem.FieldPath -> Either String Eval.ScalarValue) -> Heap.Report Issue
-entityChecks meaning (Graph.Residual root equations) =
+entityChecks meaning descendants actual (Graph.Residual root equations) =
   let prepared = fmap (fmap prepareObligation) equations
       inspect access = walk Set.empty root
         where
@@ -233,14 +245,40 @@ entityChecks meaning (Graph.Residual root equations) =
       Sem.EntityRestriction _ _ entity ->
         let preparedWhere = Sem.prepareEntityWhereInspection meaning obligation
             needsPopulation = not (null (toList (Source.sourceUnique entity))) ||
-              not (null (toList (Source.sourceInverse entity))) || Source.sourceSubtypeConstraint entity /= Nothing
+              not (null (toList (Source.sourceInverse entity)))
             population = if needsPopulation then Heap.Deferred (ObligationIssue obligation
-              "UNIQUE, inverse, or subtype population check requires model-wide evaluation") else Heap.Satisfied
+              "UNIQUE or inverse population check requires model-wide evaluation") else Heap.Satisfied
         in \access -> Heap.Conjunction
           [either (Heap.Deferred . ObligationIssue obligation)
-            (fmap WhereIssue . ($ access)) preparedWhere,population]
+            (fmap WhereIssue . ($ access)) preparedWhere,population,
+           subtypeCheck descendants actual (Source.sourceEntityName entity)
+             (Source.sourceInstantiation entity == Entity.Abstract) Nothing (Source.sourceSubtypeConstraint entity)]
       Sem.ReferenceOrigin _ -> const Heap.Satisfied
       _ -> const (Heap.Deferred (ObligationIssue obligation "non-entity root obligation"))
+
+-- These are conditions on one entity's type membership, not population scans.
+-- A concrete supertype may occur alone. TOTAL_OVER, when present, separately
+-- requires membership in at least one of its listed subtype families.
+subtypeCheck :: Map.Map T.TypeName (Set.Set T.TypeName) -> Set.Set T.TypeName
+  -> T.TypeName -> Bool -> Maybe [T.TypeName] -> Maybe (Entity.SubtypeConstraint T.TypeName)
+  -> Heap.Report Issue
+subtypeCheck descendants actual root@(T.TypeName name) abstract covered expression =
+  Heap.Conjunction
+    [require (not abstract || not (Set.disjoint actual (Map.findWithDefault Set.empty root descendants)))
+       "abstract entity has no instantiated proper subtype",
+     maybe Heap.Satisfied (\types -> require (any (`Set.member` actual) types)
+       "entity violates TOTAL_OVER subtype coverage") covered,
+     maybe Heap.Satisfied (\constraint ->
+       if any (`Set.member` actual) (toList constraint)
+         then require (holds constraint) "entity violates subtype combination constraint"
+         else Heap.Satisfied) expression]
+  where
+    require True _ = Heap.Satisfied
+    require False reason = Heap.Failure (SubtypeIssue name [member | T.TypeName member <- Set.toList actual] reason)
+    holds (Entity.SubtypeName typ) = Set.member typ actual
+    holds (Entity.OneOf alternatives) = length (filter holds (toList alternatives)) == 1
+    holds (Entity.AllOf left right) = holds left && holds right
+    holds (Entity.AndOr left right) = holds left || holds right
 
 algebra :: Native.ScalarAlgebra Eval.ScalarValue
 algebra = Native.ScalarAlgebra Eval.IntegerValue Eval.RealValue Eval.Float64Value logical Eval.BinaryValue singleton Eval.ObservedEnumeration Eval.SelectedValue Eval.AggregateValue (Eval.ReferenceValue . toInteger) Eval.TextValue Eval.IndeterminateValue
@@ -279,13 +317,13 @@ validateEntityWith resolve (Validation editions) edition entity = case Map.looku
             [Heap.Failure (EntityIssue name "required ancestor component is missing") | name <- Set.toList missing] ++
             [Heap.Failure (EntityIssue B.empty "empty external component collection") | null entries]
       in Heap.Conjunction (issues ++
-           [inspect resolve access | (name,inspect,_) <- known,Set.notMember name ancestors])
+           [inspect (Set.map T.TypeName names) resolve access | (name,inspect,_) <- known,Set.notMember name ancestors])
     Model.Simple codec _ ->
       let name = Codec.declarationName codec
           access = nativeAccess edition entity
       in case Map.lookup name declarations of
         Nothing -> Heap.Failure (EntityIssue name "entity does not exist in this edition")
-        Just (inspect,_,_) -> inspect resolve access
+        Just (inspect,lineage,_) -> inspect (Set.fromList (map T.TypeName lineage)) resolve access
 
 validateEditions :: Ord edition => Validation edition
   -> Model.Entity (Codec.Codec edition) (Codec.Codec edition) -> Map.Map edition (Heap.Report Issue)
