@@ -1,10 +1,10 @@
 {-# LANGUAGE GADTs, RankNTypes, OverloadedStrings, DuplicateRecordFields #-}
 -- Author: Carter Schonwald
--- Recover schema decoding after generic syntax parsing, without inventing
--- domain values for failed fields. This is not EXPRESS legality validation.
+-- Decode completed entities without inventing domain values for failed fields.
+-- Retain rejected data and diagnostics. This is not EXPRESS legality validation.
 module Stepladder.Model.Recovery
   ( Context(..), Model(..), Section(..), Entry(..), Checks(..), Field(..), extendChecks
-  , Diagnostic(..), Reason(..), PathStep(..), recover, encode, encodeWith, encodeForSchema
+  , Diagnostic(..), Reason(..), PathStep(..), recoverEntity, checkHeader, encode, encodeWith, encodeForSchema
   ) where
 
 import qualified Data.ByteString as B
@@ -103,16 +103,14 @@ instance Semigroup e => Applicative (Validation e) where
   Valid _ <*> Invalid b = Invalid b
   Valid f <*> Valid a = Valid (f a)
 
-recover :: Context -> S.Schema entity component -> Checks entity component -> Raw.StepFile
-        -> Model (S.Entity entity component)
-recover provenance codecs checks (Raw.StepFile hs ds) =
-  Model provenance hs (concat (zipWith checkHeader [0..] hs)) (fmap section ds)
+-- Decode one completed entity. Streaming callers own the surrounding map and
+-- source/section identity; failures retain the existing raw entity and details.
+recoverEntity :: S.Schema entity component -> Checks entity component -> Raw.Entity
+              -> Entry (S.Entity entity component)
+recoverEntity codecs checks e = case records (Raw.entityRecords e) of
+  Valid a -> Accepted a
+  Invalid errors -> Rejected e errors
   where
-    section (Raw.DataSection ps es) = Section ps $
-      Map.fromListWith (flip (<>)) [(Raw.entityId e, entry e :| []) | e <- es]
-    entry e = case records (Raw.entityRecords e) of
-      Valid a -> Accepted a
-      Invalid errors -> Rejected e errors
     records (r :| []) = S.findEntity codecs (name r)
       (Invalid (diagnostic 0 r UnknownRecord :| [])) $ \tag ->
         S.Simple tag <$> checked 0 r (entityFields checks tag) (S.decodeEntity codecs tag)

@@ -8,8 +8,6 @@ import qualified Data.ByteString.Builder as Builder
 import qualified Data.ByteString.Lazy as Lazy
 import qualified Data.List.NonEmpty as NE
 import qualified Data.Map.Strict as Map
-import qualified Data.Text as Text
-import System.Environment (getArgs)
 import qualified Stepladder.AP242.Dispatch as Tags
 import qualified Stepladder.AP242.Components as Parts
 import qualified Stepladder.AP242.ComponentDecode as PartRead
@@ -47,6 +45,16 @@ source = "ISO-10303-21;HEADER;FILE_DESCRIPTION(('test'),'2;1');\n\
 save :: R.Model (S.Entity Tags.Entity Parts.Tag) -> B.ByteString
 save = Lazy.toStrict . Builder.toLazyByteString . R.encode schema
 
+-- Assemble test fixtures from independent entity-decoder results. This is not
+-- a library whole-file reader or a real-file measurement path.
+fixtureModel :: Raw.StepFile -> R.Model (S.Entity Tags.Entity Parts.Tag)
+fixtureModel (Raw.StepFile headers sections) =
+  R.Model context headers (concat (zipWith R.checkHeader [0..] headers)) (fmap section sections)
+  where
+    section (Raw.DataSection parameters entities) = R.Section parameters $
+      Map.fromListWith (flip (<>))
+        [(Raw.entityId entity, R.recoverEntity schema checks entity NE.:| []) | entity <- entities]
+
 main :: IO ()
 main = do
   case Tags.fields Tags.IsIntLiteral of
@@ -58,7 +66,7 @@ main = do
         Right () -> fail "recovery field metadata accepted nonintegral NUMBER"
     _ -> fail "recovery field metadata lost inherited field layout"
   raw <- either (fail . show) pure (Raw.readStepBytes source)
-  let recovered = R.recover context schema checks raw
+  let recovered = fixtureModel raw
       section = NE.head recovered.sections
       entries = concatMap NE.toList (Map.elems section.entities)
       rejected = [bad | R.Rejected bad _ <- entries]
@@ -77,7 +85,7 @@ main = do
         _ -> fail "lost structured decoder failure"
     _ -> fail "missing reference diagnostic absent"
   reloaded <- either (fail . show) pure (Raw.readStepBytes (save recovered))
-  let again = R.recover context schema checks reloaded
+  let again = fixtureModel reloaded
       rejectedAgain = [e | s <- NE.toList again.sections, es <- Map.elems s.entities, R.Rejected e _ <- NE.toList es]
   unless (Map.fromListWith (++) [(e.entityId,[e]) | e <- rejected] ==
           Map.fromListWith (++) [(e.entityId,[e]) | e <- rejectedAgain]) (fail "generic failed entities changed on save")
@@ -85,7 +93,7 @@ main = do
   unless (save again == save recovered) (fail "recovery canonical round trip changed")
   let bothBad = Raw.Entity (Raw.EntityId 8)
         (Raw.Record "CARTESIAN_POINT" [Raw.IntegerValue 42,Raw.Aggregate [Raw.Omitted]] NE.:| [])
-      two = R.recover context schema checks
+      two = fixtureModel
         (Raw.StepFile raw.header (Raw.DataSection Nothing [bothBad] NE.:| []))
   case Map.elems (NE.head two.sections).entities of
     [(R.Rejected _ ds NE.:| [])] -> do
@@ -103,7 +111,7 @@ main = do
           (Raw.Record "CARTESIAN_POINT" [name,coordinates] NE.:| [])
         file = Raw.StepFile raw.header (Raw.DataSection (Just [Raw.StringValue "first"]) [entity] NE.:|
           [Raw.DataSection Nothing [entity]])
-        result = R.recover context schema checks file
+        result = fixtureModel file
         failures = [ds | s <- NE.toList result.sections, es <- Map.elems s.entities, R.Rejected _ ds <- NE.toList es]
         expected = fromEnum badName + fromEnum badCoordinates
     unless (sum (map NE.length failures) == 2 * expected) (fail "field failure subset law")
@@ -112,10 +120,10 @@ main = do
       (fail "section scope/parameters lost")
     unless (map (map Raw.entityId . Raw.sectionEntities) (NE.toList saved.dataSections) == replicate 2 [entity.entityId])
       (fail "arbitrary-precision instance ID lost")
-    unless (save (R.recover context schema checks saved) == save result) (fail "failure subset roundtrip")
+    unless (save (fixtureModel saved) == save result) (fail "failure subset roundtrip")
   let nested = Raw.Entity (Raw.EntityId 9)
         (Raw.Record "MEASURE_WITH_UNIT" [Raw.Typed "LENGTH_MEASURE" Raw.Omitted,Raw.Omitted] NE.:| [])
-      nestedResult = R.recover context schema checks
+      nestedResult = fixtureModel
         (Raw.StepFile raw.header (Raw.DataSection Nothing [nested] NE.:| []))
       nestedDiagnostics = [d | es <- Map.elems (NE.head nestedResult.sections).entities,
         R.Rejected _ ds <- NE.toList es, d <- NE.toList ds]
@@ -134,13 +142,13 @@ main = do
         ]
   forM_ cases $ \(records,expectedReasons) -> do
     let entity = Raw.Entity (Raw.EntityId 10) records
-        result = R.recover context schema checks
+        result = fixtureModel
           (Raw.StepFile raw.header (Raw.DataSection Nothing [entity] NE.:| []))
         reasons = [d.reason | es <- Map.elems (NE.head result.sections).entities,
           R.Rejected _ ds <- NE.toList es, d <- NE.toList ds]
     unless (all (`elem` reasons) expectedReasons) (fail "lost structural decoding diagnostic")
   let badHeader = Raw.Record "FILE_NAME" (replicate 7 Raw.Omitted)
-      headers = R.recover context schema checks
+      headers = fixtureModel
         (Raw.StepFile [badHeader] (Raw.DataSection Nothing [] NE.:| []))
   unless (length headers.headerDiagnostics == 7 && headers.context == context)
     (fail "header fields did not accumulate or caller provenance was lost")
@@ -148,23 +156,3 @@ main = do
     Left _ -> pure ()
     Right _ -> fail "structural truncation became recoverable schema failure"
   putStrLn "Recovery: typed successes, generic failures, diagnostics, duplicate IDs, headers, components and round trips passed"
-  paths <- getArgs
-  mapM_ probe paths
-  where
-    probe path = do
-      bytes <- B.readFile path
-      raw <- either (fail . show) pure (Raw.readStepBytes bytes)
-      let provenance = R.Context (Text.pack path) context.schema
-          result = R.recover provenance schema checks raw
-          entries = [e | s <- NE.toList result.sections, es <- Map.elems s.entities, e <- NE.toList es]
-          failed = [(e.entityId,NE.toList ds) | R.Rejected e ds <- entries]
-      print (path, length entries, length failed, result.headerDiagnostics, failed)
-      saved <- either (fail . show) pure (Raw.readStepBytes (save result))
-      unless (save (R.recover context schema checks saved) == save result) (fail "real fixture recovery round trip")
-      unless (raw.header == saved.header) (fail "real fixture header changed")
-      let originalRejected = [e | s <- NE.toList result.sections, es <- Map.elems s.entities, R.Rejected e _ <- NE.toList es]
-          savedById = Map.fromList [(e.entityId,e) | s <- NE.toList saved.dataSections, e <- s.sectionEntities]
-      forM_ originalRejected $ \e -> unless (Map.lookup e.entityId savedById == Just e)
-        (fail "real fixture rejected entity changed")
-      bytesAfter <- B.readFile path
-      unless (bytesAfter == bytes) (fail "original fixture modified")
