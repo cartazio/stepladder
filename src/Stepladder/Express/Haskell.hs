@@ -2091,23 +2091,34 @@ emitComponentTags names entities =
     block owner = "Fields" ++ named owner
     tag owner = "Is" ++ named owner
 
+-- Prepare component ownership once for each emission pass. Indexing with
+-- foldr preserves schema declaration order within each user-ordered group.
+prepareComponentPartitions
+  :: String -> [(String, [TypeName])] -> SchemaLayout
+  -> Either String (N.Names, [Declaration], Map.Map TypeName String,
+                    [(String, [Declaration])], Set.Set (TypeName, TypeName))
+prepareComponentPartitions root groups layout = do
+  _ <- generatePartitionedTypes root groups layout
+  (declarations, names) <- prepare layout
+  let entities = [d | d <- declarations, EntityType _ <- [declarationBody d]]
+      owners = Map.fromList [(name, part) | (part, members) <- groups, name <- members]
+      indexed = foldr (\d -> Map.insertWith (++) (owners Map.! declarationName d) [d]) Map.empty entities
+      used = [(part, selected) | (part, _) <- groups,
+              Just selected <- [Map.lookup part indexed]]
+  derivable <- derivedComponentSlots entities
+  pure (names, entities, owners, used, derivable)
+
 -- | Split contributed values and their codecs without changing public tags.
 -- Local definitions never depend on the tag dispatcher that imports them.
 generatePartitionedComponents
   :: String -> [(String, [TypeName])] -> SchemaLayout
   -> Either String [(String, String)]
 generatePartitionedComponents root groups layout = do
-  _ <- generatePartitionedTypes root groups layout
-  (declarations, names) <- prepare layout
-  let entities = [d | d <- declarations, EntityType _ <- [declarationBody d]]
-      owners = Map.fromList [(name, part) | (part, members) <- groups, name <- members]
-      named = N.typeName names . declarationName
-      used = [(part, filter (\d -> owners Map.! declarationName d == part) entities)
-             | (part, _) <- groups, any (\d -> owners Map.! declarationName d == part) entities]
+  (names, entities, owners, used, derivable) <- prepareComponentPartitions root groups layout
+  let named = N.typeName names . declarationName
       componentRoot = root ++ ".Components"
       imports dependencies suffix alias = ["import qualified " ++ root ++ suffix ++ "." ++ part ++ " as " ++ alias
         | part <- dependencies]
-  derivable <- derivedComponentSlots entities
   pieces <- forM used $ \(part, selected) -> do
     dependencies <- componentDependencies owners selected
     bodies <- componentBodies names derivable selected
@@ -2250,15 +2261,9 @@ generatePartitionedComponentDecoders
   :: String -> [(String, [TypeName])] -> SchemaLayout
   -> Either String [(String, String)]
 generatePartitionedComponentDecoders root groups layout = do
-  _ <- generatePartitionedTypes root groups layout
-  (declarations, names) <- prepare layout
-  let entities = [d | d <- declarations, EntityType _ <- [declarationBody d]]
-      owners = Map.fromList [(name, part) | (part, members) <- groups, name <- members]
-      named = N.typeName names . declarationName
-      used = [(part, filter (\d -> owners Map.! declarationName d == part) entities)
-             | (part, _) <- groups, any (\d -> owners Map.! declarationName d == part) entities]
+  (names, entities, owners, used, derivable) <- prepareComponentPartitions root groups layout
+  let named = N.typeName names . declarationName
       decoderRoot = root ++ ".ComponentDecode"
-  derivable <- derivedComponentSlots entities
   pieces <- forM used $ \(part, selected) -> do
     dependencies <- componentDependencies owners selected
     (bodies, checks) <- componentTokenBodies names derivable selected
