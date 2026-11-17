@@ -7,6 +7,9 @@ module Stepladder.Model.Validation
   , Heap.Status(..), Heap.Report(..), Heap.status
   ) where
 import qualified Data.ByteString as B
+import qualified Data.ByteString.Short as Short
+import qualified Data.Text as Text
+import Data.Bits (shiftR)
 import qualified Data.Map.Strict as Map
 import qualified Data.IntMap.Strict as IntMap
 import qualified Data.Set as Set
@@ -17,6 +20,7 @@ import qualified Stepladder.Internal.CPSReader as Reader
 import Data.List.NonEmpty (NonEmpty(..))
 import qualified Data.List.NonEmpty as NE
 import qualified Stepladder.Model.Codec as Codec
+import qualified Stepladder.Model.Component as Component
 import qualified Stepladder.Model.Schema as Model
 import qualified Stepladder.Model.Recovery as Recovery
 import qualified Stepladder.Model.Instances as Instances
@@ -77,12 +81,13 @@ prepare plans
       lineage <- either (Left . show) (Right . toList) (Schema.entityLineage declaration)
       residual <- maybe (Left "validation entity missing residual semantics") Right
         (Sem.residualType label (Plan.sourceMeaning plan))
+      derivedAccess <- Sem.prepareDerivedAccess (Plan.sourceMeaning plan) label
       let fieldChecks = map (field (Plan.sourceMeaning plan)) slots
           globalRules = [() | Source.SourceRule rule <- toList (Source.sourceDeclarations (Plan.sourceSyntax plan)),
                              any (`elem` map Schema.declarationName lineage) (toList (Routine.rulePopulations rule))]
           globalCheck = if null globalRules then Heap.Satisfied else
             Heap.Deferred (EntityIssue name "population RULE evaluation requires model-wide evaluation")
-      pure (name,((\resolve access -> Heap.Conjunction
+      pure (name,((\resolve native -> let access = derivedAccess native in Heap.Conjunction
         (globalCheck : entityChecks (Plan.sourceMeaning plan) residual (\key -> access key >>= Sem.resolveObservedValue (Plan.sourceMeaning plan)) : map (\check -> check resolve access) fieldChecks)),
         [ancestor | declaration <- lineage, let T.TypeName ancestor = Schema.declarationName declaration]))
     field meaning slot resolve =
@@ -91,6 +96,8 @@ prepare plans
           inspect = inspectType (Entity.attributeType attribute)
           inspectType = inspectTypeSeen Set.empty
           inspectTypeSeen seen body = case body of
+            T.StringType (Just width) -> sized width (T.StringType Nothing) (\value -> case value of Eval.TextValue text -> Just (toInteger (Text.length text)); _ -> Nothing)
+            T.BinaryType (Just width) -> sized width (T.BinaryType Nothing) (\value -> case value of Eval.BinaryValue bits _ -> Just (toInteger bits); _ -> Nothing)
             T.SelectType choices -> \value -> Heap.Alternatives
               [case value of
                  Eval.SelectedValue _ payload -> inspectType (T.NamedType choice) payload
@@ -120,6 +127,13 @@ prepare plans
                 (Eval.ReferenceValue _,Nothing) -> Heap.Deferred (FieldIssue key (Just value) "reference target requires the model environment")
                 _ -> Heap.Failure (FieldIssue key (Just value) "expected an entity reference")
             body -> primitive key body
+          sized (T.Width bound fixed) carrier measure value = Heap.Conjunction
+            [primitive key carrier value, case (Sem.evaluateBound meaning bound,measure value) of
+              (Right (Eval.IntegerValue width),Just count) -> case Sem.checkWidth fixed width count of
+                Heap.Holds -> Heap.Satisfied
+                Heap.Fails reason -> Heap.Failure (FieldIssue key (Just value) reason)
+                Heap.Stuck reason -> Heap.Deferred (FieldIssue key (Just value) reason)
+              _ -> Heap.Deferred (FieldIssue key (Just value) "width or length requires further evaluation")]
           aggregate bounds isArray presence uniqueness element value = case value of
             Eval.AggregateValue values ->
               let count = toInteger (length values)
@@ -148,6 +162,7 @@ prepare plans
         Right Eval.IndeterminateValue
           | Entity.attributePresence attribute == T.Optional -> Heap.Satisfied
           | otherwise -> Heap.Failure (FieldIssue key (Just Eval.IndeterminateValue) "required field is absent")
+        Right value@(Eval.InvalidValue reason _) -> Heap.Failure (FieldIssue key (Just value) reason)
         Right value -> inspect value
     prefix key issue = issue { Heap.issuePath = Heap.FieldAt key : Heap.issuePath issue }
     primitive key body value =
@@ -161,6 +176,10 @@ prepare plans
             T.EnumerationType members -> Just (case value of
               Eval.ObservedEnumeration _ member -> T.TypeName member `elem` toList members
               Eval.EnumerationValue _ ordinal -> ordinal >= 0 && ordinal < length (toList members)
+              _ -> False)
+            T.BinaryType Nothing -> Just (case value of
+              Eval.BinaryValue bits bytes -> bits >= 0 && toInteger (Short.length bytes) == (toInteger bits + 7) `div` 8 &&
+                (bits == 0 || bits `mod` 8 == 0 || Short.index bytes 0 `shiftR` (bits `mod` 8) == 0)
               _ -> False)
             T.StringType Nothing -> Just (case value of Eval.TextValue _ -> True; _ -> False)
             T.IntegerType -> Just (case value of Eval.IntegerValue _ -> True; _ -> False)
@@ -205,8 +224,10 @@ entityChecks meaning (Graph.Residual root equations) =
       _ -> const (Heap.Deferred (ObligationIssue obligation "non-entity root obligation"))
 
 algebra :: Native.ScalarAlgebra Eval.ScalarValue
-algebra = Native.ScalarAlgebra Eval.IntegerValue Eval.RealValue Eval.Float64Value logical Eval.ObservedEnumeration Eval.SelectedValue Eval.AggregateValue (Eval.ReferenceValue . toInteger) Eval.TextValue Eval.IndeterminateValue
+algebra = Native.ScalarAlgebra Eval.IntegerValue Eval.RealValue Eval.Float64Value logical Eval.BinaryValue singleton Eval.ObservedEnumeration Eval.SelectedValue Eval.AggregateValue (Eval.ReferenceValue . toInteger) Eval.TextValue Eval.IndeterminateValue
   where
+    singleton (Eval.AggregateValue [value]) = value
+    singleton value = Eval.InvalidValue "edition requires exactly one item" value
     logical Native.FalseValue = Eval.LogicalValue Eval.FalseValue
     logical Native.UnknownValue = Eval.LogicalValue Eval.UnknownValue
     logical Native.TrueValue = Eval.LogicalValue Eval.TrueValue
@@ -220,7 +241,29 @@ validateEntityWith :: Ord edition => Maybe Resolve -> Validation edition -> edit
 validateEntityWith resolve (Validation editions) edition entity = case Map.lookup edition editions of
   Nothing -> Heap.Deferred (EntityIssue B.empty "edition semantics were not supplied")
   Just declarations -> case entity of
-    Model.External _ -> Heap.Deferred (EntityIssue B.empty "external components require complete entity assembly for heap validation")
+    Model.External components ->
+      let entries = [(Codec.declarationName codec,component)
+            | component@(Component.Component codec _) <- toList components]
+          supplied = Map.fromListWith (++) [(name,[component]) | (name,component) <- entries]
+          names = Map.keysSet supplied
+          known = [(name,prepared,lineage) | name <- Map.keys supplied,
+                    Just (prepared,lineage) <- [Map.lookup name declarations]]
+          ancestors = Set.fromList [ancestor | (name,_,lineage) <- known,
+                                    ancestor <- lineage,ancestor /= name]
+          required = Set.fromList (concat [lineage | (_,_,lineage) <- known])
+          unknown = Set.difference names (Map.keysSet declarations)
+          missing = Set.difference required names
+          access (Sem.Field (T.TypeName owner) (T.TypeName field)) = case Map.lookup owner supplied of
+            Just [Component.Component codec value] -> Codec.scalarField codec edition algebra (owner,field) value
+            Just _ -> Left "field owner has duplicate components"
+            Nothing -> Left "field owner component is missing"
+          issues = [Heap.Failure (EntityIssue name "duplicate external component")
+                   | (name,values) <- Map.toList supplied,length values /= 1] ++
+            [Heap.Failure (EntityIssue name "component does not exist in this edition") | name <- Set.toList unknown] ++
+            [Heap.Failure (EntityIssue name "required ancestor component is missing") | name <- Set.toList missing] ++
+            [Heap.Failure (EntityIssue B.empty "empty external component collection") | null entries]
+      in Heap.Conjunction (issues ++
+           [inspect resolve access | (name,inspect,_) <- known,Set.notMember name ancestors])
     Model.Simple codec value ->
       let name = Codec.declarationName codec
           access (Sem.Field (T.TypeName owner) (T.TypeName field)) =
@@ -291,7 +334,16 @@ referenceLineage :: Ord edition => Validation edition -> edition
   -> Model.Entity (Codec.Codec edition) (Codec.Codec edition)
   -> Either String (Maybe [B.ByteString])
 referenceLineage (Validation editions) edition entity = case entity of
-  Model.External _ -> Right Nothing
+  Model.External components -> do
+    declarations <- maybe (Left "edition semantics were not supplied") Right (Map.lookup edition editions)
+    let names = [Codec.declarationName codec | Component.Component codec _ <- toList components]
+    if null names || length names /= Set.size (Set.fromList names)
+      then Left "reference target has empty or duplicate components" else pure ()
+    lineages <- traverse (\name -> maybe (Left "reference target component is unavailable in this edition")
+      (Right . snd) (Map.lookup name declarations)) names
+    let required = Set.fromList (concat lineages)
+    if required == Set.fromList names then Right (Just (Set.toList required))
+      else Left "reference target is missing ancestor components"
   Model.Simple codec _ -> case Map.lookup edition editions >>= Map.lookup (Codec.declarationName codec) of
     Nothing -> Left "reference target is unavailable in this edition"
     Just (_,lineage) -> Right (Just lineage)

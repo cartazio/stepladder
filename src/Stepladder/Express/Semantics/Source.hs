@@ -4,9 +4,10 @@
 -- Unsupported forms are explicit obligations, never opaque structural matches.
 module Stepladder.Express.Semantics.Source
   ( Occurrence(..), Name(..), Field(..), IndexName(..), TypeHead(..), Obligation(..), BridgeError(..)
-  , derivedFieldAliases
-  , Meaning, elaborate, elaborateWithReferences, typeIdentity, normalType, residualType, sourceContext, resolveObservedValue, evaluateBound, checkAggregateBounds, checkUniqueValues, prepareScalarObligation, prepareScalarInspection, ScalarIssue, prepareEntityWhere, EntityWhereIssue(..), prepareEntityWhereInspection
+  , derivedFieldAliases, prepareDerivedAccess
+  , Meaning, elaborate, elaborateWithReferences, typeIdentity, normalType, residualType, sourceContext, resolveObservedValue, evaluateBound, checkAggregateBounds, checkUniqueValues, checkWidth, prepareScalarObligation, prepareScalarInspection, ScalarIssue, prepareEntityWhere, EntityWhereIssue(..), prepareEntityWhereInspection
   ) where
+import qualified Data.Text as Text
 import qualified Data.Map.Strict as M
 import Data.Foldable (toList)
 import Data.Functor.Identity (Identity(..))
@@ -213,10 +214,17 @@ prepareScalarObligation obligation = case obligation of
     BagType bounds _ -> aggregate scope bounds False Repeated
     SetType bounds _ -> aggregate scope bounds False Unique
     ArrayType bounds _ uniqueness _ -> aggregate scope (Just bounds) True uniqueness
+    StringType (Just width) -> sized scope width (\value -> case value of E.TextValue text -> Just (toInteger (Text.length text)); _ -> Nothing)
+    BinaryType (Just width) -> sized scope width (\value -> case value of E.BinaryValue bits _ -> Just (toInteger bits); _ -> Nothing)
     EnumerationType _ -> Right (const Heap.Holds) -- Carrier traversal checks membership.
     _ -> Left "type restriction requires further heap evaluation"
   _ -> Left "obligation requires type/entity/model heap evaluation"
   where
+    sized scope (Width bound fixed) measure = do
+      limit <- evaluate scope bound
+      pure $ \value -> case (limit,measure value) of
+        (E.IntegerValue width,Just count) -> checkWidth fixed width count
+        _ -> Heap.Stuck "width or value length is not determined"
     aggregate scope bounds isArray uniqueness = do
       limits <- traverse (\(Bounds lower upper) -> (,) <$> evaluate scope lower <*> evaluate scope upper) bounds
       pure $ \value -> case value of
@@ -260,6 +268,7 @@ prepareScalarInspection label meaning = do
         Right [(Heap.IndexAt index,element,item) | (index,item) <- zip [1..] values]
       (Constructor OptionalValue [_],E.IndeterminateValue) -> Right []
       (Constructor OptionalValue [element],item) -> Right [(Heap.PayloadAt,element,item)]
+      (Constructor Binary [],E.BinaryValue _ _) -> Right []
       (Constructor String [],E.TextValue _) -> Right []
       (Constructor Integer [],E.IntegerValue _) -> Right []
       (Constructor Real [],E.IntegerValue _) -> Right []
@@ -307,25 +316,16 @@ resolveField layout owner expression = case X.expressionNode expression of
 -- model checks are not silently represented by this scalar subset.
 prepareEntityWhere :: Meaning -> Obligation
   -> Either String [(Obligation,Either String (E.BoundPredicate Field))]
-prepareEntityWhere meaning@(Meaning _ _ _ layout _) obligation = case obligation of
-  EntityRestriction identity scope entity -> do
-    aliases <- derivedFieldAliases meaning (sourceEntityName entity)
-    pure (map (prepare aliases identity scope (sourceEntityName entity)) (toList (sourceWhere entity)))
+prepareEntityWhere (Meaning _ _ _ layout _) obligation = case obligation of
+  EntityRestriction identity scope entity ->
+    pure (map (prepare identity scope (sourceEntityName entity)) (toList (sourceWhere entity)))
   _ -> Left "expected an entity restriction"
   where
-    prepare aliases identity scope owner rule =
-      let follow seen field
-            | field `elem` seen = Left "cyclic derived field alias"
-            | otherwise = case [target | (source,target) <- aliases, source == field] of
-                [] -> Right field
-                target:targets | all (== target) targets -> follow (field:seen) target
-                        | otherwise -> Left "ambiguous derived field alias"
-          bind expression = do
-            resolved <- either (Left . show) Right (resolveField layout owner expression)
-            traverse (follow []) resolved
-          prepared = either (Left . show) Right (E.prepareBoundPredicate scope
-            (\expression -> either (Left . E.UnsupportedConstruct (X.expressionSpan expression)) Right
-              (bind expression)) rule)
+    prepare identity scope owner rule =
+      let bind expression = either
+            (Left . E.UnsupportedConstruct (X.expressionSpan expression) . show) Right
+            (resolveField layout owner expression)
+          prepared = either (Left . show) Right (E.prepareBoundPredicate scope bind rule)
       in (Predicate identity scope rule,prepared)
 
 -- This report covers only the entity WHERE rules. It deliberately does not
@@ -387,6 +387,44 @@ derivedFieldAliases (Meaning _ _ source layout _) owner = do
           origin <- either (Left . show) Right (resolveField layout declaring name)
           pure ((\key -> (key,field)) <$> origin)
 
+-- Derived values are evaluated from native field observations in their defining
+-- lexical scope. Recursion is diagnosed; unsupported expressions stay deferred.
+prepareDerivedAccess :: Meaning -> TypeName
+  -> Either String ((Field -> Either String E.ScalarValue) -> Field -> Either String E.ScalarValue)
+prepareDerivedAccess meaning@(Meaning _ scope _ layout _) owner = do
+  target <- maybe (Left "missing entity for derived evaluation") Right (S.lookupDeclaration owner layout)
+  lineage <- either (Left . show) (Right . toList) (S.entityLineage target)
+  equations <- M.fromList . concat <$> traverse prepareEntity lineage
+  let access native seen key
+        | key `elem` seen = Left "cyclic derived field evaluation"
+        | otherwise = case M.lookup key equations of
+            Nothing -> native key
+            Just prepared -> do
+              expression <- prepared
+              let keys = toList (E.expressionBindings expression)
+              values <- traverse (\field -> access native (key:seen) field >>= resolveObservedValue meaning) keys
+              let bindings = M.fromList (zip keys values)
+              either (Left . show) Right (E.executeBoundExpression expression
+                (\field -> maybe (Left E.InvalidResult) Right (M.lookup field bindings)))
+  pure (\native -> access native [])
+  where
+    prepareEntity declaration = do
+      scoped <- either (Left . show) Right (lookupType (S.declarationName declaration) scope)
+      case scopedValue scoped of
+        SourceEntity entity -> traverse (prepare (definingScope scoped) (sourceEntityName entity)) (toList (sourceDerived entity))
+        _ -> Left "non-entity in derived evaluation lineage"
+    prepare defining declaring (DerivedAttribute header expression) = do
+      let at = X.Expression (X.expressionSpan expression)
+          selector = case A.derivedName header of
+            A.DeclaredAttribute name -> at (X.Reference name)
+            A.RedeclaredAttribute group name _ -> at (X.Qualified
+              (at (X.Qualified (at (X.Constant X.Self)) (X.Group group))) (X.Attribute name))
+          bind node = either (Left . E.UnsupportedConstruct (X.expressionSpan node) . show) Right
+            (resolveField layout declaring node)
+      key <- either (Left . show) Right (resolveField layout declaring selector)
+        >>= maybe (Left "derived field absent from semantic layout") Right
+      pure (key,either (Left . show) Right (E.prepareBoundExpression defining bind expression))
+
 -- Bounds use the retained schema scope and the shared expression evaluator.
 evaluateBound :: Meaning -> BoundExpr -> Either String E.ScalarValue
 evaluateBound (Meaning _ scope _ _ _) (BoundExpr expression) = do
@@ -421,3 +459,8 @@ checkUniqueValues = walk M.empty False (1 :: Integer)
       Just key -> case M.lookup key seen of
         Just earlier -> Heap.Fails ("equal aggregate members at positions " ++ show earlier ++ " and " ++ show position)
         Nothing -> walk (M.insert key position seen) unknown (position+1) rest
+
+checkWidth :: Fixedness -> Integer -> Integer -> Heap.Decision
+checkWidth fixed width count
+  | (case fixed of FixedWidth -> count == width; VariableWidth -> count <= width) = Heap.Holds
+  | otherwise = Heap.Fails "value length violates the edition width"

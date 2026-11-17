@@ -15,6 +15,7 @@ module Stepladder.Express.Evaluate
   , reduceScalarLayer
   , ScalarDomain, RuleResult(..), prepareScalarDomain, checkScalarDomain
   , ScalarPredicate, prepareScalarPredicate, checkScalarPredicate
+  , BoundExpression, expressionBindings, prepareBoundExpression, executeBoundExpression
   , BoundPredicate, predicateBindings, prepareBoundPredicate, checkBoundPredicate
   ) where
 
@@ -24,6 +25,7 @@ import Control.Monad.Trans.Class (lift)
 import Control.Monad.Trans.State.Strict (StateT, get, put, modify', runStateT)
 import qualified Data.ByteString.Char8 as B
 import Data.Text (Text)
+import Data.ByteString.Short (ShortByteString)
 import qualified Data.Text as Text
 import qualified Data.Text.Encoding as Text
 import Data.Foldable (toList)
@@ -50,7 +52,7 @@ data Logical = FalseValue | UnknownValue | TrueValue deriving (Eq, Ord, Show)
 -- same value datatype with occurrence-qualified identities before comparison.
 type ScalarValue = Scalar BindingAddress
 data Scalar identity = IntegerValue !Integer | RealValue !Rational | Float64Value !Double
-  | ObservedEnumeration !B.ByteString !B.ByteString | SelectedValue !B.ByteString !(Scalar identity) | AggregateValue ![Scalar identity] | ReferenceValue !Integer | TextValue !Text | LogicalValue !Logical | EnumerationValue !identity !Int | IndeterminateValue
+  | BinaryValue !Int !ShortByteString | InvalidValue !String !(Scalar identity) | ObservedEnumeration !B.ByteString !B.ByteString | SelectedValue !B.ByteString !(Scalar identity) | AggregateValue ![Scalar identity] | ReferenceValue !Integer | TextValue !Text | LogicalValue !Logical | EnumerationValue !identity !Int | IndeterminateValue
   deriving (Show, Functor, Foldable, Traversable)
 
 -- Structural equality/order for normalization keys. Float bits are retained,
@@ -59,6 +61,8 @@ instance Eq identity => Eq (Scalar identity) where
   IntegerValue a == IntegerValue b = a == b
   RealValue a == RealValue b = a == b
   Float64Value a == Float64Value b = castDoubleToWord64 a == castDoubleToWord64 b
+  BinaryValue a x == BinaryValue b y = a == b && x == y
+  InvalidValue a x == InvalidValue b y = a == b && x == y
   ObservedEnumeration a x == ObservedEnumeration b y = a == b && x == y
   SelectedValue a x == SelectedValue b y = a == b && x == y
   AggregateValue a == AggregateValue b = a == b
@@ -73,6 +77,8 @@ instance Ord identity => Ord (Scalar identity) where
   compare (IntegerValue a) (IntegerValue b) = compare a b
   compare (RealValue a) (RealValue b) = compare a b
   compare (Float64Value a) (Float64Value b) = compare (castDoubleToWord64 a) (castDoubleToWord64 b)
+  compare (BinaryValue a x) (BinaryValue b y) = compare (a,x) (b,y)
+  compare (InvalidValue a x) (InvalidValue b y) = compare (a,x) (b,y)
   compare (ObservedEnumeration a x) (ObservedEnumeration b y) = compare (a,x) (b,y)
   compare (SelectedValue a x) (SelectedValue b y) = compare (a,x) (b,y)
   compare (AggregateValue a) (AggregateValue b) = compare a b
@@ -94,6 +100,8 @@ scalarTag (ReferenceValue _) = 7
 scalarTag (AggregateValue _) = 8
 scalarTag (SelectedValue _ _) = 9
 scalarTag (ObservedEnumeration _ _) = 10
+scalarTag (InvalidValue _ _) = 11
+scalarTag (BinaryValue _ _) = 12
 data ScalarType = TextScalar | IntegerScalar | RealScalar | NumberScalar | BooleanScalar | LogicalScalar
   | EnumerationScalar !BindingAddress !Int deriving (Eq, Show)
 
@@ -178,15 +186,25 @@ checkScalarPredicate (ScalarPredicate position body program) value = handleSTE i
 
 -- External field keys are explicit identities supplied by elaboration. Allocate
 -- their read slots once; runtime access is through the caller's loaded record.
-data BoundPredicate key = BoundPredicate !(SmallArray key) !E.SourceSpan !Expression !Program
+data BoundExpression key = BoundExpression !(SmallArray key) !Expression !Program
+data BoundPredicate key = BoundPredicate !E.SourceSpan !(BoundExpression key)
 
 predicateBindings :: BoundPredicate key -> SmallArray key
-predicateBindings (BoundPredicate keys _ _ _) = keys
+predicateBindings (BoundPredicate _ expression') = expressionBindings expression'
+
+expressionBindings :: BoundExpression key -> SmallArray key
+expressionBindings (BoundExpression keys _ _) = keys
 
 prepareBoundPredicate :: Ord key => Scope
   -> (E.Expression -> Either PreparationError (Maybe key))
   -> DomainRule -> Either PreparationError (BoundPredicate key)
-prepareBoundPredicate scope bind (DomainRule position _ predicate) = do
+prepareBoundPredicate scope bind (DomainRule position _ predicate) =
+  BoundPredicate position <$> prepareBoundExpression scope bind predicate
+
+prepareBoundExpression :: Ord key => Scope
+  -> (E.Expression -> Either PreparationError (Maybe key))
+  -> E.Expression -> Either PreparationError (BoundExpression key)
+prepareBoundExpression scope bind predicate = do
   keys <- collect predicate
   let ordered = Set.toAscList keys
       slots = Map.fromList (zip ordered (map Slot [0..]))
@@ -194,7 +212,7 @@ prepareBoundPredicate scope bind (DomainRule position _ predicate) = do
         Right (Just key) -> Map.lookup key slots
         _ -> Nothing -- collect already checked this exact source tree.
   (body,program) <- compile (expressionWith external scope Map.empty predicate)
-  pure (BoundPredicate (smallArrayFromList ordered) position body program)
+  pure (BoundExpression (smallArrayFromList ordered) body program)
   where
     collect expression'@(E.Expression _ layer) = do
       bound <- bind expression'
@@ -204,7 +222,12 @@ prepareBoundPredicate scope bind (DomainRule position _ predicate) = do
 
 checkBoundPredicate :: BoundPredicate key -> (key -> Either EvaluationError ScalarValue)
                     -> Either EvaluationError Logical
-checkBoundPredicate (BoundPredicate keys position body program) access = do
+checkBoundPredicate (BoundPredicate position expression') access =
+  executeBoundExpression expression' access >>= logicalOperand position
+
+executeBoundExpression :: BoundExpression key -> (key -> Either EvaluationError ScalarValue)
+                       -> Either EvaluationError ScalarValue
+executeBoundExpression (BoundExpression keys body program) access = do
   values <- traverse access keys
   handleSTE id $ do
     cells <- newSmallArray (sizeofSmallArray values) IndeterminateValue
@@ -214,8 +237,7 @@ checkBoundPredicate (BoundPredicate keys position body program) access = do
     install 0
     constants <- newMutVar IntMap.empty
     let frame = Frame Nothing mempty cells Nothing constants
-    value <- evaluateIn program frame body
-    either throwSTE pure (logicalOperand position value)
+    evaluateIn program frame body
 
 newtype Slot = Slot Int deriving (Eq, Ord)
 
@@ -234,6 +256,7 @@ data Operation = Literal !ScalarValue | ReadSlot !Slot
   | Binary !BinaryOperator !Expression !Expression
   | Interval !E.IntervalOperator !E.IntervalOperator !Expression !Expression !Expression
 data BinaryOperator = Arithmetic !Arithmetic | Logic !LogicalOperator | Comparison !Relation
+  | IdentityComparison !Bool -- True for :=:, False for :<>:.
 data Arithmetic = Add | Subtract | Multiply | Divide | IntegerDivide | Modulo
 data LogicalOperator = Conjunction | Disjunction | ExclusiveOr
 data ScalarBuiltin = Exists | Absolute | Odd | Length | SizeOf
@@ -577,9 +600,9 @@ binaryOperator operator = case operator of
   E.Or -> Just (Logic Disjunction)
   E.Xor -> Just (Logic ExclusiveOr)
   E.Equal -> Just (Comparison Equal)
-  E.InstanceEqual -> Just (Comparison Equal)
+  E.InstanceEqual -> Just (IdentityComparison True)
   E.NotEqual -> Just (Comparison NotEqual)
-  E.InstanceNotEqual -> Just (Comparison NotEqual)
+  E.InstanceNotEqual -> Just (IdentityComparison False)
   E.Less -> Just (Comparison Less)
   E.LessEqual -> Just (Comparison LessEqual)
   E.Greater -> Just (Comparison Greater)
@@ -916,6 +939,12 @@ binary position operation left right = case operation of
       case (a,b) of
         (Just x,Just y) -> RealValue <$> realArithmetic operator x y
         _ -> Right IndeterminateValue
+  IdentityComparison equal -> case (reference left,reference right) of
+    (IndeterminateValue,_) -> Right (LogicalValue UnknownValue)
+    (_,IndeterminateValue) -> Right (LogicalValue UnknownValue)
+    (ReferenceValue a,ReferenceValue b) ->
+      Right (LogicalValue (if (a == b) == equal then TrueValue else FalseValue))
+    _ -> Left (InvalidOperands position)
   Comparison _ | left == IndeterminateValue || right == IndeterminateValue -> Right (LogicalValue UnknownValue)
   Comparison operator -> do
       ordering <- case compareValues left right of
@@ -931,6 +960,8 @@ binary position operation left right = case operation of
             GreaterEqual -> ordering /= LT
       pure (LogicalValue (if holds then TrueValue else FalseValue))
   where
+    reference (SelectedValue _ value) = reference value
+    reference value = value
     integral operator = do
       a <- integerOperand position left
       b <- integerOperand position right

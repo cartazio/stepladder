@@ -143,7 +143,7 @@ generateEntityImplementationsWith extra root groups layout = do
               [("decodeToken_", "Fields"), ("decodeEvent_", "Fields"), ("encode_", "Fields"),
                ("Fields", "(..)"), ("decodeComponentToken_", ""), ("decodeComponentEvent_", ""),
                ("encodeComponent_", ""), ("entityFields_", ""), ("componentFields_", ""),
-               ("encodeExternal_", ""), ("decodeRecords_", ""), ("scalarField_", "")]]
+               ("encodeExternal_", ""), ("decodeRecords_", ""), ("scalarField_", ""), ("scalarComponentField_", "")]]
     additions <- traverse (extra names) localEntities
     domain <- traverse (emitDeclaration names) selected
     tokens <- traverse (emitDecoderWith token TokenInput names) selected
@@ -158,6 +158,7 @@ generateEntityImplementationsWith extra root groups layout = do
       (\d -> "componentFields_" ++ named d)
     valueAccessors <- traverse (emitValueObserver names) [d | d <- selected, DefinedType _ <- [declarationBody d]]
     scalarAccessors <- traverse (emitScalarAccessor names) localEntities
+    componentAccessors <- traverse (emitComponentAccessor names derivable) localEntities
     checks <- forM localEntities $ \d -> do
       slots <- either (Left . show) (Right . toList) (entityParameterSlots d)
       readers <- forM slots $ \slot -> do
@@ -189,7 +190,7 @@ generateEntityImplementationsWith extra root groups layout = do
             "import qualified Stepladder.Model.Recovery as Recovery"] ++
            ["import " ++ root ++ "." ++ dependency | dependency <- Set.toAscList imports])
     pure (moduleName, preamble ++ "\n" ++ concat
-      (domain ++ tokens ++ events ++ encoders ++ external ++ records ++ componentSource ++ checks ++ valueAccessors ++ scalarAccessors ++ map snd additions))
+      (domain ++ tokens ++ events ++ encoders ++ external ++ records ++ componentSource ++ checks ++ valueAccessors ++ scalarAccessors ++ componentAccessors ++ map snd additions))
 
 
 -- Native record field observation is generated from the same ordered slots and
@@ -217,6 +218,7 @@ emitValueObserver names declaration = do
     _ -> Left "value observer requires a defined type"
   pure (function ++ " :: M.ScalarAlgebra result -> " ++ owner ++ " -> Either String result\n" ++ body ++ "\n")
 
+observeProjection :: N.Names -> Plan.ScalarProjection -> String -> Template.Template String
 observeProjection names = projection
   where
     scalar runtime expression = Template.syntax "Right (M." <>
@@ -247,6 +249,7 @@ observeProjection names = projection
             Template.syntax " " <> inner <> Template.syntax ")")
             (Template.identifier "scalarValue") wrappers
           body = case primitive of
+            Plan.BinaryCodec -> Template.syntax "case scalarValue of { M.Binary bits bytes -> Right (M.scalarBinary algebra bits bytes) }"
             Plan.TextCodec -> Template.syntax "case scalarValue of { M.MissingText -> Right (M.scalarIndeterminate algebra); M.SuppliedText value -> " <>
               scalar "scalarText" (Template.identifier "value") <> Template.syntax " }"
             Plan.IntegerCodec -> scalar "scalarInteger" (Template.syntax "toInteger " <> Template.identifier "scalarValue")
@@ -263,34 +266,55 @@ observeProjection names = projection
 emitScalarAccessor :: N.Names -> Declaration -> Either String String
 emitScalarAccessor names declaration = do
   slots <- either (Left . show) (Right . toList) (entityParameterSlots declaration)
+  let name = N.typeName names (declarationName declaration)
+  emitFieldAccessor names ("scalarField_" ++ name) name slots (const False)
+    (\variable -> recordExpression names "" (pure . variable) declaration)
+
+emitComponentAccessor :: N.Names -> Set.Set AttributeKey -> Declaration -> Either String String
+emitComponentAccessor names derivable declaration = do
+  slots <- componentParameters declaration
+  let name = N.typeName names (declarationName declaration)
+      typ = "Fields" ++ name
+  emitFieldAccessor names ("scalarComponentField_" ++ name) typ slots
+    (\slot -> Set.member (attributeKey slot) derivable)
+    (\variable -> pure ("(" ++ unwords (typ : map variable slots) ++ ")"))
+
+emitFieldAccessor :: N.Names -> String -> String -> [AttributeSlot]
+  -> (AttributeSlot -> Bool) -> ((AttributeSlot -> String) -> Either String String)
+  -> Either String String
+emitFieldAccessor names function valueType slots canDerive patternFor = do
   let projections = Map.fromList [(attributeKey slot,Plan.scalarProjection (attributeType (slotAttribute slot)))
         | slot <- slots,slotMode slot == Supplied]
       supported = [attributeKey slot | slot <- slots,Just (Right _) <- [Map.lookup (attributeKey slot) projections]]
       (bindings,localNames) = N.allocateBindings ["algebra","fieldKey","scalarValue","value"]
         [(key,"field" ++ show index) | (index,key) <- zip [0 :: Int ..] supported]
       variable slot = maybe "_" (N.bindingName localNames) (Map.lookup (attributeKey slot) bindings)
-      function = "scalarField_" ++ N.typeName names (declarationName declaration)
-  patternText <- recordExpression names "" (pure . variable) declaration
+  patternText <- patternFor variable
   branches <- forM slots $ \slot -> do
     let (TypeName owner,TypeName label) = attributeKey slot
         key = Template.syntax "(" <> Template.literal (B.unpack owner) <>
           Template.syntax "," <> Template.literal (B.unpack label) <> Template.syntax ")"
         failure reason = Template.syntax "Left " <> Template.literal reason
+        supplied argument plan = if attributePresence (slotAttribute slot) == Optional then
+          Template.syntax "case " <> Template.identifier argument <>
+          Template.syntax " of { Nothing -> Right (M.scalarIndeterminate algebra); Just value -> " <>
+          observeProjection names plan "value" <> Template.syntax " }"
+          else observeProjection names plan argument
         observed = case slotMode slot of
           Computed -> failure "derived field requires heap evaluation"
           Supplied -> case projections Map.! attributeKey slot of
             Left reason -> failure reason
-            Right plan -> if attributePresence (slotAttribute slot) == Optional then
+            Right plan -> if canDerive slot then
               Template.syntax "case " <> Template.identifier (variable slot) <>
-              Template.syntax " of { Nothing -> Right (M.scalarIndeterminate algebra); Just value -> " <>
-              observeProjection names plan "value" <> Template.syntax " }"
-              else observeProjection names plan (variable slot)
+              Template.syntax " of { C.Derived -> Left \"derived field requires heap evaluation\"; C.Supplied suppliedValue -> " <>
+              supplied "suppliedValue" plan <> Template.syntax " }"
+              else supplied (variable slot) plan
     pure (Template.syntax "  " <> key <> Template.syntax " -> " <> observed <> Template.syntax "\n")
   let algebra = if null supported then "_" else "algebra"
   pure (Template.render id (
     Template.identifier function <>
     Template.syntax " :: M.ScalarAlgebra scalar -> (B.ByteString,B.ByteString) -> " <>
-    Template.identifier (N.typeName names (declarationName declaration)) <>
+    Template.identifier valueType <>
     Template.syntax " -> Either String scalar\n" <>
     Template.identifier function <> Template.syntax " " <>
     Template.identifier algebra <> Template.syntax " fieldKey " <>
@@ -386,8 +410,9 @@ generateUnifiedEntityImplementations root groups commonSource editions = do
           let renderKey (owner,field) = "(" ++ quoted owner ++ "," ++ quoted field ++ ")"
               scalarAlias parameter = case parameter of
                 Plan.DerivedParameter source -> "  " ++ renderKey source ++ " -> Left \"derived field requires heap evaluation\"\n"
-                Plan.SuppliedParameter source _ target _ _ _ -> "  " ++ renderKey source ++ " -> scalarField_" ++ name ++
-                  " algebra " ++ renderKey target ++ " value\n"
+                Plan.SuppliedParameter source _ target _ _ adaptation -> "  " ++ renderKey source ++ " -> " ++
+                  (case adaptation of Plan.SameValue -> ""; Plan.SingletonSetValue -> "fmap (M.scalarSingleton algebra) $ ") ++
+                  "scalarField_" ++ name ++ " algebra " ++ renderKey target ++ " value\n"
               scalarBody = "wireScalar_" ++ private ++
                 " :: M.ScalarAlgebra scalar -> (B.ByteString,B.ByteString) -> " ++ name ++ " -> Either String scalar\n" ++
                 (if nativeRead then "wireScalar_" ++ private ++ " = scalarField_" ++ name ++ "\n\n"
@@ -438,8 +463,10 @@ generateUnifiedEntityImplementations root groups commonSource editions = do
               , entityCodec ++ " = Codec.Codec " ++ quoted (declarationName declaration) ++ " scalarFieldFor_" ++ name ++ " readToken_" ++ name ++ " readEvent_" ++ name ++
                   " (\\edition value -> (recordPrefix_" ++ name ++ " edition <>) <$> write_" ++ name ++ " edition value) checkFields_" ++ name
               , componentCodec ++ " :: Codec.Codec Edition Fields" ++ name
-              , componentCodec ++ " = Codec.Codec " ++ quoted (declarationName declaration) ++ " (\\_ _ _ _ -> Left \"component scalar projection requires complete entity assembly\") readComponent_" ++ name ++ " streamComponent_" ++ name ++
+              , componentCodec ++ " = Codec.Codec " ++ quoted (declarationName declaration) ++ " scalarComponentFieldFor_" ++ name ++ " readComponent_" ++ name ++ " streamComponent_" ++ name ++
                   " writeComponent_" ++ name ++ " componentChecks_" ++ name
+              , "scalarComponentFieldFor_" ++ name ++ " :: Edition -> M.ScalarAlgebra scalar -> (B.ByteString,B.ByteString) -> Fields" ++ name ++ " -> Either String scalar"
+              , componentBranches ("scalarComponentFieldFor_" ++ name) ("scalarComponentField_" ++ name) ("\\_ _ _ -> Left " ++ componentProblem)
               , "readComponent_" ++ name ++ " :: Edition -> Token.Decoder Fields" ++ name
               , componentBranches ("readComponent_" ++ name) ("decodeComponentToken_" ++ name) ("Token.failure " ++ componentProblem)
               , "streamComponent_" ++ name ++ " :: Edition -> Event.Decoder s Fields" ++ name

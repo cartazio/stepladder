@@ -137,7 +137,6 @@ scalarProjection input = do
   (base,wrappers) <- unwrapAliases Set.empty input
   codec <- valueCodec base
   case codec of
-    ScalarCodec BinaryCodec -> Left "binary is outside the current scalar observation fragment"
     ScalarCodec primitive -> Right (ScalarProjection wrappers primitive)
     ReferenceCodec -> Right ReferenceProjection
     AggregateCodec storage optional _ -> do

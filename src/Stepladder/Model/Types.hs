@@ -67,6 +67,8 @@ data ScalarAlgebra result = ScalarAlgebra
   , scalarReal :: Rational -> result
   , scalarFloat64 :: Double -> result
   , scalarLogical :: Logical -> result
+  , scalarBinary :: Int -> ShortByteString -> result
+  , scalarSingleton :: result -> result
   , scalarEnumeration :: ByteString -> ByteString -> result
   , scalarSelected :: ByteString -> result -> result
   , scalarAggregate :: [result] -> result
