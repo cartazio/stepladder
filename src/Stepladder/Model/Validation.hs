@@ -3,7 +3,8 @@
 -- Prepared schema checks observe native heap values; no encode/reparse round trip.
 module Stepladder.Model.Validation
   ( Validation, Issue(..), prepare, prepareSources, validateEntity, validateEditions
-  , validateModel, validateRecovered, acceptedEditions
+  , ModelReport(..), modelStatus, validateModel, validateRecovered, acceptedEditions
+  , validateModelEditions, validateRecoveredEditions, acceptedModelEditions, acceptedRecoveredEditions
   , Heap.Status(..), Heap.Report(..), Heap.status
   ) where
 import qualified Data.ByteString as B
@@ -50,6 +51,7 @@ data Issue
   | SubtypeIssue !B.ByteString ![B.ByteString] !String
   | UniqueIssue !B.ByteString !(Maybe T.TypeName)
       ![(Integer,[(Sem.Field,Either String Eval.ScalarValue)])] !String
+  | RuleIssue !(Routine.Rule Source.SourceDeclaration) !String
   | AtPosition !Integer !Issue
 
 type Access = Sem.Field -> Either String Eval.ScalarValue
@@ -65,6 +67,23 @@ data Unique = Unique !B.ByteString !Int !(Maybe T.TypeName) ![Sem.Field]
 data Validation edition = Validation
   (Map.Map edition (Map.Map B.ByteString (Prepared,[B.ByteString],Derive)))
   (Map.Map edition (Map.Map B.ByteString [Unique]))
+  (Map.Map edition (Heap.Report Issue))
+
+-- Global obligations have a place even when every DATA section is empty.
+-- Entity IDs and duplicate occurrences remain in their existing report maps.
+data ModelReport identity = ModelReport
+  { populationReport :: !(Heap.Report Issue)
+  , sectionReports :: !(NonEmpty (Map.Map identity (NonEmpty (Heap.Report Issue))))
+  }
+
+modelStatus :: ModelReport identity -> Heap.Status
+modelStatus (ModelReport population sections) = Heap.status (Heap.Conjunction
+  (population : [report | section <- NE.toList sections,occurrences <- Map.elems section,
+                         report <- NE.toList occurrences]))
+
+populationObligations :: Ord edition => Validation edition -> edition -> Heap.Report Issue
+populationObligations (Validation _ _ editions) edition = Map.findWithDefault
+  (Heap.Deferred (EntityIssue B.empty "edition semantics were not supplied")) edition editions
 
 referenceAccess :: Maybe Resolve -> Eval.ScalarValue -> Sem.Field -> Either String Eval.ScalarValue
 referenceAccess resolver value field = case value of
@@ -95,7 +114,11 @@ prepare plans
   | otherwise = do
       prepared <- traverse edition plans
       pure (Validation (Map.fromList [(flag,entities) | (flag,entities,_) <- prepared])
-        (Map.fromList [(flag,unique) | (flag,_,unique) <- prepared]))
+        (Map.fromList [(flag,unique) | (flag,_,unique) <- prepared])
+        (Map.fromList [(flag,Heap.Conjunction
+          [Heap.Deferred (RuleIssue rule "population RULE evaluation is not implemented")
+          | Source.SourceRule rule <- toList (Source.sourceDeclarations (Plan.sourceSyntax plan))])
+          | (flag,plan) <- plans]))
   where
     edition (flag,plan) = do
       bound <- either (Left . show) Right (Schema.bindSchema
@@ -148,7 +171,7 @@ prepare plans
       pure (name,((\actual resolve native -> let access = derive resolve native in Heap.Conjunction
         (map (\rule -> subtypeCheck descendants actual (Source.subtypeRoot rule)
           (Source.subtypeAbstract rule) (fmap toList (Source.subtypeTotalOver rule)) (Source.subtypeExpression rule)) subtypeRules ++
-         globalCheck : entityChecks (Plan.sourceMeaning plan) descendants actual (maybe False (const True) resolve) residual
+         (maybe globalCheck (const Heap.Satisfied) resolve) : entityChecks (Plan.sourceMeaning plan) descendants actual (maybe False (const True) resolve) residual
           (\path -> Sem.readFieldPath access (referenceAccess resolve) path >>= Sem.resolveObservedValue (Plan.sourceMeaning plan))
           : map (\check -> check resolve access) fieldChecks)),
         [ancestor | declaration <- lineage, let T.TypeName ancestor = Schema.declarationName declaration],derive))
@@ -328,7 +351,7 @@ validateEntity validation = validateEntityWith Nothing validation
 
 validateEntityWith :: Ord edition => Maybe Resolve -> Validation edition -> edition
   -> Model.Entity (Codec.Codec edition) (Codec.Codec edition) -> Heap.Report Issue
-validateEntityWith resolve (Validation editions _) edition entity = case Map.lookup edition editions of
+validateEntityWith resolve (Validation editions _ _) edition entity = case Map.lookup edition editions of
   Nothing -> Heap.Deferred (EntityIssue B.empty "edition semantics were not supplied")
   Just declarations -> case entity of
     Model.External components ->
@@ -360,17 +383,39 @@ validateEntityWith resolve (Validation editions _) edition entity = case Map.loo
 
 validateEditions :: Ord edition => Validation edition
   -> Model.Entity (Codec.Codec edition) (Codec.Codec edition) -> Map.Map edition (Heap.Report Issue)
-validateEditions validation@(Validation editions _) entity = Map.mapWithKey
-  (\edition _ -> validateEntity validation edition entity) editions
+validateEditions validation entity = eachEdition validation (\edition -> validateEntity validation edition entity)
+
+eachEdition :: Validation edition -> (edition -> result) -> Map.Map edition result
+eachEdition (Validation editions _ _) inspect = Map.mapWithKey (\edition _ -> inspect edition) editions
+
+validateModelEditions :: Ord edition => Validation edition
+  -> Model.Model (Codec.Codec edition) (Codec.Codec edition) -> Map.Map edition (ModelReport Int64)
+validateModelEditions validation model = eachEdition validation (\edition -> validateModel validation edition model)
+
+validateRecoveredEditions :: Ord edition => Validation edition
+  -> Recovery.Model (Model.Entity (Codec.Codec edition) (Codec.Codec edition))
+  -> Map.Map edition (ModelReport Raw.EntityId)
+validateRecoveredEditions validation model = eachEdition validation (\edition -> validateRecovered validation edition model)
+
+acceptedModelEditions :: Ord edition => Validation edition
+  -> Model.Model (Codec.Codec edition) (Codec.Codec edition) -> Set.Set edition
+acceptedModelEditions validation = acceptedModels . validateModelEditions validation
+
+acceptedRecoveredEditions :: Ord edition => Validation edition
+  -> Recovery.Model (Model.Entity (Codec.Codec edition) (Codec.Codec edition)) -> Set.Set edition
+acceptedRecoveredEditions validation = acceptedModels . validateRecoveredEditions validation
+
+acceptedModels :: Map.Map edition (ModelReport identity) -> Set.Set edition
+acceptedModels = Map.keysSet . Map.filter ((== Heap.Accepted) . modelStatus)
 
 acceptedEditions :: Ord edition => Validation edition
   -> Model.Entity (Codec.Codec edition) (Codec.Codec edition) -> Set.Set edition
 acceptedEditions validation = Map.keysSet . Map.filter ((== Heap.Accepted) . Heap.status) . validateEditions validation
 
 validateModel :: Ord edition => Validation edition -> edition
-  -> Model.Model (Codec.Codec edition) (Codec.Codec edition) -> Map.Map Int64 (NonEmpty (Heap.Report Issue))
-validateModel validation edition (_,instances) = runIdentity
-  (Reader.runReaderC (Instances.foldRecords record (pure Map.empty) instances) instances pure)
+  -> Model.Model (Codec.Codec edition) (Codec.Codec edition) -> ModelReport Int64
+validateModel validation edition (_,instances) = ModelReport (populationObligations validation edition)
+  (runIdentity (Reader.runReaderC (Instances.foldRecords record (pure Map.empty) instances) instances pure) :| [])
   where
     uniqueReports = populationUnique validation edition (resolveReference validation edition instances) []
       (Instances.foldRecords (\identity entity rest -> (toInteger identity,entity):rest) [] instances)
@@ -387,9 +432,9 @@ validateModel validation edition (_,instances) = runIdentity
 
 validateRecovered :: Ord edition => Validation edition -> edition
   -> Recovery.Model (Model.Entity (Codec.Codec edition) (Codec.Codec edition))
-  -> NonEmpty (Map.Map Raw.EntityId (NonEmpty (Heap.Report Issue)))
-validateRecovered validation edition model = runIdentity
-  (Reader.runReaderC (traverse inspectSection (Recovery.sections model)) allEntities pure)
+  -> ModelReport Raw.EntityId
+validateRecovered validation edition model = ModelReport (populationObligations validation edition)
+  (runIdentity (Reader.runReaderC (traverse inspectSection (Recovery.sections model)) allEntities pure))
   where
     allEntities = Map.unionsWith (<>) (map Recovery.entities (NE.toList (Recovery.sections model)))
     uniqueReports = populationUnique validation edition (resolveRecovered validation edition allEntities)
@@ -428,7 +473,7 @@ resolveRecovered validation edition heap = makeResolver validation edition $ \ta
 populationUnique :: Ord edition => Validation edition -> edition -> Resolve -> [Integer]
   -> [(Integer,Model.Entity (Codec.Codec edition) (Codec.Codec edition))]
   -> Map.Map Integer (Heap.Report Issue)
-populationUnique validation@(Validation _ editions) edition resolve missing records =
+populationUnique validation@(Validation _ editions _) edition resolve missing records =
   Map.foldl' finish Map.empty indices
   where
     rules = Map.findWithDefault Map.empty edition editions
@@ -492,7 +537,7 @@ makeResolver validation edition lookupEntity = resolve Set.empty
 
 entityAccess :: Ord edition => Validation edition -> edition -> Maybe Resolve
   -> Model.Entity (Codec.Codec edition) (Codec.Codec edition) -> Access
-entityAccess (Validation editions _) edition resolve entity key@(Sem.Field (T.TypeName owner) _) = do
+entityAccess (Validation editions _ _) edition resolve entity key@(Sem.Field (T.TypeName owner) _) = do
   declarations <- maybe (Left "edition semantics were not supplied") Right (Map.lookup edition editions)
   case entity of
     Model.Simple codec _ -> case Map.lookup (Codec.declarationName codec) declarations of
@@ -521,7 +566,7 @@ nativeAccess edition entity (Sem.Field (T.TypeName owner) (T.TypeName field)) = 
 referenceLineage :: Ord edition => Validation edition -> edition
   -> Model.Entity (Codec.Codec edition) (Codec.Codec edition)
   -> Either String (Maybe [B.ByteString])
-referenceLineage (Validation editions _) edition entity = case entity of
+referenceLineage (Validation editions _ _) edition entity = case entity of
   Model.External components -> do
     declarations <- maybe (Left "edition semantics were not supplied") Right (Map.lookup edition editions)
     let names = [Codec.declarationName codec | Component.Component codec _ <- toList components]
