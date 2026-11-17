@@ -18516,3 +18516,10 @@ test-suite shared-schema-laws
                  Unified.Internal.STATE,
                  Unified.Internal.WIDE
   build-depends: stepladder, stepladder:express, bytestring, primitive, vector, directory, filepath
+
+executable stepladder-measure
+  import: settings
+  hs-source-dirs: app-measure
+  main-is: Main.hs
+  ghc-options: -rtsopts
+  build-depends: stepladder, bytestring, directory
