@@ -4,7 +4,7 @@
 -- Unsupported forms are explicit obligations, never opaque structural matches.
 module Stepladder.Express.Semantics.Source
   ( Occurrence(..), Name(..), Field(..), IndexName(..), TypeHead(..), Obligation(..), BridgeError(..)
-  , derivedFieldAliases, prepareDerivedAccess
+  , derivedFieldAliases, prepareDerivedAccess, FieldPath(..), readFieldPath
   , Meaning, elaborate, elaborateWithReferences, typeIdentity, normalType, residualType, sourceContext, resolveObservedValue, evaluateBound, checkAggregateBounds, checkUniqueValues, checkWidth, prepareScalarObligation, prepareScalarInspection, ScalarIssue, prepareEntityWhere, EntityWhereIssue(..), prepareEntityWhereInspection
   ) where
 import qualified Data.Text as Text
@@ -33,6 +33,16 @@ data Name = Name !Occurrence !BindingAddress deriving (Eq, Ord, Show)
 -- Qualified field origin survives diamonds and renamed redeclarations. Source
 -- occurrence provenance stays in the residual, not in this cross-edition key.
 data Field = Field !TypeName !TypeName deriving (Eq, Ord, Show)
+-- A field's identity is not the path used to reach it through the heap.
+data FieldPath = LocalField !Field | ReferencedField !FieldPath !Field
+  deriving (Eq, Ord, Show)
+
+readFieldPath :: (Field -> Either String E.ScalarValue)
+  -> (E.ScalarValue -> Field -> Either String E.ScalarValue)
+  -> FieldPath -> Either String E.ScalarValue
+readFieldPath local reference path = case path of
+  LocalField field -> local field
+  ReferencedField base field -> readFieldPath local reference base >>= (\value -> reference value field)
 data IndexName = IndexField !Field | IndexGlobal !Name | IndexBuiltin !TypeName
   deriving (Eq, Ord, Show)
 data TypeHead = Boolean | Logical | Integer | Number | Real | String | Binary
@@ -311,11 +321,64 @@ resolveField layout owner expression = case X.expressionNode expression of
     visible (A.DeclaredAttribute name) = name
     visible (A.RedeclaredAttribute _ original renamed) = maybe original id renamed
 
+-- Follow only schema-typed entity references. Unsupported SELECT narrowing and
+-- aggregate indexing remain explicit evaluator obligations, not guessed paths.
+resolveFieldPath :: S.Schema -> TypeName -> X.Expression -> Either V.Error (Maybe FieldPath)
+resolveFieldPath layout owner expression = fmap (fmap fst) (resolve expression)
+  where
+    unsupported :: Either V.Error a
+    unsupported = Left (V.Unsupported expression)
+    declaration name = maybe (Left (V.Unbound name)) Right (S.lookupDeclaration name layout)
+    fieldType declaring key = do
+      target <- declaration declaring
+      slots <- either (const unsupported) (Right . toList) (S.entityAttributeSlots target)
+      case [A.attributeType (S.slotAttribute slot) | slot <- slots,
+            Field (S.declarationName (S.slotOrigin slot)) (S.slotOriginalName slot) == key] of
+        [body] -> Right body
+        _ -> unsupported
+    entity body = case body of
+      NamedType target -> do
+        resolved <- either (const unsupported) Right (S.resolveAlias target)
+        case S.declarationBody resolved of
+          S.EntityType _ -> Right resolved
+          _ -> unsupported
+      _ -> unsupported
+    resolve node = do
+      direct <- resolveField layout owner node
+      case direct of
+        Just key -> Just . (,) (LocalField key) <$> fieldType owner key
+        Nothing -> case X.expressionNode node of
+          X.Qualified base (X.Attribute name) -> do
+            parent <- resolve base
+            case parent of
+              Nothing -> Right Nothing
+              Just (path,body) -> do
+                target <- entity body
+                let declaring = S.declarationName target
+                    selector = X.Expression (X.expressionSpan node) (X.Qualified
+                      (X.Expression (X.expressionSpan base) (X.Constant X.Self)) (X.Attribute name))
+                key <- resolveField layout declaring selector >>= maybe unsupported Right
+                typ <- fieldType declaring key
+                pure (Just (ReferencedField path key,typ))
+          X.Qualified base (X.Group group) -> do
+            parent <- resolve base
+            case parent of
+              Nothing -> Right Nothing
+              Just (path,body) -> do
+                target <- entity body
+                lineage <- either (const unsupported) (Right . toList) (S.entityLineage target)
+                if group `elem` map S.declarationName lineage then do
+                  narrowed <- declaration group
+                  pure (Just (path,NamedType narrowed))
+                else unsupported
+          X.Parenthesized nested -> resolve nested
+          _ -> Right Nothing
+
 -- Prepare the WHERE portion of an entity obligation using exactly the same
 -- qualified-field resolver as index normalization. UNIQUE/population and other
 -- model checks are not silently represented by this scalar subset.
 prepareEntityWhere :: Meaning -> Obligation
-  -> Either String [(Obligation,Either String (E.BoundPredicate Field))]
+  -> Either String [(Obligation,Either String (E.BoundPredicate FieldPath))]
 prepareEntityWhere (Meaning _ _ _ layout _) obligation = case obligation of
   EntityRestriction identity scope entity ->
     pure (map (prepare identity scope (sourceEntityName entity)) (toList (sourceWhere entity)))
@@ -324,7 +387,7 @@ prepareEntityWhere (Meaning _ _ _ layout _) obligation = case obligation of
     prepare identity scope owner rule =
       let bind expression = either
             (Left . E.UnsupportedConstruct (X.expressionSpan expression) . show) Right
-            (resolveField layout owner expression)
+            (resolveFieldPath layout owner expression)
           prepared = either (Left . show) Right (E.prepareBoundPredicate scope bind rule)
       in (Predicate identity scope rule,prepared)
 
@@ -334,12 +397,12 @@ prepareEntityWhere (Meaning _ _ _ layout _) obligation = case obligation of
 -- requested field observation, including unsupported access and actual values.
 data EntityWhereIssue = EntityWhereIssue
   { whereObligation :: !Obligation
-  , whereFields :: ![(Field,Either String E.ScalarValue)]
+  , whereFields :: ![(FieldPath,Either String E.ScalarValue)]
   , whereReason :: !String
   }
 
 prepareEntityWhereInspection :: Meaning -> Obligation
-  -> Either String ((Field -> Either String E.ScalarValue) -> Heap.Report EntityWhereIssue)
+  -> Either String ((FieldPath -> Either String E.ScalarValue) -> Heap.Report EntityWhereIssue)
 prepareEntityWhereInspection meaning obligation = do
   rules <- prepareEntityWhere meaning obligation
   pure (\access -> Heap.Conjunction (map (inspect access) rules))
@@ -390,23 +453,25 @@ derivedFieldAliases (Meaning _ _ source layout _) owner = do
 -- Derived values are evaluated from native field observations in their defining
 -- lexical scope. Recursion is diagnosed; unsupported expressions stay deferred.
 prepareDerivedAccess :: Meaning -> TypeName
-  -> Either String ((Field -> Either String E.ScalarValue) -> Field -> Either String E.ScalarValue)
+  -> Either String ((E.ScalarValue -> Field -> Either String E.ScalarValue)
+    -> (Field -> Either String E.ScalarValue) -> Field -> Either String E.ScalarValue)
 prepareDerivedAccess meaning@(Meaning _ scope _ layout _) owner = do
   target <- maybe (Left "missing entity for derived evaluation") Right (S.lookupDeclaration owner layout)
   lineage <- either (Left . show) (Right . toList) (S.entityLineage target)
   equations <- M.fromList . concat <$> traverse prepareEntity lineage
-  let access native seen key
+  let access reference native seen key
         | key `elem` seen = Left "cyclic derived field evaluation"
         | otherwise = case M.lookup key equations of
             Nothing -> native key
             Just prepared -> do
               expression <- prepared
               let keys = toList (E.expressionBindings expression)
-              values <- traverse (\field -> access native (key:seen) field >>= resolveObservedValue meaning) keys
+              values <- traverse (\path -> readFieldPath (access reference native (key:seen)) reference path
+                >>= resolveObservedValue meaning) keys
               let bindings = M.fromList (zip keys values)
               either (Left . show) Right (E.executeBoundExpression expression
                 (\field -> maybe (Left E.InvalidResult) Right (M.lookup field bindings)))
-  pure (\native -> access native [])
+  pure (\reference native -> access reference native [])
   where
     prepareEntity declaration = do
       scoped <- either (Left . show) Right (lookupType (S.declarationName declaration) scope)
@@ -420,7 +485,7 @@ prepareDerivedAccess meaning@(Meaning _ scope _ layout _) owner = do
             A.RedeclaredAttribute group name _ -> at (X.Qualified
               (at (X.Qualified (at (X.Constant X.Self)) (X.Group group))) (X.Attribute name))
           bind node = either (Left . E.UnsupportedConstruct (X.expressionSpan node) . show) Right
-            (resolveField layout declaring node)
+            (resolveFieldPath layout declaring node)
       key <- either (Left . show) Right (resolveField layout declaring selector)
         >>= maybe (Left "derived field absent from semantic layout") Right
       pure (key,either (Left . show) Right (E.prepareBoundExpression defining bind expression))

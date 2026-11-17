@@ -50,9 +50,24 @@ data Issue
   | AtPosition !Integer !Issue
 
 type Access = Sem.Field -> Either String Eval.ScalarValue
-type Resolve = Integer -> Either String (Maybe [B.ByteString])
+data Target = Target ![B.ByteString] Access
+type Resolve = Integer -> Either String (Maybe Target)
 type Prepared = Maybe Resolve -> Access -> Heap.Report Issue
-newtype Validation edition = Validation (Map.Map edition (Map.Map B.ByteString (Prepared,[B.ByteString])))
+type Derive = Maybe Resolve -> Access -> Access
+newtype Validation edition = Validation (Map.Map edition (Map.Map B.ByteString (Prepared,[B.ByteString],Derive)))
+
+referenceAccess :: Maybe Resolve -> Eval.ScalarValue -> Sem.Field -> Either String Eval.ScalarValue
+referenceAccess resolver value field = case value of
+  Eval.SelectedValue _ payload -> referenceAccess resolver payload field
+  Eval.IndeterminateValue -> Right Eval.IndeterminateValue
+  Eval.ReferenceValue identity -> case resolver of
+    Nothing -> Left "reference field requires the model environment"
+    Just resolve -> do
+      target <- resolve identity
+      case target of
+        Nothing -> Left "reference target requires retained nonconforming data inspection"
+        Just (Target _ access) -> access field
+  _ -> Left "field selection requires an entity reference"
 
 -- Parse and prepare once; repeated validation uses retained schema semantics.
 prepareSources :: Ord edition => [(edition,String,B.ByteString)] -> Either String (Validation edition)
@@ -87,9 +102,12 @@ prepare plans
                              any (`elem` map Schema.declarationName lineage) (toList (Routine.rulePopulations rule))]
           globalCheck = if null globalRules then Heap.Satisfied else
             Heap.Deferred (EntityIssue name "population RULE evaluation requires model-wide evaluation")
-      pure (name,((\resolve native -> let access = derivedAccess native in Heap.Conjunction
-        (globalCheck : entityChecks (Plan.sourceMeaning plan) residual (\key -> access key >>= Sem.resolveObservedValue (Plan.sourceMeaning plan)) : map (\check -> check resolve access) fieldChecks)),
-        [ancestor | declaration <- lineage, let T.TypeName ancestor = Schema.declarationName declaration]))
+      let derive resolve = derivedAccess (referenceAccess resolve)
+      pure (name,((\resolve native -> let access = derive resolve native in Heap.Conjunction
+        (globalCheck : entityChecks (Plan.sourceMeaning plan) residual
+          (\path -> Sem.readFieldPath access (referenceAccess resolve) path >>= Sem.resolveObservedValue (Plan.sourceMeaning plan))
+          : map (\check -> check resolve access) fieldChecks)),
+        [ancestor | declaration <- lineage, let T.TypeName ancestor = Schema.declarationName declaration],derive))
     field meaning slot resolve =
       let attribute = Schema.slotAttribute slot
           key = Sem.Field (Schema.declarationName (Schema.slotOrigin slot)) (Schema.slotOriginalName slot)
@@ -121,7 +139,7 @@ prepare plans
                 (Eval.ReferenceValue identity,Just lookupTarget) -> case lookupTarget identity of
                   Left reason -> Heap.Failure (FieldIssue key (Just value) reason)
                   Right Nothing -> Heap.Deferred (FieldIssue key (Just value) "reference target requires complex assembly or retained nonconforming data inspection")
-                  Right (Just lineage) -> let T.TypeName expected = Schema.declarationName declaration in
+                  Right (Just (Target lineage _)) -> let T.TypeName expected = Schema.declarationName declaration in
                     if expected `elem` lineage then Heap.Satisfied else
                       Heap.Failure (FieldIssue key (Just value) "reference target has the wrong entity type")
                 (Eval.ReferenceValue _,Nothing) -> Heap.Deferred (FieldIssue key (Just value) "reference target requires the model environment")
@@ -195,7 +213,8 @@ prepare plans
 
 -- Inspect the root entity obligations only. Field subgraphs are checked by
 -- qualified field observations; SELECT alternatives are not flattened to AND.
-entityChecks :: Sem.Meaning -> Graph.Residual Sem.Name Sem.TypeHead Sem.Field Sem.Obligation -> Access -> Heap.Report Issue
+entityChecks :: Sem.Meaning -> Graph.Residual Sem.Name Sem.TypeHead Sem.Field Sem.Obligation
+  -> (Sem.FieldPath -> Either String Eval.ScalarValue) -> Heap.Report Issue
 entityChecks meaning (Graph.Residual root equations) =
   let prepared = fmap (fmap prepareObligation) equations
       inspect access = walk Set.empty root
@@ -247,16 +266,13 @@ validateEntityWith resolve (Validation editions) edition entity = case Map.looku
           supplied = Map.fromListWith (++) [(name,[component]) | (name,component) <- entries]
           names = Map.keysSet supplied
           known = [(name,prepared,lineage) | name <- Map.keys supplied,
-                    Just (prepared,lineage) <- [Map.lookup name declarations]]
+                    Just (prepared,lineage,_) <- [Map.lookup name declarations]]
           ancestors = Set.fromList [ancestor | (name,_,lineage) <- known,
                                     ancestor <- lineage,ancestor /= name]
           required = Set.fromList (concat [lineage | (_,_,lineage) <- known])
           unknown = Set.difference names (Map.keysSet declarations)
           missing = Set.difference required names
-          access (Sem.Field (T.TypeName owner) (T.TypeName field)) = case Map.lookup owner supplied of
-            Just [Component.Component codec value] -> Codec.scalarField codec edition algebra (owner,field) value
-            Just _ -> Left "field owner has duplicate components"
-            Nothing -> Left "field owner component is missing"
+          access = nativeAccess edition entity
           issues = [Heap.Failure (EntityIssue name "duplicate external component")
                    | (name,values) <- Map.toList supplied,length values /= 1] ++
             [Heap.Failure (EntityIssue name "component does not exist in this edition") | name <- Set.toList unknown] ++
@@ -264,13 +280,12 @@ validateEntityWith resolve (Validation editions) edition entity = case Map.looku
             [Heap.Failure (EntityIssue B.empty "empty external component collection") | null entries]
       in Heap.Conjunction (issues ++
            [inspect resolve access | (name,inspect,_) <- known,Set.notMember name ancestors])
-    Model.Simple codec value ->
+    Model.Simple codec _ ->
       let name = Codec.declarationName codec
-          access (Sem.Field (T.TypeName owner) (T.TypeName field)) =
-            Codec.scalarField codec edition algebra (owner,field) value
+          access = nativeAccess edition entity
       in case Map.lookup name declarations of
         Nothing -> Heap.Failure (EntityIssue name "entity does not exist in this edition")
-        Just (inspect,_) -> inspect resolve access
+        Just (inspect,_,_) -> inspect resolve access
 
 validateEditions :: Ord edition => Validation edition
   -> Model.Entity (Codec.Codec edition) (Codec.Codec edition) -> Map.Map edition (Heap.Report Issue)
@@ -307,11 +322,11 @@ validateRecovered validation edition model = runIdentity
     inspectOccurrences key@(Raw.EntityId identity) occurrences = do
       heap <- Reader.ask
       let count = maybe 0 NE.length (Map.lookup key heap)
-          resolve target = case Map.lookup (Raw.EntityId target) heap of
+          resolve = makeResolver validation edition $ \target -> case Map.lookup (Raw.EntityId target) heap of
             Nothing -> Left "reference target is missing"
             Just (_ :| (_:_)) -> Left "reference identity has multiple definitions"
             Just (Recovery.Rejected _ _ :| []) -> Right Nothing
-            Just (Recovery.Accepted entity :| []) -> referenceLineage validation edition entity
+            Just (Recovery.Accepted entity :| []) -> Right (Just entity)
           inspect (Recovery.Accepted entity) = validateEntityWith (Just resolve) validation edition entity
           inspect (Recovery.Rejected _ diagnostics) = Heap.Conjunction
             (map (Heap.Deferred . DecodeIssue) (NE.toList diagnostics))
@@ -321,14 +336,62 @@ validateRecovered validation edition model = runIdentity
 
 resolveReference :: Ord edition => Validation edition -> edition
   -> Instances.Instances (Model.Entity (Codec.Codec edition) (Codec.Codec edition)) -> Resolve
-resolveReference validation edition heap identity
-  | identity < toInteger (minBound :: Int64) || identity > toInteger (maxBound :: Int64) =
-      Left "reference identity is outside the model ID range"
-  | Map.member key (Instances.conflicts heap) = Left "reference identity has multiple definitions"
-  | otherwise = case Map.lookup key (Instances.unique heap) of
-      Nothing -> Left "reference target is missing"
-      Just entity -> referenceLineage validation edition entity
-  where key = fromInteger identity
+resolveReference validation edition heap = makeResolver validation edition lookupEntity
+  where
+    lookupEntity identity
+      | identity < toInteger (minBound :: Int64) || identity > toInteger (maxBound :: Int64) =
+          Left "reference identity is outside the model ID range"
+      | Map.member key (Instances.conflicts heap) = Left "reference identity has multiple definitions"
+      | otherwise = case Map.lookup key (Instances.unique heap) of
+          Nothing -> Left "reference target is missing"
+          Just entity -> Right (Just entity)
+      where key = fromInteger identity
+
+-- The visited set belongs to a field evaluation, not the stored entity graph:
+-- ordinary cycles and repeated references are legal; circular derivations defer.
+makeResolver :: Ord edition => Validation edition -> edition
+  -> (Integer -> Either String (Maybe (Model.Entity (Codec.Codec edition) (Codec.Codec edition))))
+  -> Resolve
+makeResolver validation edition lookupEntity = resolve Set.empty
+  where
+    resolve seen identity = do
+      target <- lookupEntity identity
+      case target of
+        Nothing -> Right Nothing
+        Just entity -> do
+          lineage <- referenceLineage validation edition entity
+          pure (fmap (\names -> Target names (\field ->
+            if Set.member (identity,field) seen then Left "cyclic derived reference evaluation"
+            else entityAccess validation edition
+              (Just (resolve (Set.insert (identity,field) seen))) entity field)) lineage)
+
+entityAccess :: Ord edition => Validation edition -> edition -> Maybe Resolve
+  -> Model.Entity (Codec.Codec edition) (Codec.Codec edition) -> Access
+entityAccess (Validation editions) edition resolve entity key@(Sem.Field (T.TypeName owner) _) = do
+  declarations <- maybe (Left "edition semantics were not supplied") Right (Map.lookup edition editions)
+  case entity of
+    Model.Simple codec _ -> case Map.lookup (Codec.declarationName codec) declarations of
+      Nothing -> Left "entity is unavailable in this edition"
+      Just (_,_,derive) -> derive resolve (nativeAccess edition entity) key
+    Model.External components ->
+      let present = [(name,lineage,derive) | Component.Component codec _ <- toList components,
+            let name = Codec.declarationName codec,Just (_,lineage,derive) <- [Map.lookup name declarations]]
+          ancestors = Set.fromList [parent | (name,lineage,_) <- present,parent <- lineage,parent /= name]
+          readings = [derive resolve (nativeAccess edition entity) key | (name,lineage,derive) <- present,
+            Set.notMember name ancestors,owner `elem` lineage]
+      in case readings of
+        [] -> Left "field owner is absent from the entity"
+        first:rest | all (== first) rest -> first
+                   | otherwise -> Left "complex entity has conflicting field derivations"
+
+nativeAccess :: edition -> Model.Entity (Codec.Codec edition) (Codec.Codec edition) -> Access
+nativeAccess edition entity (Sem.Field (T.TypeName owner) (T.TypeName field)) = case entity of
+  Model.Simple codec value -> Codec.scalarField codec edition algebra (owner,field) value
+  Model.External components -> case
+    [component | component@(Component.Component codec _) <- toList components,Codec.declarationName codec == owner] of
+      [Component.Component codec value] -> Codec.scalarField codec edition algebra (owner,field) value
+      [] -> Left "field owner component is missing"
+      _ -> Left "field owner has duplicate components"
 
 referenceLineage :: Ord edition => Validation edition -> edition
   -> Model.Entity (Codec.Codec edition) (Codec.Codec edition)
@@ -340,10 +403,10 @@ referenceLineage (Validation editions) edition entity = case entity of
     if null names || length names /= Set.size (Set.fromList names)
       then Left "reference target has empty or duplicate components" else pure ()
     lineages <- traverse (\name -> maybe (Left "reference target component is unavailable in this edition")
-      (Right . snd) (Map.lookup name declarations)) names
+      (\(_,lineage,_) -> Right lineage) (Map.lookup name declarations)) names
     let required = Set.fromList (concat lineages)
     if required == Set.fromList names then Right (Just (Set.toList required))
       else Left "reference target is missing ancestor components"
   Model.Simple codec _ -> case Map.lookup edition editions >>= Map.lookup (Codec.declarationName codec) of
     Nothing -> Left "reference target is unavailable in this edition"
-    Just (_,lineage) -> Right (Just lineage)
+    Just (_,lineage,_) -> Right (Just lineage)
