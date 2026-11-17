@@ -2289,27 +2289,27 @@ componentTokenBodiesWith
   -> Either String ([String], [String])
 componentTokenBodiesWith scope parts recovery names derivable entities readerName checkerName = do
   let identity slot = (declarationName (slotOrigin slot), slotOriginalName slot)
-  checks <- forM entities $ \owner -> do
+  prepared <- forM entities $ \owner -> do
     fields <- componentParameters owner
-    readers <- forM fields $ \slot -> do
+    supplied <- forM fields $ \slot -> do
       value <- decoderForWith scope names (attributeType (slotAttribute slot))
-      let supplied = if attributePresence (slotAttribute slot) == Optional
-            then (decoderRuntime scope ++ "optional (") ++ value ++ ")" else value
-          erased = "(() <$ (" ++ supplied ++ "))"
+      pure $ if attributePresence (slotAttribute slot) == Optional
+        then decoderRuntime scope ++ "optional (" ++ value ++ ")" else value
+    pure (owner,zip fields supplied)
+  checks <- forM prepared $ \(owner,fields) -> do
+    readers <- forM fields $ \(slot,supplied) -> do
+      let erased = "(() <$ (" ++ supplied ++ "))"
           reader = if Set.member (identity slot) derivable
             then (decoderRuntime scope ++ "derivedOr () ") ++ erased else erased
       pure (fieldCheckWith recovery slot reader)
     pure (checkerName owner ++ " = [" ++ intercalate "," readers ++ "]")
-  bodies <- forM entities $ \owner -> do
-    fields <- componentParameters owner
-    let labels = N.fieldNames names fields
+  bodies <- forM prepared $ \(owner,preparedFields) -> do
+    let fields = map fst preparedFields
+        labels = N.fieldNames names fields
         variable slot = "field_" ++ labels Map.! identity slot
         name = N.typeName names (declarationName owner)
-    readers <- forM fields $ \slot -> do
-      value <- decoderForWith scope names (attributeType (slotAttribute slot))
-      let supplied = if attributePresence (slotAttribute slot) == Optional
-            then (decoderRuntime scope ++ "optional (") ++ value ++ ")" else value
-          decoder = if Set.member (identity slot) derivable
+    readers <- forM preparedFields $ \(slot,supplied) -> do
+      let decoder = if Set.member (identity slot) derivable
             then (decoderRuntime scope ++ "derivedOr C.Derived (C.Supplied <$> (") ++ supplied ++ "))" else supplied
       pure ("  " ++ variable slot ++ " <- " ++ decoder ++ "\n")
     pure $ readerName owner ++ (" = do\n  " ++ decoderRuntime scope ++ "symbol \"(\"\n") ++
