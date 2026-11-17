@@ -572,11 +572,20 @@ generateUnifiedEntityImplementations root groups commonSource editions = do
                 oldFields <- componentParameters old
                 newFields <- componentParameters declaration
                 let shape = map (\slot -> (slotOriginalName slot,slotMode slot,
-                      attributePresence (slotAttribute slot),
-                      fmap declarationName (attributeType (slotAttribute slot))))
+                      attributePresence (slotAttribute slot)))
+                    unchangedValue (source,target) = do
+                      let wire = attributeType (slotAttribute source)
+                          common = attributeType (slotAttribute target)
+                      adaptation <- Plan.valueAdaptation wire common
+                      case adaptation of
+                        Plan.SameValue -> checkWireAction wire common
+                        _ -> Left "component value adaptation requires an edition writer"
+                -- Declaration names do not determine wire syntax: an entity
+                -- reference can be enriched to a reference-only SELECT while
+                -- retaining exactly the same #id encoding. Reuse the ordinary
+                -- field capability check, but not adaptations this writer omits.
                 if shape oldFields /= shape newFields then Left "component layouts differ" else
-                  mapM_ (\(source,target) -> checkWireAction (attributeType (slotAttribute source))
-                    (attributeType (slotAttribute target))) (zip oldFields newFields)
+                  mapM_ unchangedValue (zip oldFields newFields)
               componentAvailable edition = case Map.lookup (Plan.editionFlag edition) componentDeclarations
                 >>= Map.lookup (declarationName declaration) of
                   Just (Right old) -> either (const False) (const True) (componentCompatible old)
