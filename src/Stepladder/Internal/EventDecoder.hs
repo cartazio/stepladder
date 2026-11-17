@@ -5,7 +5,7 @@
 module Stepladder.Internal.EventDecoder
   ( Decoder, DecodeError(..), run
   , atom, text, textValue, real, integer64, integralNumber, reference, optional, derivedOr, packedArray, array, arguments
-  , symbol, enumeration, select, boolean, logical, number, binary, real1To3
+  , failure, symbol, enumeration, select, boolean, logical, number, binary, real1To3
   ) where
 
 import Control.Monad.STE

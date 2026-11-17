@@ -3,10 +3,12 @@
 -- Semantic values to STEP parameters. Validation is a separate operation;
 -- these functions do not walk the model before writing it.
 module Stepladder.Model.Encoder
-  ( Builder, symbol, text, textValue, real, integer64, reference, optional
+  ( Builder, writeTo, symbol, text, textValue, real, integer64, reference, optional
   , packedArray, array, components, boolean, logical, number, binary
+  , requirePresent, requireSingleton
   ) where
 
+import System.IO (Handle)
 import Data.Bits ((.&.), shiftR)
 import qualified Data.ByteString as B
 import qualified Data.ByteString.Short as Short
@@ -21,6 +23,12 @@ import Data.Primitive.Types (Prim)
 import qualified Data.Text as T
 import Stepladder.Model.Types
 import Stepladder.Numeric (encodeReal)
+
+-- | Borrow the handle: report unsupported encoding as an IO failure, and let
+-- builder/IO exceptions propagate. Do not close, flush, delete, rename, recover,
+-- or validate editions here. The handle owner controls lifetime and cleanup.
+writeTo :: Handle -> Either String Builder -> IO ()
+writeTo handle = either (ioError . userError) (Build.hPutBuilder handle)
 
 symbol :: B.ByteString -> Builder
 symbol = Build.byteString
@@ -37,6 +45,16 @@ reference (Ref identity) = Build.char8 '#' <> integer64 identity
 optional :: (a -> Builder) -> Maybe a -> Builder
 optional _ Nothing = symbol "$"
 optional encode (Just value) = encode value
+
+-- Shared representability guards; callers supply the qualified field context.
+requirePresent :: String -> Maybe a -> Either String a
+requirePresent context = maybe (Left (context ++ ": required wire field is absent")) Right
+
+requireSingleton :: String -> SmallArray a -> Either String a
+requireSingleton context values
+  | sizeofSmallArray values == 1 = Right (indexSmallArray values 0)
+  | otherwise = Left (context ++ ": target edition requires exactly one item; actual count: " ++
+      show (sizeofSmallArray values))
 
 boolean :: Bool -> Builder
 boolean False = symbol ".F."

@@ -7,7 +7,7 @@ module Stepladder.Express.Schema
   , bindSchema, schemaSize, lookupDeclaration, declarationName, declarationBody
   , resolveAlias, LineageError(..), entityLineage
   , AttributeSlot(..), LayoutError(..), explicitAttributeSlots
-  , SlotMode(..), entityParameterSlots
+  , SlotMode(..), entityParameterSlots, entityAttributeSlots
   , ParameterPlan(..), PlanError(..), compileEntityLayout
   ) where
 
@@ -111,17 +111,23 @@ compileEntityLayout declaration = do
 -- renamed fields. It replaces the slot, never appends one. This view ignores
 -- derived headers; use 'entityParameterSlots' to mark computed '*' positions.
 explicitAttributeSlots :: Declaration -> Either LayoutError (SmallArray AttributeSlot)
-explicitAttributeSlots = attributeSlots False
+explicitAttributeSlots = attributeSlots False False
 
 -- | Include the schema's derived headers when assigning serialized slots.
 -- Newly derived attributes have no slot; redeclared explicit attributes keep
 -- their position, marked 'Computed'. The caller must have supplied the complete
 -- derived headers in each 'EntityLayout'; expressions are not evaluated here.
 entityParameterSlots :: Declaration -> Either LayoutError (SmallArray AttributeSlot)
-entityParameterSlots = attributeSlots True
+entityParameterSlots = attributeSlots True False
 
-attributeSlots :: Bool -> Declaration -> Either LayoutError (SmallArray AttributeSlot)
-attributeSlots includeDerived declaration = do
+-- | All explicit and derived attributes, including newly derived observations
+-- which have no Part 21 parameter. Shares inheritance/redeclaration resolution
+-- with the wire-layout views; INVERSE attributes remain in the retained source.
+entityAttributeSlots :: Declaration -> Either LayoutError (SmallArray AttributeSlot)
+entityAttributeSlots = attributeSlots True True
+
+attributeSlots :: Bool -> Bool -> Declaration -> Either LayoutError (SmallArray AttributeSlot)
+attributeSlots includeDerived includeNewDerived declaration = do
   lineage <- either (Left . LayoutLineage) Right (entityLineage declaration)
   (_, _, slots, order) <- foldM addEntity (Map.empty, Map.empty, Map.empty, []) lineage
   pure (smallArrayFromList [slots Map.! key | key <- reverse order])
@@ -150,7 +156,7 @@ attributeSlots includeDerived declaration = do
           in if Map.member name scope then Left (DuplicateAttribute ownerName name)
              else Right (Map.insert name (Set.singleton key) scope,
                Map.insert key (AttributeSlot owner name owner attribute mode) slots,
-               if mode == Supplied then key:order else order)
+               if mode == Supplied || includeNewDerived then key:order else order)
         RedeclaredAttribute target rawName renamed -> do
           let targetName = declarationName target
               name = canonical rawName

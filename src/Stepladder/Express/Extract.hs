@@ -20,18 +20,19 @@ data SchemaLayout = SchemaLayout
 layoutFromSource :: Source.SchemaSource -> Either String SchemaLayout
 layoutFromSource source
   | sizeofSmallArray (Source.sourceInterfaces source) /= 0 = Left "resolve schema imports before layout projection"
-  | otherwise = Right (SchemaLayout (Source.sourceName source)
-      (smallArrayFromList (concatMap project (toList (Source.sourceDeclarations source)))))
+  | otherwise = SchemaLayout (Source.sourceName source)
+      . smallArrayFromList . concat <$> traverse project (toList (Source.sourceDeclarations source))
   where
-    project (Source.SourceType label valueType _) = [(label, DefinedType valueType)]
+    project (Source.SourceType label valueType _) = Right [(label, DefinedType valueType)]
+    project (Source.SourceExtendedType _ _ _) = Left "assemble extended type declarations before layout projection"
     project (Source.SourceEntity entity) =
       let label = Source.sourceEntityName entity
           headers = fmap (\(Source.DerivedAttribute header _) -> header) (Source.sourceDerived entity)
           layout = EntityLayout label (Source.sourceInstantiation entity)
             (Source.sourceSubtypeConstraint entity) (Source.sourceSupertypes entity)
             (Source.sourceExplicit entity) headers
-      in [(label,EntityType layout)]
-    project _ = []
+      in Right [(label,EntityType layout)]
+    project _ = Right []
 
 -- | Parse one self-contained schema, then project its layouts. Call
 -- 'Source.parseSchemaSource' directly when rules and executable bodies are

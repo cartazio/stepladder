@@ -3,9 +3,9 @@
 -- Schema constructors driven by committed structure events. The chunk runner
 -- handles one parenthesized argument group, not a complete exchange document.
 module Stepladder.Model.EventDecoder
-  ( Decoder, DecodeError(..), decodeArgumentChunks
+  ( Decoder, DecodeError(..), decodeCompleteArgumentChunks
   , text, textValue, real, integer64, integralNumber, reference, optional, derivedOr, packedArray, array, arguments
-  , symbol, enumeration, select, boolean, logical, number, binary, real1To3
+  , failure, symbol, enumeration, select, boolean, logical, number, binary, real1To3
   ) where
 
 import Control.Monad (foldM)
@@ -19,8 +19,8 @@ data Construction s a = Opening !(Construction s a)
                       | Reading !S.Structure (S.Event -> STE DecodeError s (Construction s a))
                       | Complete !a
 
-decodeArgumentChunks :: forall a. (forall s. Decoder s a) -> [B.ByteString] -> Either DecodeError a
-decodeArgumentChunks decoder chunks = handleSTE id $ do
+decodeCompleteArgumentChunks :: forall a. (forall s. Decoder s a) -> [B.ByteString] -> Either DecodeError a
+decodeCompleteArgumentChunks decoder chunks = handleSTE id $ do
   ready <- run decoder (pure . Reading S.initial) (pure . Complete)
   (lexer, state) <- foldM chunk (I.initial, Opening ready) chunks
   ended <- I.finishSpansM token state lexer >>= either (throwSTE . Expected . show) pure

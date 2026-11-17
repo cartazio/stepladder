@@ -7,7 +7,7 @@
 -- Small values have direct unpacked fields. Storable vectors interleave
 -- coordinates; unboxed vectors store one flat array per coordinate.
 -- Arithmetic vectors are displacements, not STEP VECTOR entities.
-module Stepladder.Geometry
+module Stepladder.Geometry.Affine
   ( Point1(..), Point2(..), Point3(..)
   , Vec1(..), Vec2(..), Vec3(..)
   , Affine(..)

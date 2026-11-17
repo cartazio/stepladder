@@ -3,10 +3,13 @@
 {-# LANGUAGE RoleAnnotations #-}
 {-# LANGUAGE DerivingVia #-}
 {-# LANGUAGE TypeFamilies #-}
+{-# LANGUAGE DataKinds, KindSignatures #-}
 -- Author: Carter Schonwald
-module Stepladder.Model.Types (Ref(..), TextValue(..), Logical(..), Number(..), Binary(..)) where
+module Stepladder.Model.Types (Ref(..), TextValue(..), Logical(..), Number(..), Binary(..), ScalarAlgebra(..)) where
 
 import Data.Int (Int64)
+import Data.ByteString (ByteString)
+import GHC.TypeLits (Symbol)
 import Data.String (IsString(..))
 import Data.Text (Text)
 import qualified Data.Text as Text
@@ -21,7 +24,7 @@ import qualified Data.Vector.Unboxed as U
 -- subtype checking are separate from parsing. Nominal role prevents coercing
 -- an edge reference into a point reference merely because both use Int64.
 type role Ref nominal
-newtype Ref entity = Ref Int64
+newtype Ref (entity :: Symbol) = Ref Int64
   deriving stock (Eq, Ord, Show)
   deriving newtype (Prim, Storable)
 
@@ -55,3 +58,19 @@ data Number = IntegralNumber {-# UNPACK #-} !Int64
 -- | Bit count and packed bytes. No hexadecimal text is retained.
 data Binary = Binary {-# UNPACK #-} !Int !ShortByteString
   deriving (Eq, Show)
+
+-- Read-only projection of native scalar fields into a caller's result domain.
+-- Reference observations carry existing IDs, never copied entities.
+-- Schema rules and reference lookup remain in the validation environment.
+data ScalarAlgebra result = ScalarAlgebra
+  { scalarInteger :: Integer -> result
+  , scalarReal :: Rational -> result
+  , scalarFloat64 :: Double -> result
+  , scalarLogical :: Logical -> result
+  , scalarEnumeration :: ByteString -> ByteString -> result
+  , scalarSelected :: ByteString -> result -> result
+  , scalarAggregate :: [result] -> result
+  , scalarReference :: Int64 -> result
+  , scalarText :: Text -> result
+  , scalarIndeterminate :: result
+  }

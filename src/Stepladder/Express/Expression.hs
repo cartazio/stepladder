@@ -1,13 +1,14 @@
 {-# LANGUAGE OverloadedStrings #-}
+{-# LANGUAGE DeriveTraversable #-}
 -- Author: Carter Schonwald
 -- Unresolved EXPRESS expression syntax. Names and calls are intentionally not
 -- classified as attributes, enum members, populations, or entity constructors:
 -- that requires the declaration scope. Literal spellings belong to this source
 -- tree, not to the retained CAD model. Evaluation and type checking are separate.
 module Stepladder.Express.Expression
-  ( Expression(..), SourceSpan(..), ExpressionNode(..), LiteralKind(..)
+  ( Expression(..), SourceSpan(..), ExpressionNode, ExpressionLayer(..), LiteralKind(..)
   , UnaryOperator(..), BinaryOperator(..), IntervalOperator(..), Constant(..)
-  , AggregateElement(..), Qualifier(..), parseExpressionAt, parseSimpleExpressionAt
+  , AggregateElement, AggregateLayer(..), Qualifier, QualifierLayer(..), parseExpressionAt, parseSimpleExpressionAt
   , sameExpression
   ) where
 
@@ -24,33 +25,40 @@ data Expression = Expression
   , expressionNode :: !ExpressionNode
   } deriving (Eq, Show)
 
-data ExpressionNode
+type ExpressionNode = ExpressionLayer TypeName Expression
+
+-- One layer shared by source trees, evaluation and quoted neutral expressions.
+-- Source positions belong to Expression, not to semantic equality keys.
+data ExpressionLayer name child
   = Literal !LiteralKind !B.ByteString
   | Constant !Constant
-  | Reference !TypeName
-  | Call !TypeName !(SmallArray Expression)
-  | Unary !UnaryOperator !Expression
-  | Binary !BinaryOperator !Expression !Expression
-  | Qualified !Expression !Qualifier
-  | Parenthesized !Expression
-  | Aggregate !(SmallArray AggregateElement)
-  | Query !TypeName !Expression !Expression
-  | Interval !Expression !IntervalOperator !Expression !IntervalOperator !Expression
-  deriving (Eq, Show)
+  | Reference !name
+  | Call !name !(SmallArray child)
+  | Unary !UnaryOperator !child
+  | Binary !BinaryOperator !child !child
+  | Qualified !child !(QualifierLayer name child)
+  | Parenthesized !child
+  | Aggregate !(SmallArray (AggregateLayer child))
+  | Query !name !child !child
+  | Interval !child !IntervalOperator !child !IntervalOperator !child
+  deriving (Eq, Ord, Show, Functor, Foldable, Traversable)
 
 data LiteralKind = IntegerLiteral | RealLiteral | StringLiteral
-  | EncodedStringLiteral | BinaryLiteral deriving (Eq, Show)
+  | EncodedStringLiteral | BinaryLiteral deriving (Eq, Ord, Show)
 data Constant = Self | Indeterminate | FalseValue | TrueValue | UnknownValue
-  | Pi | Euler deriving (Eq, Show)
-data UnaryOperator = Positive | Negative | Not deriving (Eq, Show)
+  | Pi | Euler deriving (Eq, Ord, Show)
+data UnaryOperator = Positive | Negative | Not deriving (Eq, Ord, Show)
 data BinaryOperator = Add | Subtract | Or | Xor
   | Multiply | Divide | IntegerDivide | Modulo | And | Compose | Power
   | Equal | NotEqual | InstanceEqual | InstanceNotEqual
-  | Less | LessEqual | Greater | GreaterEqual | In | Like deriving (Eq, Show)
-data IntervalOperator = OpenBound | ClosedBound deriving (Eq, Show)
-data AggregateElement = AggregateElement !Expression !(Maybe Expression) deriving (Eq, Show)
-data Qualifier = Attribute !TypeName | Group !TypeName
-  | Index !Expression | Slice !Expression !Expression deriving (Eq, Show)
+  | Less | LessEqual | Greater | GreaterEqual | In | Like deriving (Eq, Ord, Show)
+data IntervalOperator = OpenBound | ClosedBound deriving (Eq, Ord, Show)
+type AggregateElement = AggregateLayer Expression
+data AggregateLayer child = AggregateElement !child !(Maybe child)
+  deriving (Eq, Ord, Show, Functor, Foldable, Traversable)
+type Qualifier = QualifierLayer TypeName Expression
+data QualifierLayer name child = Attribute !name | Group !name
+  | Index !child | Slice !child !child deriving (Eq, Ord, Show, Functor, Foldable, Traversable)
 
 -- Structural syntax equality, ignoring only source locations. This is not
 -- evaluated equality: parentheses and literal spellings remain significant.

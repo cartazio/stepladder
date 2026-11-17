@@ -1,0 +1,297 @@
+{-# LANGUAGE GADTs, RankNTypes, ScopedTypeVariables, PackageImports #-}
+-- Author: Carter Schonwald
+-- Prepared schema checks observe native heap values; no encode/reparse round trip.
+module Stepladder.Model.Validation
+  ( Validation, Issue(..), prepare, prepareSources, validateEntity, validateEditions
+  , validateModel, validateRecovered, acceptedEditions
+  , Heap.Status(..), Heap.Report(..), Heap.status
+  ) where
+import qualified Data.ByteString as B
+import qualified Data.Map.Strict as Map
+import qualified Data.IntMap.Strict as IntMap
+import qualified Data.Set as Set
+import Data.Foldable (toList)
+import Data.Int (Int64)
+import Data.Functor.Identity (Identity(..))
+import qualified Stepladder.Internal.CPSReader as Reader
+import Data.List.NonEmpty (NonEmpty(..))
+import qualified Data.List.NonEmpty as NE
+import qualified Stepladder.Model.Codec as Codec
+import qualified Stepladder.Model.Schema as Model
+import qualified Stepladder.Model.Recovery as Recovery
+import qualified Stepladder.Model.Instances as Instances
+import qualified Stepladder.Model.Types as Native
+import qualified Stepladder.Types as Raw
+import qualified "stepladder" Stepladder.Express.Plan as Plan
+import qualified "stepladder" Stepladder.Express.Extract as Extract
+import qualified "stepladder" Stepladder.Express.Schema as Schema
+import qualified "stepladder" Stepladder.Express.Entity as Entity
+import qualified "stepladder" Stepladder.Express.Source as Source
+import qualified "stepladder" Stepladder.Express.Routine as Routine
+import qualified "stepladder" Stepladder.Express.Lexer as Lexer
+import qualified "stepladder" Stepladder.Express.Type as T
+import qualified "stepladder" Stepladder.Express.Evaluate as Eval
+import qualified "stepladder" Stepladder.Express.Semantics.Source as Sem
+import qualified "stepladder" Stepladder.Express.Semantics.Graph as Graph
+import qualified "stepladder" Stepladder.Express.Semantics.Heap as Heap
+
+data Issue
+  = EntityIssue !B.ByteString !String
+  | FieldIssue !Sem.Field !(Maybe Eval.ScalarValue) !String
+  | ScalarIssue !Sem.ScalarIssue
+  | WhereIssue !Sem.EntityWhereIssue
+  | ObligationIssue !Sem.Obligation !String
+  | DecodeIssue !Recovery.Diagnostic
+  | DuplicateIdentity !Integer !Int
+  | AtPosition !Integer !Issue
+
+type Access = Sem.Field -> Either String Eval.ScalarValue
+type Resolve = Integer -> Either String (Maybe [B.ByteString])
+type Prepared = Maybe Resolve -> Access -> Heap.Report Issue
+newtype Validation edition = Validation (Map.Map edition (Map.Map B.ByteString (Prepared,[B.ByteString])))
+
+-- Parse and prepare once; repeated validation uses retained schema semantics.
+prepareSources :: Ord edition => [(edition,String,B.ByteString)] -> Either String (Validation edition)
+prepareSources sources = traverse compile sources >>= prepare
+  where
+    compile (edition,provenance,bytes) = do
+      tokens <- either (Left . show) Right (Lexer.lexExpress bytes)
+      syntax <- either (Left . show) Right (Source.parseSchemaSource tokens)
+      plan <- Plan.compileSource provenance syntax
+      pure (edition,plan)
+
+prepare :: Ord edition => [(edition,Plan.SourcePlan)] -> Either String (Validation edition)
+prepare plans
+  | Map.size (Map.fromList plans) /= length plans = Left "duplicate edition validation source"
+  | otherwise = Validation . Map.fromList <$> traverse edition plans
+  where
+    edition (flag,plan) = do
+      bound <- either (Left . show) Right (Schema.bindSchema
+        (toList (Extract.schemaLayoutDeclarations (Plan.sourceLayout plan))))
+      entities <- traverse (entity plan bound)
+        [name | (name,Schema.EntityType _) <- toList (Extract.schemaLayoutDeclarations (Plan.sourceLayout plan))]
+      pure (flag,Map.fromList entities)
+    entity plan bound label@(T.TypeName name) = do
+      declaration <- maybe (Left "validation entity absent from bound layout") Right (Schema.lookupDeclaration label bound)
+      slots <- either (Left . show) (Right . toList) (Schema.entityAttributeSlots declaration)
+      lineage <- either (Left . show) (Right . toList) (Schema.entityLineage declaration)
+      residual <- maybe (Left "validation entity missing residual semantics") Right
+        (Sem.residualType label (Plan.sourceMeaning plan))
+      let fieldChecks = map (field (Plan.sourceMeaning plan)) slots
+          globalRules = [() | Source.SourceRule rule <- toList (Source.sourceDeclarations (Plan.sourceSyntax plan)),
+                             any (`elem` map Schema.declarationName lineage) (toList (Routine.rulePopulations rule))]
+          globalCheck = if null globalRules then Heap.Satisfied else
+            Heap.Deferred (EntityIssue name "population RULE evaluation requires model-wide evaluation")
+      pure (name,((\resolve access -> Heap.Conjunction
+        (globalCheck : entityChecks (Plan.sourceMeaning plan) residual (\key -> access key >>= Sem.resolveObservedValue (Plan.sourceMeaning plan)) : map (\check -> check resolve access) fieldChecks)),
+        [ancestor | declaration <- lineage, let T.TypeName ancestor = Schema.declarationName declaration]))
+    field meaning slot resolve =
+      let attribute = Schema.slotAttribute slot
+          key = Sem.Field (Schema.declarationName (Schema.slotOrigin slot)) (Schema.slotOriginalName slot)
+          inspect = inspectType (Entity.attributeType attribute)
+          inspectType = inspectTypeSeen Set.empty
+          inspectTypeSeen seen body = case body of
+            T.SelectType choices -> \value -> Heap.Alternatives
+              [case value of
+                 Eval.SelectedValue _ payload -> inspectType (T.NamedType choice) payload
+                 _ -> inspectTypeSeen seen (T.NamedType choice) value
+              | choice <- toList choices, case value of
+                  Eval.SelectedValue selected _ -> T.TypeName selected == Schema.declarationName choice
+                  _ -> True]
+            T.ListType bounds uniqueness element -> aggregate bounds False T.Required uniqueness element
+            T.SetType bounds element -> aggregate bounds False T.Required T.Unique element
+            T.BagType bounds element -> aggregate bounds False T.Required T.Repeated element
+            T.ArrayType bounds presence uniqueness element -> aggregate (Just bounds) True presence uniqueness element
+            T.NamedType declaration | Set.member (Schema.declarationName declaration) seen ->
+              \_ -> Heap.Alternatives [] -- Revisited epsilon branch adds no members.
+            T.NamedType declaration -> case Schema.declarationBody declaration of
+              Schema.DefinedType body -> case Sem.prepareScalarInspection (Schema.declarationName declaration) meaning of
+                Left reason -> \value -> Heap.Deferred (FieldIssue key (Just value) reason)
+                Right check -> \value -> Heap.Conjunction
+                  [inspectTypeSeen (Set.insert (Schema.declarationName declaration) seen) body value,
+                   fmap (ScalarIssue . prefix key) (check value)]
+              Schema.EntityType _ -> \value -> case (value,resolve) of
+                (Eval.ReferenceValue identity,Just lookupTarget) -> case lookupTarget identity of
+                  Left reason -> Heap.Failure (FieldIssue key (Just value) reason)
+                  Right Nothing -> Heap.Deferred (FieldIssue key (Just value) "reference target requires complex assembly or retained nonconforming data inspection")
+                  Right (Just lineage) -> let T.TypeName expected = Schema.declarationName declaration in
+                    if expected `elem` lineage then Heap.Satisfied else
+                      Heap.Failure (FieldIssue key (Just value) "reference target has the wrong entity type")
+                (Eval.ReferenceValue _,Nothing) -> Heap.Deferred (FieldIssue key (Just value) "reference target requires the model environment")
+                _ -> Heap.Failure (FieldIssue key (Just value) "expected an entity reference")
+            body -> primitive key body
+          aggregate bounds isArray presence uniqueness element value = case value of
+            Eval.AggregateValue values ->
+              let count = toInteger (length values)
+                  issue reason = FieldIssue key (Just value) reason
+                  cardinality = case traverse (\(T.Bounds lower upper) ->
+                    (,) <$> Sem.evaluateBound meaning lower <*> Sem.evaluateBound meaning upper) bounds of
+                    Left reason -> Heap.Deferred (issue reason)
+                    Right limits -> case Sem.checkAggregateBounds isArray limits count of
+                      Heap.Holds -> Heap.Satisfied
+                      Heap.Fails reason -> Heap.Failure (issue reason)
+                      Heap.Stuck reason -> Heap.Deferred (issue reason)
+                  uniquenessCheck = if uniqueness == T.Repeated then Heap.Satisfied else
+                    case traverse (Sem.resolveObservedValue meaning) values of
+                      Left reason -> Heap.Failure (issue reason)
+                      Right resolved -> case Sem.checkUniqueValues resolved of
+                        Heap.Holds -> Heap.Satisfied
+                        Heap.Fails reason -> Heap.Failure (issue reason)
+                        Heap.Stuck reason -> Heap.Deferred (issue reason)
+                  itemCheck item = if item == Eval.IndeterminateValue && presence == T.Optional then Heap.Satisfied
+                    else inspectType element item
+              in Heap.Conjunction (cardinality : uniquenessCheck :
+                   [fmap (AtPosition index) (itemCheck item) | (index,item) <- zip [1..] values])
+            _ -> Heap.Failure (FieldIssue key (Just value) "expected an aggregate value")
+      in \access -> case access key of
+        Left reason -> Heap.Deferred (FieldIssue key Nothing reason)
+        Right Eval.IndeterminateValue
+          | Entity.attributePresence attribute == T.Optional -> Heap.Satisfied
+          | otherwise -> Heap.Failure (FieldIssue key (Just Eval.IndeterminateValue) "required field is absent")
+        Right value -> inspect value
+    prefix key issue = issue { Heap.issuePath = Heap.FieldAt key : Heap.issuePath issue }
+    primitive key body value =
+      let finite number = not (isNaN number || isInfinite number)
+          real = case value of
+            Eval.IntegerValue _ -> True
+            Eval.RealValue _ -> True
+            Eval.Float64Value number -> finite number
+            _ -> False
+          known = case body of
+            T.EnumerationType members -> Just (case value of
+              Eval.ObservedEnumeration _ member -> T.TypeName member `elem` toList members
+              Eval.EnumerationValue _ ordinal -> ordinal >= 0 && ordinal < length (toList members)
+              _ -> False)
+            T.StringType Nothing -> Just (case value of Eval.TextValue _ -> True; _ -> False)
+            T.IntegerType -> Just (case value of Eval.IntegerValue _ -> True; _ -> False)
+            T.RealType Nothing -> Just real
+            T.NumberType -> Just real
+            T.BooleanType -> Just (case value of Eval.LogicalValue l -> l /= Eval.UnknownValue; _ -> False)
+            T.LogicalType -> Just (case value of Eval.LogicalValue _ -> True; _ -> False)
+            _ -> Nothing
+      in case known of
+        Just True -> Heap.Satisfied
+        Just False -> Heap.Failure (FieldIssue key (Just value) "value does not have the edition's scalar carrier")
+        Nothing -> Heap.Deferred (FieldIssue key (Just value) "non-scalar or constrained carrier requires further heap observation")
+
+-- Inspect the root entity obligations only. Field subgraphs are checked by
+-- qualified field observations; SELECT alternatives are not flattened to AND.
+entityChecks :: Sem.Meaning -> Graph.Residual Sem.Name Sem.TypeHead Sem.Field Sem.Obligation -> Access -> Heap.Report Issue
+entityChecks meaning (Graph.Residual root equations) =
+  let prepared = fmap (fmap prepareObligation) equations
+      inspect access = walk Set.empty root
+        where
+          walk seen node
+            | Set.member node seen = Heap.Deferred (EntityIssue B.empty "cyclic entity obligation")
+            | otherwise = let next = walk (Set.insert node seen) in case IntMap.lookup node prepared of
+                Just (Graph.Redirect target) -> next target
+                Just (Graph.Join targets) -> Heap.Alternatives (map next targets)
+                Just (Graph.Check check target) -> Heap.Conjunction [check access,next target]
+                Just (Graph.Guard (Graph.Record _)) -> Heap.Satisfied
+                _ -> Heap.Deferred (EntityIssue B.empty "unsupported entity carrier")
+  in inspect
+  where
+    prepareObligation obligation = case obligation of
+      Sem.EntityRestriction _ _ entity ->
+        let preparedWhere = Sem.prepareEntityWhereInspection meaning obligation
+            needsPopulation = not (null (toList (Source.sourceUnique entity))) ||
+              not (null (toList (Source.sourceInverse entity))) || Source.sourceSubtypeConstraint entity /= Nothing
+            population = if needsPopulation then Heap.Deferred (ObligationIssue obligation
+              "UNIQUE, inverse, or subtype population check requires model-wide evaluation") else Heap.Satisfied
+        in \access -> Heap.Conjunction
+          [either (Heap.Deferred . ObligationIssue obligation)
+            (fmap WhereIssue . ($ access)) preparedWhere,population]
+      Sem.ReferenceOrigin _ -> const Heap.Satisfied
+      _ -> const (Heap.Deferred (ObligationIssue obligation "non-entity root obligation"))
+
+algebra :: Native.ScalarAlgebra Eval.ScalarValue
+algebra = Native.ScalarAlgebra Eval.IntegerValue Eval.RealValue Eval.Float64Value logical Eval.ObservedEnumeration Eval.SelectedValue Eval.AggregateValue (Eval.ReferenceValue . toInteger) Eval.TextValue Eval.IndeterminateValue
+  where
+    logical Native.FalseValue = Eval.LogicalValue Eval.FalseValue
+    logical Native.UnknownValue = Eval.LogicalValue Eval.UnknownValue
+    logical Native.TrueValue = Eval.LogicalValue Eval.TrueValue
+
+validateEntity :: Ord edition => Validation edition -> edition
+  -> Model.Entity (Codec.Codec edition) (Codec.Codec edition) -> Heap.Report Issue
+validateEntity validation = validateEntityWith Nothing validation
+
+validateEntityWith :: Ord edition => Maybe Resolve -> Validation edition -> edition
+  -> Model.Entity (Codec.Codec edition) (Codec.Codec edition) -> Heap.Report Issue
+validateEntityWith resolve (Validation editions) edition entity = case Map.lookup edition editions of
+  Nothing -> Heap.Deferred (EntityIssue B.empty "edition semantics were not supplied")
+  Just declarations -> case entity of
+    Model.External _ -> Heap.Deferred (EntityIssue B.empty "external components require complete entity assembly for heap validation")
+    Model.Simple codec value ->
+      let name = Codec.declarationName codec
+          access (Sem.Field (T.TypeName owner) (T.TypeName field)) =
+            Codec.scalarField codec edition algebra (owner,field) value
+      in case Map.lookup name declarations of
+        Nothing -> Heap.Failure (EntityIssue name "entity does not exist in this edition")
+        Just (inspect,_) -> inspect resolve access
+
+validateEditions :: Ord edition => Validation edition
+  -> Model.Entity (Codec.Codec edition) (Codec.Codec edition) -> Map.Map edition (Heap.Report Issue)
+validateEditions validation@(Validation editions) entity = Map.mapWithKey
+  (\edition _ -> validateEntity validation edition entity) editions
+
+acceptedEditions :: Ord edition => Validation edition
+  -> Model.Entity (Codec.Codec edition) (Codec.Codec edition) -> Set.Set edition
+acceptedEditions validation = Map.keysSet . Map.filter ((== Heap.Accepted) . Heap.status) . validateEditions validation
+
+validateModel :: Ord edition => Validation edition -> edition
+  -> Model.Model (Codec.Codec edition) (Codec.Codec edition) -> Map.Map Int64 (NonEmpty (Heap.Report Issue))
+validateModel validation edition (_,instances) = runIdentity
+  (Reader.runReaderC (Instances.foldRecords record (pure Map.empty) instances) instances pure)
+  where
+    record identity entity rest = do
+      heap <- Reader.ask
+      let report = validateEntityWith (Just (resolveReference validation edition heap)) validation edition entity
+          checked = case Map.lookup identity (Instances.conflicts heap) of
+            Nothing -> report
+            Just occurrences -> Heap.Conjunction
+              [Heap.Failure (DuplicateIdentity (fromIntegral identity) (length occurrences)),report]
+      Map.insertWith (<>) identity (checked :| []) <$> rest
+
+validateRecovered :: Ord edition => Validation edition -> edition
+  -> Recovery.Model (Model.Entity (Codec.Codec edition) (Codec.Codec edition))
+  -> NonEmpty (Map.Map Raw.EntityId (NonEmpty (Heap.Report Issue)))
+validateRecovered validation edition model = runIdentity
+  (Reader.runReaderC (traverse inspectSection (Recovery.sections model)) allEntities pure)
+  where
+    allEntities = Map.unionsWith (<>) (map Recovery.entities (NE.toList (Recovery.sections model)))
+    inspectSection section = traverseWithKey (Recovery.entities section)
+    traverseWithKey = Map.traverseWithKey inspectOccurrences
+    inspectOccurrences key@(Raw.EntityId identity) occurrences = do
+      heap <- Reader.ask
+      let count = maybe 0 NE.length (Map.lookup key heap)
+          resolve target = case Map.lookup (Raw.EntityId target) heap of
+            Nothing -> Left "reference target is missing"
+            Just (_ :| (_:_)) -> Left "reference identity has multiple definitions"
+            Just (Recovery.Rejected _ _ :| []) -> Right Nothing
+            Just (Recovery.Accepted entity :| []) -> referenceLineage validation edition entity
+          inspect (Recovery.Accepted entity) = validateEntityWith (Just resolve) validation edition entity
+          inspect (Recovery.Rejected _ diagnostics) = Heap.Conjunction
+            (map (Heap.Deferred . DecodeIssue) (NE.toList diagnostics))
+          check entry = if count == 1 then inspect entry else Heap.Conjunction
+            [Heap.Failure (DuplicateIdentity identity count),inspect entry]
+      pure (fmap check occurrences)
+
+resolveReference :: Ord edition => Validation edition -> edition
+  -> Instances.Instances (Model.Entity (Codec.Codec edition) (Codec.Codec edition)) -> Resolve
+resolveReference validation edition heap identity
+  | identity < toInteger (minBound :: Int64) || identity > toInteger (maxBound :: Int64) =
+      Left "reference identity is outside the model ID range"
+  | Map.member key (Instances.conflicts heap) = Left "reference identity has multiple definitions"
+  | otherwise = case Map.lookup key (Instances.unique heap) of
+      Nothing -> Left "reference target is missing"
+      Just entity -> referenceLineage validation edition entity
+  where key = fromInteger identity
+
+referenceLineage :: Ord edition => Validation edition -> edition
+  -> Model.Entity (Codec.Codec edition) (Codec.Codec edition)
+  -> Either String (Maybe [B.ByteString])
+referenceLineage (Validation editions) edition entity = case entity of
+  Model.External _ -> Right Nothing
+  Model.Simple codec _ -> case Map.lookup edition editions >>= Map.lookup (Codec.declarationName codec) of
+    Nothing -> Left "reference target is unavailable in this edition"
+    Just (_,lineage) -> Right (Just lineage)

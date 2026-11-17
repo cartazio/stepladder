@@ -3,7 +3,7 @@
 {-# LANGUAGE CPP #-}
 -- Author: Carter Schonwald
 -- Whole-document framing connected directly to schema-selected constructors.
-module Stepladder.Model.Stream (foldEntityChunks, foldExchangeChunks, foldExchangeWithRecords) where
+module Stepladder.Model.Stream (foldCompleteEntityChunks, foldCompleteExchangeChunks, foldCompleteExchangeWithRecords) where
 
 import Control.Monad (foldM)
 import Control.Monad.STE
@@ -56,30 +56,30 @@ type ParameterConsumer s = forall r. () -> S.Event
 -- chunks, including a constructor suspended across a chunk boundary.
 --
 -- The standard header is decoded; this projection discards it. Use
--- 'foldExchangeChunks' to retain it. The caller selects the schema.
+-- 'foldCompleteExchangeChunks' to retain it. The caller selects the schema.
 -- Duplicate identity and reference checks belong to a separate validation pass.
 -- Empty chunks are harmless; exhausting the input signals EOF.
-foldEntityChunks
+foldCompleteEntityChunks
   :: forall tag b.
      (forall r. B.ByteString -> r -> (forall a. tag a -> r) -> r)
   -> (forall s a. tag a -> E.Decoder s a)
   -> (forall a. b -> Int64 -> tag a -> a -> b)
   -> b -> [B.ByteString] -> Either E.DecodeError b
-foldEntityChunks lookupEntity decode consume initial chunks =
-  snd <$> foldExchangeChunks lookupEntity decode consume initial chunks
+foldCompleteEntityChunks lookupEntity decode consume initial chunks =
+  snd <$> foldCompleteExchangeChunks lookupEntity decode consume initial chunks
 
 -- | Retain the three standard header records alongside the entity fold.
 -- Header extensions, parameterized DATA sections and externally mapped complex
 -- instances currently reject explicitly. FILE_SCHEMA is retained verbatim as
 -- semantic text; it does not select or validate the caller's decoder schema.
-foldExchangeChunks
+foldCompleteExchangeChunks
   :: forall tag b.
      (forall r. B.ByteString -> r -> (forall a. tag a -> r) -> r)
   -> (forall s a. tag a -> E.Decoder s a)
   -> (forall a. b -> Int64 -> tag a -> a -> b)
   -> b -> [B.ByteString] -> Either E.DecodeError (H.Header, b)
-foldExchangeChunks lookupEntity decode consume =
-  foldExchangeWithRecords lookupEntity decode (R.select (const Nothing)) consume
+foldCompleteExchangeChunks lookupEntity decode consume =
+  foldCompleteExchangeWithRecords lookupEntity decode (R.select (const Nothing)) consume
     (\result _ () -> result)
 
 -- | Decode both simple entities and externally mapped component sequences.
@@ -87,7 +87,7 @@ foldExchangeChunks lookupEntity decode consume =
 -- already constructed remain typed in those continuations. Publish exactly one
 -- complex value with its source identity, after the entity terminator is read.
 -- Schema selection and the result storage are supplied by the caller.
-foldExchangeWithRecords
+foldCompleteExchangeWithRecords
   :: forall tag c b.
      (forall r. B.ByteString -> r -> (forall a. tag a -> r) -> r)
   -> (forall s a. tag a -> E.Decoder s a)
@@ -95,7 +95,7 @@ foldExchangeWithRecords
   -> (forall a. b -> Int64 -> tag a -> a -> b)
   -> (b -> Int64 -> c -> b)
   -> b -> [B.ByteString] -> Either E.DecodeError (H.Header, b)
-foldExchangeWithRecords lookupEntity decode records consume consumeComplex initial chunks = handleSTE id $ do
+foldCompleteExchangeWithRecords lookupEntity decode records consume consumeComplex initial chunks = handleSTE id $ do
   (constructionRoot :: MutVar s (Construction s tag c)) <- newMutVar Outside
   headerRoot <- newMutVar NeedDescription
   resultRoot <- newMutVar initial

@@ -3,7 +3,7 @@
 -- Retained EXPRESS schema syntax. No declaration bodies are skipped. Import
 -- resolution, type checking and evaluation are separate from this source tree.
 module Stepladder.Express.Source
-  ( SchemaSource(..), SourceDeclaration(..), EntitySource(..), DerivedAttribute(..)
+  ( SchemaSource(..), SourceDeclaration(..), TypeExtension(..), EntitySource(..), DerivedAttribute(..)
   , InverseAttribute(..), InverseMultiplicity(..), Role(..), UniqueRule(..)
   , Interface(..), InterfaceMode(..), ImportedName(..), SubtypeDeclaration(..)
   , parseSchemaSource, parseRoutineAt, parseRuleAt
@@ -29,10 +29,19 @@ data SchemaSource = SchemaSource
 
 data SourceDeclaration
   = SourceType !TypeName !(TypeExpr TypeName) !(SmallArray DomainRule)
+  | SourceExtendedType !TypeName !TypeExtension !(SmallArray DomainRule)
   | SourceEntity !EntitySource
   | SourceRoutine !(Routine SourceDeclaration)
   | SourceRule !(Rule SourceDeclaration)
   | SourceSubtype !SubtypeDeclaration
+  deriving (Eq, Show)
+
+-- Source-level declarations, not closed storage types. Booleans retain
+-- EXTENSIBLE and (for SELECT) GENERIC_ENTITY independently. A base reference
+-- and the locally declared alternatives must not be flattened at parse time.
+data TypeExtension
+  = SelectExtension !Bool !Bool !(Maybe TypeName) !(SmallArray TypeName)
+  | EnumerationExtension !Bool !(Maybe TypeName) !(SmallArray TypeName)
   deriving (Eq, Show)
 
 -- A complete entity declaration, before its storage/wire layout is projected.
@@ -108,17 +117,60 @@ declaration = do
       advance
       label <- name
       expect "="
-      valueType <- subparse parseTypeAt
+      valueType <- declaredType
       expect ";"
       predicates <- optionalWhere "END_TYPE"
       close "END_TYPE"
-      pure (SourceType label valueType predicates)
+      pure (either (\body -> SourceType label body predicates)
+        (\body -> SourceExtendedType label body predicates) valueType)
     "ENTITY" -> SourceEntity <$> entity
     "FUNCTION" -> SourceRoutine <$> subparse parseRoutineAt
     "PROCEDURE" -> SourceRoutine <$> subparse parseRoutineAt
     "RULE" -> SourceRule <$> subparse parseRuleAt
     "SUBTYPE_CONSTRAINT" -> SourceSubtype <$> subtype
     _ -> bad "EXPRESS declaration"
+
+declaredType :: Parser (Either (TypeExpr TypeName) TypeExtension)
+declaredType = do
+  next <- spelling
+  if next `elem` ["EXTENSIBLE", "GENERIC_ENTITY", "SELECT", "ENUMERATION"]
+    then constructed
+    else Left <$> subparse parseTypeAt
+  where
+    constructed = do
+      extensible <- accept "EXTENSIBLE"
+      genericEntity <- accept "GENERIC_ENTITY"
+      kind <- spelling
+      case kind of
+        "SELECT" -> do
+          advance
+          base <- basedOn
+          alternatives <- localMembers base "" extensible
+          pure (if not extensible && not genericEntity && base == Nothing
+            then Left (SelectType alternatives)
+            else Right (SelectExtension extensible genericEntity base alternatives))
+        "ENUMERATION" | not genericEntity -> do
+          advance
+          base <- basedOn
+          alternatives <- localMembers base "OF" extensible
+          pure (if not extensible && base == Nothing
+            then Left (EnumerationType alternatives)
+            else Right (EnumerationExtension extensible base alternatives))
+        _ -> bad "SELECT or ENUMERATION declaration"
+    basedOn = do
+      present <- accept "BASED_ON"
+      if present then Just <$> name else pure Nothing
+    localMembers base prefix extensible = case base of
+      Just _ -> do
+        present <- accept "WITH"
+        if present then members else pure (smallArrayFromList [])
+      Nothing -> do
+        next <- spelling
+        if extensible && next == ";" then pure (smallArrayFromList [])
+          else do
+            if prefix == "" then pure () else expect prefix
+            members
+    members = expect "(" >> delimited False name
 
 entity :: Parser EntitySource
 entity = do

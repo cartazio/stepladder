@@ -10,7 +10,7 @@ import Control.Monad.IO.Class (liftIO)
 import Control.Monad.Trans.Except (ExceptT, except, runExceptT, throwE)
 import qualified Data.ByteString as B
 import qualified Data.ByteString.Char8 as C
-import Stepladder.Geometry
+import Stepladder.Geometry.Affine
 import qualified Stepladder.Internal.DocumentStream as D
 import qualified Stepladder.Internal.Incremental as I
 import qualified Stepladder.Internal.Scanner as L

@@ -3,7 +3,7 @@
 -- Typed component contributions share one surrounding source identity. This
 -- representation does not assert that a component set is an EXPRESS instance.
 module Stepladder.Model.Component
-  ( Field(..), Component(..), decode, encode, encodeField, lookupComponent ) where
+  ( Field(..), Component(..), decode, encode, encodeWith, encodeField, lookupComponent ) where
 
 import qualified Data.ByteString as B
 import Data.Primitive.SmallArray
@@ -28,6 +28,13 @@ decode lookupTag decoder = R.collect $ \name ->
 
 encode :: (forall a. tag a -> a -> E.Builder) -> SmallArray (Component tag) -> E.Builder
 encode encoder = E.components (\(Component tag value) -> encoder tag value)
+
+-- | Effectful component encoding: checked edition writers can report failure
+-- before publishing an exchange, without changing component identity/storage.
+encodeWith :: Applicative f => (forall a. tag a -> a -> f E.Builder)
+           -> SmallArray (Component tag) -> f E.Builder
+encodeWith encoder values = E.components id <$> traverse
+  (\(Component tag value) -> encoder tag value) values
 
 encodeField :: (a -> E.Builder) -> Field a -> E.Builder
 encodeField _ Derived = E.symbol "*"

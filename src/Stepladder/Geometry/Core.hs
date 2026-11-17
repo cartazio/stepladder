@@ -5,7 +5,7 @@ module Stepladder.Geometry.Core
   ( CoordinateError(..), decodePoint1, decodePoint2, decodePoint3 ) where
 
 import Stepladder.Core
-import Stepladder.Geometry
+import Stepladder.Geometry.Affine
 import Stepladder.Numeric (RealError, decodeRealText, isFiniteReal)
 
 -- | Component indices are zero-based. Numeric range failures are explicit:

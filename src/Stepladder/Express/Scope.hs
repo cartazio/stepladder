@@ -7,7 +7,7 @@ module Stepladder.Express.Scope
   ( Scope, Scoped, definingScope, scopedValue, Binding(..), ScopeError(..), EnumerationMember
   , enumerationType, enumerationOrdinal
   , BindingAddress, bindingAddress, scopeAddress
-  , schemaScope, routineScope, ruleScope, lookupBinding, lookupType, resolveTypeNames, resolveTypeHead, enumerationCandidates
+  , schemaScope, routineScope, ruleScope, lookupBinding, lookupValue, lookupType, resolveTypeNames, resolveTypeHead, enumerationCandidates
   ) where
 
 import Control.Monad (foldM)
@@ -51,6 +51,7 @@ data Binding
   | ParameterBinding !ParameterMode !(TypeExpr TypeName)
   | LocalBinding !(TypeExpr TypeName)
   | PopulationBinding !(Scoped EntitySource)
+  | EnumerationBinding !(SmallArray EnumerationMember)
 
 -- A member retains its declaring type, not just its potentially ambiguous
 -- spelling. The constructor is private: the ordinal indexes that enumeration.
@@ -63,6 +64,7 @@ data ScopeError = DuplicateName !TypeName | UnknownName !TypeName
   | NotTypeName !TypeName | NotEntityName !TypeName | UnresolvedInterfaces
   | DuplicateEnumerationMember !TypeName !TypeName
   | CyclicTypeAlias !TypeName
+  | UnresolvedTypeExtension !TypeName
   deriving (Eq, Show)
 
 schemaScope :: SchemaSource -> Either ScopeError Scope
@@ -107,6 +109,7 @@ constants = map (\value@(ConstantDeclaration name _ _) -> (name,ConstantBinding 
 declarationName :: SourceDeclaration -> TypeName
 declarationName declaration = case declaration of
   SourceType name _ _ -> name
+  SourceExtendedType name _ _ -> name
   SourceEntity entity -> sourceEntityName entity
   SourceRoutine routine -> routineName routine
   SourceRule rule -> ruleName rule
@@ -119,6 +122,7 @@ frame label parent entries = do
   pure (Scope (canonical label) parent ordinary (fmap (smallArrayFromList . reverse) members))
   where
     insert table (rawName,value)
+      | DeclarationBinding (SourceExtendedType _ _ _) <- value = Left (UnresolvedTypeExtension name)
       | Map.member name table = Left (DuplicateName name)
       | otherwise = Right (Map.insert name value table)
       where name = canonical rawName
@@ -137,6 +141,17 @@ lookupBinding :: TypeName -> Scope -> Maybe (Scoped Binding)
 lookupBinding name scope@(Scope _ parent ordinary _) = case Map.lookup (canonical name) ordinary of
   Just value -> Just (Scoped scope value)
   Nothing -> parent >>= lookupBinding name
+
+-- Value resolution visits ordinary names and enum members together, one lexical
+-- frame at a time. An outer ordinary name must not bypass an inner enum member.
+lookupValue :: TypeName -> Scope -> Maybe (Scoped Binding)
+lookupValue name scope@(Scope _ parent ordinary members) =
+  case Map.lookup key ordinary of
+    Just value -> Just (Scoped scope value)
+    Nothing -> case Map.lookup key members of
+      Just values -> Just (Scoped scope (EnumerationBinding values))
+      Nothing -> parent >>= lookupValue name
+  where key = canonical name
 
 -- Part 11:2004 10.2(d): an inner non-type binding does not hide an outer
 -- named type. This includes constants and routines, not only parameters/locals.
@@ -185,11 +200,9 @@ resolveTypeHead = go Set.empty
 -- Preserve all candidates at the nearest defining frame. No map insertion or
 -- source-order preference may silently select one enumeration's member.
 enumerationCandidates :: TypeName -> Scope -> SmallArray (Scoped EnumerationMember)
-enumerationCandidates name scope@(Scope _ parent ordinary members)
-  | Map.member key ordinary = smallArrayFromList []
-  | Just found <- Map.lookup key members = fmap (Scoped scope) found
-  | otherwise = maybe (smallArrayFromList []) (enumerationCandidates name) parent
-  where key = canonical name
+enumerationCandidates name scope = case lookupValue name scope of
+  Just (Scoped owner (EnumerationBinding values)) -> fmap (Scoped owner) values
+  _ -> smallArrayFromList []
 
 canonical :: TypeName -> TypeName
 canonical (TypeName name) = TypeName (upper name)

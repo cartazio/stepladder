@@ -1,6 +1,8 @@
 {-# LANGUAGE OverloadedStrings #-}
 {-# LANGUAGE BangPatterns #-}
-module Stepladder.Codec (parseStep, parseStepValue, writeStep, validateEncoding) where
+module Stepladder.Codec
+  ( parseStep, parseStepValue, writeStep, writeStepValue, writeStepRecord
+  , writeStepEntity, validateEncoding ) where
 
 import Control.Monad (void, when)
 import qualified Control.Applicative as A
@@ -196,6 +198,18 @@ document = do
 writeStep :: StepFile -> Text
 writeStep = renderFile
 
+writeStepValue :: Value -> Text
+writeStepValue = renderValue
+
+writeStepRecord :: Record -> Text
+writeStepRecord = renderRecord
+
+writeStepEntity :: Entity -> Text
+writeStepEntity (Entity i rs) = renderId i <> "=" <> body <> ";"
+  where body = case rs of
+          r :| [] -> renderRecord r
+          _ -> "(" <> T.intercalate " " (map renderRecord (toList rs)) <> ")"
+
 -- | Check that the current exchange codec can represent the supplied values
 -- unchanged. This is an explicit, expensive render/reparse check, not schema or
 -- reference validation. Neither writer invokes it.
@@ -216,11 +230,7 @@ renderFile file = T.unlines $
   where
     renderSection (DataSection ps es) =
       ["DATA" <> maybe "" (brackets . map renderValue) ps <> ";"]
-      ++ map renderEntity es ++ ["ENDSEC;"]
-    renderEntity (Entity i rs) = renderId i <> "=" <> body <> ";"
-      where body = case rs of
-              r :| [] -> renderRecord r
-              _ -> "(" <> T.intercalate " " (map renderRecord (toList rs)) <> ")"
+      ++ map writeStepEntity es ++ ["ENDSEC;"]
 
 brackets :: [Text] -> Text
 brackets xs = "(" <> T.intercalate "," xs <> ")"

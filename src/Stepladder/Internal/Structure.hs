@@ -40,11 +40,11 @@ data Parent
 -- Keep active fields directly in the state. Frame objects are saved only when
 -- descending, never reconstructed merely to pass an active state to a helper.
 data Structure
-  = FirstValue !Path !Int !Parent
-  | NextValue !Path !Int !Parent
-  | Separator !Path !Int !Parent
-  | TypedOpening !Frame !B.ByteString
+  = TypedOpening !Frame !B.ByteString
   | Complete
+  | Separator !Path !Int !Parent
+  | NextValue !Path !Int !Parent
+  | FirstValue !Path !Int !Parent
 
 data StructureError = StructureError !Int !String deriving (Eq, Show)
 

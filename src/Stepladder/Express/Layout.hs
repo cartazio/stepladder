@@ -4,7 +4,7 @@
 module Stepladder.Express.Layout
   ( RecordLayout(..), recordLayout, componentParameters, constructorArity, maxConstructorFields
   , ParentView(..), FieldView(..), immediateParentViews
-  , Extent(..), aggregateExtent
+  , Extent(..), aggregateExtent, literalBound
   , ExternalComponent(..), externalComponents
   , CompositeLayout(..), composeLayout
   ) where
@@ -30,7 +30,7 @@ data Extent = ExactExtent !Integer | BoundedExtent !Integer !Integer
 
 aggregateExtent :: TypeExpr reference -> Either String (Maybe Extent)
 aggregateExtent expression = case expression of
-  ArrayType (Bounds lower upper) _ _ _ -> Just <$> case (literal lower, literal upper) of
+  ArrayType (Bounds lower upper) _ _ _ -> Just <$> case (literalBound lower, literalBound upper) of
     (Just lo, Just hi)
       | hi < lo -> Left "array upper index precedes lower index"
       | otherwise -> Right (ExactExtent (hi - lo + 1))
@@ -40,19 +40,10 @@ aggregateExtent expression = case expression of
   BagType bounds _ -> Just <$> cardinality bounds
   _ -> Right Nothing
   where
-    literal (BoundExpr value) = integer value
-    integer (E.Expression _ node) = case node of
-      E.Literal E.IntegerLiteral text -> case B.readInteger text of
-        Just (value,rest) | B.null rest -> Just value
-        _ -> Nothing
-      E.Unary E.Negative value -> negate <$> integer value
-      E.Unary E.Positive value -> integer value
-      E.Parenthesized value -> integer value
-      _ -> Nothing
     unbounded (BoundExpr (E.Expression _ (E.Constant E.Indeterminate))) = True
     unbounded _ = False
     cardinality Nothing = Right (UnboundedExtent 0)
-    cardinality (Just (Bounds lower upper)) = case (literal lower, literal upper) of
+    cardinality (Just (Bounds lower upper)) = case (literalBound lower, literalBound upper) of
       (Just lo, _) | lo < 0 -> Left "negative aggregate minimum cardinality"
       (_, Just hi) | hi < 0 -> Left "negative aggregate maximum cardinality"
       (Just lo, Just hi)
@@ -61,6 +52,21 @@ aggregateExtent expression = case expression of
         | otherwise -> Right (BoundedExtent lo hi)
       (Just lo, Nothing) | unbounded upper -> Right (UnboundedExtent lo)
       _ -> Right UnresolvedExtent
+
+-- | Recognize only an explicitly written integer bound. This is not a
+-- substitute for contextual expression evaluation: names and arithmetic remain
+-- unresolved until the schema compiler evaluates them.
+literalBound :: BoundExpr -> Maybe Integer
+literalBound (BoundExpr expression) = integer expression
+  where
+    integer (E.Expression _ node) = case node of
+      E.Literal E.IntegerLiteral text -> case B.readInteger text of
+        Just (value,rest) | B.null rest -> Just value
+        _ -> Nothing
+      E.Unary E.Negative value -> negate <$> integer value
+      E.Unary E.Positive value -> integer value
+      E.Parenthesized value -> integer value
+      _ -> Nothing
 
 data RecordLayout = RecordLayout
   { inheritedRecord :: !(Maybe Declaration)

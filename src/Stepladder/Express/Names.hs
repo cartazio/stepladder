@@ -4,12 +4,14 @@
 module Stepladder.Express.Names
   ( Names, Constructor(..), allocateNames, typeName, constructorName
   , fieldNames, prettyName, lowerFirst, escapeName
+  , Binding, BindingNames, allocateBindings, bindingName
   ) where
 
 import qualified Data.ByteString.Char8 as B
 import Data.Char (isDigit, toLower, toUpper)
 import Data.Foldable (toList)
 import qualified Data.Map.Strict as Map
+import qualified Data.Set as Set
 import Stepladder.Express.Entity
 import Stepladder.Express.Schema
 import Stepladder.Express.Type
@@ -99,3 +101,24 @@ prettyName (TypeName name) = concatMap word (B.split '_' name)
 lowerFirst :: String -> String
 lowerFirst [] = []
 lowerFirst (first:rest) = toLower first:rest
+
+-- Backend binding identities are not spellings or semantic entity IDs. Reserve
+-- the surrounding namespace before choosing spellings; no text alpha-renaming.
+newtype Binding = Binding Int deriving (Eq, Ord, Show)
+newtype BindingNames = BindingNames (Map.Map Binding String)
+
+allocateBindings :: Ord key => [String] -> [(key,String)] -> (Map.Map key Binding,BindingNames)
+allocateBindings reserved candidates =
+  let initial = Set.fromList (keywords ++ reserved)
+      step (used,keys,names) (index,(key,preferred)) =
+        let choose suffix = let candidate = preferred ++ suffix in
+              if Set.member candidate used then choose (suffix ++ "_") else candidate
+            spelling = choose ""
+            binder = Binding index
+        in (Set.insert spelling used,Map.insert key binder keys,Map.insert binder spelling names)
+      (_,allocatedKeys,allocatedNames) = foldl' step (initial,Map.empty,Map.empty) (zip [0..] candidates)
+  in (allocatedKeys,BindingNames allocatedNames)
+  where keywords = words "case class data default deriving do else family forall foreign hiding if import in infix infixl infixr instance let mdo module newtype of pattern qualified role then type where"
+
+bindingName :: BindingNames -> Binding -> String
+bindingName (BindingNames names) binder = names Map.! binder
