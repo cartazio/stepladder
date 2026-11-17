@@ -48,6 +48,8 @@ data Issue
   | DecodeIssue !Recovery.Diagnostic
   | DuplicateIdentity !Integer !Int
   | SubtypeIssue !B.ByteString ![B.ByteString] !String
+  | UniqueIssue !B.ByteString !(Maybe T.TypeName)
+      ![(Integer,[(Sem.Field,Either String Eval.ScalarValue)])] !String
   | AtPosition !Integer !Issue
 
 type Access = Sem.Field -> Either String Eval.ScalarValue
@@ -55,7 +57,14 @@ data Target = Target ![B.ByteString] Access
 type Resolve = Integer -> Either String (Maybe Target)
 type Prepared = Set.Set T.TypeName -> Maybe Resolve -> Access -> Heap.Report Issue
 type Derive = Maybe Resolve -> Access -> Access
-newtype Validation edition = Validation (Map.Map edition (Map.Map B.ByteString (Prepared,[B.ByteString],Derive)))
+type UniqueObservations = (Integer,[(Sem.Field,Either String Eval.ScalarValue)])
+data UniqueIndex = UniqueIndex Unique !(Set.Set Integer)
+  !(Map.Map [Eval.ScalarValue] [UniqueObservations]) ![UniqueObservations]
+data Unique = Unique !B.ByteString !Int !(Maybe T.TypeName) ![Sem.Field]
+  (Eval.ScalarValue -> Either String Eval.ScalarValue)
+data Validation edition = Validation
+  (Map.Map edition (Map.Map B.ByteString (Prepared,[B.ByteString],Derive)))
+  (Map.Map edition (Map.Map B.ByteString [Unique]))
 
 referenceAccess :: Maybe Resolve -> Eval.ScalarValue -> Sem.Field -> Either String Eval.ScalarValue
 referenceAccess resolver value field = case value of
@@ -83,7 +92,10 @@ prepareSources sources = traverse compile sources >>= prepare
 prepare :: Ord edition => [(edition,Plan.SourcePlan)] -> Either String (Validation edition)
 prepare plans
   | Map.size (Map.fromList plans) /= length plans = Left "duplicate edition validation source"
-  | otherwise = Validation . Map.fromList <$> traverse edition plans
+  | otherwise = do
+      prepared <- traverse edition plans
+      pure (Validation (Map.fromList [(flag,entities) | (flag,entities,_) <- prepared])
+        (Map.fromList [(flag,unique) | (flag,_,unique) <- prepared]))
   where
     edition (flag,plan) = do
       bound <- either (Left . show) Right (Schema.bindSchema
@@ -96,7 +108,28 @@ prepare plans
       let descendants = Map.fromListWith Set.union
             [(parent,Set.singleton child) | (child,lineage) <- families,parent <- lineage,parent /= child]
       entities <- traverse (entity plan bound descendants) names
-      pure (flag,Map.fromList entities)
+      unique <- traverse (\source -> do
+        rules <- traverse (uniqueRule plan bound source) (zip [0..] (toList (Source.sourceUnique source)))
+        let T.TypeName name = Source.sourceEntityName source
+        pure (name,rules)) [source | Source.SourceEntity source <- toList (Source.sourceDeclarations (Plan.sourceSyntax plan))]
+      pure (flag,Map.fromList entities,Map.fromList unique)
+    uniqueRule plan bound source (index,Source.UniqueRule label fields) = do
+      resolved <- traverse resolve (toList fields)
+      let T.TypeName owner = Source.sourceEntityName source
+      pure (Unique owner index label resolved (Sem.resolveObservedValue (Plan.sourceMeaning plan)))
+      where
+        resolve attribute = do
+          let (declaring,labelName) = case attribute of
+                Entity.DeclaredAttribute name -> (Source.sourceEntityName source,name)
+                Entity.RedeclaredAttribute group name _ -> (group,name)
+          declaration <- maybe (Left "UNIQUE field owner is absent") Right (Schema.lookupDeclaration declaring bound)
+          slots <- either (Left . show) (Right . toList) (Schema.entityAttributeSlots declaration)
+          let visible slot = case Entity.attributeName (Schema.slotAttribute slot) of
+                Entity.DeclaredAttribute name -> name
+                Entity.RedeclaredAttribute _ original renamed -> maybe original id renamed
+          case [slot | slot <- slots,visible slot == labelName] of
+            [slot] -> Right (Sem.Field (Schema.declarationName (Schema.slotOrigin slot)) (Schema.slotOriginalName slot))
+            _ -> Left "UNIQUE field is absent or ambiguous"
     entity plan bound descendants label@(T.TypeName name) = do
       declaration <- maybe (Left "validation entity absent from bound layout") Right (Schema.lookupDeclaration label bound)
       slots <- either (Left . show) (Right . toList) (Schema.entityAttributeSlots declaration)
@@ -115,7 +148,7 @@ prepare plans
       pure (name,((\actual resolve native -> let access = derive resolve native in Heap.Conjunction
         (map (\rule -> subtypeCheck descendants actual (Source.subtypeRoot rule)
           (Source.subtypeAbstract rule) (fmap toList (Source.subtypeTotalOver rule)) (Source.subtypeExpression rule)) subtypeRules ++
-         globalCheck : entityChecks (Plan.sourceMeaning plan) descendants actual residual
+         globalCheck : entityChecks (Plan.sourceMeaning plan) descendants actual (maybe False (const True) resolve) residual
           (\path -> Sem.readFieldPath access (referenceAccess resolve) path >>= Sem.resolveObservedValue (Plan.sourceMeaning plan))
           : map (\check -> check resolve access) fieldChecks)),
         [ancestor | declaration <- lineage, let T.TypeName ancestor = Schema.declarationName declaration],derive))
@@ -225,9 +258,9 @@ prepare plans
 -- Inspect the root entity obligations only. Field subgraphs are checked by
 -- qualified field observations; SELECT alternatives are not flattened to AND.
 entityChecks :: Sem.Meaning -> Map.Map T.TypeName (Set.Set T.TypeName) -> Set.Set T.TypeName
-  -> Graph.Residual Sem.Name Sem.TypeHead Sem.Field Sem.Obligation
+  -> Bool -> Graph.Residual Sem.Name Sem.TypeHead Sem.Field Sem.Obligation
   -> (Sem.FieldPath -> Either String Eval.ScalarValue) -> Heap.Report Issue
-entityChecks meaning descendants actual (Graph.Residual root equations) =
+entityChecks meaning descendants actual populationAvailable (Graph.Residual root equations) =
   let prepared = fmap (fmap prepareObligation) equations
       inspect access = walk Set.empty root
         where
@@ -244,7 +277,7 @@ entityChecks meaning descendants actual (Graph.Residual root equations) =
     prepareObligation obligation = case obligation of
       Sem.EntityRestriction _ _ entity ->
         let preparedWhere = Sem.prepareEntityWhereInspection meaning obligation
-            needsPopulation = not (null (toList (Source.sourceUnique entity))) ||
+            needsPopulation = (not populationAvailable && not (null (toList (Source.sourceUnique entity)))) ||
               not (null (toList (Source.sourceInverse entity)))
             population = if needsPopulation then Heap.Deferred (ObligationIssue obligation
               "UNIQUE or inverse population check requires model-wide evaluation") else Heap.Satisfied
@@ -295,7 +328,7 @@ validateEntity validation = validateEntityWith Nothing validation
 
 validateEntityWith :: Ord edition => Maybe Resolve -> Validation edition -> edition
   -> Model.Entity (Codec.Codec edition) (Codec.Codec edition) -> Heap.Report Issue
-validateEntityWith resolve (Validation editions) edition entity = case Map.lookup edition editions of
+validateEntityWith resolve (Validation editions _) edition entity = case Map.lookup edition editions of
   Nothing -> Heap.Deferred (EntityIssue B.empty "edition semantics were not supplied")
   Just declarations -> case entity of
     Model.External components ->
@@ -327,7 +360,7 @@ validateEntityWith resolve (Validation editions) edition entity = case Map.looku
 
 validateEditions :: Ord edition => Validation edition
   -> Model.Entity (Codec.Codec edition) (Codec.Codec edition) -> Map.Map edition (Heap.Report Issue)
-validateEditions validation@(Validation editions) entity = Map.mapWithKey
+validateEditions validation@(Validation editions _) entity = Map.mapWithKey
   (\edition _ -> validateEntity validation edition entity) editions
 
 acceptedEditions :: Ord edition => Validation edition
@@ -339,9 +372,13 @@ validateModel :: Ord edition => Validation edition -> edition
 validateModel validation edition (_,instances) = runIdentity
   (Reader.runReaderC (Instances.foldRecords record (pure Map.empty) instances) instances pure)
   where
+    uniqueReports = populationUnique validation edition (resolveReference validation edition instances) []
+      (Instances.foldRecords (\identity entity rest -> (toInteger identity,entity):rest) [] instances)
     record identity entity rest = do
       heap <- Reader.ask
-      let report = validateEntityWith (Just (resolveReference validation edition heap)) validation edition entity
+      let report = Heap.Conjunction
+            [validateEntityWith (Just (resolveReference validation edition heap)) validation edition entity,
+             Map.findWithDefault Heap.Satisfied (toInteger identity) uniqueReports]
           checked = case Map.lookup identity (Instances.conflicts heap) of
             Nothing -> report
             Just occurrences -> Heap.Conjunction
@@ -355,22 +392,72 @@ validateRecovered validation edition model = runIdentity
   (Reader.runReaderC (traverse inspectSection (Recovery.sections model)) allEntities pure)
   where
     allEntities = Map.unionsWith (<>) (map Recovery.entities (NE.toList (Recovery.sections model)))
+    uniqueReports = populationUnique validation edition (resolveRecovered validation edition allEntities)
+      [identity | (Raw.EntityId identity,occurrences) <- Map.toList allEntities,
+        Recovery.Rejected _ _ <- NE.toList occurrences]
+      [(identity,entity) | (Raw.EntityId identity,occurrences) <- Map.toList allEntities,
+        Recovery.Accepted entity <- NE.toList occurrences]
     inspectSection section = traverseWithKey (Recovery.entities section)
     traverseWithKey = Map.traverseWithKey inspectOccurrences
     inspectOccurrences key@(Raw.EntityId identity) occurrences = do
       heap <- Reader.ask
       let count = maybe 0 NE.length (Map.lookup key heap)
-          resolve = makeResolver validation edition $ \target -> case Map.lookup (Raw.EntityId target) heap of
-            Nothing -> Left "reference target is missing"
-            Just (_ :| (_:_)) -> Left "reference identity has multiple definitions"
-            Just (Recovery.Rejected _ _ :| []) -> Right Nothing
-            Just (Recovery.Accepted entity :| []) -> Right (Just entity)
-          inspect (Recovery.Accepted entity) = validateEntityWith (Just resolve) validation edition entity
+          resolve = resolveRecovered validation edition heap
+          inspect (Recovery.Accepted entity) = Heap.Conjunction
+            [validateEntityWith (Just resolve) validation edition entity,
+             Map.findWithDefault Heap.Satisfied identity uniqueReports]
           inspect (Recovery.Rejected _ diagnostics) = Heap.Conjunction
             (map (Heap.Deferred . DecodeIssue) (NE.toList diagnostics))
           check entry = if count == 1 then inspect entry else Heap.Conjunction
             [Heap.Failure (DuplicateIdentity identity count),inspect entry]
       pure (fmap check occurrences)
+
+resolveRecovered :: Ord edition => Validation edition -> edition
+  -> Map.Map Raw.EntityId (NonEmpty (Recovery.Entry (Model.Entity (Codec.Codec edition) (Codec.Codec edition))))
+  -> Resolve
+resolveRecovered validation edition heap = makeResolver validation edition $ \target ->
+  case Map.lookup (Raw.EntityId target) heap of
+    Nothing -> Left "reference target is missing"
+    Just (_ :| (_:_)) -> Left "reference identity has multiple definitions"
+    Just (Recovery.Rejected _ _ :| []) -> Right Nothing
+    Just (Recovery.Accepted entity :| []) -> Right (Just entity)
+
+-- Index each declared UNIQUE tuple once per participating entity occurrence.
+-- Unknown comparisons defer the whole affected population, not just the item
+-- whose value could not be compared. Concrete collisions still report failure.
+populationUnique :: Ord edition => Validation edition -> edition -> Resolve -> [Integer]
+  -> [(Integer,Model.Entity (Codec.Codec edition) (Codec.Codec edition))]
+  -> Map.Map Integer (Heap.Report Issue)
+populationUnique validation@(Validation _ editions) edition resolve missing records =
+  Map.foldl' finish Map.empty indices
+  where
+    rules = Map.findWithDefault Map.empty edition editions
+    (indices,unavailable) = foldl' addRecord (Map.empty,missing) records
+    addRecord (table,unknown) (identity,entity) = case referenceLineage validation edition entity of
+      Right (Just lineage) ->
+        (foldl' (addRule identity entity) table (concatMap (\name -> Map.findWithDefault [] name rules) lineage),unknown)
+      _ -> (table,identity:unknown)
+    addRule identity entity table rule@(Unique owner index _ fields normalize) =
+      let observations = [(field,entityAccess validation edition (Just resolve) entity field >>= normalize) | field <- fields]
+          tuple = traverse (\(_,value) -> either (const Nothing) Eval.valueEqualityKey value) observations
+          entry = (identity,observations)
+          update previous =
+            let UniqueIndex _ members buckets unknown = maybe (UniqueIndex rule Set.empty Map.empty []) id previous
+                present = Set.insert identity members
+            in Just (case tuple of
+              Nothing -> UniqueIndex rule present buckets (entry:unknown)
+              Just key -> UniqueIndex rule present (Map.insertWith (++) key [entry] buckets) unknown)
+      in Map.alter update (owner,index) table
+    finish reports (UniqueIndex (Unique owner _ label _ _) members buckets unknown) =
+      let add issue identities result = foldl' (\acc identity -> Map.insertWith
+            (\new old -> Heap.Conjunction [old,new]) identity issue acc) result identities
+          collided = Map.foldl' (\acc entries -> case entries of
+            _:_:_ -> add (Heap.Failure (UniqueIssue owner label entries "equal UNIQUE tuples")) (map fst entries) acc
+            _ -> acc) reports buckets
+          unavailableEntries = [(identity,[]) | identity <- unavailable]
+      in if null unknown && null unavailable then collided else
+        add (Heap.Deferred (UniqueIssue owner label (unknown ++ unavailableEntries)
+          "UNIQUE population contains unobserved or unsupported value comparisons")) (Set.toList members) collided
 
 resolveReference :: Ord edition => Validation edition -> edition
   -> Instances.Instances (Model.Entity (Codec.Codec edition) (Codec.Codec edition)) -> Resolve
@@ -405,7 +492,7 @@ makeResolver validation edition lookupEntity = resolve Set.empty
 
 entityAccess :: Ord edition => Validation edition -> edition -> Maybe Resolve
   -> Model.Entity (Codec.Codec edition) (Codec.Codec edition) -> Access
-entityAccess (Validation editions) edition resolve entity key@(Sem.Field (T.TypeName owner) _) = do
+entityAccess (Validation editions _) edition resolve entity key@(Sem.Field (T.TypeName owner) _) = do
   declarations <- maybe (Left "edition semantics were not supplied") Right (Map.lookup edition editions)
   case entity of
     Model.Simple codec _ -> case Map.lookup (Codec.declarationName codec) declarations of
@@ -434,7 +521,7 @@ nativeAccess edition entity (Sem.Field (T.TypeName owner) (T.TypeName field)) = 
 referenceLineage :: Ord edition => Validation edition -> edition
   -> Model.Entity (Codec.Codec edition) (Codec.Codec edition)
   -> Either String (Maybe [B.ByteString])
-referenceLineage (Validation editions) edition entity = case entity of
+referenceLineage (Validation editions _) edition entity = case entity of
   Model.External components -> do
     declarations <- maybe (Left "edition semantics were not supplied") Right (Map.lookup edition editions)
     let names = [Codec.declarationName codec | Component.Component codec _ <- toList components]
