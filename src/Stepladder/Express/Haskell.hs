@@ -684,13 +684,9 @@ generatePartitionedSchema root groups layout = do
              concat [public ++ " :: " ++ typ ++ "\n" ++ public ++ " = Local." ++ internal ++ "\n"
                     | (public, internal, typ) <- aliases]) | (home, ds) <- byHome]
     pure (branches ++ pieces)
-  dispatch <- generateDispatch (root ++ ".Dispatch")
-    (SchemaModules root (root ++ ".Decode") (root ++ ".Events") (root ++ ".Encode")) layout
-  let forward line
-        | "fields Is" `isPrefixOf` line =
-            let name = takeWhile (/= ' ') (drop (length ("fields Is" :: String)) line)
-            in "fields Is" ++ name ++ " = Domain.entityFields_" ++ name
-        | otherwise = line
+  dispatch <- emitDispatch (root ++ ".Dispatch")
+    (dispatchImports (SchemaModules root (root ++ ".Decode") (root ++ ".Events") (root ++ ".Encode")))
+    names declarations (pure . ("Domain.entityFields_" ++) . named)
   let tagLines = lines (emitComponentTags names entities)
       components = unlines $
         ["{-# LANGUAGE GADTs, RankNTypes, DuplicateRecordFields, NoFieldSelectors, OverloadedStrings #-}",
@@ -715,7 +711,7 @@ generatePartitionedSchema root groups layout = do
         ["decode Parts.Is" ++ named d ++ " = Local.decodeComponentToken_" ++ named d | d <- entities] ++
         ["fields :: Parts.Tag a -> [R.Field]"] ++
         ["fields Parts.Is" ++ named d ++ " = Local.componentFields_" ++ named d | d <- entities]
-      special = [(root ++ ".Dispatch", unlines (map forward (lines dispatch))),
+      special = [(root ++ ".Dispatch", dispatch),
                  (root ++ ".Components", components), (root ++ ".ComponentDecode", componentDecode)]
   pure (domainFacades ++ implementations ++
     filter (\(name, _) -> name `notElem` map fst special) (concat roleFacades) ++ special)
@@ -896,18 +892,11 @@ generatePartitionedDispatch
   -> Either String [(String, String)]
 generatePartitionedDispatch root groups layout = do
   _ <- generatePartitionedTypes root groups layout
-  (declarations, names) <- prepare layout
+  (declarations,names) <- prepare layout
+  let owners = Map.fromList [(name,part) | (part,members) <- groups,name <- members]
   dependencies <- traverse (\d -> (,) (declarationName d) <$> storedDependencies d) declarations
-  whole <- generateDispatch (root ++ ".Dispatch")
-    (SchemaModules root (root ++ ".Decode") (root ++ ".Events") (root ++ ".Encode")) layout
-  let owners = Map.fromList [(name, part) | (part, members) <- groups, name <- members]
-      entities = [(N.typeName names (declarationName d), owners Map.! declarationName d)
+  let entities = [(N.typeName names (declarationName d), owners Map.! declarationName d)
         | d <- declarations, EntityType _ <- [declarationBody d]]
-      fields = Map.fromList
-        [(name, drop (length name + 1) rest)
-        | line <- lines whole, "fields Is" `isPrefixOf` line,
-          let rest = drop (length ("fields Is" :: String)) line,
-          let name = takeWhile (/= ' ') rest]
       imports suffix alias = ["import qualified " ++ root ++ suffix ++ "." ++ part ++ " as " ++ alias
         | (part, _) <- groups]
       edges = Map.fromList dependencies
@@ -917,20 +906,15 @@ generatePartitionedDispatch root groups layout = do
                           fresh = Set.difference next seen
                       in closure (Set.union seen fresh) fresh
       usedParts = Set.toAscList (Set.fromList (map snd entities))
-      rewrite line
-        | "fields Is" `isPrefixOf` line =
-            let name = takeWhile (/= ' ') (drop (length ("fields Is" :: String)) line)
-            in ["fields Is" ++ name ++ " = Fields.fields" ++ name]
-        | line == "import qualified " ++ root ++ " as Domain" = imports "" "Domain"
-        | line == "import qualified " ++ root ++ ".Decode as Read" = imports ".Decode" "Read"
-        | line == "import qualified " ++ root ++ ".Events as Stream" = imports ".Events" "Stream"
-        | line == "import qualified " ++ root ++ ".Encode as Write" =
-            imports ".Encode" "Write" ++
-            ["import qualified " ++ root ++ ".Dispatch." ++ part ++ " as Fields" | part <- usedParts]
-        | otherwise = [line]
-  if Map.keysSet fields /= Set.fromList (map fst entities)
-    then Left "dispatch field implementation coverage differs from entity tags"
-    else pure ()
+  fieldPairs <- forM [d | d <- declarations, EntityType _ <- [declarationBody d]] $ \d -> do
+    expression <- emitEntityFieldChecks names d
+    pure (N.typeName names (declarationName d),expression)
+  let fields = Map.fromList fieldPairs
+  whole <- emitDispatch (root ++ ".Dispatch")
+    (imports "" "Domain" ++ imports ".Decode" "Read" ++ imports ".Events" "Stream" ++
+     imports ".Encode" "Write" ++
+     ["import qualified " ++ root ++ ".Dispatch." ++ part ++ " as Fields" | part <- usedParts])
+    names declarations (pure . ("Fields.fields" ++) . N.typeName names . declarationName)
   pieces <- forM usedParts $ \part -> do
     let selected = [name | (name, owner) <- entities, owner == part]
         initial = Set.fromList [declarationName d | d <- declarations, owners Map.! declarationName d == part]
@@ -946,11 +930,11 @@ generatePartitionedDispatch root groups layout = do
           , "import qualified Stepladder.Model.Decoder as D"
           , "import qualified Stepladder.Model.Recovery as R"
           ] ++ localImports "" "Domain" ++ localImports ".Decode" "Read"
-        bodies = ["fields" ++ name ++ " :: [R.Field]\nfields" ++ name ++ " " ++ fields Map.! name
+        bodies = ["fields" ++ name ++ " :: [R.Field]\nfields" ++ name ++ " = " ++ fields Map.! name
           | name <- selected]
     pure (moduleName, preamble ++ unlines bodies)
   facades <- partitionFacades (root ++ ".Dispatch") usedParts
-  pure ((root ++ ".Dispatch", unlines (concatMap rewrite (lines whole))) :
+  pure ((root ++ ".Dispatch", whole) :
     filter ((/= root ++ ".Dispatch") . fst) facades ++ pieces)
 
 data SchemaModules = SchemaModules
@@ -968,18 +952,36 @@ generateDispatch :: String -> SchemaModules -> SchemaLayout -> Either String Str
 generateDispatch moduleName modules layout = do
   mapM_ checkModuleName [moduleName, domainModule modules, tokenDecoderModule modules,
     eventDecoderModule modules, encoderModule modules]
-  (declarations, names) <- prepare layout
+  (declarations,names) <- prepare layout
+  emitDispatch moduleName (dispatchImports modules) names declarations (emitEntityFieldChecks names)
+
+dispatchImports :: SchemaModules -> [String]
+dispatchImports modules =
+  [ "import qualified " ++ domainModule modules ++ " as Domain"
+  , "import qualified " ++ tokenDecoderModule modules ++ " as Read"
+  , "import qualified " ++ eventDecoderModule modules ++ " as Stream"
+  , "import qualified " ++ encoderModule modules ++ " as Write"
+  ]
+
+emitEntityFieldChecks :: N.Names -> Declaration -> Either String String
+emitEntityFieldChecks names owner = do
+  slots <- either (Left . show) (Right . toList) (entityParameterSlots owner)
+  fields <- forM slots $ \slot -> do
+    reader <- case slotMode slot of
+      Computed -> pure "D.symbol \"*\""
+      Supplied -> do
+        value <- fieldDecoderUsing names "Read." slot
+        pure $ if attributePresence (slotAttribute slot) == Optional
+          then "D.optional (" ++ value ++ ")" else value
+    pure (fieldCheck slot reader)
+  pure ("[" ++ intercalate "," fields ++ "]")
+
+emitDispatch :: String -> [String] -> N.Names -> [Declaration]
+  -> (Declaration -> Either String String) -> Either String String
+emitDispatch moduleName imports names declarations fieldExpression = do
   checks <- forM [d | d <- declarations, EntityType _ <- [declarationBody d]] $ \owner -> do
-    slots <- either (Left . show) (Right . toList) (entityParameterSlots owner)
-    fields <- forM slots $ \slot -> do
-      reader <- case slotMode slot of
-        Computed -> pure "D.symbol \"*\""
-        Supplied -> do
-          value <- fieldDecoderUsing names "Read." slot
-          pure $ if attributePresence (slotAttribute slot) == Optional
-            then "D.optional (" ++ value ++ ")" else value
-      pure (fieldCheck slot reader)
-    pure ("fields Is" ++ N.typeName names (declarationName owner) ++ " = [" ++ intercalate "," fields ++ "]")
+    expression <- fieldExpression owner
+    pure ("fields Is" ++ N.typeName names (declarationName owner) ++ " = " ++ expression)
   let entities = [declarationName declaration | declaration <- declarations,
                   EntityType _ <- [declarationBody declaration]]
       named = N.typeName names
@@ -998,11 +1000,8 @@ generateDispatch moduleName modules layout = do
       , "import qualified Stepladder.Model.Recovery as R"
       , "import qualified Stepladder.Model.EventDecoder as S"
       , "import qualified Stepladder.Model.Encoder as E"
-      , "import qualified " ++ domainModule modules ++ " as Domain"
-      , "import qualified " ++ tokenDecoderModule modules ++ " as Read"
-      , "import qualified " ++ eventDecoderModule modules ++ " as Stream"
-      , "import qualified " ++ encoderModule modules ++ " as Write"
-      , ""
+      ] ++ imports ++
+      [ ""
       , "data Entity a where"
       ] ++ ["  " ++ tag name ++ " :: Entity Domain." ++ named name | name <- entities] ++
       [ ""
