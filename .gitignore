@@ -1,3 +1,24 @@
 dist*/
 *.tix
 test/large/
+
+# Generated schema code and inventories; handwritten adapters remain source.
+/schema-*/**/*.hs
+/schema-*/**/*.modules
+!/schema-ap203/Stepladder/AP203/ComponentDecode.hs
+!/schema-ap203/Stepladder/AP203/Model.hs
+!/schema-ap214/Stepladder/AP214/ComponentDecode.hs
+!/schema-ap214/Stepladder/AP214/Model.hs
+!/schema-ap242/Stepladder/AP242/ComponentDecode.hs
+!/schema-ap242/Stepladder/AP242/Model.hs
+!/schema-mixed/Stepladder/Mixed/Model.hs
+!/schema-step/Stepladder/Edition.hs
+/test-generated/*.hs
+/test-partitioned/**/*.hs
+/test-partitioned/**/*.modules
+!/test-generated/Main.hs
+!/test-partitioned/Main.hs
+!/test-partitioned/PartitionedNaming/ComponentDecode.hs
+
+# Local build and measurement logs.
+*.log
