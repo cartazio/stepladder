@@ -41,6 +41,7 @@ import Stepladder.Express.Mapping
 import qualified Stepladder.Express.Plan as Plan
 import qualified Stepladder.Express.Template as Template
 import qualified Stepladder.Express.Names as N
+import qualified Stepladder.Express.Generate as Gen
 
 -- | Category and whole-schema facades share the same operation. Definitions
 -- remain in their owning modules; a facade introduces no new type identity.
@@ -119,6 +120,17 @@ generateEntityImplementations
   -> Either String [(String, String)]
 generateEntityImplementations = generateEntityImplementationsWith (\_ _ -> pure ([],""))
 
+-- Stored-value reachability, shared by all partitioned emitters.
+reachableFrom :: Ord key => Map.Map key (Set.Set key) -> Set.Set key -> Set.Set key
+reachableFrom edges initial = go initial initial
+  where
+    go seen pending
+      | Set.null pending = seen
+      | otherwise =
+          let next = Set.unions [edges Map.! key | key <- Set.toList pending]
+              fresh = Set.difference next seen
+          in go (Set.union seen fresh) fresh
+
 generateEntityImplementationsWith
   :: (N.Names -> Declaration -> Either String ([String],String))
   -> String -> [(String,[TypeName])] -> SchemaLayout
@@ -133,15 +145,10 @@ generateEntityImplementationsWith extra root groups layout = do
   dependencies <- traverse (\d -> (,) (declarationName d) <$> storedDependencies d) declarations
   derivable <- derivedComponentSlots entities
   let edges = Map.fromList dependencies
-      closure seen pending
-        | Set.null pending = seen
-        | otherwise = let next = Set.unions [edges Map.! n | n <- Set.toList pending]
-                          fresh = Set.difference next seen
-                      in closure (Set.union seen fresh) fresh
   forM groups $ \(part, members) -> do
     let selected = [d | d <- declarations, owners Map.! declarationName d == part]
         localEntities = [d | d <- selected, EntityType _ <- [declarationBody d]]
-        reachable = closure (Set.fromList members) (Set.fromList members)
+        reachable = reachableFrom edges (Set.fromList members)
         imports = Set.delete part (Set.fromList [owners Map.! n | n <- Set.toList reachable])
         exports d = [named d ++ "(..)", "decodeToken_" ++ named d,
           "decodeEvent_" ++ named d, "encode_" ++ named d] ++ case declarationBody d of
@@ -289,14 +296,17 @@ emitComponentAccessor names derivable declaration = do
 emitFieldAccessor :: N.Names -> String -> String -> [AttributeSlot]
   -> (AttributeSlot -> Bool) -> ((AttributeSlot -> String) -> Either String String)
   -> Either String String
-emitFieldAccessor names function valueType slots canDerive patternFor = do
+emitFieldAccessor schemaNames function valueType slots canDerive patternFor =
+  Gen.evalGenerateT (Gen.GenerationInfo schemaNames)
+    (Gen.initialState ["algebra","fieldKey","scalarValue","value"]) $ do
+  names <- Gen.asks Gen.generationNames
   let projections = Map.fromList [(attributeKey slot,Plan.scalarProjection (attributeType (slotAttribute slot)))
         | slot <- slots,slotMode slot == Supplied]
       supported = [attributeKey slot | slot <- slots,Just (Right _) <- [Map.lookup (attributeKey slot) projections]]
-      (bindings,localNames) = N.allocateBindings ["algebra","fieldKey","scalarValue","value"]
-        [(key,"field" ++ show index) | (index,key) <- zip [0 :: Int ..] supported]
-      variable slot = maybe "_" (N.bindingName localNames) (Map.lookup (attributeKey slot) bindings)
-  patternText <- patternFor variable
+  (bindings,localNames) <- Gen.allocateBindings
+    [(key,"field" ++ show index) | (index,key) <- zip [0 :: Int ..] supported]
+  let variable slot = maybe "_" (N.bindingName localNames) (Map.lookup (attributeKey slot) bindings)
+  patternText <- Gen.lift (patternFor variable)
   branches <- forM slots $ \slot -> do
     let (TypeName owner,TypeName label) = attributeKey slot
         key = Template.syntax "(" <> Template.literal (B.unpack owner) <>
@@ -784,11 +794,6 @@ generatePartitionedCodecs root groups layout = do
   dependencies <- traverse (\d -> (,) (declarationName d) <$> storedDependencies d) declarations
   let owners = Map.fromList [(name, part) | (part, members) <- groups, name <- members]
       edges = Map.fromList dependencies
-      closure seen pending
-        | Set.null pending = seen
-        | otherwise = let next = Set.unions [edges Map.! n | n <- Set.toList pending]
-                          fresh = Set.difference next seen
-                      in closure (Set.union seen fresh) fresh
       codecNames prefix d = let name = prefix ++ N.typeName names (declarationName d)
         in case declarationBody d of
           EntityType _ -> [name, name ++ "Fields"]
@@ -798,7 +803,7 @@ generatePartitionedCodecs root groups layout = do
         prefix = if role == "Encode" then "encode" else "decode"
     pieces <- forM groups $ \(part, members) -> do
       let selected = filter (\d -> owners Map.! declarationName d == part) declarations
-          reachable = closure (Set.fromList members) (Set.fromList members)
+          reachable = reachableFrom edges (Set.fromList members)
           imports = Set.fromList [owners Map.! n | n <- Set.toList reachable]
           moduleName = codecRoot ++ "." ++ part
           exports = concatMap (codecNames prefix) selected
@@ -835,11 +840,6 @@ generatePartitionedExternalCodecs root groups layout = do
   dependencies <- traverse (\d -> (,) (declarationName d) <$> storedDependencies d) declarations
   let owners = Map.fromList [(name, part) | (part, members) <- groups, name <- members]
       edges = Map.fromList dependencies
-      closure seen pending
-        | Set.null pending = seen
-        | otherwise = let next = Set.unions [edges Map.! n | n <- Set.toList pending]
-                          fresh = Set.difference next seen
-                      in closure (Set.union seen fresh) fresh
       used = [(part, [d | d <- declarations, owners Map.! declarationName d == part,
                          EntityType _ <- [declarationBody d]]) | (part, _) <- groups]
       populated = filter (not . null . snd) used
@@ -849,7 +849,7 @@ generatePartitionedExternalCodecs root groups layout = do
         prefix = if writing then "encode" else "decode"
     pieces <- forM populated $ \(part, selected) -> do
       let initial = Set.fromList (map declarationName selected)
-          reachable = closure initial initial
+          reachable = reachableFrom edges initial
           imports = Set.toAscList (Set.fromList [owners Map.! n | n <- Set.toList reachable])
           moduleName = outputRoot ++ "." ++ part
           preamble = unlines $
@@ -900,11 +900,6 @@ generatePartitionedDispatch root groups layout = do
       imports suffix alias = ["import qualified " ++ root ++ suffix ++ "." ++ part ++ " as " ++ alias
         | (part, _) <- groups]
       edges = Map.fromList dependencies
-      closure seen pending
-        | Set.null pending = seen
-        | otherwise = let next = Set.unions [edges Map.! n | n <- Set.toList pending]
-                          fresh = Set.difference next seen
-                      in closure (Set.union seen fresh) fresh
       usedParts = Set.toAscList (Set.fromList (map snd entities))
   fieldPairs <- forM [d | d <- declarations, EntityType _ <- [declarationBody d]] $ \d -> do
     expression <- emitEntityFieldChecks names d
@@ -918,7 +913,7 @@ generatePartitionedDispatch root groups layout = do
   pieces <- forM usedParts $ \part -> do
     let selected = [name | (name, owner) <- entities, owner == part]
         initial = Set.fromList [declarationName d | d <- declarations, owners Map.! declarationName d == part]
-        reachable = closure initial initial
+        reachable = reachableFrom edges initial
         needed = Set.toAscList (Set.fromList [owners Map.! n | n <- Set.toList reachable])
         localImports suffix alias = ["import qualified " ++ root ++ suffix ++ "." ++ dependency ++ " as " ++ alias | dependency <- needed]
         moduleName = root ++ ".Dispatch." ++ part

@@ -723,7 +723,7 @@ library express
                    Stepladder.Express.Extract, Stepladder.Express.Haskell,
                    Stepladder.Express.Names, Stepladder.Express.Layout, Stepladder.Express.Mapping,
                    Stepladder.Express.Semantics.Graph, Stepladder.Express.Semantics.Scalar,
-                   Stepladder.Express.Semantics.Source, Stepladder.Express.Semantics.Heap, Stepladder.Express.Plan, Stepladder.Express.Template
+                   Stepladder.Express.Semantics.Source, Stepladder.Express.Semantics.Heap, Stepladder.Express.Plan, Stepladder.Express.Template, Stepladder.Express.Generate
   other-modules: Stepladder.Internal.Express.Parser, Stepladder.Internal.Arena
   build-depends: bytestring >=0.12 && <0.13, primitive >=0.9 && <0.10,
                  transformers >=0.6 && <0.7, monad-ste ==0.1.0.0, vector >=0.13 && <0.14

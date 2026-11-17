@@ -5,6 +5,7 @@ module Stepladder.Express.Names
   ( Names, Constructor(..), allocateNames, typeName, constructorName
   , fieldNames, prettyName, lowerFirst, escapeName
   , Binding, BindingNames, allocateBindings, bindingName
+  , BindingSupply, newBindingSupply, freshBinding, supplyNames
   ) where
 
 import qualified Data.ByteString.Char8 as B
@@ -107,18 +108,32 @@ lowerFirst (first:rest) = toLower first:rest
 newtype Binding = Binding Int deriving (Eq, Ord, Show)
 newtype BindingNames = BindingNames (Map.Map Binding String)
 
+-- Local allocation state; each lexical scope starts with its reserved names.
+data BindingSupply = BindingSupply !Int !(Set.Set String) !BindingNames
+
+newBindingSupply :: [String] -> BindingSupply
+newBindingSupply reserved = BindingSupply 0 (Set.fromList (keywords ++ reserved)) (BindingNames Map.empty)
+  where keywords = words "case class data default deriving do else family forall foreign hiding if import in infix infixl infixr instance let mdo module newtype of pattern qualified role then type where"
+
+freshBinding :: String -> BindingSupply -> (Binding,BindingSupply)
+freshBinding preferred (BindingSupply next used (BindingNames names)) =
+  let choose suffix = let candidate = preferred ++ suffix in
+        if Set.member candidate used then choose (suffix ++ "_") else candidate
+      spelling = choose ""
+      binder = Binding next
+  in (binder,BindingSupply (next + 1) (Set.insert spelling used)
+       (BindingNames (Map.insert binder spelling names)))
+
+supplyNames :: BindingSupply -> BindingNames
+supplyNames (BindingSupply _ _ names) = names
+
 allocateBindings :: Ord key => [String] -> [(key,String)] -> (Map.Map key Binding,BindingNames)
 allocateBindings reserved candidates =
-  let initial = Set.fromList (keywords ++ reserved)
-      step (used,keys,names) (index,(key,preferred)) =
-        let choose suffix = let candidate = preferred ++ suffix in
-              if Set.member candidate used then choose (suffix ++ "_") else candidate
-            spelling = choose ""
-            binder = Binding index
-        in (Set.insert spelling used,Map.insert key binder keys,Map.insert binder spelling names)
-      (_,allocatedKeys,allocatedNames) = foldl' step (initial,Map.empty,Map.empty) (zip [0..] candidates)
-  in (allocatedKeys,BindingNames allocatedNames)
-  where keywords = words "case class data default deriving do else family forall foreign hiding if import in infix infixl infixr instance let mdo module newtype of pattern qualified role then type where"
+  let step (keys,supply) (key,preferred) =
+        let (binder,next) = freshBinding preferred supply
+        in (Map.insert key binder keys,next)
+      (keys,supply) = foldl' step (Map.empty,newBindingSupply reserved) candidates
+  in (keys,supplyNames supply)
 
 bindingName :: BindingNames -> Binding -> String
 bindingName (BindingNames names) binder = names Map.! binder
