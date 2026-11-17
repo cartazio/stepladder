@@ -118,7 +118,7 @@ preparePartition root groups layout = do
 generateEntityImplementations
   :: String -> [(String, [TypeName])] -> SchemaLayout
   -> Either String [(String, String)]
-generateEntityImplementations = generateEntityImplementationsWith (\_ _ -> pure ([],""))
+generateEntityImplementations = generateEntityImplementationsWith (\_ -> pure ([],""))
 
 -- Stored-value reachability, shared by all partitioned emitters.
 reachableFrom :: Ord key => Map.Map key (Set.Set key) -> Set.Set key -> Set.Set key
@@ -132,7 +132,7 @@ reachableFrom edges initial = go initial initial
           in go (Set.union seen fresh) fresh
 
 generateEntityImplementationsWith
-  :: (N.Names -> Declaration -> Either String ([String],String))
+  :: (Declaration -> Gen.GenerateT (Either String) ([String],String))
   -> String -> [(String,[TypeName])] -> SchemaLayout
   -> Either String [(String,String)]
 generateEntityImplementationsWith extra root groups layout = do
@@ -144,7 +144,7 @@ generateEntityImplementationsWith extra root groups layout = do
     forM groups (uncurry (emitEntityGroup extra root))
 
 emitEntityGroup
-  :: (N.Names -> Declaration -> Either String ([String],String))
+  :: (Declaration -> Gen.GenerateT (Either String) ([String],String))
   -> String -> String -> [TypeName] -> Gen.GenerateT (Either String) (String,String)
 emitEntityGroup extra root part members = do
   info <- Gen.ask
@@ -169,7 +169,7 @@ emitEntityGroup extra root part members = do
              ("Fields", "(..)"), ("decodeComponentToken_", ""), ("decodeComponentEvent_", ""),
              ("encodeComponent_", ""), ("entityFields_", ""), ("componentFields_", ""),
              ("encodeExternal_", ""), ("decodeRecords_", ""), ("scalarField_", ""), ("scalarComponentField_", "")]]
-  additions <- Gen.lift $ traverse (extra names) localEntities
+  additions <- traverse extra localEntities
   domain <- Gen.lift $ traverse (emitDeclaration names) selected
   tokens <- Gen.lift $ traverse (emitDecoderWith token TokenInput names) selected
   events <- Gen.lift $ traverse (emitDecoderWith event EventInput names) selected
@@ -397,140 +397,143 @@ generateUnifiedEntityImplementations root groups commonSource editions = do
       token = DecoderScope "Token." "" "" "decodeToken_"
       event = DecoderScope "Event." "" "" "decodeEvent_"
       writer = EncoderScope "E." "" "" "encode_"
-      extra names declaration = do
-        let name = N.typeName names (declarationName declaration)
-            exports = [prefix ++ name | prefix <- ["readToken_","readEvent_","write_","checkFields_","recordPrefix_","scalarFieldFor_","unrepresentedFieldsFor_"]]
-        planned <- forM variants $ \edition -> do
-          let flag = Plan.editionFlag edition
-              schema = schemaLayoutName (Plan.sourceLayout (Plan.editionSource edition))
-              mappings = Plan.entityMappings edition
-          result <- case Map.lookup (declarationName declaration) mappings of
-            Nothing -> pure (Left "entity unavailable in selected edition")
-            Just (Left reason) -> pure (Left reason)
-            Just (Right mapping) -> do
-              key <- Plan.codecPlan schema mapping
-              pure (Right (key,schema,mapping))
-          pure (flag,result)
-        let unique = Map.fromListWith (\_ first -> first)
-              [(key,(schema,mapping)) | (_,Right (key,schema,mapping)) <- planned]
-            (owners,bindingNames) = N.allocateBindings
-              (map (N.typeName names . declarationName) common)
-              [(key,name ++ "__wire_" ++ show index)
-              | (index,key) <- zip [0 :: Int ..] (Map.keys unique)]
-        bodies <- forM (Map.toAscList unique) $ \(key,(schema,mapping)) -> do
-          let private = N.bindingName bindingNames (owners Map.! key)
-          nativeMapping <- mapEntityFields [] (commonEntity mapping) (commonEntity mapping)
-          nativeKey <- Plan.codecPlan schema nativeMapping
-          let nativeRead = Plan.parameters key == Plan.parameters nativeKey &&
-                Plan.missingFields key == Plan.missingFields nativeKey
-              readerAlias stem typ = stem ++ private ++ " :: " ++ typ ++ name ++ "\n" ++
-                stem ++ private ++ " = " ++ stem ++ name ++ "\n\n"
-          t <- if nativeRead then pure (readerAlias "decodeToken_" "Token.Decoder ")
-            else emitMappedReaderNamed token TokenInput private names mapping
-          e <- if nativeRead then pure (readerAlias "decodeEvent_" "Event.Decoder s ")
-            else emitMappedReaderNamed event EventInput private names mapping
-          w <- if nativeRead then pure ("encode_" ++ private ++ " :: " ++ name ++
-              " -> Either String E.Builder\nencode_" ++ private ++ " = Right . encode_" ++ name ++ "\n\n")
-            else emitMappedWriterNamed writer private names schema mapping
-          checks <- forM (mappedFields mapping) $ \(source,target) -> do
-            reader <- case target of
-              Nothing -> pure "Token.symbol \"*\""
-              Just commonSlot -> do
-                value <- mappedFieldDecoderWith token names source commonSlot
-                pure (if attributePresence (slotAttribute source) == Optional
-                  then "Token.optional (" ++ value ++ ")" else value)
-            pure (fieldCheckWith "Recovery." source reader)
-          let fields = "wireFields_" ++ private ++ " :: [Recovery.Field]\nwireFields_" ++ private ++
-                " = " ++ (if nativeRead then "entityFields_" ++ name else "[" ++ intercalate "," checks ++ "]") ++ "\n\n"
-          let renderKey (owner,field) = "(" ++ quoted owner ++ "," ++ quoted field ++ ")"
-              scalarAlias parameter = case parameter of
-                Plan.DerivedParameter source -> "  " ++ renderKey source ++ " -> Left \"derived field requires heap evaluation\"\n"
-                Plan.SuppliedParameter source _ target _ _ adaptation -> "  " ++ renderKey source ++ " -> " ++
-                  (case adaptation of Plan.SameValue -> ""; Plan.SingletonSetValue -> "fmap (M.scalarSingleton algebra) $ ") ++
-                  "scalarField_" ++ name ++ " algebra " ++ renderKey target ++ " value\n"
-              scalarBody = "wireScalar_" ++ private ++
-                " :: M.ScalarAlgebra scalar -> (B.ByteString,B.ByteString) -> " ++ name ++ " -> Either String scalar\n" ++
-                (if nativeRead then "wireScalar_" ++ private ++ " = scalarField_" ++ name ++ "\n\n"
-                 else "wireScalar_" ++ private ++ " algebra fieldKey value = case fieldKey of\n" ++
-                   concatMap scalarAlias (Plan.parameters key) ++ "  _ -> Left \"unknown native field\"\n\n")
-          absenceVariables <- mappingVariables mapping
-          let missing = Set.fromList (map attributeKey (absentFields mapping))
-              absenceVariable slot = if Set.member (attributeKey slot) missing
-                then absenceVariables Map.! attributeKey slot else "_"
-          absencePattern <- recordExpression names "" (pure . absenceVariable) (commonEntity mapping)
-          absenceChecks <- forM (absentFields mapping) $ \slot -> do
-            absentPattern <- missingFieldPattern names slot
-            pure ("case " ++ absenceVariable slot ++ " of { " ++ absentPattern ++
-              " -> []; _ -> [" ++ renderKey (attributeKey slot) ++ "] }")
-          let absent = "wireUnrepresented_" ++ private ++ " :: " ++ name ++ " -> Either String [(B.ByteString,B.ByteString)]\nwireUnrepresented_" ++ private ++
-                (if null absenceChecks then " _ = Right []\n\n" else " " ++ absencePattern ++
-                  " = Right (concat [" ++ intercalate "," absenceChecks ++ "])\n\n")
-          pure (t ++ e ++ w ++ fields ++ scalarBody ++ absent ++
-            "wirePrefix_" ++ private ++ " :: E.Builder\nwirePrefix_" ++ private ++ " = E.symbol " ++
-            quoted (declarationName (wireEntity mapping)) ++ "\n\n")
-        let definition public internal typ unavailable =
-              let publicName = public ++ name in
-              Template.identifier (Left publicName) <> Template.syntax (" :: Edition -> " ++ typ ++ "\n") <>
-              mconcat [Template.identifier (Left publicName) <> Template.syntax " " <>
-                Template.identifier (Left flag) <> Template.syntax " = " <>
-                either unavailable (\(key,_,_) -> Template.identifier (Right (internal,key))) result <>
-                Template.syntax "\n" | (flag,result) <- planned] <> Template.syntax "\n"
-            entryPoints = definition "readToken_" "decodeToken_" ("Token.Decoder " ++ name)
-                (\reason -> Template.syntax "Token.failure " <> Template.literal reason) <>
-              definition "readEvent_" "decodeEvent_" ("Event.Decoder s " ++ name)
-                (\reason -> Template.syntax "Event.failure " <> Template.literal reason) <>
-              definition "write_" "encode_" (name ++ " -> Either String E.Builder")
-                (\reason -> Template.syntax "const (Left " <> Template.literal reason <> Template.syntax ")") <>
-              definition "checkFields_" "wireFields_" "[Recovery.Field]" (const (Template.syntax "[]")) <>
-              definition "unrepresentedFieldsFor_" "wireUnrepresented_" (name ++ " -> Either String [(B.ByteString,B.ByteString)]")
-                (\reason -> Template.syntax "const (Left " <> Template.literal reason <> Template.syntax ")") <>
-              definition "recordPrefix_" "wirePrefix_" "E.Builder" (const (Template.syntax "mempty")) <>
-              definition "scalarFieldFor_" "wireScalar_"
-                ("M.ScalarAlgebra scalar -> (B.ByteString,B.ByteString) -> " ++ name ++ " -> Either String scalar")
-                (\reason -> Template.syntax "\\_ _ _ -> Left " <> Template.literal reason)
-            targetName = either id (\(stem,key) -> stem ++ N.bindingName bindingNames (owners Map.! key))
-        let entityCodec = "entityCodec_" ++ name
-            componentCodec = "componentCodec_" ++ name
-            componentCompatible old = do
-              oldFields <- componentParameters old
-              newFields <- componentParameters declaration
-              let shape = map (\slot -> (slotOriginalName slot,slotMode slot,
-                    attributePresence (slotAttribute slot),
-                    fmap declarationName (attributeType (slotAttribute slot))))
-              if shape oldFields /= shape newFields then Left "component layouts differ" else
-                mapM_ (\(source,target) -> checkWireAction (attributeType (slotAttribute source))
-                  (attributeType (slotAttribute target))) (zip oldFields newFields)
-            componentAvailable edition = case Map.lookup (Plan.editionFlag edition) componentDeclarations
-              >>= Map.lookup (declarationName declaration) of
-                Just (Right old) -> either (const False) (const True) (componentCompatible old)
-                _ -> False
-            componentBranches operation success unavailable = concat
-              [operation ++ " " ++ Plan.editionFlag edition ++ " = " ++
-                (if componentAvailable edition
-                 then success else unavailable) ++ "\n" | edition <- variants]
-            componentProblem = show ("component layout conversion is not implemented for this edition" :: String)
-            dictionaries = unlines
-              [ entityCodec ++ " :: Codec.Codec Edition " ++ name
-              , entityCodec ++ " = Codec.Codec " ++ quoted (declarationName declaration) ++ " scalarFieldFor_" ++ name ++ " readToken_" ++ name ++ " readEvent_" ++ name ++
-                  " (\\edition value -> (recordPrefix_" ++ name ++ " edition <>) <$> write_" ++ name ++ " edition value) checkFields_" ++ name ++
-                  " scalarField_" ++ name ++ " unrepresentedFieldsFor_" ++ name
-              , componentCodec ++ " :: Codec.Codec Edition Fields" ++ name
-              , componentCodec ++ " = Codec.Codec " ++ quoted (declarationName declaration) ++ " scalarComponentFieldFor_" ++ name ++ " readComponent_" ++ name ++ " streamComponent_" ++ name ++
-                  " writeComponent_" ++ name ++ " componentChecks_" ++ name ++ " scalarComponentField_" ++ name ++ " unrepresentedComponentFields_" ++ name
-              , "unrepresentedComponentFields_" ++ name ++ " :: Edition -> Fields" ++ name ++ " -> Either String [(B.ByteString,B.ByteString)]"
-              , componentBranches ("unrepresentedComponentFields_" ++ name) "const (Right [])" ("const (Left " ++ componentProblem ++ ")")
-              , "scalarComponentFieldFor_" ++ name ++ " :: Edition -> M.ScalarAlgebra scalar -> (B.ByteString,B.ByteString) -> Fields" ++ name ++ " -> Either String scalar"
-              , componentBranches ("scalarComponentFieldFor_" ++ name) ("scalarComponentField_" ++ name) ("\\_ _ _ -> Left " ++ componentProblem)
-              , "readComponent_" ++ name ++ " :: Edition -> Token.Decoder Fields" ++ name
-              , componentBranches ("readComponent_" ++ name) ("decodeComponentToken_" ++ name) ("Token.failure " ++ componentProblem)
-              , "streamComponent_" ++ name ++ " :: Edition -> Event.Decoder s Fields" ++ name
-              , componentBranches ("streamComponent_" ++ name) ("decodeComponentEvent_" ++ name) ("Event.failure " ++ componentProblem)
-              , "writeComponent_" ++ name ++ " :: Edition -> Fields" ++ name ++ " -> Either String E.Builder"
-              , componentBranches ("writeComponent_" ++ name) ("Right . encodeComponent_" ++ name) ("const (Left " ++ componentProblem ++ ")")
-              , "componentChecks_" ++ name ++ " :: Edition -> [Recovery.Field]"
-              , componentBranches ("componentChecks_" ++ name) ("componentFields_" ++ name) "[]"
-              ]
-        pure (exports ++ [entityCodec,componentCodec], Template.render targetName entryPoints ++ concat bodies ++ dictionaries)
+      extra declaration = do
+        info <- Gen.ask
+        let names = Gen.generationNames info
+            reserved = map (N.typeName names . declarationName) (Gen.generationDeclarations info)
+        Gen.withBindings reserved $ do
+          let name = N.typeName names (declarationName declaration)
+              exports = [prefix ++ name | prefix <- ["readToken_","readEvent_","write_","checkFields_","recordPrefix_","scalarFieldFor_","unrepresentedFieldsFor_"]]
+          planned <- Gen.lift $ forM variants $ \edition -> do
+            let flag = Plan.editionFlag edition
+                schema = schemaLayoutName (Plan.sourceLayout (Plan.editionSource edition))
+                mappings = Plan.entityMappings edition
+            result <- case Map.lookup (declarationName declaration) mappings of
+              Nothing -> pure (Left "entity unavailable in selected edition")
+              Just (Left reason) -> pure (Left reason)
+              Just (Right mapping) -> do
+                key <- Plan.codecPlan schema mapping
+                pure (Right (key,schema,mapping))
+            pure (flag,result)
+          let unique = Map.fromListWith (\_ first -> first)
+                [(key,(schema,mapping)) | (_,Right (key,schema,mapping)) <- planned]
+          (owners,bindingNames) <- Gen.allocateBindings
+            [(key,name ++ "__wire_" ++ show index)
+            | (index,key) <- zip [0 :: Int ..] (Map.keys unique)]
+          bodies <- Gen.lift $ forM (Map.toAscList unique) $ \(key,(schema,mapping)) -> do
+            let private = N.bindingName bindingNames (owners Map.! key)
+            nativeMapping <- mapEntityFields [] (commonEntity mapping) (commonEntity mapping)
+            nativeKey <- Plan.codecPlan schema nativeMapping
+            let nativeRead = Plan.parameters key == Plan.parameters nativeKey &&
+                  Plan.missingFields key == Plan.missingFields nativeKey
+                readerAlias stem typ = stem ++ private ++ " :: " ++ typ ++ name ++ "\n" ++
+                  stem ++ private ++ " = " ++ stem ++ name ++ "\n\n"
+            t <- if nativeRead then pure (readerAlias "decodeToken_" "Token.Decoder ")
+              else emitMappedReaderNamed token TokenInput private names mapping
+            e <- if nativeRead then pure (readerAlias "decodeEvent_" "Event.Decoder s ")
+              else emitMappedReaderNamed event EventInput private names mapping
+            w <- if nativeRead then pure ("encode_" ++ private ++ " :: " ++ name ++
+                " -> Either String E.Builder\nencode_" ++ private ++ " = Right . encode_" ++ name ++ "\n\n")
+              else emitMappedWriterNamed writer private names schema mapping
+            checks <- forM (mappedFields mapping) $ \(source,target) -> do
+              reader <- case target of
+                Nothing -> pure "Token.symbol \"*\""
+                Just commonSlot -> do
+                  value <- mappedFieldDecoderWith token names source commonSlot
+                  pure (if attributePresence (slotAttribute source) == Optional
+                    then "Token.optional (" ++ value ++ ")" else value)
+              pure (fieldCheckWith "Recovery." source reader)
+            let fields = "wireFields_" ++ private ++ " :: [Recovery.Field]\nwireFields_" ++ private ++
+                  " = " ++ (if nativeRead then "entityFields_" ++ name else "[" ++ intercalate "," checks ++ "]") ++ "\n\n"
+            let renderKey (owner,field) = "(" ++ quoted owner ++ "," ++ quoted field ++ ")"
+                scalarAlias parameter = case parameter of
+                  Plan.DerivedParameter source -> "  " ++ renderKey source ++ " -> Left \"derived field requires heap evaluation\"\n"
+                  Plan.SuppliedParameter source _ target _ _ adaptation -> "  " ++ renderKey source ++ " -> " ++
+                    (case adaptation of Plan.SameValue -> ""; Plan.SingletonSetValue -> "fmap (M.scalarSingleton algebra) $ ") ++
+                    "scalarField_" ++ name ++ " algebra " ++ renderKey target ++ " value\n"
+                scalarBody = "wireScalar_" ++ private ++
+                  " :: M.ScalarAlgebra scalar -> (B.ByteString,B.ByteString) -> " ++ name ++ " -> Either String scalar\n" ++
+                  (if nativeRead then "wireScalar_" ++ private ++ " = scalarField_" ++ name ++ "\n\n"
+                   else "wireScalar_" ++ private ++ " algebra fieldKey value = case fieldKey of\n" ++
+                     concatMap scalarAlias (Plan.parameters key) ++ "  _ -> Left \"unknown native field\"\n\n")
+            absenceVariables <- mappingVariables mapping
+            let missing = Set.fromList (map attributeKey (absentFields mapping))
+                absenceVariable slot = if Set.member (attributeKey slot) missing
+                  then absenceVariables Map.! attributeKey slot else "_"
+            absencePattern <- recordExpression names "" (pure . absenceVariable) (commonEntity mapping)
+            absenceChecks <- forM (absentFields mapping) $ \slot -> do
+              absentPattern <- missingFieldPattern names slot
+              pure ("case " ++ absenceVariable slot ++ " of { " ++ absentPattern ++
+                " -> []; _ -> [" ++ renderKey (attributeKey slot) ++ "] }")
+            let absent = "wireUnrepresented_" ++ private ++ " :: " ++ name ++ " -> Either String [(B.ByteString,B.ByteString)]\nwireUnrepresented_" ++ private ++
+                  (if null absenceChecks then " _ = Right []\n\n" else " " ++ absencePattern ++
+                    " = Right (concat [" ++ intercalate "," absenceChecks ++ "])\n\n")
+            pure (t ++ e ++ w ++ fields ++ scalarBody ++ absent ++
+              "wirePrefix_" ++ private ++ " :: E.Builder\nwirePrefix_" ++ private ++ " = E.symbol " ++
+              quoted (declarationName (wireEntity mapping)) ++ "\n\n")
+          let definition public internal typ unavailable =
+                let publicName = public ++ name in
+                Template.identifier (Left publicName) <> Template.syntax (" :: Edition -> " ++ typ ++ "\n") <>
+                mconcat [Template.identifier (Left publicName) <> Template.syntax " " <>
+                  Template.identifier (Left flag) <> Template.syntax " = " <>
+                  either unavailable (\(key,_,_) -> Template.identifier (Right (internal,key))) result <>
+                  Template.syntax "\n" | (flag,result) <- planned] <> Template.syntax "\n"
+              entryPoints = definition "readToken_" "decodeToken_" ("Token.Decoder " ++ name)
+                  (\reason -> Template.syntax "Token.failure " <> Template.literal reason) <>
+                definition "readEvent_" "decodeEvent_" ("Event.Decoder s " ++ name)
+                  (\reason -> Template.syntax "Event.failure " <> Template.literal reason) <>
+                definition "write_" "encode_" (name ++ " -> Either String E.Builder")
+                  (\reason -> Template.syntax "const (Left " <> Template.literal reason <> Template.syntax ")") <>
+                definition "checkFields_" "wireFields_" "[Recovery.Field]" (const (Template.syntax "[]")) <>
+                definition "unrepresentedFieldsFor_" "wireUnrepresented_" (name ++ " -> Either String [(B.ByteString,B.ByteString)]")
+                  (\reason -> Template.syntax "const (Left " <> Template.literal reason <> Template.syntax ")") <>
+                definition "recordPrefix_" "wirePrefix_" "E.Builder" (const (Template.syntax "mempty")) <>
+                definition "scalarFieldFor_" "wireScalar_"
+                  ("M.ScalarAlgebra scalar -> (B.ByteString,B.ByteString) -> " ++ name ++ " -> Either String scalar")
+                  (\reason -> Template.syntax "\\_ _ _ -> Left " <> Template.literal reason)
+              targetName = either id (\(stem,key) -> stem ++ N.bindingName bindingNames (owners Map.! key))
+          let entityCodec = "entityCodec_" ++ name
+              componentCodec = "componentCodec_" ++ name
+              componentCompatible old = do
+                oldFields <- componentParameters old
+                newFields <- componentParameters declaration
+                let shape = map (\slot -> (slotOriginalName slot,slotMode slot,
+                      attributePresence (slotAttribute slot),
+                      fmap declarationName (attributeType (slotAttribute slot))))
+                if shape oldFields /= shape newFields then Left "component layouts differ" else
+                  mapM_ (\(source,target) -> checkWireAction (attributeType (slotAttribute source))
+                    (attributeType (slotAttribute target))) (zip oldFields newFields)
+              componentAvailable edition = case Map.lookup (Plan.editionFlag edition) componentDeclarations
+                >>= Map.lookup (declarationName declaration) of
+                  Just (Right old) -> either (const False) (const True) (componentCompatible old)
+                  _ -> False
+              componentBranches operation success unavailable = concat
+                [operation ++ " " ++ Plan.editionFlag edition ++ " = " ++
+                  (if componentAvailable edition
+                   then success else unavailable) ++ "\n" | edition <- variants]
+              componentProblem = show ("component layout conversion is not implemented for this edition" :: String)
+              dictionaries = unlines
+                [ entityCodec ++ " :: Codec.Codec Edition " ++ name
+                , entityCodec ++ " = Codec.Codec " ++ quoted (declarationName declaration) ++ " scalarFieldFor_" ++ name ++ " readToken_" ++ name ++ " readEvent_" ++ name ++
+                    " (\\edition value -> (recordPrefix_" ++ name ++ " edition <>) <$> write_" ++ name ++ " edition value) checkFields_" ++ name ++
+                    " scalarField_" ++ name ++ " unrepresentedFieldsFor_" ++ name
+                , componentCodec ++ " :: Codec.Codec Edition Fields" ++ name
+                , componentCodec ++ " = Codec.Codec " ++ quoted (declarationName declaration) ++ " scalarComponentFieldFor_" ++ name ++ " readComponent_" ++ name ++ " streamComponent_" ++ name ++
+                    " writeComponent_" ++ name ++ " componentChecks_" ++ name ++ " scalarComponentField_" ++ name ++ " unrepresentedComponentFields_" ++ name
+                , "unrepresentedComponentFields_" ++ name ++ " :: Edition -> Fields" ++ name ++ " -> Either String [(B.ByteString,B.ByteString)]"
+                , componentBranches ("unrepresentedComponentFields_" ++ name) "const (Right [])" ("const (Left " ++ componentProblem ++ ")")
+                , "scalarComponentFieldFor_" ++ name ++ " :: Edition -> M.ScalarAlgebra scalar -> (B.ByteString,B.ByteString) -> Fields" ++ name ++ " -> Either String scalar"
+                , componentBranches ("scalarComponentFieldFor_" ++ name) ("scalarComponentField_" ++ name) ("\\_ _ _ -> Left " ++ componentProblem)
+                , "readComponent_" ++ name ++ " :: Edition -> Token.Decoder Fields" ++ name
+                , componentBranches ("readComponent_" ++ name) ("decodeComponentToken_" ++ name) ("Token.failure " ++ componentProblem)
+                , "streamComponent_" ++ name ++ " :: Edition -> Event.Decoder s Fields" ++ name
+                , componentBranches ("streamComponent_" ++ name) ("decodeComponentEvent_" ++ name) ("Event.failure " ++ componentProblem)
+                , "writeComponent_" ++ name ++ " :: Edition -> Fields" ++ name ++ " -> Either String E.Builder"
+                , componentBranches ("writeComponent_" ++ name) ("Right . encodeComponent_" ++ name) ("const (Left " ++ componentProblem ++ ")")
+                , "componentChecks_" ++ name ++ " :: Edition -> [Recovery.Field]"
+                , componentBranches ("componentChecks_" ++ name) ("componentFields_" ++ name) "[]"
+                ]
+          pure (exports ++ [entityCodec,componentCodec], Template.render targetName entryPoints ++ concat bodies ++ dictionaries)
   outputs <- generateEntityImplementationsWith extra root groups commonLayout
   let owners = Map.fromList [(name,part) | (part,members) <- groups,name <- members]
       selects = [(d,toList choices) | d <- common, DefinedType (SelectType choices) <- [declarationBody d]]
