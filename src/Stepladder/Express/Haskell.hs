@@ -598,13 +598,13 @@ generateUnifiedEntityImplementations root groups commonSource editions = do
                 , "scalarComponentFieldFor_" ++ name ++ " :: Edition -> M.ScalarAlgebra scalar -> (B.ByteString,B.ByteString) -> Fields" ++ name ++ " -> Either String scalar"
                 , componentBranches ("scalarComponentFieldFor_" ++ name) ("scalarComponentField_" ++ name) ("\\_ _ _ -> Left " ++ componentProblem)
                 , "readComponent_" ++ name ++ " :: Edition -> Token.Decoder Fields" ++ name
-                , componentBranches ("readComponent_" ++ name) ("decodeComponentToken_" ++ name) ("Token.failure " ++ componentProblem)
+                , "readComponent_" ++ name ++ " _ = decodeComponentToken_" ++ name
                 , "streamComponent_" ++ name ++ " :: Edition -> Event.Decoder s Fields" ++ name
-                , componentBranches ("streamComponent_" ++ name) ("decodeComponentEvent_" ++ name) ("Event.failure " ++ componentProblem)
+                , "streamComponent_" ++ name ++ " _ = decodeComponentEvent_" ++ name
                 , "writeComponent_" ++ name ++ " :: Edition -> Fields" ++ name ++ " -> Either String E.Builder"
                 , componentBranches ("writeComponent_" ++ name) ("Right . encodeComponent_" ++ name) ("const (Left " ++ componentProblem ++ ")")
                 , "componentChecks_" ++ name ++ " :: Edition -> [Recovery.Field]"
-                , componentBranches ("componentChecks_" ++ name) ("componentFields_" ++ name) "[]"
+                , "componentChecks_" ++ name ++ " _ = componentFields_" ++ name
                 ]
           let instanceSource = unlines
                 [ "instance Entity " ++ quoted (declarationName declaration) ++ " " ++ name ++ " where"

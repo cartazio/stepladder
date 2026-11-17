@@ -86,7 +86,8 @@ atom :: String -> (B.ByteString -> Either String a) -> Decoder s a
 atom expected decode = dispatch $ \event -> case event of
   S.Atom path index buffer offset count ->
     either (\message -> effect $ throwSTE $ InvalidScalar $
-      message ++ " at " ++ show path ++ " argument " ++ show index
+      message ++ " for token " ++ show (B.take count (B.drop offset buffer))
+        ++ " at " ++ show path ++ " argument " ++ show index
         ++ " (token buffer byte " ++ show offset ++ ")")
       pure (decode (B.take count (B.drop offset buffer)))
   _ -> failure expected
