@@ -65,6 +65,23 @@ generatePartitionedTypes
   :: String -> [(String, [TypeName])] -> SchemaLayout
   -> Either String [(String, String)]
 generatePartitionedTypes root groups layout = do
+  (declarations,names,owners,moduleDependencies) <- preparePartition root groups layout
+  modules <- forM groups $ \(part, _) -> do
+    let selected = filter (\d -> owners Map.! declarationName d == part) declarations
+        moduleName = root ++ "." ++ part
+        imports = ["import " ++ root ++ "." ++ child
+          | child <- Set.toAscList (moduleDependencies Map.! part)]
+    bodies <- traverse (emitDeclaration names) selected
+    pure (moduleName, header moduleName (map (N.typeName names . declarationName) selected)
+      ++ unlines imports ++ "\n" ++ concat bodies)
+  facades <- partitionFacades root (map fst groups)
+  pure (facades ++ modules)
+
+-- Shared checked partition preparation; validation does not emit discarded source.
+preparePartition
+  :: String -> [(String,[TypeName])] -> SchemaLayout
+  -> Either String ([Declaration], N.Names, Map.Map TypeName String, Map.Map String (Set.Set String))
+preparePartition root groups layout = do
   (declarations, names) <- prepare layout
   mapM_ checkModuleName (root : map ((root ++ ".") ++) (map fst groups))
   let assignments = [(name, part) | (part, members) <- groups, name <- members]
@@ -88,16 +105,8 @@ generatePartitionedTypes root groups layout = do
         [(part, part, Set.toList children) | (part, children) <- Map.toList moduleDependencies]]
   if null cycles then pure ()
     else Left ("semantic partition has cyclic imports: " ++ show cycles)
-  modules <- forM groups $ \(part, _) -> do
-    let selected = filter (\d -> owners Map.! declarationName d == part) declarations
-        moduleName = root ++ "." ++ part
-        imports = ["import " ++ root ++ "." ++ child
-          | child <- Set.toAscList (moduleDependencies Map.! part)]
-    bodies <- traverse (emitDeclaration names) selected
-    pure (moduleName, header moduleName (map (N.typeName names . declarationName) selected)
-      ++ unlines imports ++ "\n" ++ concat bodies)
-  facades <- partitionFacades root (map fst groups)
-  pure (facades ++ modules)
+  _ <- partitionTree (map fst groups)
+  pure (declarations,names,owners,moduleDependencies)
 
 -- | Bound-schema evidence for semantic ownership planning. Keep inheritance,
 -- stored-value edges and other named references separate: they are not the
@@ -115,10 +124,8 @@ generateEntityImplementationsWith
   -> String -> [(String,[TypeName])] -> SchemaLayout
   -> Either String [(String,String)]
 generateEntityImplementationsWith extra root groups layout = do
-  _ <- generatePartitionedTypes root groups layout
-  (declarations, names) <- prepare layout
-  let owners = Map.fromList [(name, part) | (part, members) <- groups, name <- members]
-      named = N.typeName names . declarationName
+  (declarations,names,owners,_) <- preparePartition root groups layout
+  let named = N.typeName names . declarationName
       entities = [d | d <- declarations, EntityType _ <- [declarationBody d]]
       token = DecoderScope "Token." "" "" "decodeToken_"
       event = DecoderScope "Event." "" "" "decodeEvent_"
@@ -335,15 +342,17 @@ generateUnifiedEntityImplementations root groups commonSource editions = do
   let flags = [flag | (flag,_,_) <- editions]
   if Set.size (Set.fromList flags) /= length flags then Left "duplicate edition flag" else pure ()
   (common,commonNames) <- prepare commonLayout
+  let commonDeclarations = Map.fromList [(declarationName d,d) | d <- common]
   preparedEditions <- forM editions $ \(flag,unlinkedSource,requests) -> do
     sourcePlan <- Plan.linkReferences commonSource [(old,new) | (old,new,_) <- requests] unlinkedSource
     let layout = Plan.sourceLayout sourcePlan
     (wire,_) <- prepare layout
-    let lookupIn ds name = maybe (Left ("unknown entity: " ++ show name)) Right
-          (Map.lookup name (Map.fromList [(declarationName d,d) | d <- ds]))
+    let wireDeclarations = Map.fromList [(declarationName d,d) | d <- wire]
+        lookupIn declarations name = maybe (Left ("unknown entity: " ++ show name)) Right
+          (Map.lookup name declarations)
     let plan (source,target,renames) = do
-          old <- lookupIn wire source
-          modern <- lookupIn common target
+          old <- lookupIn wireDeclarations source
+          modern <- lookupIn commonDeclarations target
           mapping <- Plan.mapSourceEntityFields commonSource renames old modern
           semanticFields <- Plan.commonFieldKeys commonSource target
           forM_ [attributeKey slot | (_,Just slot) <- mappedFields mapping] $ \key ->
@@ -358,7 +367,7 @@ generateUnifiedEntityImplementations root groups commonSource editions = do
     let mappings = [(target,plan request) | request@(_,target,_) <- requests]
     if length mappings /= Map.size (Map.fromList mappings)
       then Left "multiple wire entities for one edition/entity" else pure ()
-    let components = Map.fromList [(target,lookupIn wire source) | (source,target,_) <- requests]
+    let components = Map.fromList [(target,lookupIn wireDeclarations source) | (source,target,_) <- requests]
     pure (Plan.EditionPlan flag sourcePlan (Map.fromList mappings),(flag,components))
   let variants = map fst preparedEditions
       componentDeclarations = Map.fromList (map snd preparedEditions)
@@ -682,9 +691,7 @@ generatePartitionedSchema root groups layout = do
             let name = takeWhile (/= ' ') (drop (length ("fields Is" :: String)) line)
             in "fields Is" ++ name ++ " = Domain.entityFields_" ++ name
         | otherwise = line
-  wholeComponents <- generateComponents (root ++ ".Components") root (root ++ ".Events") (root ++ ".Encode") layout
-  let tagLines = takeWhile (not . isPrefixOf "decode ::")
-               (dropWhile (/= "data Tag a where") (lines wholeComponents))
+  let tagLines = lines (emitComponentTags names entities)
       components = unlines $
         ["{-# LANGUAGE GADTs, RankNTypes, DuplicateRecordFields, NoFieldSelectors, OverloadedStrings #-}",
          "-- Generated by stepladder-schema; edit the generator, not this file.", "-- Author: Carter Schonwald",
@@ -710,7 +717,6 @@ generatePartitionedSchema root groups layout = do
         ["fields Parts.Is" ++ named d ++ " = Local.componentFields_" ++ named d | d <- entities]
       special = [(root ++ ".Dispatch", unlines (map forward (lines dispatch))),
                  (root ++ ".Components", components), (root ++ ".ComponentDecode", componentDecode)]
-  if null tagLines then Left "component tag protocol missing" else pure ()
   pure (domainFacades ++ implementations ++
     filter (\(name, _) -> name `notElem` map fst special) (concat roleFacades) ++ special)
   where
@@ -747,19 +753,24 @@ generatePartitionInventory layout = do
 
 -- Every intermediate category gets an umbrella, as does the schema root.
 -- Leaf names are implementation modules, never copies of their declarations.
-partitionFacades :: String -> [String] -> Either String [(String, String)]
-partitionFacades root leaves = do
+partitionTree :: [String] -> Either String (Set.Set String, Set.Set String)
+partitionTree leaves = do
   let prefixes name = case break (== '.') name of
         (_, []) -> []
         (first, _:rest) -> first : map ((first ++ ".") ++) (prefixes rest)
       branches = Set.fromList ("" : concatMap prefixes leaves)
       nodes = Set.union branches (Set.fromList leaves)
-      full "" = root
-      full name = root ++ "." ++ name
-      parent name = reverse (drop 1 (dropWhile (/= '.') (reverse name)))
   if any (`Set.member` branches) leaves
     then Left "partition name is both a defining module and an umbrella"
-    else forM (Set.toAscList branches) $ \branch -> do
+    else pure (branches,nodes)
+
+partitionFacades :: String -> [String] -> Either String [(String, String)]
+partitionFacades root leaves = do
+  (branches,nodes) <- partitionTree leaves
+  let full "" = root
+      full name = root ++ "." ++ name
+      parent name = reverse (drop 1 (dropWhile (/= '.') (reverse name)))
+  forM (Set.toAscList branches) $ \branch -> do
       let children = [full node | node <- Set.toAscList nodes,
             node /= "", parent node == branch]
       facade <- generateReexports (full branch) children
@@ -2014,7 +2025,6 @@ generateComponents moduleName typesModule eventsModule writerModule source = do
   (declarations, names) <- prepare source
   let entities = [owner | owner <- declarations, EntityType _ <- [declarationBody owner]]
       named = N.typeName names . declarationName
-      block owner = "Fields" ++ named owner
       tag owner = "Is" ++ named owner
   derivable <- derivedComponentSlots entities
   bodies <- componentBodies names derivable entities
@@ -2039,6 +2049,13 @@ generateComponents moduleName typesModule eventsModule writerModule source = do
       | (qualifier, imported) <- [("P", "Prelude"), ("I", "Data.Int"), ("T", "Data.Text"),
           ("A", "Data.Primitive.PrimArray"), ("S", "Data.Primitive.SmallArray"), ("M", "Stepladder.Model.Types")],
         (qualifier ++ ".") `isInfixOf` declarationsText] ++ "\n" ++ declarationsText ++
+      emitComponentTags names entities ++
+      "decode :: Tag a -> D.Decoder s a\n" ++ concat [reader | (_, reader, _) <- bodies] ++
+      "\nencode :: Tag a -> a -> E.Builder\n" ++ concat [writer | (_, _, writer) <- bodies]
+
+-- Emit the tag protocol directly for every component-module layout.
+emitComponentTags :: N.Names -> [Declaration] -> String
+emitComponentTags names entities =
       "data Tag a where\n" ++ concat ["  " ++ tag owner ++ " :: Tag " ++ block owner ++ "\n" | owner <- entities] ++
       "\ninstance TestEquality Tag where\n" ++
       concat ["  testEquality " ++ tag owner ++ " " ++ tag owner ++ " = Just Refl\n" | owner <- entities] ++
@@ -2047,8 +2064,11 @@ generateComponents moduleName typesModule eventsModule writerModule source = do
       "withComponent name missing found = case Map.lookup name tags of\n  Nothing -> missing\n  Just (SomeTag tag) -> found tag\n\n" ++
       "tags :: Map.Map B.ByteString SomeTag\ntags = Map.fromList\n  [" ++
       intercalate "\n  ," ["(" ++ quoted (declarationName owner) ++ ", SomeTag " ++ tag owner ++ ")" | owner <- entities] ++
-      "]\n\ndecode :: Tag a -> D.Decoder s a\n" ++ concat [reader | (_, reader, _) <- bodies] ++
-      "\nencode :: Tag a -> a -> E.Builder\n" ++ concat [writer | (_, _, writer) <- bodies]
+      "]\n\n"
+  where
+    named = N.typeName names . declarationName
+    block owner = "Fields" ++ named owner
+    tag owner = "Is" ++ named owner
 
 -- | Split contributed values and their codecs without changing public tags.
 -- Local definitions never depend on the tag dispatcher that imports them.
@@ -2094,10 +2114,7 @@ generatePartitionedComponents root groups layout = do
           "decodeFields" ++ named d ++ " :: D.Decoder s (Fields" ++ named d ++ ")\n" ++ reader ++
           "\nencodeFields" ++ named d ++ " :: Fields" ++ named d ++ " -> E.Builder\n" ++ writer
     pure (moduleName, preamble ++ "\n" ++ concat (zipWith emit selected bodies))
-  whole <- generateComponents componentRoot root (root ++ ".Events") (root ++ ".Encode") layout
-  -- Keep the existing public tag/name protocol, but not its record or codec bodies.
-  let tagLines = takeWhile (not . isPrefixOf "decode ::")
-               (dropWhile (/= "data Tag a where") (lines whole))
+  let tagLines = lines (emitComponentTags names entities)
       exports = ["Tag(..)", "SomeTag(..)", "withComponent", "tags", "decode", "encode"] ++
         ["Fields" ++ named d ++ "(..)" | d <- entities]
       central = unlines $
@@ -2115,7 +2132,6 @@ generatePartitionedComponents root groups layout = do
         ["decode Is" ++ named d ++ " = decodeFields" ++ named d | d <- entities] ++
         ["", "encode :: Tag a -> a -> E.Builder"] ++
         ["encode Is" ++ named d ++ " = encodeFields" ++ named d | d <- entities]
-  if null tagLines then Left "component tag protocol missing from generator output" else pure ()
   facades <- partitionFacades componentRoot (map fst used)
   pure ((componentRoot, central) : filter ((/= componentRoot) . fst) facades ++ pieces)
 
