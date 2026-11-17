@@ -364,7 +364,7 @@ generateUnifiedEntityImplementations root groups commonSource editions = do
       writer = EncoderScope "E." "" "" "encode_"
       extra names declaration = do
         let name = N.typeName names (declarationName declaration)
-            exports = [prefix ++ name | prefix <- ["readToken_","readEvent_","write_","checkFields_","recordPrefix_","scalarFieldFor_"]]
+            exports = [prefix ++ name | prefix <- ["readToken_","readEvent_","write_","checkFields_","recordPrefix_","scalarFieldFor_","unrepresentedFieldsFor_"]]
         planned <- forM variants $ \edition -> do
           let flag = Plan.editionFlag edition
               schema = schemaLayoutName (Plan.sourceLayout (Plan.editionSource edition))
@@ -418,7 +418,19 @@ generateUnifiedEntityImplementations root groups commonSource editions = do
                 (if nativeRead then "wireScalar_" ++ private ++ " = scalarField_" ++ name ++ "\n\n"
                  else "wireScalar_" ++ private ++ " algebra fieldKey value = case fieldKey of\n" ++
                    concatMap scalarAlias (Plan.parameters key) ++ "  _ -> Left \"unknown native field\"\n\n")
-          pure (t ++ e ++ w ++ fields ++ scalarBody ++
+          absenceVariables <- mappingVariables mapping
+          let missing = Set.fromList (map attributeKey (absentFields mapping))
+              absenceVariable slot = if Set.member (attributeKey slot) missing
+                then absenceVariables Map.! attributeKey slot else "_"
+          absencePattern <- recordExpression names "" (pure . absenceVariable) (commonEntity mapping)
+          absenceChecks <- forM (absentFields mapping) $ \slot -> do
+            absentPattern <- missingFieldPattern names slot
+            pure ("case " ++ absenceVariable slot ++ " of { " ++ absentPattern ++
+              " -> []; _ -> [" ++ renderKey (attributeKey slot) ++ "] }")
+          let absent = "wireUnrepresented_" ++ private ++ " :: " ++ name ++ " -> Either String [(B.ByteString,B.ByteString)]\nwireUnrepresented_" ++ private ++
+                (if null absenceChecks then " _ = Right []\n\n" else " " ++ absencePattern ++
+                  " = Right (concat [" ++ intercalate "," absenceChecks ++ "])\n\n")
+          pure (t ++ e ++ w ++ fields ++ scalarBody ++ absent ++
             "wirePrefix_" ++ private ++ " :: E.Builder\nwirePrefix_" ++ private ++ " = E.symbol " ++
             quoted (declarationName (wireEntity mapping)) ++ "\n\n")
         let definition public internal typ unavailable =
@@ -435,6 +447,8 @@ generateUnifiedEntityImplementations root groups commonSource editions = do
               definition "write_" "encode_" (name ++ " -> Either String E.Builder")
                 (\reason -> Template.syntax "const (Left " <> Template.literal reason <> Template.syntax ")") <>
               definition "checkFields_" "wireFields_" "[Recovery.Field]" (const (Template.syntax "[]")) <>
+              definition "unrepresentedFieldsFor_" "wireUnrepresented_" (name ++ " -> Either String [(B.ByteString,B.ByteString)]")
+                (\reason -> Template.syntax "const (Left " <> Template.literal reason <> Template.syntax ")") <>
               definition "recordPrefix_" "wirePrefix_" "E.Builder" (const (Template.syntax "mempty")) <>
               definition "scalarFieldFor_" "wireScalar_"
                 ("M.ScalarAlgebra scalar -> (B.ByteString,B.ByteString) -> " ++ name ++ " -> Either String scalar")
@@ -461,10 +475,13 @@ generateUnifiedEntityImplementations root groups commonSource editions = do
             dictionaries = unlines
               [ entityCodec ++ " :: Codec.Codec Edition " ++ name
               , entityCodec ++ " = Codec.Codec " ++ quoted (declarationName declaration) ++ " scalarFieldFor_" ++ name ++ " readToken_" ++ name ++ " readEvent_" ++ name ++
-                  " (\\edition value -> (recordPrefix_" ++ name ++ " edition <>) <$> write_" ++ name ++ " edition value) checkFields_" ++ name
+                  " (\\edition value -> (recordPrefix_" ++ name ++ " edition <>) <$> write_" ++ name ++ " edition value) checkFields_" ++ name ++
+                  " scalarField_" ++ name ++ " unrepresentedFieldsFor_" ++ name
               , componentCodec ++ " :: Codec.Codec Edition Fields" ++ name
               , componentCodec ++ " = Codec.Codec " ++ quoted (declarationName declaration) ++ " scalarComponentFieldFor_" ++ name ++ " readComponent_" ++ name ++ " streamComponent_" ++ name ++
-                  " writeComponent_" ++ name ++ " componentChecks_" ++ name
+                  " writeComponent_" ++ name ++ " componentChecks_" ++ name ++ " scalarComponentField_" ++ name ++ " unrepresentedComponentFields_" ++ name
+              , "unrepresentedComponentFields_" ++ name ++ " :: Edition -> Fields" ++ name ++ " -> Either String [(B.ByteString,B.ByteString)]"
+              , componentBranches ("unrepresentedComponentFields_" ++ name) "const (Right [])" ("const (Left " ++ componentProblem ++ ")")
               , "scalarComponentFieldFor_" ++ name ++ " :: Edition -> M.ScalarAlgebra scalar -> (B.ByteString,B.ByteString) -> Fields" ++ name ++ " -> Either String scalar"
               , componentBranches ("scalarComponentFieldFor_" ++ name) ("scalarComponentField_" ++ name) ("\\_ _ _ -> Left " ++ componentProblem)
               , "readComponent_" ++ name ++ " :: Edition -> Token.Decoder Fields" ++ name

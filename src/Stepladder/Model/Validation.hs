@@ -373,13 +373,27 @@ validateEntityWith resolve (Validation editions _ _) edition entity = case Map.l
             [Heap.Failure (EntityIssue name "required ancestor component is missing") | name <- Set.toList missing] ++
             [Heap.Failure (EntityIssue B.empty "empty external component collection") | null entries]
       in Heap.Conjunction (issues ++
+           [retentionCheck codec edition value | Component.Component codec value <- toList components] ++
            [inspect (Set.map T.TypeName names) resolve access | (name,inspect,_) <- known,Set.notMember name ancestors])
-    Model.Simple codec _ ->
+    Model.Simple codec value ->
       let name = Codec.declarationName codec
           access = nativeAccess edition entity
       in case Map.lookup name declarations of
         Nothing -> Heap.Failure (EntityIssue name "entity does not exist in this edition")
-        Just (inspect,lineage,_) -> inspect (Set.fromList (map T.TypeName lineage)) resolve access
+        Just (inspect,lineage,_) -> Heap.Conjunction
+          [retentionCheck codec edition value,inspect (Set.fromList (map T.TypeName lineage)) resolve access]
+
+retentionCheck :: Codec.Codec edition a -> edition -> a -> Heap.Report Issue
+retentionCheck codec edition value = case Codec.unrepresentedFields codec edition value of
+  Left reason -> Heap.Failure (EntityIssue (Codec.declarationName codec) reason)
+  Right fields -> Heap.Conjunction (map inspect fields)
+  where
+    inspect key@(owner,field) =
+      let qualified = Sem.Field (T.TypeName owner) (T.TypeName field)
+      in case Codec.nativeScalarField codec algebra key value of
+        Left reason -> Heap.Deferred (FieldIssue qualified Nothing reason)
+        Right observed -> Heap.Failure (FieldIssue qualified (Just observed)
+          "supplied field has no representation in this edition")
 
 validateEditions :: Ord edition => Validation edition
   -> Model.Entity (Codec.Codec edition) (Codec.Codec edition) -> Map.Map edition (Heap.Report Issue)
