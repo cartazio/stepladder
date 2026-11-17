@@ -7,6 +7,7 @@ import qualified Data.ByteString as B
 import qualified Data.ByteString.Builder as Builder
 import qualified Data.ByteString.Lazy as Lazy
 import qualified Data.Map.Strict as Map
+import qualified Stepladder.Model.Instances as Instances
 import qualified Stepladder.Mixed.Model as Model
 import qualified Stepladder.AP203.Dispatch as AP203
 import qualified Stepladder.AP203 as Domain203
@@ -31,19 +32,19 @@ main = do
         "ENDSEC;END-ISO-10303-21;"
   direct <- either (fail . show) pure (Model.readBytesDirect source)
   unless (save direct == source) (fail ("typed schema composition output: " ++ show (save direct)))
-  case Map.lookup 1 (snd direct) of
+  case Map.lookup 1 (Instances.unique (snd direct)) of
     Just (S.Simple (S.Extension AP203.IsCcDesignDateAndTimeAssignment)
           (Domain203.CcDesignDateAndTimeAssignment date role _)) ->
       unless (date == Ref 2 && role == Ref 3)
         (fail "AP203 assignment operands changed")
     _ -> fail "AP203 extension was not constructed as its actual domain type"
-  case Map.lookup 9 (snd direct) of
+  case Map.lookup 9 (Instances.unique (snd direct)) of
     Just (S.Simple (S.Primary AP214.IsCartesianPoint) _) -> pure ()
     _ -> fail "overlapping name did not select the primary schema"
   forM_ [0 .. B.length source] $ \split -> do
     streamed <- either (fail . show) pure
-      (Model.readChunks [B.take split source, B.empty, B.drop split source])
+      (Model.readCompleteChunks [B.take split source, B.empty, B.drop split source])
     unless (save streamed == source) (fail "mixed direct/evented model mismatch")
-  restored <- either (fail . show) pure (Model.readChunks [save direct])
+  restored <- either (fail . show) pure (Model.readCompleteChunks [save direct])
   unless (save restored == source) (fail "mixed model canonical round trip failed")
   putStrLn "Mixed typed schemas: original domain indices, primary selection, every chunk split and round trip passed"

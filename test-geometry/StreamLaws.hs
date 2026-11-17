@@ -2,6 +2,7 @@ module StreamLaws (checkStream) where
 
 import Control.Monad (unless)
 import Stepladder.Geometry
+import Stepladder.Geometry.Affine (Point1(..), Point2(..), Point3(..))
 import Stepladder.Geometry.Stream
 import Stepladder.Types (EntityId(..))
 import System.IO (IOMode(ReadMode), withBinaryFile)

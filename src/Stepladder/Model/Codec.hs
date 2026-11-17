@@ -1,13 +1,14 @@
-{-# LANGUAGE GADTs, RankNTypes, ScopedTypeVariables #-}
+{-# LANGUAGE GADTs, RankNTypes, ScopedTypeVariables, TypeOperators #-}
 -- Author: Carter Schonwald
 -- Codec dictionaries for the existing indexed schema interface. These are not
 -- semantic names or a replacement for symbol-indexed references/query tags.
 module Stepladder.Model.Codec
-  ( Codec(..), SomeCodec(..), Registry, schema, checks, declarationName, scalarField, nativeScalarField, unrepresentedFields ) where
+  ( Codec(..), SomeCodec(..), Registry, TypeRegistry, indexTypes, lookupType, schema, checks, declarationName, scalarField, nativeScalarField, unrepresentedFields ) where
 import qualified Data.ByteString as B
 import qualified Data.Map.Strict as Map
-import Data.Typeable (Typeable, eqT)
-import Data.Type.Equality (TestEquality(..))
+import Data.Typeable (Typeable, TypeRep, eqT, typeRep)
+import Data.Proxy (Proxy(..))
+import Data.Type.Equality (TestEquality(..), (:~:)(Refl))
 import qualified Stepladder.Model.Decoder as D
 import qualified Stepladder.Model.EventDecoder as Event
 import qualified Stepladder.Model.Encoder as E
@@ -30,6 +31,27 @@ data SomeCodec edition where
   SomeCodec :: Codec edition a -> SomeCodec edition
 
 type Registry edition = Map.Map B.ByteString (SomeCodec edition)
+
+-- Keep every entry: a duplicate type registration must not silently choose a
+-- codec. TypeRep indexes the search; eqT supplies the equality witness.
+newtype TypeRegistry edition = TypeRegistry (Map.Map TypeRep [SomeCodec edition])
+
+indexTypes :: Registry edition -> TypeRegistry edition
+indexTypes = TypeRegistry . Map.fromListWith (++) . map entry . Map.elems
+  where
+    entry some@(SomeCodec (codec :: Codec edition a)) = case codec of
+      Codec {} -> (typeRep (Proxy :: Proxy a), [some])
+
+lookupType :: forall edition a. Typeable a => TypeRegistry edition -> Either String (Codec edition a)
+lookupType (TypeRegistry entries) = case Map.lookup requested entries of
+  Nothing -> Left ("no entity codec registered for Haskell type " ++ show requested)
+  Just [SomeCodec (codec :: Codec edition b)] -> case codec of
+    Codec {} -> case eqT :: Maybe (a :~: b) of
+      Just Refl -> Right codec
+      Nothing -> Left ("codec type index disagrees with equality witness for " ++ show requested)
+  Just _ -> Left ("multiple entity codecs registered for Haskell type " ++ show requested)
+  where
+    requested = typeRep (Proxy :: Proxy a)
 
 instance TestEquality (Codec edition) where
   testEquality (Codec _ _ _ _ _ _ _ _) (Codec _ _ _ _ _ _ _ _) = eqT

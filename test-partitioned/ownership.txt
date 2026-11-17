@@ -1,0 +1,17 @@
+# Author: Carter Schonwald
+CHOICE Foundation.Enumerations.Internal.CHOICE
+CHOICE_ITEM Measures.RealValues.Internal.CHOICE_ITEM
+A_B Measures.RealValues.Internal.A_B
+A__B Measures.IntegerValues.Internal.A__B
+VECTOR Geometry.Vectors.Internal.VECTOR
+DISTANCE Measures.RealValues.Internal.DISTANCE
+INNER_CHOICE Geometry.Choices.Internal.INNER_CHOICE
+OUTER_CHOICE Geometry.NestedChoices.Internal.OUTER_CHOICE
+ALIAS_CHOICE Geometry.NestedChoices.Internal.ALIAS_CHOICE
+WRAPPED_CHOICE Geometry.WrappedChoices.Internal.WRAPPED_CHOICE
+NUMERIC_VALUE Measures.NumberValues.Internal.NUMERIC_VALUE
+NUMERIC_ALIAS Measures.NumberValues.Internal.NUMERIC_ALIAS
+WHOLE_VALUE Measures.IntegerValues.Internal.WHOLE_VALUE
+WHOLE_ALIAS Measures.IntegerValues.Internal.WHOLE_ALIAS
+NUMERIC_PARENT Properties.Base.Internal.NUMERIC_PARENT
+INTEGER_CHILD Properties.Narrowed.Internal.INTEGER_CHILD

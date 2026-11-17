@@ -10,11 +10,20 @@ import Stepladder.Express.Source
 import Stepladder.Express.Scope
 import Stepladder.Express.Type
 import Stepladder.Express.Evaluate
+import qualified Stepladder.Express.Expression as E
 
 checkEvaluation :: L.Tokens -> IO ()
 checkEvaluation tape = do
   source <- either (fail . show) pure (parseSchemaSource tape)
   scope <- either (fail . show) pure (schemaScope source)
+  forM_ [("YPR_INDEX(YAW)",1),("YPR_INDEX(PITCH)",2),("YPR_INDEX(ROLL)",3)] $ \(input,expected) -> do
+    tokens' <- either (fail . show) pure (L.lexExpress input)
+    (syntax,_) <- either (fail . show) pure (E.parseExpressionAt tokens' 0)
+    body <- either (fail . show) pure (prepareScalarExpression scope syntax)
+    unless (executeScalarExpression body == Right (IntegerValue expected))
+      (fail "actual AP242 enum-valued ARRAY index function differs")
+  forM_ [("0.",0),("1.",1),("1.E2",100),("1.e-2",1/100),("0.125",1/8)] $ \(input,value) ->
+    expression input (RealValue value)
   expression "EXISTS(?)" (LogicalValue FalseValue)
   expression "EXISTS(UNKNOWN)" (LogicalValue TrueValue)
   expression "EXISTS(FALSE)" (LogicalValue TrueValue)
@@ -22,6 +31,34 @@ checkEvaluation tape = do
   expression "ABS(-9223372036854775808)" (IntegerValue 9223372036854775808)
   expression "ABS(?)" IndeterminateValue
   expression "ODD(?)" IndeterminateValue
+  enumShadow <- prepared "CONSTANT a:INTEGER:=7; END_CONSTANT; FUNCTION f:INTEGER; TYPE e=ENUMERATION OF(a,b); END_TYPE; FUNCTION pick(x:e):INTEGER; IF x=a THEN RETURN(1); END_IF; RETURN(2); END_FUNCTION; RETURN(pick(a)); END_FUNCTION;"
+  unless (executeScalar enumShadow (smallArrayFromList []) == Right (IntegerValue 1))
+    (fail "outer ordinary binding bypassed inner enumeration member")
+  constantScope <- prepared "CONSTANT x : INTEGER := 3; y : INTEGER := x+1; END_CONSTANT; FUNCTION f(x : INTEGER) : INTEGER; RETURN(y); END_FUNCTION;"
+  unless (executeScalar constantScope (smallArrayFromList [IntegerValue 99]) == Right (IntegerValue 4))
+    (fail "constant initializer used caller scope")
+  localConstant <- prepared "FUNCTION f : INTEGER; CONSTANT x : INTEGER := 7; END_CONSTANT; RETURN(x); END_FUNCTION;"
+  unless (executeScalar localConstant (smallArrayFromList []) == Right (IntegerValue 7))
+    (fail "local constant did not evaluate")
+  forM_ [
+    ("FUNCTION f(x : INTEGER) : INTEGER; CONSTANT c : INTEGER := x; END_CONSTANT; LOCAL y : INTEGER; END_LOCAL; y := c; x := x+1; RETURN(c-y); END_FUNCTION;",0),
+    ("FUNCTION f(x : INTEGER) : INTEGER; FUNCTION bump : INTEGER; x := x+1; RETURN(x); END_FUNCTION; CONSTANT c : INTEGER := bump(); END_CONSTANT; RETURN(c-c); END_FUNCTION;",0),
+    ("FUNCTION f(x : INTEGER) : INTEGER; FUNCTION g : INTEGER; RETURN(c); END_FUNCTION; FUNCTION h(c : INTEGER) : INTEGER; RETURN(g()); END_FUNCTION; CONSTANT c : INTEGER := x; END_CONSTANT; RETURN(h(99)); END_FUNCTION;",3),
+    ("FUNCTION f(x : INTEGER) : INTEGER; CONSTANT c : INTEGER := x; END_CONSTANT; LOCAL d : INTEGER := 0; END_LOCAL; IF x > 0 THEN d := c + f(x-1); END_IF; RETURN(c+d); END_FUNCTION;",12),
+    ("FUNCTION f(x : INTEGER) : INTEGER; FUNCTION bump : INTEGER; x := x+1; RETURN(?); END_FUNCTION; CONSTANT c : INTEGER := bump(); END_CONSTANT; IF EXISTS(c) THEN RETURN(99); END_IF; IF EXISTS(c) THEN RETURN(99); END_IF; RETURN(x); END_FUNCTION;",4)] $ \(body,expected) -> do
+      function <- prepared body
+      forM_ [1..2 :: Int] $ \_ -> unless
+        (executeScalar function (smallArrayFromList [IntegerValue 3]) == Right (IntegerValue expected))
+        (fail "constant value was reevaluated, shared across activations, or dynamically scoped")
+  cyclicSource <- parsed "SCHEMA s; CONSTANT x : INTEGER := y; y : INTEGER := x; END_CONSTANT; FUNCTION f : INTEGER; RETURN(x); END_FUNCTION; END_SCHEMA;"
+  cyclicScope <- either (fail . show) pure (schemaScope cyclicSource)
+  case prepareScalarFunction cyclicScope (TypeName "F") of
+    Left (CyclicConstant _) -> pure ()
+    _ -> fail "constant cycle was not diagnosed"
+  indirectConstant <- prepared "CONSTANT c : INTEGER := f(); END_CONSTANT; FUNCTION f : INTEGER; RETURN(c); END_FUNCTION;"
+  case executeScalar indirectConstant (smallArrayFromList []) of
+    Left (CyclicConstantEvaluation _) -> pure ()
+    _ -> fail "constant cycle through a reserved routine was not diagnosed"
   forM_ [-20..20] $ \number -> do
     expression ("ABS(" <> B.pack (show number) <> ")") (IntegerValue (abs number))
     expression ("ODD(" <> B.pack (show number) <> ")")
@@ -237,10 +274,22 @@ checkEvaluation tape = do
   putStrLn "EXPRESS execution: actual AP242 leap_year, scalar values, local frames, CASE and REPEAT passed"
   where
     expression input expected = do
-      let resultType = case expected of LogicalValue _ -> "LOGICAL"; _ -> "INTEGER"
+      let resultType = case expected of
+            LogicalValue _ -> "LOGICAL"
+            RealValue _ -> "REAL"
+            Float64Value _ -> "REAL"
+            _ -> "INTEGER"
       function <- prepared ("FUNCTION f : " <> resultType <> "; RETURN(" <> input <> "); END_FUNCTION;")
       unless (executeScalar function (smallArrayFromList []) == Right expected)
         (fail ("scalar expression differs: " ++ show input))
+      emptySource <- parsed "SCHEMA standalone_expression; END_SCHEMA;"
+      environment <- either (fail . show) pure (schemaScope emptySource)
+      tokens <- either (fail . show) pure (L.lexExpress input)
+      (body,end) <- either (fail . show) pure (E.parseExpressionAt tokens 0)
+      unless (end == L.tokenCount tokens) (fail "standalone expression left tokens")
+      scalarExpression <- either (fail . show) pure (prepareScalarExpression environment body)
+      unless (executeScalarExpression scalarExpression == Right expected)
+        (fail ("standalone expression and function evaluator differ: " ++ show input))
 
 prepared :: B.ByteString -> IO ScalarFunction
 prepared body = do

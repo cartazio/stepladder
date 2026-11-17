@@ -7,10 +7,11 @@ from pathlib import Path
 parser = argparse.ArgumentParser()
 parser.add_argument("schema", choices=["step", "ap203", "ap214", "ap242"])
 parser.add_argument("--check", action="store_true")
+parser.add_argument("--source-dir", type=Path, help="Cabal-owned generated source directory")
 args = parser.parse_args()
 root = Path(__file__).resolve().parent.parent
 prefix = "Stepladder" if args.schema == "step" else "Stepladder." + args.schema.upper()
-source = root / ("schema-" + args.schema)
+source = args.source_dir if args.source_dir is not None else root / ("schema-" + args.schema)
 inventory = source / "Stepladder.modules" if args.schema == "step" else source / "Stepladder" / (args.schema.upper() + ".modules")
 modules = inventory.read_text().splitlines()
 extras = [] if args.schema == "step" else [prefix + ".Model"] + ([prefix + ".RecordDispatch"] if args.schema == "ap203" else [])
@@ -25,24 +26,50 @@ for name in modules:
 if args.check:
     present = {".".join(path.relative_to(source).with_suffix("").parts)
                for path in source.rglob("*.hs")}
+    if args.schema == "step":
+        present -= {"Paths_stepladder", "PackageInfo_stepladder"}
     if present != set(modules):
         raise SystemExit("unregistered schema source files: " + repr(sorted(present - set(modules))))
 cabal = root / "stepladder.cabal"
 original = cabal.read_text()
 section = original.index("library\n" if args.schema == "step" else "library " + args.schema + "\n")
-start = original.index("  exposed-modules:", section)
-end = original.index("  other-modules:" if args.schema == "step" else "  build-depends:", start)
+
+def field_bounds(text, field):
+    start = text.index("  " + field + ":", section)
+    end = text.find("\n", start) + 1
+    while end < len(text) and text.startswith("    ", end):
+        end = text.find("\n", end) + 1
+    return start, end
+
+def field_modules(text, field):
+    start, end = field_bounds(text, field)
+    return text[start:end].split(":", 1)[1].replace(",", " ").split()
+
+def replace_modules(text, field, names):
+    start, end = field_bounds(text, field)
+    replacement = "  " + field + ":\n    " + ",\n    ".join(names) + "\n"
+    return text[:start] + replacement + text[end:]
+
 if args.schema == "step":
-    # Handwritten main-library modules live in src, not in the generated tree.
-    registered = re.findall(r"Stepladder(?:\.[A-Z][A-Za-z0-9_]*)*", original[start:end])
-    modules += [name for name in registered
-                if (root / "src" / (name.replace(".", "/") + ".hs")).is_file()
-                and name not in modules]
-replacement = "  exposed-modules:\n    " + ",\n    ".join(modules) + "\n"
-updated = original[:start] + replacement + original[end:]
+    public = (source / "Stepladder.exposed-modules").read_text().splitlines()
+    private = (source / "Stepladder.other-modules").read_text().splitlines()
+    if len(public) != len(set(public)) or len(private) != len(set(private)):
+        raise SystemExit("duplicate visibility registration")
+    if set(public) & set(private) or set(public) | set(private) != set(modules):
+        raise SystemExit("public/private inventories must partition generated modules")
+    def handwritten(field):
+        return [name for name in field_modules(original, field)
+                if (root / "src" / (name.replace(".", "/") + ".hs")).is_file()]
+    updated = replace_modules(original, "exposed-modules", public + handwritten("exposed-modules"))
+    updated = replace_modules(updated, "other-modules", private + handwritten("other-modules"))
+    updated = replace_modules(updated, "autogen-modules", modules)
+else:
+    updated = replace_modules(original, "exposed-modules", modules)
 if args.check:
     if updated != original:
         raise SystemExit("Cabal registration differs from generated inventory")
 else:
     cabal.write_text(updated)
 print(args.schema, len(modules), "registered modules", "verified" if args.check else "updated")
+if args.schema == "step":
+    print(len(public), "generated public modules;", len(private), "generated private modules")

@@ -3,10 +3,12 @@ module SchemaLaws (checkSchema) where
 
 import Control.Monad (unless, forM_)
 import qualified Data.ByteString.Char8 as B
-import Data.Char (toUpper)
+import Data.Char (toUpper, isLower)
 import Data.Foldable (toList)
-import Data.List (sort, sortOn)
+import Data.Graph (SCC(..), stronglyConnComp)
+import Data.List (sort, sortOn, isInfixOf)
 import Data.List.NonEmpty (NonEmpty(..))
+import qualified Data.Map.Strict as Map
 import Data.Primitive.SmallArray (smallArrayFromList)
 import qualified Stepladder.Express.Lexer as L
 import ExpressionFixtures
@@ -14,9 +16,9 @@ import Stepladder.Express.Type
 import Stepladder.Express.Entity
 import Stepladder.Express.Schema
 import Stepladder.Express.Extract
-import Stepladder.Express.Haskell (generateTypes, generateDecoders, generateEventDecoders, generateEncoders, generateExternalEncoders, generateExternalDecoders, generateComposite, generateRecordDispatch, generateComponents, SchemaModules(..), generateDispatch)
+import Stepladder.Express.Haskell (generateTypes, generateDecoders, generateComposite, generateRecordDispatch, generateEntityImplementations, generatePartitionedSchema)
 import qualified Stepladder.Express.Names as Names
-import Stepladder.Express.Haskell (generateComponentDecoders)
+import Stepladder.Express.Haskell (generatePartitionInventory, generatePartitionedTypes, generateReexports, generatePartitionedCodecs, generatePartitionedDispatch, generatePartitionedComponents, generatePartitionedComponentDecoders, generatePartitionedExternalCodecs)
 import Stepladder.Express.Layout
 
 -- These are the schema names declared by the large Voron/Scania inputs.
@@ -33,38 +35,18 @@ checkBenchmarkSchemas = forM_
       (fail ("wrong benchmark schema: " ++ file))
     let declarations = toList (schemaLayoutDeclarations extracted)
     schema <- either (fail . show) pure (bindSchema declarations)
-    case [name | (name, EntityType _) <- declarations] of
-      first : rest | file == "ap203.exp" -> do
-        forM_
-          [(".hs", generateTypes "Stepladder.AP203" extracted),
-           ("/Decode.hs", generateDecoders "Stepladder.AP203.Decode" "Stepladder.AP203" extracted),
-           ("/Events.hs", generateEventDecoders "Stepladder.AP203.Events" "Stepladder.AP203" extracted),
-           ("/Components.hs", generateComponents "Stepladder.AP203.Components" "Stepladder.AP203" "Stepladder.AP203.Events" "Stepladder.AP203.Encode" extracted),
-           ("/Encode.hs", generateEncoders "Stepladder.AP203.Encode" "Stepladder.AP203" extracted),
-           ("/External.hs", generateExternalEncoders "Stepladder.AP203.External" "Stepladder.AP203" "Stepladder.AP203.Encode" extracted),
-           ("/Records.hs", generateExternalDecoders "Stepladder.AP203.Records" "Stepladder.AP203" "Stepladder.AP203.Events" extracted),
-           ("/Dispatch.hs", generateDispatch "Stepladder.AP203.Dispatch"
-             (SchemaModules "Stepladder.AP203" "Stepladder.AP203.Decode" "Stepladder.AP203.Events" "Stepladder.AP203.Encode") extracted),
-           ("/RecordDispatch.hs", generateRecordDispatch "Stepladder.AP203.RecordDispatch" "Stepladder.AP203"
-             "Stepladder.AP203.Events" "Stepladder.AP203.External" (first :| rest) extracted)] $ \(suffix, generated) -> do
-          expected <- either fail pure generated
-          actual <- readFile ("schema-ap203/Stepladder/AP203" ++ suffix)
-          unless (actual == expected) (fail ("AP203 generated module differs: " ++ suffix))
+    case file of
+      "ap203.exp" -> do
+        checkPartitionedLibrary "ap203" "Stepladder.AP203" extracted
+        case [name | (name, EntityType _) <- declarations] of
+          first : rest -> do
+            expected <- either fail pure (generateRecordDispatch "Stepladder.AP203.RecordDispatch" "Stepladder.AP203"
+              "Stepladder.AP203.Events" "Stepladder.AP203.External" (first :| rest) extracted)
+            actual <- readFile "schema-ap203/Stepladder/AP203/RecordDispatch.hs"
+            unless (actual == expected) (fail "AP203 external record dispatcher differs from generator")
+          [] -> fail "AP203 contains no entities"
+      "ap214e3.exp" -> checkPartitionedLibrary "ap214" "Stepladder.AP214" extracted
       _ -> pure ()
-    if file == "ap214e3.exp" then
-      forM_
-        [(".hs", generateTypes "Stepladder.AP214" extracted),
-         ("/Decode.hs", generateDecoders "Stepladder.AP214.Decode" "Stepladder.AP214" extracted),
-         ("/Events.hs", generateEventDecoders "Stepladder.AP214.Events" "Stepladder.AP214" extracted),
-         ("/Encode.hs", generateEncoders "Stepladder.AP214.Encode" "Stepladder.AP214" extracted),
-         ("/Components.hs", generateComponents "Stepladder.AP214.Components" "Stepladder.AP214" "Stepladder.AP214.Events" "Stepladder.AP214.Encode" extracted),
-         ("/ComponentDecode.hs", generateComponentDecoders "Stepladder.AP214.ComponentDecode" "Stepladder.AP214.Components" "Stepladder.AP214.Decode" extracted),
-         ("/Dispatch.hs", generateDispatch "Stepladder.AP214.Dispatch"
-           (SchemaModules "Stepladder.AP214" "Stepladder.AP214.Decode" "Stepladder.AP214.Events" "Stepladder.AP214.Encode") extracted)] $ \(suffix, generated) -> do
-        expected <- either fail pure generated
-        actual <- readFile ("schema-ap214/Stepladder/AP214" ++ suffix)
-        unless (actual == expected) (fail ("AP214 generated module differs: " ++ suffix))
-      else pure ()
     checkCommonCompositions schema
     forM_ declarations $ \(name, body) -> case body of
       DefinedType _ -> pure ()
@@ -76,6 +58,65 @@ checkBenchmarkSchemas = forM_
         _ <- either fail pure (immediateParentViews declaration)
         pure ()
     putStrLn (file ++ ": " ++ show (length declarations) ++ " declarations bound; entity layouts compiled")
+
+-- Compare every checked-in partition and every facade against regeneration.
+-- The inventory check prevents silently omitting a generated implementation.
+checkPartitionedLibrary :: String -> String -> SchemaLayout -> IO ()
+checkPartitionedLibrary schemaName root layout = do
+  rows <- lines <$> readFile ("schema-" ++ schemaName ++ "/ownership.txt")
+  assignments <- traverse (\line -> case words line of
+    [name, owner] -> pure (owner, [TypeName (B.pack name)])
+    _ -> fail ("invalid ownership row: " ++ line))
+    [line | line <- rows, not (null (words line)), take 1 (dropWhile (== ' ') line) /= "#"]
+  let groups = Map.toAscList (Map.fromListWith (++) assignments)
+      path name = "schema-" ++ schemaName ++ "/" ++ map (\c -> if c == '.' then '/' else c) name
+      generators = [generatePartitionedSchema]
+  boundInventory <- either fail pure (generatePartitionInventory layout)
+  let split delimiter text = case break (== delimiter) text of
+        (first, []) -> [first]
+        (first, _:rest) -> first : split delimiter rest
+      dependencyRows = [split '\t' row | row <- drop 1 (lines boundInventory)]
+      nodes = [(name, name, filter (not . null) (split ',' dependencies))
+        | name : _kind : _parents : dependencies : _ <- dependencyRows]
+      members (AcyclicSCC name) = [name]
+      members (CyclicSCC names) = sort names
+      expectedFiles = sort (map members (stronglyConnComp nodes))
+      actualFiles = sort [sort [B.unpack name | TypeName name <- names] | (_, names) <- groups]
+  unless (actualFiles == expectedFiles)
+    (fail (schemaName ++ " defining files must match actual stored-value SCCs, not category buckets"))
+  outputs <- concat <$> traverse (either fail pure . (\generate -> generate root groups layout)) generators
+  unless (sort [name | (name, _) <- outputs, ".Internal." `isInfixOf` name] ==
+          sort [root ++ "." ++ part | (part, _) <- groups])
+    (fail (schemaName ++ " operation-specific entity implementation files reappeared"))
+  let signatures = [identifier | (moduleName, source) <- outputs,
+        ".Internal." `isInfixOf` moduleName, line <- lines source,
+        identifier : "::" : _ <- [words line], not (null identifier), isLower (head identifier),
+        not (null line), isLower (head line)]
+  unless (all (== (1 :: Int)) (Map.elems (Map.fromListWith (+) [(name, 1) | name <- signatures])))
+    (fail (schemaName ++ " entity operation names collide across owners"))
+  schema <- either (fail . show) pure (bindSchema (toList (schemaLayoutDeclarations layout)))
+  declarations <- traverse (lookupRequired schema . fst) (toList (schemaLayoutDeclarations layout))
+  let allocated = Names.allocateNames declarations
+      owners = Map.fromList [(name, part) | (part, members) <- groups, name <- members]
+      sources = Map.fromList outputs
+  forM_ declarations $ \declaration -> do
+    let name = declarationName declaration
+        haskellName = Names.typeName allocated name
+        owner = root ++ "." ++ owners Map.! name
+        operations = ["decodeToken_", "decodeEvent_", "encode_"] ++ case declarationBody declaration of
+          DefinedType _ -> []
+          EntityType _ -> ["encodeExternal_", "decodeRecords_", "decodeComponentToken_",
+            "decodeComponentEvent_", "encodeComponent_", "entityFields_", "componentFields_"]
+    source <- maybe (fail ("missing entity owner: " ++ owner)) pure (Map.lookup owner sources)
+    unless (all (\prefix -> (prefix ++ haskellName ++ " ::") `isInfixOf` source) operations)
+      (fail ("schema declaration's operations escaped its owner: " ++ owner))
+  inventory <- lines <$> readFile (path root ++ ".modules")
+  unless (inventory == map fst outputs)
+    (fail (schemaName ++ " generated inventory differs from regeneration"))
+  forM_ outputs $ \(name, expected) -> do
+    actual <- readFile (path name ++ ".hs")
+    unless (actual == expected) (fail ("generated partition differs: " ++ name))
+  putStrLn (schemaName ++ ": all " ++ show (length outputs) ++ " generated partitions/facades match regeneration")
 
 -- Every domain parameter occurs once, and regrouping preserves its effective
 -- declaration. Empty ancestors remain represented even though they add no slot.
@@ -116,6 +157,7 @@ checkCommonCompositions schema = forM_
 
 checkSchema :: L.Tokens -> IO ()
 checkSchema tokens = do
+  checkPartitionedTypes
   checkBenchmarkSchemas
   let range lo hi = Bounds (integerBound lo) (integerBound hi)
   unless (aggregateExtent (ArrayType (range (-2) 0) Required Repeated (RealType Nothing)) == Right (Just (ExactExtent 3)) &&
@@ -153,31 +195,13 @@ checkSchema tokens = do
   unless (toList (schemaLayoutDeclarations extracted) == map canonical declarations)
     (fail "library extraction differs from independent AP242 layout traversal")
   checkExtraction
-  expectedTypes <- either fail pure (generateTypes "Stepladder.AP242" extracted)
-  expectedDecoders <- either fail pure (generateDecoders "Stepladder.AP242.Decode" "Stepladder.AP242" extracted)
-  actualTypes <- readFile "schema-ap242/Stepladder/AP242.hs"
-  actualDecoders <- readFile "schema-ap242/Stepladder/AP242/Decode.hs"
-  expectedEncoders <- either fail pure (generateEncoders "Stepladder.AP242.Encode" "Stepladder.AP242" extracted)
-  actualEncoders <- readFile "schema-ap242/Stepladder/AP242/Encode.hs"
-  expectedExternal <- either fail pure (generateExternalEncoders "Stepladder.AP242.External" "Stepladder.AP242" "Stepladder.AP242.Encode" extracted)
-  actualExternal <- readFile "schema-ap242/Stepladder/AP242/External.hs"
-  unless (actualExternal == expectedExternal) (fail "checked-in external writers differ from generator")
-  expectedRecords <- either fail pure (generateExternalDecoders "Stepladder.AP242.Records" "Stepladder.AP242" "Stepladder.AP242.Events" extracted)
-  actualRecords <- readFile "schema-ap242/Stepladder/AP242/Records.hs"
-  unless (actualRecords == expectedRecords) (fail "checked-in external readers differ from generator")
+  checkPartitionedLibrary "ap242" "Stepladder.AP242" extracted
   forM_ [("GeneratedRationalCurve", TypeName "RATIONAL_B_SPLINE_CURVE" :| [TypeName "B_SPLINE_CURVE_WITH_KNOTS"]),
          ("GeneratedLengthUnit", TypeName "SI_UNIT" :| [TypeName "LENGTH_UNIT"])] $ \(moduleName, leaves) -> do
     generated <- either fail pure (generateComposite moduleName "Stepladder.AP242" "Stepladder.AP242.Events"
       "Stepladder.AP242.Encode" leaves extracted)
     actual <- readFile ("test-ap242/" ++ moduleName ++ ".hs")
     unless (generated == actual) (fail "checked-in composite differs from schema generation")
-  expectedEvents <- either fail pure (generateEventDecoders "Stepladder.AP242.Events" "Stepladder.AP242" extracted)
-  actualEvents <- readFile "schema-ap242/Stepladder/AP242/Events.hs"
-  expectedDispatch <- either fail pure (generateDispatch "Stepladder.AP242.Dispatch"
-    (SchemaModules "Stepladder.AP242" "Stepladder.AP242.Decode" "Stepladder.AP242.Events" "Stepladder.AP242.Encode") extracted)
-  actualDispatch <- readFile "schema-ap242/Stepladder/AP242/Dispatch.hs"
-  unless (actualTypes == expectedTypes && actualDecoders == expectedDecoders && actualEncoders == expectedEncoders && actualEvents == expectedEvents && actualDispatch == expectedDispatch)
-    (fail "checked-in AP242 types/decoders/encoders differ from schema generator output")
   schema <- either (fail . show) pure (bindSchema declarations)
   unless (schemaSize schema == 2935) (fail "AP242 declaration environment is incomplete")
   checkCommonCompositions schema
@@ -549,3 +573,50 @@ checkExtraction = do
   where
     unique [] = []
     unique (value:rest) = value : unique (filter (/= value) rest)
+
+-- A symbolic target is not an import of its concrete representation.
+checkPartitionedTypes :: IO ()
+checkPartitionedTypes = do
+  tokens <- either (fail . show) pure (L.lexExpress
+    "SCHEMA split_test; ENTITY point; coordinate : REAL; END_ENTITY; TYPE point_choice = SELECT (point); END_TYPE; ENTITY holder; item : point_choice; END_ENTITY; END_SCHEMA;")
+  layout <- either (fail . show) pure (extractLayout tokens)
+  let groups =
+        [("Geometry", [TypeName "POINT"]),
+         ("Selection", [TypeName "POINT_CHOICE"]),
+         ("Assembly", [TypeName "HOLDER"])]
+  modules <- either fail pure (generatePartitionedTypes "Split" groups layout)
+  cohesive <- either fail pure (generateEntityImplementations "Split" groups layout)
+  unless (sort (map fst cohesive) == sort ["Split." ++ part | (part, _) <- groups])
+    (fail "entity implementations multiplied owners by operation")
+  forM_ [("Geometry", "Point"), ("Assembly", "Holder")] $ \(part, entity) -> do
+    body <- maybe (fail "missing cohesive entity implementation") pure (lookup ("Split." ++ part) cohesive)
+    unless (all (`isInfixOf` body)
+      (["data " ++ entity ++ " =", "data Fields" ++ entity ++ " ="] ++
+       [prefix ++ entity ++ " ::" | prefix <-
+         ["decodeToken_", "decodeEvent_", "encode_", "encodeExternal_", "decodeRecords_",
+          "decodeComponentToken_", "decodeComponentEvent_", "encodeComponent_", "entityFields_", "componentFields_"]]))
+      (fail ("entity implementation is missing owned operations: " ++ entity))
+  let source name = maybe (error ("missing generated module " ++ name)) id (lookup name modules)
+  unless (isInfixOf "M.Ref \"POINT\"" (source "Split.Selection") &&
+          not (isInfixOf "import Split.Geometry" (source "Split.Selection")))
+    (fail "symbol reference reintroduced a concrete target import")
+  unless (isInfixOf "import Split.Selection" (source "Split.Assembly"))
+    (fail "embedded selector lost its defining-module dependency")
+  unless (all (\name -> isInfixOf ("module Split." ++ name) (source "Split"))
+          ["Geometry", "Selection", "Assembly"])
+    (fail "whole-schema facade dropped a semantic category")
+  category <- either fail pure (generateReexports "Split.Geometry"
+    ["Split.Geometry.Points", "Split.Geometry.Curves"])
+  unless (isInfixOf "module Split.Geometry.Points" category &&
+          isInfixOf "import Split.Geometry.Curves" category)
+    (fail "category facade did not re-export its defining modules")
+  case generatePartitionedTypes "Split" (drop 1 groups) layout of
+    Left _ -> pure ()
+    Right _ -> fail "partition accepted an unowned declaration"
+  case generatePartitionedTypes "Split" (groups ++ [("Other", [TypeName "POINT"])]) layout of
+    Left _ -> pure ()
+    Right _ -> fail "partition accepted two definitions of one type"
+  case generateReexports "Split" ["Split"] of
+    Left _ -> pure ()
+    Right _ -> fail "facade accepted a self import"
+  putStrLn "Semantic partitions: symbolic references, embedded values, ownership and both facade levels passed"

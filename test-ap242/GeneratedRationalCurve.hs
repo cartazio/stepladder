@@ -18,7 +18,7 @@ import qualified Stepladder.Model.Types as M
 
 data FieldsBSplineCurve = FieldsBSplineCurve
   { degree :: {-# UNPACK #-} !(I.Int64)
-  , controlPointsList :: !(A.PrimArray (M.Ref Domain.CartesianPoint))
+  , controlPointsList :: !(A.PrimArray (M.Ref "CARTESIAN_POINT"))
   , curveForm :: !(Domain.BSplineCurveForm)
   , closedCurve :: !(M.Logical)
   , selfIntersect :: !(M.Logical)

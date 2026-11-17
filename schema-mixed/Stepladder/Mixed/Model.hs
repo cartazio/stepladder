@@ -1,7 +1,7 @@
 -- Author: Carter Schonwald
 -- AP214 declarations with additional AP203 names, preserving original records.
 -- FILE_SCHEMA is retained; this interoperability policy is explicitly selected.
-module Stepladder.Mixed.Model (Model, schema, readChunks, readBytesDirect, encode) where
+module Stepladder.Mixed.Model (Model, schema, readCompleteChunks, readBytesDirect, encode) where
 
 import qualified Data.ByteString as Bytes
 import qualified Stepladder.AP203.Dispatch as AP203
@@ -24,8 +24,8 @@ schema = S.extend
 
 type Model = S.Model (S.Union AP214.Entity AP203.Entity) (S.Union Parts214.Tag Parts203.Tag)
 
-readChunks :: [Bytes.ByteString] -> Either E.DecodeError Model
-readChunks = S.readChunks schema
+readCompleteChunks :: [Bytes.ByteString] -> Either E.DecodeError Model
+readCompleteChunks = S.readCompleteChunks schema
 
 readBytesDirect :: Bytes.ByteString -> Either D.ValueError Model
 readBytesDirect = S.readBytesDirect schema

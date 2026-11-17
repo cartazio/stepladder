@@ -157,9 +157,9 @@ main = do
           (smallArrayFromList ["lab"]) "stepladder" "CAD" "")
         (H.FileSchema (smallArrayFromList ["AP242 { 1 0 10303 442 }"]))
       document = prefix <> "#7=CARTESIAN_POINT('point',(1.,-2.,3.5));#19=INT_LITERAL(9007199254740993.0);" <> suffix
-      load = Stream.foldExchangeChunks Dispatch.withEntity Dispatch.eventDecoder
+      load = Stream.foldCompleteExchangeChunks Dispatch.withEntity Dispatch.eventDecoder
         (\values identity tag value -> Map.insert identity (Stored tag value) values) Map.empty
-      loadMixed = Stream.foldExchangeWithRecords Dispatch.withEntity Dispatch.eventDecoder complexDecoder
+      loadMixed = Stream.foldCompleteExchangeWithRecords Dispatch.withEntity Dispatch.eventDecoder complexDecoder
         (\(simple, complex) identity tag value -> (Map.insert identity (Stored tag value) simple, complex))
         (\(simple, complex) identity value -> (simple, Map.insert identity value complex))
         (Map.empty, Map.empty)
@@ -269,7 +269,7 @@ main = do
          ("INT_LITERAL", "(9007199254740993.0)")] $ \(name, source) -> do
     let roundTrip = Dispatch.withEntity name (Left "unknown entity") $ \tag -> do
           direct <- either (Left . show) Right (D.decodeBytes (Dispatch.decoder tag) source)
-          streamed <- either (Left . show) Right (Event.decodeArgumentChunks
+          streamed <- either (Left . show) Right (Event.decodeCompleteArgumentChunks
             (Dispatch.eventDecoder tag) (map Bytes.singleton (Bytes.unpack source)))
           let save = Lazy.toStrict . Builder.toLazyByteString . Dispatch.encodeRecord tag
           pure (Dispatch.entityName tag == name && save direct == save streamed)
@@ -279,14 +279,14 @@ main = do
   forM_ ["(1.0)", "(9007199254740993.0)", "(9223372036854775807.)",
          "(-9223372036854775808.)", "(12300.E-2)"] $
     checkEventRoundTrip Read.decodeIntLiteral Events.decodeIntLiteral Write.encodeIntLiteral
-  literal <- either (fail . show) pure (Event.decodeArgumentChunks Events.decodeIntLiteral ["(9007199254740993.0)"])
+  literal <- either (fail . show) pure (Event.decodeCompleteArgumentChunks Events.decodeIntLiteral ["(9007199254740993.0)"])
   unless (literal.theValue == 9007199254740993)
     (fail "NUMBER to INTEGER redeclaration rounded through binary64")
   forM_ ["(1.5)", "(9007199254740993.1)", "(9223372036854775808.)"] $ \source -> do
     case D.decodeBytes Read.decodeIntLiteral source of
       Left _ -> pure ()
       Right _ -> fail "direct narrowed INTEGER accepted a fractional or overflowing NUMBER"
-    case Event.decodeArgumentChunks Events.decodeIntLiteral [source] of
+    case Event.decodeCompleteArgumentChunks Events.decodeIntLiteral [source] of
       Left _ -> pure ()
       Right _ -> fail "event narrowed INTEGER accepted a fractional or overflowing NUMBER"
   checkEventRoundTrip Read.decodeCartesianPoint Events.decodeCartesianPoint Write.encodeCartesianPoint
@@ -297,12 +297,12 @@ main = do
     "('id','motor',$,#5,#7,$)"
   checkEventRoundTrip Read.decodeLowOrderKinematicPairWithRange Events.decodeLowOrderKinematicPairWithRange Write.encodeLowOrderKinematicPairWithRange
     "('ranged',*,$,#1,#2,#3,.T.,.F.,.T.,.F.,.T.,.F.,0.,1.,2.,3.,4.,5.,6.,7.,8.,9.,10.,11.)"
-  eventPoint <- either (fail . show) pure (Event.decodeArgumentChunks Events.decodeCartesianPoint
+  eventPoint <- either (fail . show) pure (Event.decodeCompleteArgumentChunks Events.decodeCartesianPoint
     ["('point',(", "1.,-2.", ",3.5))"])
   unless (eventPoint.name == Model.Label "point" &&
       primArrayToList eventPoint.coordinates == map Model.LengthMeasure [1,-2,3.5])
     (fail "generated event point constructor lost packed coordinates")
-  eventRange <- either (fail . show) pure (Event.decodeArgumentChunks Events.decodeLowOrderKinematicPairWithRange
+  eventRange <- either (fail . show) pure (Event.decodeCompleteArgumentChunks Events.decodeLowOrderKinematicPairWithRange
     ["('ranged',*,$,#1,#2,#3,.T.,.F.,.T.,.F.,.T.,.F.,", "0.,1.,2.,3.,4.,5.,6.,7.,8.,9.,10.,11.)"])
   unless (eventRange.lowOrderKinematicPair.name == Model.Label "ranged" &&
       eventRange.upperLimitActualTranslationZ == Just (Model.LengthMeasure 11))
@@ -341,7 +341,7 @@ main = do
   unless (Lazy.toStrict (Builder.toLazyByteString (External.encodeKinematicPair pair)) ==
       "(GEOMETRIC_REPRESENTATION_ITEM()ITEM_DEFINED_TRANSFORMATION(*,$,#1,#2)KINEMATIC_PAIR(#3)REPRESENTATION_ITEM('pair'))")
     (fail "external writer moved derived marker, reference or inherited name")
-  externalPoint <- either (fail . show) pure (Event.decodeArgumentChunks Events.decodeCartesianPoint
+  externalPoint <- either (fail . show) pure (Event.decodeCompleteArgumentChunks Events.decodeCartesianPoint
     ["('point',(1.25))"])
   let savedExternalPoint = Lazy.toStrict (Builder.toLazyByteString (External.encodeCartesianPoint externalPoint))
   unless (savedExternalPoint ==
@@ -391,10 +391,10 @@ main = do
     Left _ -> pure ()
     Right _ -> fail "binary accepted nonzero unused bits"
   let lengths = map Model.LengthMeasure [1,-2,3.5]
-      references = map Ref [11,12,13] :: [Ref Model.CartesianPoint]
+      references = map Ref [11,12,13] :: [Ref "CARTESIAN_POINT"]
   unless (U.toList (U.fromList lengths) == lengths &&
       U.toList (U.fromList references) == references &&
-      sizeOf (Model.LengthMeasure 1) == 8 && sizeOf (Ref 1 :: Ref Model.CartesianPoint) == 8)
+      sizeOf (Model.LengthMeasure 1) == 8 && sizeOf (Ref 1 :: Ref "CARTESIAN_POINT") == 8)
     (fail "numeric/reference fixed storage differs")
   alloca $ \pointer -> do
     poke pointer (Model.LengthMeasure 3.5)
@@ -420,11 +420,11 @@ checkEventRoundTrip direct streamed encode source = do
   let save = Lazy.toStrict . Builder.toLazyByteString . encode
       expected = save reference
   forM_ [0 .. Bytes.length source] $ \split -> do
-    value <- either (fail . show) pure (Event.decodeArgumentChunks streamed
+    value <- either (fail . show) pure (Event.decodeCompleteArgumentChunks streamed
       [Bytes.take split source, Bytes.empty, Bytes.drop split source])
     unless (save value == expected)
       (fail ("event reader changed semantic encoding at split " ++ show split))
-  restored <- either (fail . show) pure (Event.decodeArgumentChunks streamed
+  restored <- either (fail . show) pure (Event.decodeCompleteArgumentChunks streamed
     (map Bytes.singleton (Bytes.unpack expected)))
   unless (save restored == expected)
     (fail "event reader/writer round trip changed with one-byte chunks")

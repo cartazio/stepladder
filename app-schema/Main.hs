@@ -8,7 +8,6 @@ import Data.List (sortOn, inits, partition, nub, transpose)
 import Data.List.NonEmpty (NonEmpty(..))
 import qualified Data.ByteString.Char8 as C
 import Data.Ord (Down(..))
-import Data.Primitive.SmallArray (smallArrayFromList)
 import qualified Data.Map.Strict as Map
 import System.Environment (getArgs)
 import System.IO (readFile', hPutStrLn, stderr)
@@ -17,12 +16,11 @@ import System.FilePath ((</>), takeDirectory, pathSeparator)
 import Stepladder.Express.Lexer (lexExpress)
 import Stepladder.Express.Extract (SchemaLayout(..), extractLayout)
 import Stepladder.Express.Haskell (generateTypes, generateDecoders, generateEventDecoders, generateEncoders, generateExternalEncoders, generateExternalDecoders, generateComposite, generateRecordDispatch, generateComponents, SchemaModules(..), generateDispatch)
-import Stepladder.Express.Type (TypeName(..), TypeExpr(..), Presence(..))
+import Stepladder.Express.Type (TypeName(..))
 import Stepladder.Express.Haskell (generateComponentDecoders)
-import Stepladder.Express.Haskell (generatePartitionInventory, generatePartitionedSchema, generateSharedTypes, generateMappedCodecs, generateUnifiedEntityImplementations)
+import Stepladder.Express.Haskell (generatePartitionInventory, generatePartitionedSchema, generateSharedTypes, generateMappedCodecs, GeneratedLibrary(..), generateUnifiedEntityImplementations)
 import qualified Stepladder.Express.Plan as Plan
 import Stepladder.Express.Source (parseSchemaSource)
-import qualified Stepladder.Express.Entity as Entity
 import Stepladder.Express.Schema
 import Stepladder.Express.Entity (entityExplicitAttributes, attributePresence, attributeType)
 import Stepladder.Express.Layout (ExternalComponent(..), externalComponents)
@@ -34,52 +32,17 @@ main = do
   arguments <- getArgs
   case arguments of
     "unified" : commonSource : ownership : outputRoot : moduleName : editionArgs -> do
-      nativeCommon <- loadPlan commonSource
-      let storageChanges = Map.fromList
-            [ ((TypeName (C.pack owner),TypeName (C.pack field)),change)
-            | (change,fields) <-
-                [(collect,[("APPLIED_NAME_ASSIGNMENT","ITEM"),
-                   ("KINEMATIC_ANALYSIS_RESULT","RESULT"),("KINEMATIC_CONTROL","CONTAINED_KINEMATIC_PROGRAMS")]),
-                 (allowAbsent,[("KINEMATIC_PATH","SEGMENTS"),("KINEMATIC_PATH","T_START"),
-                   ("KINEMATIC_LINK_REPRESENTATION","REPRESENTED_LINK")])]
-            , (owner,field) <- fields ]
-          collect attribute = attribute { Entity.attributeType = SetType Nothing (Entity.attributeType attribute) }
-          allowAbsent attribute = attribute { Entity.attributePresence = Optional }
-          originalLayout = Plan.sourceLayout nativeCommon
-          -- A computed old-edition dimension has no supplied reference ID.
-          -- Widen storage only; nativeCommon retains the edition's requirement.
-          retainedDerived = Map.fromList
-            [(TypeName (C.pack "CONVERSION_BASED_UNIT"),
-              [attribute { Entity.attributeName = Entity.RedeclaredAttribute parent field Nothing,
-                           Entity.attributePresence = Optional }])
-            | (parent,EntityType entity) <- toList (schemaLayoutDeclarations originalLayout),
-              parent == TypeName (C.pack "NAMED_UNIT"),
-              attribute <- toList (Entity.entityExplicitAttributes entity),
-              Entity.DeclaredAttribute field <- [Entity.attributeName attribute],
-              field == TypeName (C.pack "DIMENSIONS")]
-          widen (name,EntityType entity) = (name,EntityType (entity
-            { Entity.entityExplicitAttributes = smallArrayFromList (Map.findWithDefault [] name retainedDerived ++
-                map (\attribute ->
-                case Entity.attributeName attribute of
-                  Entity.DeclaredAttribute field -> Map.findWithDefault id (name,field) storageChanges attribute
-                  _ -> attribute)
-                (toList (Entity.entityExplicitAttributes entity))) }))
-          widen declaration = declaration
-          commonPlan = Plan.withStorageLayout (originalLayout { schemaLayoutDeclarations =
-            fmap widen (schemaLayoutDeclarations originalLayout) }) nativeCommon
+      inputs <- either fail pure (editionPairs editionArgs)
+      wireInputs <- traverse (\(flag,source) -> do plan <- loadPlan source; pure (flag,source,plan)) inputs
+      commonPlan <- loadPlan commonSource
       let common = Plan.sourceLayout commonPlan
       rows <- lines <$> readFile ownership
       assignments <- traverse (\line -> case words line of
         [name,owner] -> pure (owner,[TypeName (C.pack name)])
         _ -> fail ("expected EXPRESS_NAME Module.Part: " ++ line))
         [line | line <- rows, not (null (words line)), take 1 (dropWhile (== ' ') line) /= "#"]
-      let pairs [] = Right []
-          pairs (flag:source:rest) = ((flag,source):) <$> pairs rest
-          pairs _ = Left "editions must be Flag input.exp pairs"
-          commonNames = Map.fromList [(name,()) | (name,EntityType _) <- toList (schemaLayoutDeclarations common)]
-      inputs <- either fail pure (pairs editionArgs)
-      editions <- traverse (\(flag,source) -> do
-        wirePlan <- loadPlan source
+      let commonNames = Map.fromList [(name,()) | (name,EntityType _) <- toList (schemaLayoutDeclarations common)]
+      editions <- traverse (\(flag,source,wirePlan) -> do
         let wire = Plan.sourceLayout wirePlan
             -- Explicit endpoint correspondence: AP214 FIRST/SECOND_LINK become
             -- the inherited EDGE_START/EDGE_END fields of the shared joint.
@@ -100,15 +63,18 @@ main = do
         forM_ omitted $ \name -> hPutStrLn stderr
           ("unmapped edition entity: " ++ flag ++ " " ++ show name ++
            " (source " ++ source ++ "; absent from " ++ commonSource ++ ")")
-        pure (flag,wirePlan,mappings)) inputs
-      outputs <- either fail pure (generateUnifiedEntityImplementations moduleName
+        pure (flag,wirePlan,mappings)) wireInputs
+      generated <- either fail pure (generateUnifiedEntityImplementations moduleName
         (Map.toAscList (Map.fromListWith (++) assignments)) commonPlan editions)
-      let path name = outputRoot </> map (\c -> if c == '.' then pathSeparator else c) name
+      let outputs = publicModules generated ++ privateModules generated
+          path name = outputRoot </> map (\c -> if c == '.' then pathSeparator else c) name
       forM_ outputs $ \(name,body) -> do
         let target = path name ++ ".hs"
         createDirectoryIfMissing True (takeDirectory target)
         writeIfChanged target body
       writeIfChanged (path moduleName ++ ".modules") (unlines (map fst outputs))
+      writeIfChanged (path moduleName ++ ".exposed-modules") (unlines (map fst (publicModules generated)))
+      writeIfChanged (path moduleName ++ ".other-modules") (unlines (map fst (privateModules generated)))
     "shared-types" : source : target : moduleName : selected -> do
       layout <- loadLayout source
       let names = if null selected then map fst (toList (schemaLayoutDeclarations layout))
@@ -313,3 +279,9 @@ writeIfChanged target body = do
   exists <- doesFileExist target
   same <- if exists then (== body) <$> readFile' target else pure False
   unless same (writeFile target body)
+
+-- Serialization editions do not change the shared in-memory schema.
+editionPairs :: [String] -> Either String [(String,String)]
+editionPairs [] = Right []
+editionPairs (flag:source:rest) = ((flag,source):) <$> editionPairs rest
+editionPairs _ = Left "editions must be Flag input.exp pairs"

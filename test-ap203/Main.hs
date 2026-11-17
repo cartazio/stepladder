@@ -14,6 +14,7 @@ import Data.List (permutations)
 import qualified Data.ByteString.Char8 as BC
 #endif
 import qualified Data.Map.Strict as Map
+import qualified Stepladder.Model.Instances as Instances
 import Data.Primitive.PrimArray (primArrayToList)
 import Data.Primitive.SmallArray (sizeofSmallArray)
 import System.Environment (getArgs)
@@ -52,7 +53,7 @@ import Stepladder.Model.Types (TextValue(..))
 #endif
 
 load :: [B.ByteString] -> Either String Model.Model
-load = either (Left . show) Right . Model.readChunks
+load = either (Left . show) Right . Model.readCompleteChunks
 
 save :: Model.Model -> B.ByteString
 save = Lazy.toStrict . Builder.toLazyByteString . Model.encode
@@ -119,7 +120,7 @@ main = do
          "\x1f1fa\x1f1f8", "\x0915\x094d\x0937"] $ \label -> do
     let bytes = header <> "DATA;#1=CARTESIAN_POINT('" <> Text.encodeUtf8 label <>
           "',(1.,2.,3.));" <> ending
-        checkLabel model = case Map.lookup 1 (snd model) of
+        checkLabel model = case Map.lookup 1 (Instances.unique (snd model)) of
           Just (Simple Simple.IsCartesianPoint point) ->
             unless (point.name == Domain.Label (SuppliedText label))
               (fail "Unicode scalar sequence changed in typed point label")
@@ -142,7 +143,7 @@ main = do
         "#4=CARTESIAN_POINT($,(1.,2.,3.));#5=CARTESIAN_POINT('',(1.,2.,3.));"
       unnamedSource = header <> "DATA;" <> unnamedRecords <> ending
   unnamedDirect <- either (fail . show) pure (Model.readBytesDirect unnamedSource)
-  case (Map.lookup 4 (snd unnamedDirect), Map.lookup 5 (snd unnamedDirect)) of
+  case (Map.lookup 4 (Instances.unique (snd unnamedDirect)), Map.lookup 5 (Instances.unique (snd unnamedDirect))) of
     (Just (Simple Simple.IsCartesianPoint absent), Just (Simple Simple.IsCartesianPoint empty)) ->
       unless (absent.name == Domain.Label MissingText && empty.name == Domain.Label (SuppliedText "") &&
               primArrayToList absent.coordinates == primArrayToList empty.coordinates)
@@ -175,7 +176,7 @@ main = do
         let bytes = header <> "DATA;" <> B.concat rows <> ending
         eventModel <- either fail pure (load [B.take 137 bytes, B.empty, B.drop 137 bytes])
         directModel <- either (fail . show) pure (Model.readBytesDirect bytes)
-        unless (Map.keys (snd eventModel) == [1 .. 2049] && save eventModel == save directModel)
+        unless (Map.keys (Instances.unique (snd eventModel)) == [1 .. 2049] && save eventModel == save directModel)
           (fail "entity batches changed source identities")
         pure (save eventModel)
   ascending <- checkOrder points
@@ -209,9 +210,69 @@ main = do
     case load [malformed] of
       Left _ -> pure ()
       Right _ -> fail "evented reader accepted malformed complex entity"
+  -- Conflicting instance definitions are evidence, never implicit updates.
+  -- Exercise normalization, section boundaries and the former batch boundary.
+  let firstDefinition = "#1=CARTESIAN_POINT('first',(1.));"
+      laterDefinitions = "#001=CARTESIAN_POINT('second',(2.));#1=CARTESIAN_POINT('third',(3.));"
+      fillers = B.concat ["#" <> BC.pack (show identity) <> "=CARTESIAN_POINT('',(0.));"
+                         | identity <- [2 .. 260 :: Int]]
+      checkConflicts model = do
+        let instances = snd model
+        unless (Instances.recordCount instances == 262 &&
+                Map.keys (Instances.unique instances) == [2 .. 260] &&
+                Map.keys (Instances.conflicts instances) == [1])
+          (fail "conflicting identity was dropped or given an implicit winner")
+        occurrences <- maybe (fail "missing conflicting definitions") pure
+          (Map.lookup 1 (Instances.conflicts instances))
+        unless (length occurrences == 3) (fail "lost a conflicting occurrence")
+        forM_ (zip (toList occurrences) ["first", "second", "third"]) $ \(entity, label) ->
+          case entity of
+            Simple Simple.IsCartesianPoint point ->
+              unless (point.name == Domain.Label (SuppliedText label))
+                (fail "conflicting occurrence order or value changed")
+            _ -> fail "conflicting occurrence lost its typed value"
+  forM_ ["", "ENDSEC;DATA;"] $ \boundary -> do
+    let conflicting = header <> "DATA;" <> firstDefinition <> fillers <>
+          boundary <> laterDefinitions <> ending
+    directConflict <- either (fail . show) pure (Model.readBytesDirect conflicting)
+    checkConflicts directConflict
+    let encoded = save directConflict
+    forM_ [0, 1, B.length conflicting `div` 2, B.length conflicting - 1, B.length conflicting] $ \split -> do
+      streamed <- either fail pure (load [B.take split conflicting, B.empty, B.drop split conflicting])
+      checkConflicts streamed
+      unless (save streamed == encoded) (fail "conflict preservation differs between readers")
+    restored <- either fail pure (load [encoded])
+    checkConflicts restored
+    unless (save restored == encoded) (fail "writer silently repaired conflicting identities")
+  -- Conflicts already present on both sides of a batch merge, followed by a
+  -- final singleton occurrence, must concatenate in source order.
+  let repeatedRecords = [(1 + position `mod` 4, show position) | position <- [0 .. 768 :: Int]]
+      repeatedSource = header <> "DATA;" <> B.concat
+        ["#" <> BC.pack (show identity) <> "=CARTESIAN_POINT('" <>
+         BC.pack label <> "',(0.));" | (identity, label) <- repeatedRecords] <> ending
+      checkRepeated (_, instances) = do
+        unless (Instances.recordCount instances == 769 && Map.null (Instances.unique instances))
+          (fail "batch merge lost records or retained a conflicted winner")
+        forM_ [1 .. 4] $ \identity -> do
+          occurrences <- maybe (fail "batch merge lost a conflict") pure
+            (Map.lookup identity (Instances.conflicts instances))
+          let expected = [Domain.Label (SuppliedText (Text.decodeUtf8 (BC.pack label)))
+                         | (key, label) <- repeatedRecords, fromIntegral key == identity]
+          actual <- mapM (\entity -> case entity of
+            Simple Simple.IsCartesianPoint point -> pure point.name
+            _ -> fail "batch merge changed entity type") (toList occurrences)
+          unless (actual == expected) (fail "batch merge changed occurrence order")
+  repeatedDirect <- either (fail . show) pure (Model.readBytesDirect repeatedSource)
+  repeatedStream <- either fail pure (load [repeatedSource])
+  checkRepeated repeatedDirect
+  checkRepeated repeatedStream
+  unless (save repeatedDirect == save repeatedStream) (fail "batch merge reader disagreement")
+  repeatedRestored <- either fail pure (load [save repeatedStream])
+  checkRepeated repeatedRestored
 #endif
   forM_ [0 .. B.length source] $ \split -> do
-    model@(_, entities) <- either fail pure (load [B.take split source, B.empty, B.drop split source])
+    model@(_, instances) <- either fail pure (load [B.take split source, B.empty, B.drop split source])
+    let entities = Instances.unique instances
     unless (Map.keys entities == [1,2,3,6,8,9]) (fail "source identities changed")
     case Map.lookup 1 entities of
       Just (Simple Simple.IsCartesianPoint point) ->
@@ -292,4 +353,4 @@ main = do
 #endif
     restored <- either fail pure (load [output])
     unless (save restored == output) (fail (path ++ ": semantic roundtrip changed"))
-    putStrLn (path ++ ": " ++ show (Map.size (snd model)) ++ " typed entities roundtripped")
+    putStrLn (path ++ ": " ++ show (Instances.recordCount (snd model)) ++ " typed entities roundtripped")

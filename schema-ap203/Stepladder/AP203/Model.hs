@@ -1,12 +1,11 @@
 {-# LANGUAGE GADTs, OverloadedStrings #-}
 -- Author: Carter Schonwald
 -- Schema-specific whole-model construction. Validation is a separate operation.
-module Stepladder.AP203.Model (Entity(..), Model, readChunks, encode) where
+module Stepladder.AP203.Model (Entity(..), Model, readCompleteChunks, encode) where
 
 import qualified Data.ByteString as B
 import qualified Data.ByteString.Builder.Internal as Build
-import Data.Int (Int64)
-import qualified Data.Map.Strict as Map
+import qualified Stepladder.Model.Instances as I
 import Data.Primitive.SmallArray (SmallArray)
 import qualified Stepladder.AP203.Dispatch as Simple
 import qualified Stepladder.AP203.Components as Parts
@@ -20,17 +19,17 @@ data Entity where
   Simple :: !(Simple.Entity a) -> !a -> Entity
   External :: !(SmallArray (C.Component Parts.Tag)) -> Entity
 
-type Model = (H.Header, Map.Map Int64 Entity)
+type Model = (H.Header, I.Instances Entity)
 
 -- | Construct typed fields directly from document events, without a token tape.
 -- The caller selects AP203; FILE_SCHEMA is retained, not used for dispatch.
--- This map representation currently retains the last definition of a repeated
--- source ID. It does not establish reference or subtype-combination validity.
-readChunks :: [B.ByteString] -> Either DecodeError Model
-readChunks = Stream.foldExchangeWithRecords Simple.withEntity Simple.eventDecoder
+-- Repeated source IDs remain explicit conflicts. This does not establish
+-- reference or subtype-combination validity.
+readCompleteChunks :: [B.ByteString] -> Either DecodeError Model
+readCompleteChunks = Stream.foldCompleteExchangeWithRecords Simple.withEntity Simple.eventDecoder
   (C.decode Parts.withComponent Parts.decode)
-  (\entities identity tag value -> Map.insert identity (Simple tag value) entities)
-  (\entities identity value -> Map.insert identity (External value) entities) Map.empty
+  (\entities identity tag value -> I.insert entities identity (Simple tag value))
+  (\entities identity value -> I.insert entities identity (External value)) I.empty
 
 -- | Serialize the model without a preceding validation traversal.
 encode :: Model -> E.Builder
@@ -40,7 +39,7 @@ encode (header, entities) =
   where
     -- Fold into the output continuation instead of composing a Builder per map node.
     records = Build.builder $ \done ->
-      Map.foldrWithKey (\identity entity next ->
+      I.foldRecords (\identity entity next ->
         Build.runBuilderWith (record identity entity) next) done entities
     record identity entity = E.symbol "#" <> E.integer64 identity <> E.symbol "=" <>
       (case entity of

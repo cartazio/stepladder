@@ -24,17 +24,17 @@ main = do
     Left _ -> pure ()
     Right _ -> fail "end-aware protocol accepted an empty external entity"
   let fieldDecoder = Event.arguments 1 (Event.derivedOr Nothing (Just <$> Event.reference))
-  forM_ [("(*)", Nothing), ("(#42)", Just (Ref 42 :: Ref Names.Vector))] $ \(source, expected) ->
+  forM_ [("(*)", Nothing), ("(#42)", Just (Ref 42 :: Ref "VECTOR"))] $ \(source, expected) ->
     forM_ [0 .. Bytes.length source] $ \split ->
-      unless (Event.decodeArgumentChunks fieldDecoder
+      unless (Event.decodeCompleteArgumentChunks fieldDecoder
           [Bytes.take split source, Bytes.empty, Bytes.drop split source] == Right expected)
         (fail "pending attribute confused a derived marker and a supplied reference")
-  case Event.decodeArgumentChunks fieldDecoder ["($)"] of
+  case Event.decodeCompleteArgumentChunks fieldDecoder ["($)"] of
     Left _ -> pure ()
     Right _ -> fail "pending required attribute accepted an absent value"
   let fromName = Dispatch.withEntity "INTEGER_CHILD" (Left "unknown entity") $ \tag -> do
         value <- either (Left . show) Right
-          (Event.decodeArgumentChunks (Dispatch.eventDecoder tag) ["(9007199254740993.0)"])
+          (Event.decodeCompleteArgumentChunks (Dispatch.eventDecoder tag) ["(9007199254740993.0)"])
         pure (L.toStrict (B.toLazyByteString (Dispatch.encodeRecord tag value)))
   unless (fromName == Right "INTEGER_CHILD(9007199254740993)")
     (fail "result-indexed name dispatch lost the concrete constructor or encoder")
@@ -46,32 +46,32 @@ main = do
   unless (L.toStrict (B.toLazyByteString (External.encodeIntegerChild directInteger)) ==
       "(INTEGER_CHILD()NUMERIC_PARENT(9007199254740993))")
     (fail "external writer lost inherited numeric narrowing or empty child component")
-  unless (directInteger.value == exact) (fail "aliased NUMBER narrowing lost exact integer")
+  unless (directInteger.amount == exact) (fail "aliased NUMBER narrowing lost exact integer")
   let externalInteger = "(INTEGER_CHILD()NUMERIC_PARENT(9007199254740993.0))"
   forM_ [0 .. Bytes.length externalInteger] $ \split -> do
     value <- either (fail . show) pure (Records.decodeComplexChunks RecordRead.decodeIntegerChild
       [Bytes.take split externalInteger, Bytes.empty, Bytes.drop split externalInteger])
-    unless (value.value == exact) (fail "generated external reader rounded narrowed NUMBER")
+    unless (value.amount == exact) (fail "generated external reader rounded narrowed NUMBER")
     let saved = L.toStrict (B.toLazyByteString (External.encodeIntegerChild value))
     restored <- either (fail . show) pure (Records.decodeComplexChunks RecordRead.decodeIntegerChild
       (map Bytes.singleton (Bytes.unpack saved)))
-    unless (restored.value == exact) (fail "generated external semantic roundtrip changed value")
+    unless (restored.amount == exact) (fail "generated external semantic roundtrip changed value")
   forM_ [0 .. Bytes.length integerSource] $ \split -> do
-    streamedInteger <- either (fail . show) pure (Event.decodeArgumentChunks Events.decodeIntegerChild
+    streamedInteger <- either (fail . show) pure (Event.decodeCompleteArgumentChunks Events.decodeIntegerChild
       [Bytes.take split integerSource, Bytes.empty, Bytes.drop split integerSource])
-    unless (streamedInteger.value == exact) (fail "event aliased NUMBER narrowing lost exact integer")
+    unless (streamedInteger.amount == exact) (fail "event aliased NUMBER narrowing lost exact integer")
     let saved = L.toStrict (B.toLazyByteString (Write.encodeIntegerChild streamedInteger))
     restored <- either (fail . show) pure (decodeBytes Read.decodeIntegerChild saved)
-    unless (restored.value == exact) (fail "aliased integer writer changed value")
+    unless (restored.amount == exact) (fail "aliased integer writer changed value")
   let arguments = "(2.5,3.5,42)"
   forM_ [0 .. Bytes.length arguments] $ \split -> do
-    streamed <- either (fail . show) pure (Event.decodeArgumentChunks Events.decodeVector
+    streamed <- either (fail . show) pure (Event.decodeCompleteArgumentChunks Events.decodeVector
       [Bytes.take split arguments, Bytes.empty, Bytes.drop split arguments])
     unless (streamed.class_ == Names.Constructor_Value__CHOICE_uITEM 2.5 &&
         streamed.field_VECTOR__A_uB == Names.Type_A_uB 3.5 &&
         streamed.field_VECTOR__A_u_uB == Names.Type_A_u_uB 42)
       (fail "generated event constructor changed semantic fields across input chunks")
-  aliasEvent <- either (fail . show) pure (Event.decodeArgumentChunks
+  aliasEvent <- either (fail . show) pure (Event.decodeCompleteArgumentChunks
     (Event.arguments 1 Events.decodeWrappedChoice) ["(ALIAS_CHOICE(DIST", "ANCE(2.)))"])
   unless (aliasEvent == Names.WrappedChoiceAliasChoice
     (Names.AliasChoice (Names.InnerChoiceDistance (Names.Distance 2))))

@@ -20,7 +20,7 @@ import Data.Word (Word64)
 import System.IO (Handle)
 import System.IO.Unsafe (unsafeInterleaveIO)
 #endif
-import qualified Data.Map.Strict as Map
+import qualified Stepladder.Model.Instances as Instances
 import GHC.Clock (getMonotonicTimeNSec)
 import GHC.Stats
 #ifdef RECORD_EVENTS
@@ -46,7 +46,7 @@ load path = withBinaryFile path ReadMode $ \handle -> do
 #ifdef TRACE_INPUT
   readLog <- newIORef []
   chunks <- tracedChunks handle readLog
-  model <- either (fail . show) pure (Model.readChunks chunks)
+  model <- either (fail . show) pure (Model.readCompleteChunks chunks)
 #else
   bytes <- Lazy.hGetContents handle
 #ifdef PREFETCH_INPUT
@@ -54,9 +54,9 @@ load path = withBinaryFile path ReadMode $ \handle -> do
   _ <- evaluate (Lazy.length bytes)
 #endif
 #ifdef BATCHED_INPUT
-  model <- either (fail . show) pure (Model.readChunks (prefetchChunks bytes))
+  model <- either (fail . show) pure (Model.readCompleteChunks (prefetchChunks bytes))
 #else
-  model <- either (fail . show) pure (Model.readChunks (Lazy.toChunks bytes))
+  model <- either (fail . show) pure (Model.readCompleteChunks (Lazy.toChunks bytes))
 #endif
 #endif
 #else
@@ -65,14 +65,14 @@ load path = do
 #ifdef DIRECT_READER
   model <- either (fail . show) pure (Model.readBytesDirect bytes)
 #elif defined(SLICED_INPUT)
-  model <- either (fail . show) pure (Model.readChunks (slices bytes))
+  model <- either (fail . show) pure (Model.readCompleteChunks (slices bytes))
 #else
-  model <- either (fail . show) pure (Model.readChunks [bytes])
+  model <- either (fail . show) pure (Model.readCompleteChunks [bytes])
 #endif
 #endif
   -- Force the complete exchange and final entity map before closing the handle.
   -- Strict generated fields and packed arrays are built before insertion.
-  _ <- evaluate (Map.size (snd model))
+  _ <- evaluate (Instances.recordCount (snd model))
 #ifdef TRACE_INPUT
   samples <- reverse <$> readIORef readLog
   putStrLn ("read_trace=" ++ show (path, defaultChunkSize, samples))
@@ -150,7 +150,7 @@ main = do
       unless enabled (fail "enable RTS counters with +RTS -T")
       putStrLn "measurement=full-typed-load-only; no save or verification reload"
       model <- measure "load" ({-# SCC "load_phase" #-} load input)
-      putStrLn ("entities=" ++ show (Map.size (snd model)))
+      putStrLn ("entities=" ++ show (Instances.recordCount (snd model)))
     [input, output] -> do
       enabled <- getRTSStatsEnabled
       unless enabled (fail "enable RTS counters with +RTS -T")
@@ -160,7 +160,7 @@ main = do
       exists <- doesPathExist output
       unless (not exists) (fail "measurement output must be a new file")
       model <- measure "load" ({-# SCC "load_phase" #-} load input)
-      putStrLn ("entities=" ++ show (Map.size (snd model)))
+      putStrLn ("entities=" ++ show (Instances.recordCount (snd model)))
       measure "save" ({-# SCC "save_phase" #-} withBinaryFile output WriteMode $ \handle ->
         Builder.hPutBuilder handle (Model.encode model))
       -- No disk durability flush is requested. Save includes handle close.

@@ -9,12 +9,14 @@ import qualified Stepladder.Express.Lexer as L
 import Stepladder.Express.Extract (SchemaLayout(..), layoutFromSource)
 import Stepladder.Express.Schema (bindSchema, schemaSize)
 import Stepladder.Express.Source
+import qualified Stepladder.Express.Scope as Scope
 import ExpressionFixtures
 import Stepladder.Express.Type
 import Stepladder.Express.Entity (AttributeName(..))
 
 checkSource :: L.Tokens -> IO ()
 checkSource ap242 = do
+  checkExtensions
   source <- corpus "AP242" ap242 2935
   let entities = [entity | SourceEntity entity <- toList (sourceDeclarations source)]
   unless (sum (map (sizeofSmallArray . sourceDerived) entities) == 555)
@@ -67,3 +69,36 @@ corpus label tape expected = do
 
 lexed :: B.ByteString -> IO L.Tokens
 lexed = either (fail . show) pure . L.lexExpress
+
+checkExtensions :: IO ()
+checkExtensions = do
+  let names = smallArrayFromList [TypeName "A", TypeName "B"]
+      empty = smallArrayFromList []
+      base = Just (TypeName "BASE")
+  forM_
+    [ ("EXTENSIBLE SELECT (a,b)", SelectExtension True False Nothing names)
+    , ("EXTENSIBLE GENERIC_ENTITY SELECT;", SelectExtension True True Nothing empty)
+    , ("SELECT BASED_ON base WITH (a,b)", SelectExtension False False base names)
+    , ("EXTENSIBLE GENERIC_ENTITY SELECT BASED_ON base", SelectExtension True True base empty)
+    , ("EXTENSIBLE ENUMERATION OF (a,b)", EnumerationExtension True Nothing names)
+    , ("EXTENSIBLE ENUMERATION", EnumerationExtension True Nothing empty)
+    , ("ENUMERATION BASED_ON base WITH (a,b)", EnumerationExtension False base names)
+    ] $ \(body,expected) -> do
+      let terminated = if B.last body == ';' then body else body <> ";"
+      tape <- lexed ("SCHEMA s; TYPE t = " <> terminated <> " END_TYPE; END_SCHEMA;")
+      source <- either (fail . show) pure (parseSchemaSource tape)
+      unless (toList (sourceDeclarations source) == [SourceExtendedType (TypeName "T") expected empty])
+        (fail ("extended type fields lost: " ++ show body))
+      case layoutFromSource source of
+        Left _ -> pure ()
+        Right _ -> fail "unassembled extended type projected as closed layout"
+      case Scope.schemaScope source of
+        Left (Scope.UnresolvedTypeExtension (TypeName "T")) -> pure ()
+        _ -> fail "unassembled extended type admitted into closed scope"
+  forM_ ["SELECT", "SELECT ()", "ENUMERATION", "EXTENSIBLE SELECT ()",
+         "GENERIC_ENTITY ENUMERATION OF (a)", "SELECT BASED_ON",
+         "SELECT BASED_ON base WITH", "ENUMERATION BASED_ON base WITH ()"] $ \body -> do
+    tape <- lexed ("SCHEMA s; TYPE t = " <> body <> "; END_TYPE; END_SCHEMA;")
+    case parseSchemaSource tape of
+      Left _ -> pure ()
+      Right _ -> fail ("accepted malformed extension: " ++ show body)

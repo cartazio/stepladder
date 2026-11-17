@@ -12,7 +12,7 @@ module Stepladder.Express.Haskell
   , generateComponents, generateComponentDecoders
   , generateReexports
   , generatePartitionedTypes
-  , generateEntityImplementations, generateUnifiedEntityImplementations
+  , generateEntityImplementations, GeneratedLibrary(..), generateUnifiedEntityImplementations
   , generatePartitionedSchema
   , generatePartitionInventory
   , generatePartitionedCodecs
@@ -118,7 +118,33 @@ preparePartition root groups layout = do
 generateEntityImplementations
   :: String -> [(String, [TypeName])] -> SchemaLayout
   -> Either String [(String, String)]
-generateEntityImplementations = generateEntityImplementationsWith (\_ -> pure ([],""))
+generateEntityImplementations = generateEntityImplementationsWith emitSchemaNode (\_ -> pure ([],""))
+
+schemaNodeKind :: Declaration -> String
+schemaNodeKind declaration = case declarationBody declaration of
+  EntityType _ -> "EntityNode"
+  DefinedType (SelectType _) -> "SelectNode"
+  DefinedType _ -> "DefinedNode"
+
+schemaNodeSymbol :: Declaration -> String
+schemaNodeSymbol = quoted . declarationName
+
+emitSchemaNode :: N.Names -> Declaration -> String
+emitSchemaNode names declaration =
+  let name = N.typeName names (declarationName declaration)
+      supers = case declarationBody declaration of
+        EntityType entity -> map schemaNodeSymbol (toList (entitySupertypes entity))
+        DefinedType _ -> []
+      children = case declarationBody declaration of
+        DefinedType (SelectType choices) -> map schemaNodeSymbol (toList choices)
+        _ -> []
+  in unlines
+        [ "instance SchemaNode " ++ name ++ " where"
+        , "  schemaName _ = " ++ quoted (declarationName declaration)
+        , "  schemaKind _ = " ++ schemaNodeKind declaration
+        , "  directParents _ = [" ++ intercalate "," supers ++ "]"
+        , "  directChildren _ = [" ++ intercalate "," children ++ "]"
+        ]
 
 -- Stored-value reachability, shared by all partitioned emitters.
 reachableFrom :: Ord key => Map.Map key (Set.Set key) -> Set.Set key -> Set.Set key
@@ -132,21 +158,23 @@ reachableFrom edges initial = go initial initial
           in go (Set.union seen fresh) fresh
 
 generateEntityImplementationsWith
-  :: (Declaration -> Gen.GenerateT (Either String) ([String],String))
+  :: (N.Names -> Declaration -> String)
+  -> (Declaration -> Gen.GenerateT (Either String) ([String],String))
   -> String -> [(String,[TypeName])] -> SchemaLayout
   -> Either String [(String,String)]
-generateEntityImplementationsWith extra root groups layout = do
+generateEntityImplementationsWith metadataFor extra root groups layout = do
   (declarations,names,owners,_) <- preparePartition root groups layout
   dependencies <- traverse (\d -> (,) (declarationName d) <$> storedDependencies d) declarations
   derivable <- derivedComponentSlots [d | d <- declarations, EntityType _ <- [declarationBody d]]
   let info = Gen.GenerationInfo names declarations owners (Map.fromList dependencies) derivable
   Gen.evalGenerateT info (Gen.initialState []) $
-    forM groups (uncurry (emitEntityGroup extra root))
+    forM groups (uncurry (emitEntityGroup metadataFor extra root))
 
 emitEntityGroup
-  :: (Declaration -> Gen.GenerateT (Either String) ([String],String))
+  :: (N.Names -> Declaration -> String)
+  -> (Declaration -> Gen.GenerateT (Either String) ([String],String))
   -> String -> String -> [TypeName] -> Gen.GenerateT (Either String) (String,String)
-emitEntityGroup extra root part members = do
+emitEntityGroup metadataFor extra root part members = do
   info <- Gen.ask
   let names = Gen.generationNames info
       declarations = Gen.generationDeclarations info
@@ -170,6 +198,7 @@ emitEntityGroup extra root part members = do
              ("encodeComponent_", ""), ("entityFields_", ""), ("componentFields_", ""),
              ("encodeExternal_", ""), ("decodeRecords_", ""), ("scalarField_", ""), ("scalarComponentField_", "")]]
   additions <- traverse extra localEntities
+  let metadata = map (metadataFor names) selected
   domain <- Gen.lift $ traverse (emitDeclaration names) selected
   tokens <- Gen.lift $ traverse (emitDecoderWith token TokenInput names) selected
   events <- Gen.lift $ traverse (emitDecoderWith event EventInput names) selected
@@ -212,10 +241,11 @@ emitEntityGroup extra root part members = do
           "import qualified Stepladder.Model.Encoder as E",
           "import qualified Stepladder.Model.RecordDecoder as R",
           "import qualified Stepladder.Model.Component as C",
-          "import qualified Stepladder.Model.Recovery as Recovery"] ++
+          "import qualified Stepladder.Model.Recovery as Recovery",
+          "import Stepladder.Model.SchemaNode"] ++
          ["import " ++ root ++ "." ++ dependency | dependency <- Set.toAscList imports])
   pure (moduleName, preamble ++ "\n" ++ concat
-    (domain ++ tokens ++ events ++ encoders ++ external ++ records ++ componentSource ++ checks ++ valueAccessors ++ scalarAccessors ++ componentAccessors ++ map snd additions))
+    (domain ++ metadata ++ tokens ++ events ++ encoders ++ external ++ records ++ componentSource ++ checks ++ valueAccessors ++ scalarAccessors ++ componentAccessors ++ map snd additions))
 
 
 -- Native record field observation is generated from the same ordered slots and
@@ -353,11 +383,46 @@ emitFieldAccessor function valueType slots canDerive patternFor =
     Template.syntax "  _ -> Left " <> Template.literal "unknown qualified field" <>
     Template.syntax "\n\n"))
 
--- | One implementation per owner; edition is an argument, not a module tree.
+-- | Keep the definitions and operations of a leaf category together.
+-- SCCs constrain legal ownership; they do not each require a source file.
+refineDefinitionGroups
+  :: [(String,[TypeName])] -> SchemaLayout
+  -> Either String [(String,[TypeName])]
+refineDefinitionGroups groups layout = do
+  (declarations,_) <- prepare layout
+  let assignments = [(name,part) | (part,members) <- groups,name <- members]
+      owners = Map.fromList assignments
+      declared = Set.fromList (map declarationName declarations)
+      category part = case reverse (splitModule part) of
+        "Entities" : rest -> intercalate "." (reverse rest)
+        "Values" : rest -> intercalate "." (reverse rest)
+        _ -> part
+      categories = Set.fromList (map (category . fst) groups)
+      isLeaf part = not (any ((part ++ ".") `isPrefixOf`) (Set.toList categories))
+      home part = let parent = category part in if isLeaf parent then parent else part
+      consolidated = Map.toAscList (Map.fromListWith (++)
+        [(home part,members) | (part,members) <- groups])
+  if length assignments /= Map.size owners
+    then Left "declaration has multiple semantic owners" else pure ()
+  if Map.keysSet owners /= declared
+    then Left "semantic ownership must cover every declaration exactly once" else pure ()
+  pure consolidated
+  where
+    splitModule text = case break (== '.') text of
+      (part,[]) -> [part]
+      (part,_:rest) -> part : splitModule rest
+
+-- Public re-exports and private definitions share one generation pass.
+-- Cabal visibility is data, not an inference from module names or rendered text.
+data GeneratedLibrary = GeneratedLibrary
+  { publicModules :: [(String, String)]
+  , privateModules :: [(String, String)]
+  }
+
 generateUnifiedEntityImplementations
   :: String -> [(String,[TypeName])] -> Plan.SourcePlan
   -> [(String,Plan.SourcePlan,[(TypeName,TypeName,[(AttributeKey,AttributeKey)])])]
-  -> Either String [(String,String)]
+  -> Either String GeneratedLibrary
 generateUnifiedEntityImplementations root groups commonSource editions = do
   let commonLayout = Plan.sourceLayout commonSource
   if null editions then Left "at least one edition is required" else pure ()
@@ -366,6 +431,7 @@ generateUnifiedEntityImplementations root groups commonSource editions = do
   if Set.size (Set.fromList flags) /= length flags then Left "duplicate edition flag" else pure ()
   (common,commonNames) <- prepare commonLayout
   let commonDeclarations = Map.fromList [(declarationName d,d) | d <- common]
+  definitionGroups <- refineDefinitionGroups groups commonLayout
   preparedEditions <- forM editions $ \(flag,unlinkedSource,requests) -> do
     sourcePlan <- Plan.linkReferences commonSource [(old,new) | (old,new,_) <- requests] unlinkedSource
     let layout = Plan.sourceLayout sourcePlan
@@ -536,9 +602,21 @@ generateUnifiedEntityImplementations root groups commonSource editions = do
                 , "componentChecks_" ++ name ++ " :: Edition -> [Recovery.Field]"
                 , componentBranches ("componentChecks_" ++ name) ("componentFields_" ++ name) "[]"
                 ]
-          pure (exports ++ [entityCodec,componentCodec], Template.render targetName entryPoints ++ concat bodies ++ dictionaries)
-  outputs <- generateEntityImplementationsWith extra root groups commonLayout
-  let owners = Map.fromList [(name,part) | (part,members) <- groups,name <- members]
+          let instanceSource = unlines
+                [ "instance Entity " ++ quoted (declarationName declaration) ++ " " ++ name ++ " where"
+                , "  type EntityFields " ++ name ++ " = Fields" ++ name
+                , "  entityName _ = " ++ quoted (declarationName declaration)
+                , "  entityParents _ = [" ++ intercalate ","
+                    [quoted (declarationName parent) | EntityType entity <- [declarationBody declaration], parent <- toList (entitySupertypes entity)] ++ "]"
+                , "  entityCodec = " ++ entityCodec
+                , "  componentCodec _ = " ++ componentCodec
+                ]
+          pure (exports, Template.render targetName entryPoints ++ concat bodies ++ dictionaries ++ instanceSource)
+  let metadataFor names declaration = case declarationBody declaration of
+        EntityType _ -> ""
+        DefinedType _ -> emitSchemaNode names declaration
+  outputs <- generateEntityImplementationsWith metadataFor extra root definitionGroups commonLayout
+  let owners = Map.fromList [(name,part) | (part,members) <- definitionGroups,name <- members]
       selects = [(d,toList choices) | d <- common, DefinedType (SelectType choices) <- [declarationBody d]]
       selectNames = Set.fromList [declarationName d | (d,_) <- selects]
       edges choices = [declarationName d | d <- choices, Set.member (declarationName d) selectNames]
@@ -555,34 +633,90 @@ generateUnifiedEntityImplementations root groups commonSource editions = do
         | ".Internal." `isPrefixOf` rest = prefix
         | null rest = prefix
         | otherwise = breakInternal (prefix ++ take 1 rest) (drop 1 rest)
+      membersFor d choices = if Set.member (declarationName d) cyclic
+        then selectMembers (Set.singleton (declarationName d)) choices
+        else choices
+      selectMergeWidths d choices =
+        let members = membersFor d choices
+            ownerGroups = Map.fromListWith Set.union
+              [(home (owners Map.! declarationName member),
+                Set.singleton (declarationName member)) | member <- members]
+            widths = map Set.size (Map.elems ownerGroups)
+        in if any (> 1) widths
+          then Map.size ownerGroups : widths
+          else [Set.size (Set.fromList (map declarationName members))]
+      -- Bound all generated merge nodes by the widest node remaining after
+      -- exact owner-category subtree factoring, not by the original flat SELECT.
+      maxMergeFanIn = maximum (2 : concat [selectMergeWidths d choices | (d,choices) <- selects])
       selectPart d = "Subuniverses." ++ home (owners Map.! declarationName d) ++ "." ++
         N.typeName commonNames (declarationName d)
       implementation d = root ++ "." ++ owners Map.! declarationName d
       selectModule d = root ++ "." ++ selectPart d
-  views <- forM selects $ \(d,choices) -> do
-    let members = if Set.member (declarationName d) cyclic
-          then selectMembers (Set.singleton (declarationName d)) choices
-          else choices
+  views <- fmap concat $ forM selects $ \(d,choices) -> do
+    let members = membersFor d choices
         child member = if Set.member (declarationName member) selectNames &&
               not (Set.member (declarationName d) cyclic)
           then selectModule member else implementation member
-        imports = Set.toAscList (Set.fromList (implementation d : map child members))
-    source <- generateReexports (selectModule d) imports
-    pure (selectModule d,source)
-  facades <- partitionFacades root (map fst groups ++ [selectPart d | (d,_) <- selects] ++ ["Edition"])
+        ownerGroups = Map.fromListWith Set.union
+          [(home (owners Map.! declarationName member), Set.singleton (child member))
+          | member <- members]
+        useSubtree = any ((> 1) . Set.size) (Map.elems ownerGroups)
+    if not useSubtree then do
+      let imports = Set.toAscList (Set.fromList (implementation d : map child members))
+      source <- generateReexports (selectModule d) imports
+      pure [(selectModule d,source)]
+    else do
+      ownerLeaves <- forM (Map.toAscList ownerGroups) $ \(owner,children) -> do
+        source <- generateReexports (selectModule d ++ "." ++ owner) (Set.toAscList children)
+        pure (selectModule d ++ "." ++ owner,source)
+      categoryTree <- partitionFacadesWith maxMergeFanIn (selectModule d) (Map.keys ownerGroups)
+      let categoryBranches = filter ((/= selectModule d) . fst) categoryTree
+          topCategories = Set.toAscList (Set.fromList
+            [takeWhile (/= '.') owner | owner <- Map.keys ownerGroups])
+          topModules = [selectModule d ++ "." ++ category | category <- topCategories]
+      source <- generateReexports (selectModule d) (implementation d : topModules)
+      pure ((selectModule d,source) : categoryBranches ++ ownerLeaves)
+  facades <- partitionFacadesWith maxMergeFanIn root
+    (map fst definitionGroups ++ [selectPart d | (d,_) <- selects] ++ ["Edition", "Entity"])
   let editionModule = root ++ ".Edition"
-      flagSource = unlines ["{-# LANGUAGE OverloadedStrings #-}", "-- Author: Carter Schonwald", "module " ++ editionModule ++ " (Edition(..), adapterGaps, schemaIdentifier) where",
+      flagSource = unlines ["{-# LANGUAGE OverloadedStrings #-}", "-- Author: Carter Schonwald", "module " ++ editionModule ++ " (Edition(..), projectionRestrictions, schemaIdentifier) where",
         "import Data.Text (Text)",
         "data Edition = " ++ intercalate " | " flags ++ " deriving (Eq, Ord, Show, Enum, Bounded)",
         "schemaIdentifier :: Edition -> Text",
         unlines ["schemaIdentifier " ++ Plan.editionFlag edition ++ " = " ++ quoted (schemaLayoutName (Plan.sourceLayout (Plan.editionSource edition))) | edition <- variants],
-        "adapterGaps :: [(Edition,String,String)]",
-        "adapterGaps = [" ++ intercalate ","
+        "-- Values outside these partial edition projections remain readable through recovery,",
+        "-- but strict/direct decoding or encoding that edition reports the stated error.",
+        "projectionRestrictions :: [(Edition,String,String)]",
+        "projectionRestrictions = [" ++ intercalate ","
           ["(" ++ flag ++ "," ++ show (B.unpack name) ++ "," ++ show reason ++ ")"
           | edition <- variants,let flag = Plan.editionFlag edition,
             (TypeName name,Left reason) <- Map.toAscList (Plan.entityMappings edition)] ++ "]"]
-      addImport = unlines . concatMap (\line -> if line == "import Prelude"
-        then [line,"import " ++ editionModule ++ " (Edition(..))", "import qualified Stepladder.Model.Codec as Codec"] else [line]) . lines
+      entityClassModule = (root ++ ".Entity", unlines
+        [ "{-# LANGUAGE DataKinds, FunctionalDependencies, KindSignatures, MultiParamTypeClasses, TypeFamilies #-}"
+        , "-- Author: Carter Schonwald"
+        , "module " ++ root ++ ".Entity (Entity(..)) where"
+        , "import Data.Typeable (Typeable)"
+        , "import GHC.TypeLits (KnownSymbol, Symbol)"
+        , "import qualified Stepladder.Model.Validation as V"
+        , "import qualified Stepladder.Model.Schema as S"
+        , "import qualified Data.Map.Strict as Map"
+        , "import Data.Text (Text)"
+        , "import qualified Stepladder.Model.Codec as Codec"
+        , "import " ++ editionModule ++ " (Edition)"
+        , "class (KnownSymbol name, Typeable a) => Entity (name :: Symbol) a | name -> a, a -> name where"
+        , "  type EntityFields a"
+        , "  entityName :: proxy a -> Text"
+        , "  entityParents :: proxy a -> [Text]"
+        , "  entityCodec :: Codec.Codec Edition a"
+        , "  componentCodec :: proxy a -> Codec.Codec Edition (EntityFields a)"
+        , "  validateEntity :: V.Validation Edition -> Edition -> S.Model (Codec.Codec Edition) (Codec.Codec Edition) -> a -> V.Report V.Issue"
+        , "  validateEntity = V.validateValueWithCodec entityCodec"
+        , "  validateEntityEditions :: V.Validation Edition -> S.Model (Codec.Codec Edition) (Codec.Codec Edition) -> a -> Map.Map Edition (V.Report V.Issue)"
+        , "  validateEntityEditions = V.validateValueEditionsWithCodec entityCodec"
+        ])
+      addImport source = "{-# LANGUAGE FlexibleInstances, MultiParamTypeClasses, TypeFamilies #-}\n" ++ addImports source
+      addImports = unlines . concatMap (\line -> if line == "import Prelude"
+        then [line,"import " ++ editionModule ++ " (Edition(..))", "import " ++ root ++ ".Entity (Entity(..))", "import qualified Stepladder.Model.Codec as Codec"] else [line]) . lines
   let entities = [d | d <- common, EntityType _ <- [declarationBody d]]
       registryOwners = Map.fromListWith (++) [(home (owners Map.! declarationName d),[d]) | d <- entities]
       parent part = case break (== '.') (reverse part) of
@@ -593,32 +727,48 @@ generateUnifiedEntityImplementations root groups commonSource editions = do
       nodes = Set.toAscList (Set.fromList (concatMap ancestors (Map.keys registryOwners)))
       registryName "" = root ++ ".Registry"
       registryName part = root ++ ".Registry." ++ part
-      registry part =
-        let local = Map.findWithDefault [] part registryOwners
-            children = [child | child <- nodes, child /= "", parent child == part]
-            moduleAliases = Map.fromList [(owner,"Leaf" ++ show index)
+      registrySource moduleName local children =
+        let moduleAliases = Map.fromList [(owner,"Leaf" ++ show index)
               | (index,owner) <- zip [0::Int ..] (Set.toAscList (Set.fromList (map implementation local)))]
             leafImports = [(moduleAliases Map.! implementation d,d) | d <- local]
             childImports = [("Child" ++ show index,child) | (index,child) <- zip [0::Int ..] children]
-            table field stem = field ++ " :: Codec.Registry Edition\n" ++ field ++ " = Map.unions [Map.fromList [" ++
-              intercalate "," ["(" ++ quoted (declarationName d) ++ ", Codec.SomeCodec " ++ alias ++ "." ++ stem ++
-                N.typeName commonNames (declarationName d) ++ ")" | (alias,d) <- leafImports] ++ "]" ++
+            table field operation = field ++ " :: Codec.Registry Edition\n" ++ field ++ " = Map.unions [Map.fromList [" ++
+              intercalate "," ["(" ++ quoted (declarationName d) ++ ", Codec.SomeCodec (" ++ operation alias d ++ "))"
+                | (alias,d) <- leafImports] ++ "]" ++
               concat ["," ++ alias ++ "." ++ field | (alias,_) <- childImports] ++ "]\n"
-        in (registryName part,unlines
+            entityDictionary alias d = "entityCodec :: Codec.Codec Edition " ++ alias ++ "." ++ N.typeName commonNames (declarationName d)
+            componentDictionary alias d = "componentCodec (Proxy :: Proxy " ++ alias ++ "." ++ N.typeName commonNames (declarationName d) ++ ")"
+        in (moduleName,unlines
           (["{-# LANGUAGE OverloadedStrings #-}","-- Author: Carter Schonwald",
             "-- Generated codec lookup composition; entity implementations stay in their owning files.",
-            "module " ++ registryName part ++ " (entities, components) where",
+            "module " ++ moduleName ++ " (entities, components) where",
             "import qualified Data.Map.Strict as Map",
+            "import Data.Proxy (Proxy(..))",
+            "import " ++ root ++ ".Entity (Entity(..))",
             "import qualified Stepladder.Model.Codec as Codec",
             "import " ++ root ++ ".Edition (Edition)"] ++
             ["import qualified " ++ owner ++ " as " ++ alias | (owner,alias) <- Map.toAscList moduleAliases] ++
-            ["import qualified " ++ registryName child ++ " as " ++ alias | (alias,child) <- childImports]) ++
-          table "entities" "entityCodec_" ++ table "components" "componentCodec_")
+            ["import qualified " ++ child ++ " as " ++ alias | (alias,child) <- childImports]) ++
+          table "entities" entityDictionary ++ table "components" componentDictionary)
+      registry part =
+        let local = Map.findWithDefault [] part registryOwners
+            children = [registryName child | child <- nodes, child /= "", parent child == part]
+            byOwner = Map.toAscList (Map.fromListWith (++)
+              [(implementation d,[d]) | d <- local])
+            emit moduleName inputs =
+              let locals = concat [ds | Left ds <- inputs]
+                  imports = [child | Right child <- inputs]
+              in pure (snd (registrySource moduleName locals imports))
+            occupied = Set.fromList (map registryName nodes)
+        in boundedMerge maxMergeFanIn occupied emit Right (registryName part)
+             (map (Left . snd) byOwner ++ map Right children)
       schemaModule = (root ++ ".Schema",unlines
         ["-- Author: Carter Schonwald", "-- Generated whole-file library interface over shared entity values.",
          "module " ++ root ++ ".Schema",
-         "  ( Model, RecoveredModel, schema, checks, readCompleteChunks, readBytesDirect, readBytesRecovering, recover, encode, encodeRecovered, module V ) where",
+         "  ( Model, RecoveredModel, schema, checks, entityTypes, validateValue, validateValueEditions, readCompleteChunks, readBytesDirect, readBytesRecovering, recover, encode, encodeRecovered, module V ) where",
          "import qualified Data.ByteString as B",
+         "import Data.Typeable (Typeable)",
+         "import qualified Data.Map.Strict as Map",
          "import " ++ root ++ ".Edition (Edition, schemaIdentifier)",
          "import qualified " ++ root ++ ".Registry as Registry",
          "import qualified Stepladder.Model.Codec as Codec",
@@ -634,6 +784,12 @@ generateUnifiedEntityImplementations root groups commonSource editions = do
          "type RecoveredModel = R.Model (S.Entity (Codec.Codec Edition) (Codec.Codec Edition))",
          "schema :: Edition -> S.Schema (Codec.Codec Edition) (Codec.Codec Edition)",
          "schema edition = Codec.schema edition Registry.entities Registry.components",
+         "entityTypes :: Codec.TypeRegistry Edition",
+         "entityTypes = Codec.indexTypes Registry.entities",
+         "validateValue :: Typeable a => V.Validation Edition -> Edition -> Model -> a -> Either String (V.Report V.Issue)",
+         "validateValue = V.validateValueInModel entityTypes",
+         "validateValueEditions :: Typeable a => V.Validation Edition -> Model -> a -> Either String (Map.Map Edition (V.Report V.Issue))",
+         "validateValueEditions = V.validateValueEditionsInModel entityTypes",
          "checks :: Edition -> R.Checks (Codec.Codec Edition) (Codec.Codec Edition)",
          "checks = Codec.checks",
          "readCompleteChunks :: Edition -> [B.ByteString] -> Either Event.DecodeError Model",
@@ -648,7 +804,11 @@ generateUnifiedEntityImplementations root groups commonSource editions = do
          "encode edition = S.encodeForSchema (schemaIdentifier edition) (schema edition)",
          "encodeRecovered :: Edition -> RecoveredModel -> Either String E.Builder",
          "encodeRecovered edition = R.encodeForSchema (schemaIdentifier edition) (schema edition)"])
-  pure (schemaModule : map registry nodes ++ (editionModule,flagSource) : facades ++ views ++ [(name,addImport source) | (name,source) <- outputs])
+  registries <- concat <$> traverse registry nodes
+  pure GeneratedLibrary
+    { publicModules = schemaModule : entityClassModule : (editionModule,flagSource) : facades ++ views
+    , privateModules = registries ++ [(name,addImport source) | (name,source) <- outputs]
+    }
 
 -- | Implementations are partitioned by schema owner, never by operation.
 -- Historical operation interfaces forward at category boundaries only.
@@ -778,6 +938,12 @@ generatePartitionInventory layout = do
 
 -- Every intermediate category gets an umbrella, as does the schema root.
 -- Leaf names are implementation modules, never copies of their declarations.
+partitionFacades :: String -> [String] -> Either String [(String, String)]
+partitionFacades = partitionFacadesWith maxBound
+
+-- The largest normalized SELECT subuniverse is the natural upper bound for a
+-- generated merge node.  Larger category merges are represented by private
+-- re-export levels; definition ownership and public paths do not change.
 partitionTree :: [String] -> Either String (Set.Set String, Set.Set String)
 partitionTree leaves = do
   let prefixes name = case break (== '.') name of
@@ -789,17 +955,47 @@ partitionTree leaves = do
     then Left "partition name is both a defining module and an umbrella"
     else pure (branches,nodes)
 
-partitionFacades :: String -> [String] -> Either String [(String, String)]
-partitionFacades root leaves = do
+-- Build bounded merge levels independently of their interpretation. References
+-- to emitted helpers re-enter the same input language as original children.
+boundedMerge
+  :: Int -> Set.Set String
+  -> (String -> [a] -> Either String String) -> (String -> a)
+  -> String -> [a] -> Either String [(String, String)]
+boundedMerge limit occupied emit reference root children
+  | limit < 2 = Left "merge fan-in bound must be at least two"
+  | otherwise = bounded (0 :: Int) root children
+  where
+    chunks [] = []
+    chunks values = let (batch, rest) = splitAt limit values in batch : chunks rest
+    bounded level moduleName values
+      | length values <= limit = do
+          source <- emit moduleName values
+          pure [(moduleName, source)]
+      | otherwise = do
+          let batches = chunks values
+              helpers = [moduleName ++ ".MergeFanInLevel" ++ show level ++ "Chunk" ++ show index
+                | index <- [0 :: Int .. length batches - 1]]
+              collisions = filter (`Set.member` occupied) helpers
+          if null collisions then pure ()
+            else Left ("generated fan-in merge module collides with schema module: " ++ show collisions)
+          sources <- forM (zip helpers batches) $ \(helper, batch) -> do
+            source <- emit helper batch
+            pure (helper, source)
+          parents <- bounded (level + 1) moduleName (map reference helpers)
+          pure (parents ++ sources)
+
+partitionFacadesWith :: Int -> String -> [String] -> Either String [(String, String)]
+partitionFacadesWith maxChildren root leaves = do
+  if maxChildren < 2 then Left "facade fan-in bound must be at least two" else pure ()
   (branches,nodes) <- partitionTree leaves
   let full "" = root
       full name = root ++ "." ++ name
       parent name = reverse (drop 1 (dropWhile (/= '.') (reverse name)))
-  forM (Set.toAscList branches) $ \branch -> do
+      occupied = Set.map full nodes
+  concat <$> forM (Set.toAscList branches) (\branch -> do
       let children = [full node | node <- Set.toAscList nodes,
             node /= "", parent node == branch]
-      facade <- generateReexports (full branch) children
-      pure (full branch, facade)
+      boundedMerge maxChildren occupied generateReexports id (full branch) children)
 
 -- Codecs use the same globally named declarations and ownership plan as their
 -- domain values. SELECT decoding may call transitive leaf decoders directly,

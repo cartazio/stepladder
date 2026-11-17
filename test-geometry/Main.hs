@@ -16,6 +16,7 @@ import Foreign.Storable (Storable(..))
 import GHC.Float (castDoubleToWord64, castWord64ToDouble)
 import Stepladder.Codec (parseStepValue)
 import Stepladder.Geometry
+import Stepladder.Geometry.Affine
 import qualified Stepladder.Geometry.Core as Coordinates
 import qualified Stepladder.Core as Core
 import Stepladder.Numeric (decodeReal)

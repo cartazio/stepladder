@@ -69,6 +69,9 @@ try {
                 Pair = $pair; Variant = $variant; Warmup = ($pair -eq 0)
                 Fields = $fields; OutputSHA256 = $hash
             })
+            # The verified bytes can be reproduced from the input. Retain the
+            # measurement and content hash, not another full CAD model per run.
+            Remove-Item -LiteralPath $output
             Write-Output "$pair $variant load=$($fields['load_seconds']) save=$($fields['save_seconds'])"
         }
     }

@@ -3,6 +3,8 @@
 -- Prepared schema checks observe native heap values; no encode/reparse round trip.
 module Stepladder.Model.Validation
   ( Validation, Issue(..), prepare, prepareSources, validateEntity, validateEditions
+  , validateValueInModel, validateValueEditionsInModel
+  , validateValueWithCodec, validateValueEditionsWithCodec
   , ModelReport(..), modelStatus, validateModel, validateRecovered, acceptedEditions
   , validateModelEditions, validateRecoveredEditions, acceptedModelEditions, acceptedRecoveredEditions
   , Heap.Status(..), Heap.Report(..), Heap.status
@@ -17,6 +19,7 @@ import qualified Data.IntMap.Strict as IntMap
 import qualified Data.Set as Set
 import Data.Foldable (toList)
 import Data.Int (Int64)
+import Data.Typeable (Typeable)
 import Data.Functor.Identity (Identity(..))
 import qualified Stepladder.Internal.CPSReader as Reader
 import Data.List.NonEmpty (NonEmpty(..))
@@ -359,6 +362,41 @@ algebra = Native.ScalarAlgebra Eval.IntegerValue Eval.RealValue Eval.Float64Valu
     logical Native.FalseValue = Eval.LogicalValue Eval.FalseValue
     logical Native.UnknownValue = Eval.LogicalValue Eval.UnknownValue
     logical Native.TrueValue = Eval.LogicalValue Eval.TrueValue
+
+-- Recover the existing dictionary from Typeable, while retaining the actual
+-- heap for reference-dependent predicates. No serialization or copied heap.
+validateValueInModel :: (Ord edition, Typeable a)
+  => Codec.TypeRegistry edition -> Validation edition -> edition
+  -> Model.Model (Codec.Codec edition) (Codec.Codec edition)
+  -> a -> Either String (Heap.Report Issue)
+validateValueInModel registry validation edition model value = do
+  codec <- Codec.lookupType registry
+  pure (validateValueWithCodec codec validation edition model value)
+
+validateValueEditionsInModel :: (Ord edition, Typeable a)
+  => Codec.TypeRegistry edition -> Validation edition
+  -> Model.Model (Codec.Codec edition) (Codec.Codec edition)
+  -> a -> Either String (Map.Map edition (Heap.Report Issue))
+validateValueEditionsInModel registry validation model value = do
+  codec <- Codec.lookupType registry
+  pure (validateValueEditionsWithCodec codec validation model value)
+
+-- A statically recovered entity dictionary and a Typeable lookup use the same
+-- heap validation path. Only dictionary lookup can fail before validation.
+validateValueWithCodec :: Ord edition
+  => Codec.Codec edition a -> Validation edition -> edition
+  -> Model.Model (Codec.Codec edition) (Codec.Codec edition)
+  -> a -> Heap.Report Issue
+validateValueWithCodec codec validation edition (_,instances) value =
+  validateEntityWith (Just (resolveReference validation edition instances))
+    validation edition (Model.Simple codec value)
+
+validateValueEditionsWithCodec :: Ord edition
+  => Codec.Codec edition a -> Validation edition
+  -> Model.Model (Codec.Codec edition) (Codec.Codec edition)
+  -> a -> Map.Map edition (Heap.Report Issue)
+validateValueEditionsWithCodec codec validation model value =
+  eachEdition validation (\edition -> validateValueWithCodec codec validation edition model value)
 
 validateEntity :: Ord edition => Validation edition -> edition
   -> Model.Entity (Codec.Codec edition) (Codec.Codec edition) -> Heap.Report Issue
