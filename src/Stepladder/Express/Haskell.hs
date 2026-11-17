@@ -552,12 +552,13 @@ generateUnifiedEntityImplementations root groups commonSource editions = do
                   either unavailable (\(key,_,_) -> Template.identifier (Right (internal,key))) result <>
                   Template.syntax "\n" | (flag,result) <- planned] <> Template.syntax "\n"
               entryPoints = definition "readToken_" "decodeToken_" ("Token.Decoder " ++ name)
-                  (\reason -> Template.syntax "Token.failure " <> Template.literal reason) <>
+                  (const (Template.identifier (Left ("decodeToken_" ++ name)))) <>
                 definition "readEvent_" "decodeEvent_" ("Event.Decoder s " ++ name)
-                  (\reason -> Template.syntax "Event.failure " <> Template.literal reason) <>
+                  (const (Template.identifier (Left ("decodeEvent_" ++ name)))) <>
                 definition "write_" "encode_" (name ++ " -> Either String E.Builder")
                   (\reason -> Template.syntax "const (Left " <> Template.literal reason <> Template.syntax ")") <>
-                definition "checkFields_" "wireFields_" "[Recovery.Field]" (const (Template.syntax "[]")) <>
+                definition "checkFields_" "wireFields_" "[Recovery.Field]"
+                  (const (Template.identifier (Left ("entityFields_" ++ name)))) <>
                 definition "unrepresentedFieldsFor_" "wireUnrepresented_" (name ++ " -> Either String [(B.ByteString,B.ByteString)]")
                   (\reason -> Template.syntax "const (Left " <> Template.literal reason <> Template.syntax ")") <>
                 definition "recordPrefix_" "wirePrefix_" "E.Builder" (const (Template.syntax "mempty")) <>
