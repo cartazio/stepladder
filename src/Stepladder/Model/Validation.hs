@@ -1,4 +1,4 @@
-{-# LANGUAGE GADTs, RankNTypes, ScopedTypeVariables, PackageImports #-}
+{-# LANGUAGE GADTs, RankNTypes, ScopedTypeVariables, PackageImports, GeneralizedNewtypeDeriving #-}
 -- Author: Carter Schonwald
 -- Prepared schema checks observe native heap values; no encode/reparse round trip.
 module Stepladder.Model.Validation
@@ -7,6 +7,7 @@ module Stepladder.Model.Validation
   , validateModelEditions, validateRecoveredEditions, acceptedModelEditions, acceptedRecoveredEditions
   , Heap.Status(..), Heap.Report(..), Heap.status
   ) where
+import Control.Monad.Trans.Class (MonadTrans(..))
 import qualified Data.ByteString as B
 import qualified Data.ByteString.Short as Short
 import qualified Data.Text as Text
@@ -53,6 +54,20 @@ data Issue
       ![(Integer,[(Sem.Field,Either String Eval.ScalarValue)])] !String
   | RuleIssue !(Routine.Rule Source.SourceDeclaration) !String
   | AtPosition !Integer !Issue
+
+-- Validation reads the existing heap through a CPS Reader transformer.
+-- Keep its representation private; native and recovered maps use the same layer.
+newtype ReadHeapT heap m a = ReadHeapT (Reader.ReaderC heap m a)
+  deriving (Functor, Applicative, Monad)
+
+instance MonadTrans (ReadHeapT heap) where
+  lift = ReadHeapT . lift
+
+runReadHeapT :: Applicative m => ReadHeapT heap m a -> heap -> m a
+runReadHeapT (ReadHeapT action) heap = Reader.runReaderC action heap pure
+
+readHeap :: ReadHeapT heap m heap
+readHeap = ReadHeapT Reader.ask
 
 type Access = Sem.Field -> Either String Eval.ScalarValue
 data Target = Target ![B.ByteString] Access
@@ -429,12 +444,12 @@ acceptedEditions validation = Map.keysSet . Map.filter ((== Heap.Accepted) . Hea
 validateModel :: Ord edition => Validation edition -> edition
   -> Model.Model (Codec.Codec edition) (Codec.Codec edition) -> ModelReport Int64
 validateModel validation edition (_,instances) = ModelReport (populationObligations validation edition)
-  (runIdentity (Reader.runReaderC (Instances.foldRecords record (pure Map.empty) instances) instances pure) :| [])
+  (runIdentity (runReadHeapT (Instances.foldRecords record (pure Map.empty) instances) instances) :| [])
   where
     uniqueReports = populationUnique validation edition (resolveReference validation edition instances) []
       (Instances.foldRecords (\identity entity rest -> (toInteger identity,entity):rest) [] instances)
     record identity entity rest = do
-      heap <- Reader.ask
+      heap <- readHeap
       let report = Heap.Conjunction
             [validateEntityWith (Just (resolveReference validation edition heap)) validation edition entity,
              Map.findWithDefault Heap.Satisfied (toInteger identity) uniqueReports]
@@ -448,7 +463,7 @@ validateRecovered :: Ord edition => Validation edition -> edition
   -> Recovery.Model (Model.Entity (Codec.Codec edition) (Codec.Codec edition))
   -> ModelReport Raw.EntityId
 validateRecovered validation edition model = ModelReport (populationObligations validation edition)
-  (runIdentity (Reader.runReaderC (traverse inspectSection (Recovery.sections model)) allEntities pure))
+  (runIdentity (runReadHeapT (traverse inspectSection (Recovery.sections model)) allEntities))
   where
     allEntities = Map.unionsWith (<>) (map Recovery.entities (NE.toList (Recovery.sections model)))
     uniqueReports = populationUnique validation edition (resolveRecovered validation edition allEntities)
@@ -459,7 +474,7 @@ validateRecovered validation edition model = ModelReport (populationObligations 
     inspectSection section = traverseWithKey (Recovery.entities section)
     traverseWithKey = Map.traverseWithKey inspectOccurrences
     inspectOccurrences key@(Raw.EntityId identity) occurrences = do
-      heap <- Reader.ask
+      heap <- readHeap
       let count = maybe 0 NE.length (Map.lookup key heap)
           resolve = resolveRecovered validation edition heap
           inspect (Recovery.Accepted entity) = Heap.Conjunction
