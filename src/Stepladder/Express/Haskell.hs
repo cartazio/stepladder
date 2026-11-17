@@ -137,74 +137,85 @@ generateEntityImplementationsWith
   -> Either String [(String,String)]
 generateEntityImplementationsWith extra root groups layout = do
   (declarations,names,owners,_) <- preparePartition root groups layout
-  let named = N.typeName names . declarationName
-      entities = [d | d <- declarations, EntityType _ <- [declarationBody d]]
+  dependencies <- traverse (\d -> (,) (declarationName d) <$> storedDependencies d) declarations
+  derivable <- derivedComponentSlots [d | d <- declarations, EntityType _ <- [declarationBody d]]
+  let info = Gen.GenerationInfo names declarations owners (Map.fromList dependencies) derivable
+  Gen.evalGenerateT info (Gen.initialState []) $
+    forM groups (uncurry (emitEntityGroup extra root))
+
+emitEntityGroup
+  :: (N.Names -> Declaration -> Either String ([String],String))
+  -> String -> String -> [TypeName] -> Gen.GenerateT (Either String) (String,String)
+emitEntityGroup extra root part members = do
+  info <- Gen.ask
+  let names = Gen.generationNames info
+      declarations = Gen.generationDeclarations info
+      owners = Gen.generationOwners info
+      edges = Gen.generationDependencies info
+      derivable = Gen.generationDerivedSlots info
+      named = N.typeName names . declarationName
       token = DecoderScope "Token." "" "" "decodeToken_"
       event = DecoderScope "Event." "" "" "decodeEvent_"
       writer = EncoderScope "E." "" "" "encode_"
-  dependencies <- traverse (\d -> (,) (declarationName d) <$> storedDependencies d) declarations
-  derivable <- derivedComponentSlots entities
-  let edges = Map.fromList dependencies
-  forM groups $ \(part, members) -> do
-    let selected = [d | d <- declarations, owners Map.! declarationName d == part]
-        localEntities = [d | d <- selected, EntityType _ <- [declarationBody d]]
-        reachable = reachableFrom edges (Set.fromList members)
-        imports = Set.delete part (Set.fromList [owners Map.! n | n <- Set.toList reachable])
-        exports d = [named d ++ "(..)", "decodeToken_" ++ named d,
-          "decodeEvent_" ++ named d, "encode_" ++ named d] ++ case declarationBody d of
-            DefinedType _ -> ["observe_" ++ named d]
-            EntityType _ -> [prefix ++ named d ++ suffix | (prefix, suffix) <-
-              [("decodeToken_", "Fields"), ("decodeEvent_", "Fields"), ("encode_", "Fields"),
-               ("Fields", "(..)"), ("decodeComponentToken_", ""), ("decodeComponentEvent_", ""),
-               ("encodeComponent_", ""), ("entityFields_", ""), ("componentFields_", ""),
-               ("encodeExternal_", ""), ("decodeRecords_", ""), ("scalarField_", ""), ("scalarComponentField_", "")]]
-    additions <- traverse (extra names) localEntities
-    domain <- traverse (emitDeclaration names) selected
-    tokens <- traverse (emitDecoderWith token TokenInput names) selected
-    events <- traverse (emitDecoderWith event EventInput names) selected
-    encoders <- traverse (emitEncoderWith writer names) selected
-    external <- traverse (emitExternalEncoderWith writer "encodeExternal_" names) localEntities
-    records <- traverse (emitExternalDecoderWith event "decodeRecords_" names) localEntities
-    components <- componentBodiesWith event writer names derivable localEntities
-      (\d -> "decodeComponentEvent_" ++ named d) (\d -> "encodeComponent_" ++ named d)
-    (componentTokens, componentChecks) <- componentTokenBodiesWith token "" "Recovery."
-      names derivable localEntities (\d -> "decodeComponentToken_" ++ named d)
-      (\d -> "componentFields_" ++ named d)
-    valueAccessors <- traverse (emitValueObserver names) [d | d <- selected, DefinedType _ <- [declarationBody d]]
-    scalarAccessors <- traverse (emitScalarAccessor names) localEntities
-    componentAccessors <- traverse (emitComponentAccessor names derivable) localEntities
-    checks <- forM localEntities $ \d -> do
-      slots <- either (Left . show) (Right . toList) (entityParameterSlots d)
-      readers <- forM slots $ \slot -> do
-        reader <- case slotMode slot of
-          Computed -> pure "Token.symbol \"*\""
-          Supplied -> do
-            value <- fieldDecoderWith token names slot
-            pure $ if attributePresence (slotAttribute slot) == Optional
-              then "Token.optional (" ++ value ++ ")" else value
-        pure (fieldCheckWith "Recovery." slot reader)
-      pure ("entityFields_" ++ named d ++ " :: [Recovery.Field]\nentityFields_" ++ named d ++
-        " = [" ++ intercalate "," readers ++ "]\n")
-    let emitComponent d (declaration, reader, encoder) tokenBody check =
-          declaration ++ "\ndecodeComponentEvent_" ++ named d ++ " :: Event.Decoder s (Fields" ++ named d ++ ")\n" ++ reader ++
-          "\nencodeComponent_" ++ named d ++ " :: Fields" ++ named d ++ " -> E.Builder\n" ++ encoder ++
-          "\ndecodeComponentToken_" ++ named d ++ " :: Token.Decoder (Fields" ++ named d ++ ")\n" ++ tokenBody ++
-          "\ncomponentFields_" ++ named d ++ " :: [Recovery.Field]\n" ++ check ++ "\n"
-        componentSource = zipWith (\(d, body) (tokenBody, check) -> emitComponent d body tokenBody check)
-          (zip localEntities components) (zip componentTokens componentChecks)
-        moduleName = root ++ "." ++ part
-        preamble = "{-# LANGUAGE OverloadedStrings #-}\n" ++ entityHeader moduleName (concatMap exports selected ++ concatMap fst additions) ++ unlines
-          (["import Prelude", "import qualified Data.ByteString as B", "import Control.Monad (join)",
-            "import qualified Data.Map.Strict as Map", "import qualified Data.Text as T",
-            "import qualified Stepladder.Model.Decoder as Token",
-            "import qualified Stepladder.Model.EventDecoder as Event",
-            "import qualified Stepladder.Model.Encoder as E",
-            "import qualified Stepladder.Model.RecordDecoder as R",
-            "import qualified Stepladder.Model.Component as C",
-            "import qualified Stepladder.Model.Recovery as Recovery"] ++
-           ["import " ++ root ++ "." ++ dependency | dependency <- Set.toAscList imports])
-    pure (moduleName, preamble ++ "\n" ++ concat
-      (domain ++ tokens ++ events ++ encoders ++ external ++ records ++ componentSource ++ checks ++ valueAccessors ++ scalarAccessors ++ componentAccessors ++ map snd additions))
+  let selected = [d | d <- declarations, owners Map.! declarationName d == part]
+      localEntities = [d | d <- selected, EntityType _ <- [declarationBody d]]
+      reachable = reachableFrom edges (Set.fromList members)
+      imports = Set.delete part (Set.fromList [owners Map.! n | n <- Set.toList reachable])
+      exports d = [named d ++ "(..)", "decodeToken_" ++ named d,
+        "decodeEvent_" ++ named d, "encode_" ++ named d] ++ case declarationBody d of
+          DefinedType _ -> ["observe_" ++ named d]
+          EntityType _ -> [prefix ++ named d ++ suffix | (prefix, suffix) <-
+            [("decodeToken_", "Fields"), ("decodeEvent_", "Fields"), ("encode_", "Fields"),
+             ("Fields", "(..)"), ("decodeComponentToken_", ""), ("decodeComponentEvent_", ""),
+             ("encodeComponent_", ""), ("entityFields_", ""), ("componentFields_", ""),
+             ("encodeExternal_", ""), ("decodeRecords_", ""), ("scalarField_", ""), ("scalarComponentField_", "")]]
+  additions <- Gen.lift $ traverse (extra names) localEntities
+  domain <- Gen.lift $ traverse (emitDeclaration names) selected
+  tokens <- Gen.lift $ traverse (emitDecoderWith token TokenInput names) selected
+  events <- Gen.lift $ traverse (emitDecoderWith event EventInput names) selected
+  encoders <- Gen.lift $ traverse (emitEncoderWith writer names) selected
+  external <- Gen.lift $ traverse (emitExternalEncoderWith writer "encodeExternal_" names) localEntities
+  records <- Gen.lift $ traverse (emitExternalDecoderWith event "decodeRecords_" names) localEntities
+  components <- Gen.lift $ componentBodiesWith event writer names derivable localEntities
+    (\d -> "decodeComponentEvent_" ++ named d) (\d -> "encodeComponent_" ++ named d)
+  (componentTokens, componentChecks) <- Gen.lift $ componentTokenBodiesWith token "" "Recovery."
+    names derivable localEntities (\d -> "decodeComponentToken_" ++ named d)
+    (\d -> "componentFields_" ++ named d)
+  valueAccessors <- Gen.lift $ traverse (emitValueObserver names) [d | d <- selected, DefinedType _ <- [declarationBody d]]
+  scalarAccessors <- traverse emitScalarAccessor localEntities
+  componentAccessors <- traverse emitComponentAccessor localEntities
+  checks <- Gen.lift $ forM localEntities $ \d -> do
+    slots <- either (Left . show) (Right . toList) (entityParameterSlots d)
+    readers <- forM slots $ \slot -> do
+      reader <- case slotMode slot of
+        Computed -> pure "Token.symbol \"*\""
+        Supplied -> do
+          value <- fieldDecoderWith token names slot
+          pure $ if attributePresence (slotAttribute slot) == Optional
+            then "Token.optional (" ++ value ++ ")" else value
+      pure (fieldCheckWith "Recovery." slot reader)
+    pure ("entityFields_" ++ named d ++ " :: [Recovery.Field]\nentityFields_" ++ named d ++
+      " = [" ++ intercalate "," readers ++ "]\n")
+  let emitComponent d (declaration, reader, encoder) tokenBody check =
+        declaration ++ "\ndecodeComponentEvent_" ++ named d ++ " :: Event.Decoder s (Fields" ++ named d ++ ")\n" ++ reader ++
+        "\nencodeComponent_" ++ named d ++ " :: Fields" ++ named d ++ " -> E.Builder\n" ++ encoder ++
+        "\ndecodeComponentToken_" ++ named d ++ " :: Token.Decoder (Fields" ++ named d ++ ")\n" ++ tokenBody ++
+        "\ncomponentFields_" ++ named d ++ " :: [Recovery.Field]\n" ++ check ++ "\n"
+      componentSource = zipWith (\(d, body) (tokenBody, check) -> emitComponent d body tokenBody check)
+        (zip localEntities components) (zip componentTokens componentChecks)
+      moduleName = root ++ "." ++ part
+      preamble = "{-# LANGUAGE OverloadedStrings #-}\n" ++ entityHeader moduleName (concatMap exports selected ++ concatMap fst additions) ++ unlines
+        (["import Prelude", "import qualified Data.ByteString as B", "import Control.Monad (join)",
+          "import qualified Data.Map.Strict as Map", "import qualified Data.Text as T",
+          "import qualified Stepladder.Model.Decoder as Token",
+          "import qualified Stepladder.Model.EventDecoder as Event",
+          "import qualified Stepladder.Model.Encoder as E",
+          "import qualified Stepladder.Model.RecordDecoder as R",
+          "import qualified Stepladder.Model.Component as C",
+          "import qualified Stepladder.Model.Recovery as Recovery"] ++
+         ["import " ++ root ++ "." ++ dependency | dependency <- Set.toAscList imports])
+  pure (moduleName, preamble ++ "\n" ++ concat
+    (domain ++ tokens ++ events ++ encoders ++ external ++ records ++ componentSource ++ checks ++ valueAccessors ++ scalarAccessors ++ componentAccessors ++ map snd additions))
 
 
 -- Native record field observation is generated from the same ordered slots and
@@ -277,28 +288,30 @@ observeProjection names = projection
       in Template.syntax "(\\" <> patternText <> Template.syntax " -> " <> body <>
         Template.syntax ") " <> Template.identifier argument
 
-emitScalarAccessor :: N.Names -> Declaration -> Either String String
-emitScalarAccessor names declaration = do
-  slots <- either (Left . show) (Right . toList) (entityParameterSlots declaration)
+emitScalarAccessor :: Declaration -> Gen.GenerateT (Either String) String
+emitScalarAccessor declaration = do
+  names <- Gen.asks Gen.generationNames
+  slots <- Gen.lift $ either (Left . show) (Right . toList) (entityParameterSlots declaration)
   let name = N.typeName names (declarationName declaration)
-  emitFieldAccessor names ("scalarField_" ++ name) name slots (const False)
+  emitFieldAccessor ("scalarField_" ++ name) name slots (const False)
     (\variable -> recordExpression names "" (pure . variable) declaration)
 
-emitComponentAccessor :: N.Names -> Set.Set AttributeKey -> Declaration -> Either String String
-emitComponentAccessor names derivable declaration = do
-  slots <- componentParameters declaration
+emitComponentAccessor :: Declaration -> Gen.GenerateT (Either String) String
+emitComponentAccessor declaration = do
+  names <- Gen.asks Gen.generationNames
+  derivable <- Gen.asks Gen.generationDerivedSlots
+  slots <- Gen.lift (componentParameters declaration)
   let name = N.typeName names (declarationName declaration)
       typ = "Fields" ++ name
-  emitFieldAccessor names ("scalarComponentField_" ++ name) typ slots
+  emitFieldAccessor ("scalarComponentField_" ++ name) typ slots
     (\slot -> Set.member (attributeKey slot) derivable)
     (\variable -> pure ("(" ++ unwords (typ : map variable slots) ++ ")"))
 
-emitFieldAccessor :: N.Names -> String -> String -> [AttributeSlot]
+emitFieldAccessor :: String -> String -> [AttributeSlot]
   -> (AttributeSlot -> Bool) -> ((AttributeSlot -> String) -> Either String String)
-  -> Either String String
-emitFieldAccessor schemaNames function valueType slots canDerive patternFor =
-  Gen.evalGenerateT (Gen.GenerationInfo schemaNames)
-    (Gen.initialState ["algebra","fieldKey","scalarValue","value"]) $ do
+  -> Gen.GenerateT (Either String) String
+emitFieldAccessor function valueType slots canDerive patternFor =
+  Gen.withBindings ["algebra","fieldKey","scalarValue","value"] $ do
   names <- Gen.asks Gen.generationNames
   let projections = Map.fromList [(attributeKey slot,Plan.scalarProjection (attributeType (slotAttribute slot)))
         | slot <- slots,slotMode slot == Supplied]

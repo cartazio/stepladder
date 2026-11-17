@@ -4,17 +4,26 @@ module Stepladder.Express.Generate
   ( GenerateT, GenerationInfo(..), GenerationState
   , initialState, runGenerateT, evalGenerateT
   , ask, asks, local, get, put, modify', lift
-  , allocateBindings
+  , allocateBindings, withBindings
   ) where
 
 import Control.Monad.Trans.Class (MonadTrans(..))
 import qualified Control.Monad.Trans.Reader as Reader
 import qualified Control.Monad.Trans.State.Strict as State
 import qualified Data.Map.Strict as Map
+import qualified Data.Set as Set
+import Stepladder.Express.Schema (Declaration)
+import Stepladder.Express.Type (TypeName)
 import qualified Stepladder.Express.Names as Names
 
 -- The allocated schema namespace is immutable. Local bindings are state.
-newtype GenerationInfo = GenerationInfo { generationNames :: Names.Names }
+data GenerationInfo = GenerationInfo
+  { generationNames :: !Names.Names
+  , generationDeclarations :: ![Declaration]
+  , generationOwners :: !(Map.Map TypeName String)
+  , generationDependencies :: !(Map.Map TypeName (Set.Set TypeName))
+  , generationDerivedSlots :: !(Set.Set (TypeName,TypeName))
+  }
 newtype GenerationState = GenerationState Names.BindingSupply
 newtype GenerateT m a = GenerateT
   (Reader.ReaderT GenerationInfo (State.StateT GenerationState m) a)
@@ -62,3 +71,12 @@ allocateBindings candidates = do
       let (binder,next) = Names.freshBinding preferred supply
       put (GenerationState next)
       pure (key,binder)
+
+-- Binding scopes are independent of reader scopes and emission order.
+withBindings :: Monad m => [String] -> GenerateT m a -> GenerateT m a
+withBindings reserved action = do
+  previous <- get
+  put (initialState reserved)
+  result <- action
+  put previous
+  pure result
