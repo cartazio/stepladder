@@ -8,6 +8,7 @@ import Data.List (sortOn, inits, partition, nub, transpose)
 import Data.List.NonEmpty (NonEmpty(..))
 import qualified Data.ByteString.Char8 as C
 import Data.Ord (Down(..))
+import Data.Primitive.SmallArray (smallArrayFromList)
 import qualified Data.Map.Strict as Map
 import System.Environment (getArgs)
 import System.IO (readFile', hPutStrLn, stderr)
@@ -45,12 +46,24 @@ main = do
           collect attribute = attribute { Entity.attributeType = SetType Nothing (Entity.attributeType attribute) }
           allowAbsent attribute = attribute { Entity.attributePresence = Optional }
           originalLayout = Plan.sourceLayout nativeCommon
+          -- A computed old-edition dimension has no supplied reference ID.
+          -- Widen storage only; nativeCommon retains the edition's requirement.
+          retainedDerived = Map.fromList
+            [(TypeName (C.pack "CONVERSION_BASED_UNIT"),
+              [attribute { Entity.attributeName = Entity.RedeclaredAttribute parent field Nothing,
+                           Entity.attributePresence = Optional }])
+            | (parent,EntityType entity) <- toList (schemaLayoutDeclarations originalLayout),
+              parent == TypeName (C.pack "NAMED_UNIT"),
+              attribute <- toList (Entity.entityExplicitAttributes entity),
+              Entity.DeclaredAttribute field <- [Entity.attributeName attribute],
+              field == TypeName (C.pack "DIMENSIONS")]
           widen (name,EntityType entity) = (name,EntityType (entity
-            { Entity.entityExplicitAttributes = fmap (\attribute ->
+            { Entity.entityExplicitAttributes = smallArrayFromList (Map.findWithDefault [] name retainedDerived ++
+                map (\attribute ->
                 case Entity.attributeName attribute of
                   Entity.DeclaredAttribute field -> Map.findWithDefault id (name,field) storageChanges attribute
                   _ -> attribute)
-                (Entity.entityExplicitAttributes entity) }))
+                (toList (Entity.entityExplicitAttributes entity))) }))
           widen declaration = declaration
           commonPlan = Plan.withStorageLayout (originalLayout { schemaLayoutDeclarations =
             fmap widen (schemaLayoutDeclarations originalLayout) }) nativeCommon

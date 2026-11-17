@@ -74,6 +74,11 @@ mapEntityFields renames wire common = do
       case (slotMode slot, candidate) of
         (Computed, Nothing) -> Right (slot, Nothing)
         (Computed, Just target) | slotMode target == Computed -> Right (slot, Nothing)
+        -- The old wire supplies only '*'. Retain absence in shared storage;
+        -- absentFields makes its writer reject a supplied value rather than
+        -- silently replacing that value (and possibly its reference ID) by '*'.
+        (Computed, Just target) | slotMode target == Supplied,
+          attributePresence (slotAttribute target) == Optional -> Right (slot, Nothing)
         (Supplied, Just target) | slotMode target == Supplied -> do
           unless (attributePresence (slotAttribute slot) /= Optional ||
                   attributePresence (slotAttribute target) == Optional)

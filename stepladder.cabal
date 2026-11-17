@@ -732,7 +732,7 @@ executable stepladder-schema
   import: settings
   hs-source-dirs: app-schema
   main-is: Main.hs
-  build-depends: stepladder:express, bytestring, directory, filepath
+  build-depends: stepladder:express, bytestring, directory, filepath, primitive
 
 library ap203
   import: settings
