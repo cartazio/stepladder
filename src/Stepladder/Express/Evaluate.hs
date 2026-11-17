@@ -923,6 +923,9 @@ binary position operation left right = case operation of
           | otherwise -> TrueValue))
   Arithmetic IntegerDivide -> integral IntegerDivide
   Arithmetic Modulo -> integral Modulo
+  Arithmetic Add | TextValue a <- left, TextValue b <- right -> Right (TextValue (a <> b))
+  Arithmetic Add | TextValue _ <- left, IndeterminateValue <- right -> Right IndeterminateValue
+  Arithmetic Add | IndeterminateValue <- left, TextValue _ <- right -> Right IndeterminateValue
   Arithmetic operator | isFloat64 left || isFloat64 right -> do
     a <- floatOperand position left
     b <- floatOperand position right
