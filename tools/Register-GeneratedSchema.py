@@ -1,12 +1,11 @@
 # Author: Carter Schonwald
-"""Register a generated schema inventory without editing other Cabal components."""
+"""Check generated schema registration. Never modify the Cabal package description."""
 import argparse
 import re
 from pathlib import Path
 
 parser = argparse.ArgumentParser()
 parser.add_argument("schema", choices=["step", "ap203", "ap214", "ap242"])
-parser.add_argument("--check", action="store_true")
 parser.add_argument("--source-dir", type=Path, help="Cabal-owned generated source directory")
 args = parser.parse_args()
 root = Path(__file__).resolve().parent.parent
@@ -23,13 +22,12 @@ for name in modules:
         raise SystemExit("invalid schema module: " + name)
     if not (source / (name.replace(".", "/") + ".hs")).is_file():
         raise SystemExit("missing generated source: " + name)
-if args.check:
-    present = {".".join(path.relative_to(source).with_suffix("").parts)
-               for path in source.rglob("*.hs")}
-    if args.schema == "step":
-        present -= {"Paths_stepladder", "PackageInfo_stepladder"}
-    if present != set(modules):
-        raise SystemExit("unregistered schema source files: " + repr(sorted(present - set(modules))))
+present = {".".join(path.relative_to(source).with_suffix("").parts)
+           for path in source.rglob("*.hs")}
+if args.schema == "step":
+    present -= {"Paths_stepladder", "PackageInfo_stepladder"}
+if present != set(modules):
+    raise SystemExit("unregistered schema source files: " + repr(sorted(present - set(modules))))
 cabal = root / "stepladder.cabal"
 original = cabal.read_text()
 section = original.index("library\n" if args.schema == "step" else "library " + args.schema + "\n")
@@ -45,11 +43,6 @@ def field_modules(text, field):
     start, end = field_bounds(text, field)
     return text[start:end].split(":", 1)[1].replace(",", " ").split()
 
-def replace_modules(text, field, names):
-    start, end = field_bounds(text, field)
-    replacement = "  " + field + ":\n    " + ",\n    ".join(names) + "\n"
-    return text[:start] + replacement + text[end:]
-
 if args.schema == "step":
     public = (source / "Stepladder.exposed-modules").read_text().splitlines()
     private = (source / "Stepladder.other-modules").read_text().splitlines()
@@ -60,16 +53,16 @@ if args.schema == "step":
     def handwritten(field):
         return [name for name in field_modules(original, field)
                 if (root / "src" / (name.replace(".", "/") + ".hs")).is_file()]
-    updated = replace_modules(original, "exposed-modules", public + handwritten("exposed-modules"))
-    updated = replace_modules(updated, "other-modules", private + handwritten("other-modules"))
-    updated = replace_modules(updated, "autogen-modules", modules)
+    expected = {
+        "exposed-modules": public + handwritten("exposed-modules"),
+        "other-modules": private + handwritten("other-modules"),
+        "autogen-modules": modules,
+    }
 else:
-    updated = replace_modules(original, "exposed-modules", modules)
-if args.check:
-    if updated != original:
-        raise SystemExit("Cabal registration differs from generated inventory")
-else:
-    cabal.write_text(updated)
-print(args.schema, len(modules), "registered modules", "verified" if args.check else "updated")
+    expected = {"exposed-modules": modules}
+for field, names in expected.items():
+    if field_modules(original, field) != names:
+        raise SystemExit("Cabal " + field + " differs from generated inventory")
+print(args.schema, len(modules), "registered modules verified")
 if args.schema == "step":
     print(len(public), "generated public modules;", len(private), "generated private modules")
