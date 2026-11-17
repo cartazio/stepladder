@@ -1694,9 +1694,7 @@ emitMappedReaderNamed scope input owner names mapping = do
   let separator = case input of
         TokenInput -> syntax "  " <> symbol "," <> syntax "\n"
         EventInput -> mempty
-      statements = case bindings of
-        [] -> mempty
-        first:rest -> first <> mconcat [separator <> binding | binding <- rest]
+      statements = Template.separated mempty separator bindings
       framed = case input of
         TokenInput -> symbol "(" <> syntax " *> " <> fieldsFunction <> syntax " <* " <> symbol ")"
         EventInput -> name (runtime ++ "arguments") <> syntax (" " ++ show (length (mappedFields mapping)) ++ " ") <> fieldsFunction
@@ -1764,9 +1762,7 @@ emitMappedWriterNamed scope owner names schema mapping = do
               syntax encoder <> syntax ") " <> name value)
   let outputs = map snd parameters
       separator = syntax " <> " <> symbol "," <> syntax " <> "
-      fields = case outputs of
-        [] -> syntax "mempty"
-        first:rest -> first <> mconcat [separator <> value | value <- rest]
+      fields = Template.separated (syntax "mempty") separator outputs
       function = name ("encode_" ++ owner)
   pure (Template.render id (function <> syntax " :: " <> name domain <>
     syntax " -> Either String " <> name (runtime ++ "Builder") <> syntax "\n" <>
