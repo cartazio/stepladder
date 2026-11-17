@@ -4,13 +4,14 @@
 -- handles one parenthesized argument group, not a complete exchange document.
 module Stepladder.Model.EventDecoder
   ( Decoder, DecodeError(..), decodeCompleteArgumentChunks
-  , text, textValue, real, integer64, integralNumber, reference, optional, derivedOr, packedArray, array, arguments
+  , text, textValue, real, integer64, integralNumber, reference, optional, derivedOr, packedArray, array, singletonArray, arguments
   , failure, symbol, enumeration, select, boolean, logical, number, binary, real1To3
   ) where
 
 import Control.Monad (foldM)
 import Control.Monad.STE
 import qualified Data.ByteString as B
+import Data.Primitive.SmallArray (sizeofSmallArray, indexSmallArray)
 import Stepladder.Internal.EventDecoder
 import qualified Stepladder.Internal.Structure as S
 import qualified Stepladder.Internal.Incremental as I
@@ -45,3 +46,10 @@ decodeCompleteArgumentChunks decoder chunks = handleSTE id $ do
       Complete _ -> throwSTE (Expected "end of argument input")
     consume (Reading _ resume) event = resume event
     consume _ _ = throwSTE (Expected "end of decoded value")
+
+singletonArray :: Decoder s a -> Decoder s a
+singletonArray element = do
+  values <- array element
+  if sizeofSmallArray values == 1
+    then pure (indexSmallArray values 0)
+    else failure ("exactly one aggregate element; actual count: " ++ show (sizeofSmallArray values))

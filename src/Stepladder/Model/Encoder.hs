@@ -4,7 +4,7 @@
 -- these functions do not walk the model before writing it.
 module Stepladder.Model.Encoder
   ( Builder, writeTo, symbol, text, textValue, real, integer64, reference, optional
-  , packedArray, array, components, boolean, logical, number, binary
+  , packedArray, array, singletonArray, components, boolean, logical, number, binary
   , requirePresent, requireSingleton
   ) where
 
@@ -92,6 +92,9 @@ packedArray encode values = aggregate (sizeofPrimArray values) (encode . indexPr
 
 array :: (a -> Builder) -> SmallArray a -> Builder
 array encode values = aggregate (sizeofSmallArray values) (encode . indexSmallArray values)
+
+singletonArray :: (a -> Builder) -> a -> Builder
+singletonArray encode value = symbol "(" <> encode value <> symbol ")"
 
 text :: T.Text -> Builder
 text value = symbol "'" <> contents <> symbol "'"

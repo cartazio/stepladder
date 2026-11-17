@@ -449,7 +449,10 @@ generateUnifiedEntityImplementations root groups commonSource editions = do
                 scalarAlias parameter = case parameter of
                   Plan.DerivedParameter source -> "  " ++ renderKey source ++ " -> Left \"derived field requires heap evaluation\"\n"
                   Plan.SuppliedParameter source _ target _ _ adaptation -> "  " ++ renderKey source ++ " -> " ++
-                    (case adaptation of Plan.SameValue -> ""; Plan.SingletonSetValue -> "fmap (M.scalarSingleton algebra) $ ") ++
+                    (case adaptation of
+                      Plan.SameValue -> ""
+                      Plan.WireSingletonCommonSet -> "fmap (M.scalarSingleton algebra) $ "
+                      Plan.WireSetCommonSingleton -> "fmap (M.scalarAggregate algebra . (:[])) $ ") ++
                     "scalarField_" ++ name ++ " algebra " ++ renderKey target ++ " value\n"
                 scalarBody = "wireScalar_" ++ private ++
                   " :: M.ScalarAlgebra scalar -> (B.ByteString,B.ByteString) -> " ++ name ++ " -> Either String scalar\n" ++
@@ -1296,12 +1299,14 @@ mappedFieldDecoderWith scope names source common = do
   adaptation <- Plan.valueAdaptation (attributeType (slotAttribute source)) (attributeType (slotAttribute common))
   expression <- case adaptation of
     Plan.SameValue -> pure (attributeType (slotAttribute common))
-    Plan.SingletonSetValue -> Plan.adaptedElement (attributeType (slotAttribute common))
+    Plan.WireSingletonCommonSet -> Plan.adaptedElement (attributeType (slotAttribute common))
+    Plan.WireSetCommonSingleton -> pure (attributeType (slotAttribute common))
   decoded <- fieldDecoderWith scope names
     (source {slotAttribute = (slotAttribute common) {attributeType = expression}})
   pure (case adaptation of
     Plan.SameValue -> decoded
-    Plan.SingletonSetValue -> "(S.smallArrayFromList . (:[])) <$> (" ++ decoded ++ ")")
+    Plan.WireSingletonCommonSet -> "(S.smallArrayFromList . (:[])) <$> (" ++ decoded ++ ")"
+    Plan.WireSetCommonSingleton -> decoderRuntime scope ++ "singletonArray (" ++ decoded ++ ")")
 
 definedDecoderWith :: DecoderScope -> N.Names -> TypeName -> TypeExpr Declaration -> Either String String
 definedDecoderWith scope names source expression = case expression of
@@ -1731,7 +1736,8 @@ emitMappedWriterNamed scope owner names schema mapping = do
       adaptation <- Plan.valueAdaptation (attributeType (slotAttribute source)) (attributeType (slotAttribute common))
       encoder <- case adaptation of
         Plan.SameValue -> encoderForWith scope names (attributeType (slotAttribute common))
-        Plan.SingletonSetValue -> Plan.adaptedElement (attributeType (slotAttribute common)) >>= encoderForWith scope names
+        Plan.WireSingletonCommonSet -> Plan.adaptedElement (attributeType (slotAttribute common)) >>= encoderForWith scope names
+        Plan.WireSetCommonSingleton -> encoderForWith scope names (attributeType (slotAttribute common))
       let sourceOptional = attributePresence (slotAttribute source) == Optional
           commonOptional = attributePresence (slotAttribute common) == Optional
           narrowed = commonOptional && not sourceOptional
@@ -1744,7 +1750,7 @@ emitMappedWriterNamed scope owner names schema mapping = do
             syntax " (" <> syntax encoder <> syntax ")" else syntax encoder
       case adaptation of
         Plan.SameValue -> pure (check,syntax "(" <> selected <> syntax ") " <> name value)
-        Plan.SingletonSetValue
+        Plan.WireSingletonCommonSet
           | sourceOptional || commonOptional -> Left "optional singleton adaptation requires explicit presence lowering"
           | otherwise -> do
               let elementName = "element_" ++ variable common
@@ -1752,6 +1758,10 @@ emitMappedWriterNamed scope owner names schema mapping = do
                     syntax " <- " <> name (runtime ++ "requireSingleton") <> syntax " " <>
                     problem common "" <> syntax " " <> name value <> syntax "\n"
               pure (check <> singletonCheck,syntax "(" <> syntax encoder <> syntax ") " <> name elementName)
+        Plan.WireSetCommonSingleton
+          | sourceOptional || commonOptional -> Left "optional singleton adaptation requires explicit presence lowering"
+          | otherwise -> pure (check, name (runtime ++ "singletonArray") <> syntax " (" <>
+              syntax encoder <> syntax ") " <> name value)
   let outputs = map snd parameters
       separator = syntax " <> " <> symbol "," <> syntax " <> "
       fields = case outputs of
@@ -1773,7 +1783,8 @@ checkWireAction wire common = do
   adaptation <- Plan.valueAdaptation wire common
   case adaptation of
     Plan.SameValue -> check Set.empty wire common
-    Plan.SingletonSetValue -> Plan.adaptedElement common >>= check Set.empty wire
+    Plan.WireSingletonCommonSet -> Plan.adaptedElement common >>= check Set.empty wire
+    Plan.WireSetCommonSingleton -> Plan.adaptedElement wire >>= \element -> check Set.empty element common
   where
     check seen wire common
       | sameValueEncoding Set.empty wire common = pure ()

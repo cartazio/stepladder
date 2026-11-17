@@ -162,13 +162,18 @@ unwrapAliases _ expression = Right (expression,[])
 
 -- Bidirectional wire/common shape conversion. Membership constraints remain in
 -- edition validation; singleton extraction is an encoding representability check.
-data ValueAdaptation = SameValue | SingletonSetValue
+data ValueAdaptation
+  = SameValue
+  | WireSingletonCommonSet
+  | WireSetCommonSingleton
   deriving (Eq, Ord, Show)
 
 valueAdaptation :: TypeExpr Declaration -> TypeExpr Declaration -> Either String ValueAdaptation
 valueAdaptation wire common = case (wire,common) of
   (NamedType source,SetType _ (NamedType target))
-    | declarationName source == declarationName target -> Right SingletonSetValue
+    | declarationName source == declarationName target -> Right WireSingletonCommonSet
+  (SetType _ (NamedType source),NamedType target)
+    | declarationName source == declarationName target -> Right WireSetCommonSingleton
   _ -> Right SameValue
 
 adaptedElement :: TypeExpr Declaration -> Either String (TypeExpr Declaration)
@@ -210,7 +215,8 @@ codecPlan schema mapping = do
       adaptation <- valueAdaptation (attributeType (slotAttribute source)) (attributeType (slotAttribute target))
       expression <- case adaptation of
         SameValue -> pure (attributeType (slotAttribute target))
-        SingletonSetValue -> adaptedElement (attributeType (slotAttribute target))
+        WireSingletonCommonSet -> adaptedElement (attributeType (slotAttribute target))
+        WireSetCommonSingleton -> pure (attributeType (slotAttribute target))
       reader <- fieldRead (source {slotAttribute = (slotAttribute target) {attributeType = expression}})
       pure (SuppliedParameter (attributeKey source) (optional source)
         (attributeKey target) (optional target) reader adaptation)
