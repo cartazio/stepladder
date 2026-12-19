@@ -53,6 +53,12 @@ data Suspension s r where
   AwaitEndArguments :: Int -> a -> (a -> Input -> STE DecodeError s r)
                     -> Suspension s r
 
+  AwaitPacked :: (Prim a, Storable a)
+              => !S.Path -> {-# UNPACK #-} !Int -> {-# UNPACK #-} !Int
+              -> A.Buffer s a -> Decoder s a
+              -> (PrimArray a -> Input -> STE DecodeError s r)
+              -> (Suspension s r -> STE DecodeError s r) -> Suspension s r
+
 resume :: (# Suspension s r, S.Event #)
        -> STE DecodeError s r
 resume (# suspended, event #) = STE $ \state -> case suspended of
@@ -62,6 +68,8 @@ resume (# suspended, event #) = STE $ \state -> case suspended of
     Decoder selected -> unSTE (selected next waiting Consumed) state
   AwaitEndArguments arity value next ->
     unSTE (endArguments (# arity, value, next, event #)) state
+  AwaitPacked path index count buffer element next waiting ->
+    unSTE (packedStep (# path, index, count, buffer, element, next, waiting, event #)) state
 
 deriving via (WrappedMonad (Decoder s)) instance Functor (Decoder s)
 instance Applicative (Decoder s) where
@@ -197,18 +205,31 @@ real1To3 one two three = dispatch $ \opening -> case opening of
 -- element decoders own all events belonging to their nested values.
 packedArray :: (Prim a, Storable a) => Decoder s a -> Decoder s (PrimArray a)
 packedArray element = dispatch $ \event -> case event of
-  S.OpenAggregate path index -> do
-    buffer <- effect A.new
-    let more !count = dispatch $ \item -> case item of
-          S.CloseAggregate parent position supplied
-            | parent == path && position == index && supplied == count -> effect (A.snapshotPrim buffer)
-          S.CloseAggregate {} -> failure "matching aggregate closure"
-          _ -> do
-            value <- forward item element
-            _ <- effect (A.append buffer value)
-            more (count + 1)
-    more 0
+  S.OpenAggregate path index -> Decoder $ \next waiting _ -> do
+    buffer <- A.new
+    waiting (AwaitPacked path index 0 buffer element next waiting)
   _ -> failure "aggregate opening"
+
+packedStep :: (Prim a, Storable a)
+           => (# S.Path, Int, Int, A.Buffer s a, Decoder s a,
+                 PrimArray a -> Input -> STE DecodeError s r,
+                 Suspension s r -> STE DecodeError s r, S.Event #)
+           -> STE DecodeError s r
+packedStep (# path, index, count, buffer, element, next, waiting, event #) =
+  STE $ \state -> unSTE (case event of
+    S.CloseAggregate parent position supplied
+      | parent == path && position == index && supplied == count -> do
+          !values <- A.snapshotPrim buffer
+          next values Consumed
+    S.CloseAggregate {} -> throwSTE (Expected "matching aggregate closure")
+    _ -> case element of
+      Decoder action ->
+        let completed !value remaining = case remaining of
+              Consumed -> do
+                _ <- A.append buffer value
+                waiting (AwaitPacked path index (count + 1) buffer element next waiting)
+              Pending _ -> throwSTE (Expected "event-consuming element decoder")
+        in action completed waiting (Pending event)) state
 
 -- Boxed storage is only for variable-sized fields, such as packed spline rows.
 -- Elements are already constructed domain values, never generic parameter nodes.

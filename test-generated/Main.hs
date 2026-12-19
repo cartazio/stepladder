@@ -15,7 +15,8 @@ import qualified Stepladder.Model.EventDecoder as Event
 import qualified Data.ByteString as Bytes
 import qualified Data.ByteString.Builder as B
 import qualified Data.ByteString.Lazy as L
-import Data.Primitive.PrimArray (sizeofPrimArray)
+import Data.Primitive.PrimArray (sizeofPrimArray, indexPrimArray)
+import Data.Primitive.SmallArray (sizeofSmallArray, indexSmallArray)
 import Stepladder.Model.Decoder (decodeBytes)
 import Stepladder.Model.Types (Ref(..))
 
@@ -41,6 +42,15 @@ main = do
         Right _ -> fail "argument completion accepted missing, extra, or incomplete fields"
   -- Empty aggregates never invoke their element decoder. Nonempty aggregates
   -- must reject an element decoder that leaves the forwarded event unconsumed.
+  let nestedPacked = Event.arguments 1 (Event.array (Event.packedArray Event.real))
+      nestedSource = "(((1.,2.),(),(3.)))"
+  forM_ [0 .. Bytes.length nestedSource] $ \split -> do
+    rows <- either (fail . show) pure (Event.decodeArgumentChunks nestedPacked
+      [Bytes.take split nestedSource, Bytes.empty, Bytes.drop split nestedSource])
+    let unpacked = [ [indexPrimArray row j | j <- [0 .. sizeofPrimArray row - 1]]
+                   | i <- [0 .. sizeofSmallArray rows - 1], let row = indexSmallArray rows i ]
+    unless (unpacked == [[1,2],[],[3]])
+      (fail "packed suspension lost nested rows or empty aggregates")
   let stationary = Event.arguments 1 (Event.packedArray (pure (0 :: Int)))
       dormant = Event.arguments 1 (Event.packedArray
         (error "empty aggregate forced its decoder" `asTypeOf` pure (0 :: Int)))
