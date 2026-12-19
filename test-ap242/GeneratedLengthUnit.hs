@@ -7,6 +7,9 @@ import Control.Monad (join)
 import qualified Stepladder.Model.EventDecoder as D
 import qualified Stepladder.Model.RecordDecoder as R
 import qualified Stepladder.Model.Encoder as E
+import qualified Data.ByteString.Builder.Internal as Build
+import qualified Data.Primitive.PrimArray as A
+import qualified Data.Primitive.SmallArray as S
 import qualified Stepladder.AP242 as Domain
 import qualified Stepladder.AP242.Events as Read
 import qualified Stepladder.AP242.Encode as Write

@@ -7,13 +7,15 @@ import Control.Monad (join)
 import qualified Stepladder.Model.EventDecoder as D
 import qualified Stepladder.Model.RecordDecoder as R
 import qualified Stepladder.Model.Encoder as E
+import qualified Data.ByteString.Builder.Internal as Build
+import qualified Data.Primitive.PrimArray as A
+import qualified Data.Primitive.SmallArray as S
 import qualified Stepladder.AP242 as Domain
 import qualified Stepladder.AP242.Events as Read
 import qualified Stepladder.AP242.Encode as Write
 
 import qualified Prelude as P
 import qualified Data.Int as I
-import qualified Data.Primitive.PrimArray as A
 import qualified Stepladder.Model.Types as M
 
 data FieldsBSplineCurve = FieldsBSplineCurve
@@ -80,9 +82,9 @@ decode =
 encode :: Composite -> E.Builder
 encode (Composite (FieldsBSplineCurve field_degree field_controlPointsList field_curveForm field_closedCurve field_selfIntersect) (FieldsBSplineCurveWithKnots field_knotMultiplicities field_knots field_knotSpec) (FieldsRationalBSplineCurve field_weightsData) (FieldsRepresentationItem field_name)) =
   E.symbol "(" <> E.symbol "BOUNDED_CURVE(" <> E.symbol ")" <>
-  E.symbol "B_SPLINE_CURVE(" <> (E.integer64) field_degree <> E.symbol "," <> (E.packedArray (E.reference)) field_controlPointsList <> E.symbol "," <> (Write.encodeBSplineCurveForm) field_curveForm <> E.symbol "," <> (E.logical) field_closedCurve <> E.symbol "," <> (E.logical) field_selfIntersect <> E.symbol ")" <>
-  E.symbol "B_SPLINE_CURVE_WITH_KNOTS(" <> (E.packedArray (E.integer64)) field_knotMultiplicities <> E.symbol "," <> (E.packedArray (Write.encodeParameterValue)) field_knots <> E.symbol "," <> (Write.encodeKnotType) field_knotSpec <> E.symbol ")" <>
+  E.symbol "B_SPLINE_CURVE(" <> (E.integer64) field_degree <> E.symbol "," <> ((\values -> E.symbol "(" <> (case A.sizeofPrimArray values of { _ -> Build.builder (\done -> let { count = A.sizeofPrimArray values; go index buffer = index `seq` if index == count then done buffer else Build.runBuilderWith ((if index == 0 then mempty else E.symbol ",") <> (E.reference) (A.indexPrimArray values index)) (go (index + 1)) buffer } in go 0) }) <> E.symbol ")")) field_controlPointsList <> E.symbol "," <> (Write.encodeBSplineCurveForm) field_curveForm <> E.symbol "," <> (E.logical) field_closedCurve <> E.symbol "," <> (E.logical) field_selfIntersect <> E.symbol ")" <>
+  E.symbol "B_SPLINE_CURVE_WITH_KNOTS(" <> ((\values -> E.symbol "(" <> (case A.sizeofPrimArray values of { _ -> Build.builder (\done -> let { count = A.sizeofPrimArray values; go index buffer = index `seq` if index == count then done buffer else Build.runBuilderWith ((if index == 0 then mempty else E.symbol ",") <> (E.integer64) (A.indexPrimArray values index)) (go (index + 1)) buffer } in go 0) }) <> E.symbol ")")) field_knotMultiplicities <> E.symbol "," <> ((\values -> E.symbol "(" <> (case A.sizeofPrimArray values of { _ -> Build.builder (\done -> let { count = A.sizeofPrimArray values; go index buffer = index `seq` if index == count then done buffer else Build.runBuilderWith ((if index == 0 then mempty else E.symbol ",") <> (Write.encodeParameterValue) (A.indexPrimArray values index)) (go (index + 1)) buffer } in go 0) }) <> E.symbol ")")) field_knots <> E.symbol "," <> (Write.encodeKnotType) field_knotSpec <> E.symbol ")" <>
   E.symbol "CURVE(" <> E.symbol ")" <>
   E.symbol "GEOMETRIC_REPRESENTATION_ITEM(" <> E.symbol ")" <>
-  E.symbol "RATIONAL_B_SPLINE_CURVE(" <> (E.packedArray (E.real)) field_weightsData <> E.symbol ")" <>
+  E.symbol "RATIONAL_B_SPLINE_CURVE(" <> ((\values -> E.symbol "(" <> (case A.sizeofPrimArray values of { _ -> Build.builder (\done -> let { count = A.sizeofPrimArray values; go index buffer = index `seq` if index == count then done buffer else Build.runBuilderWith ((if index == 0 then mempty else E.symbol ",") <> (E.real) (A.indexPrimArray values index)) (go (index + 1)) buffer } in go 0) }) <> E.symbol ")")) field_weightsData <> E.symbol ")" <>
   E.symbol "REPRESENTATION_ITEM(" <> (Write.encodeLabel) field_name <> E.symbol ")" <> E.symbol ")"
