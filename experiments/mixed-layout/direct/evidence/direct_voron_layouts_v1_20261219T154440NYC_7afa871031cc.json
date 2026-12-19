@@ -1,0 +1,3757 @@
+{
+  "author": "Carter Schonwald",
+  "scope": "Full typed AP214 Voron read; 915 simple declarations, direct incremental field stores, single tag and unboxed array references; complex components unchanged, complex discriminator added; no user-facing update API. Counters only during load.",
+  "variants": {
+    "stock": {
+      "runs": [
+        {
+          "strategy": "file-read/evented-typed-AP214/source-ID-map; save=Builder/file-close",
+          "measurement": "full-typed-load-only; no save or verification reload",
+          "load_start_ns": "541818879417530",
+          "load_stop_ns": "541824149190015",
+          "load_seconds": "5.269772485",
+          "load_gc_elapsed_ns": "1152279919",
+          "load_gc_cpu_ns": "1150756414",
+          "load_collections": "3283",
+          "load_major_collections": "3",
+          "load_copied_bytes": "2426439440",
+          "load_allocated_bytes": "14289342896",
+          "load_live_bytes_after_gc": "720901288",
+          "entities": "3645173",
+          "cycles:u": 23529296155,
+          "instructions:u": 62086987802,
+          "branches:u": 14386855588,
+          "branch-misses:u": 50859712,
+          "minor-faults": 300619,
+          "major-faults": 0
+        },
+        {
+          "strategy": "file-read/evented-typed-AP214/source-ID-map; save=Builder/file-close",
+          "measurement": "full-typed-load-only; no save or verification reload",
+          "load_start_ns": "541863971329153",
+          "load_stop_ns": "541869226450261",
+          "load_seconds": "5.255121108",
+          "load_gc_elapsed_ns": "1154720243",
+          "load_gc_cpu_ns": "1153032697",
+          "load_collections": "3283",
+          "load_major_collections": "3",
+          "load_copied_bytes": "2426439440",
+          "load_allocated_bytes": "14289342896",
+          "load_live_bytes_after_gc": "720901288",
+          "entities": "3645173",
+          "cycles:u": 23511736600,
+          "instructions:u": 62086985831,
+          "branches:u": 14386855137,
+          "branch-misses:u": 51277639,
+          "minor-faults": 300617,
+          "major-faults": 0
+        },
+        {
+          "strategy": "file-read/evented-typed-AP214/source-ID-map; save=Builder/file-close",
+          "measurement": "full-typed-load-only; no save or verification reload",
+          "load_start_ns": "541907077972429",
+          "load_stop_ns": "541912345254607",
+          "load_seconds": "5.267282178",
+          "load_gc_elapsed_ns": "1172399284",
+          "load_gc_cpu_ns": "1170473526",
+          "load_collections": "3283",
+          "load_major_collections": "3",
+          "load_copied_bytes": "2426439440",
+          "load_allocated_bytes": "14289342896",
+          "load_live_bytes_after_gc": "720901288",
+          "entities": "3645173",
+          "cycles:u": 23508190982,
+          "instructions:u": 62086983718,
+          "branches:u": 14386854663,
+          "branch-misses:u": 50962101,
+          "minor-faults": 300619,
+          "major-faults": 0
+        },
+        {
+          "strategy": "file-read/evented-typed-AP214/source-ID-map; save=Builder/file-close",
+          "measurement": "full-typed-load-only; no save or verification reload",
+          "load_start_ns": "541923431566787",
+          "load_stop_ns": "541928707219033",
+          "load_seconds": "5.275652246",
+          "load_gc_elapsed_ns": "1154362089",
+          "load_gc_cpu_ns": "1152653089",
+          "load_collections": "3283",
+          "load_major_collections": "3",
+          "load_copied_bytes": "2426439440",
+          "load_allocated_bytes": "14289342896",
+          "load_live_bytes_after_gc": "720901288",
+          "entities": "3645173",
+          "cycles:u": 23642166660,
+          "instructions:u": 62086988313,
+          "branches:u": 14386855783,
+          "branch-misses:u": 51331333,
+          "minor-faults": 300619,
+          "major-faults": 0
+        },
+        {
+          "strategy": "file-read/evented-typed-AP214/source-ID-map; save=Builder/file-close",
+          "measurement": "full-typed-load-only; no save or verification reload",
+          "load_start_ns": "541966399774366",
+          "load_stop_ns": "541971649140419",
+          "load_seconds": "5.249366053",
+          "load_gc_elapsed_ns": "1150345264",
+          "load_gc_cpu_ns": "1148687261",
+          "load_collections": "3283",
+          "load_major_collections": "3",
+          "load_copied_bytes": "2426439440",
+          "load_allocated_bytes": "14289342896",
+          "load_live_bytes_after_gc": "720901288",
+          "entities": "3645173",
+          "cycles:u": 23502845555,
+          "instructions:u": 62086986613,
+          "branches:u": 14386855149,
+          "branch-misses:u": 50862733,
+          "minor-faults": 300619,
+          "major-faults": 0
+        }
+      ],
+      "median": {
+        "load_seconds": 5.267282178,
+        "load_gc_elapsed_ns": 1154362089,
+        "load_allocated_bytes": 14289342896,
+        "load_copied_bytes": 2426439440,
+        "load_live_bytes_after_gc": 720901288,
+        "cycles:u": 23511736600,
+        "instructions:u": 62086986613,
+        "branches:u": 14386855149,
+        "branch-misses:u": 50962101,
+        "minor-faults": 300619,
+        "major-faults": 0,
+        "branch_misses_pct": 0.3542268304796429,
+        "load_range_seconds": [
+          5.249366053,
+          5.275652246
+        ]
+      },
+      "samples": [
+        [
+          11.26,
+          ".",
+          "evacuate"
+        ],
+        [
+          9.19,
+          ".",
+          "StepladderziInternalziIncremental_zdwzdsdrive_info"
+        ],
+        [
+          8.66,
+          ".",
+          "StepladderziInternalziDocumentStream_zdwrecognizze_info"
+        ],
+        [
+          3.97,
+          "k",
+          "0000000000000000"
+        ],
+        [
+          3.88,
+          ".",
+          "StepladderziInternalziDecimal_zdwdecodeReal_info"
+        ],
+        [
+          3.49,
+          ".",
+          "scavenge_block"
+        ],
+        [
+          2.71,
+          ".",
+          "__memcmp_avx2_movbe"
+        ],
+        [
+          2.48,
+          ".",
+          "StepladderziInternalziStructure_zdwtransition_info"
+        ],
+        [
+          2.18,
+          ".",
+          "StepladderziInternalziEventDecoder_resume1_info"
+        ],
+        [
+          1.48,
+          ".",
+          "stg_gc_noregs"
+        ],
+        [
+          1.27,
+          ".",
+          "StepladderziInternalziEventDecoder_atom2_info"
+        ],
+        [
+          1.21,
+          ".",
+          "bytestringzm0zi12zi2zi0zm8be7_DataziByteStringziInternalziType_zdwcompareBytes_info"
+        ],
+        [
+          1.2,
+          ".",
+          "StepladderziInternalziLabel_zdwdecimalLabelCases_info"
+        ],
+        [
+          1.19,
+          ".",
+          "stg_PAP_apply"
+        ],
+        [
+          1.19,
+          ".",
+          "StepladderziAP214ziDispatch_zdwgo12_info"
+        ],
+        [
+          1.08,
+          ".",
+          "stg_upd_frame_info+0xffffffffffc00023"
+        ],
+        [
+          0.92,
+          ".",
+          "stg_ap_0_fast"
+        ],
+        [
+          0.91,
+          ".",
+          "stg_ap_p_fast"
+        ],
+        [
+          0.88,
+          ".",
+          "allocatePinned"
+        ],
+        [
+          0.84,
+          ".",
+          "0x000000000004e4ed"
+        ],
+        [
+          0.8,
+          ".",
+          "0x0000000000046064"
+        ],
+        [
+          0.75,
+          ".",
+          "0x000000000004e4f3"
+        ],
+        [
+          0.74,
+          ".",
+          "stg_ap_pp_fast"
+        ],
+        [
+          0.73,
+          ".",
+          "0x00000000000d03b4"
+        ],
+        [
+          0.73,
+          ".",
+          "stg_ap_ppv_fast"
+        ],
+        [
+          0.72,
+          ".",
+          "0x00000000000cf26f"
+        ],
+        [
+          0.65,
+          ".",
+          "0x000000000001ad43"
+        ],
+        [
+          0.62,
+          ".",
+          "StepladderziInternalziArena_zdwappend_info"
+        ],
+        [
+          0.62,
+          ".",
+          "ghczminternal_GHCziInternalziBignumziInteger_integerMul_info"
+        ],
+        [
+          0.59,
+          ".",
+          "ghczminternal_GHCziInternalziList_reverse1_info"
+        ],
+        [
+          0.58,
+          ".",
+          "stg_ap_v_info+0xffffffffffc00017"
+        ],
+        [
+          0.55,
+          ".",
+          "StepladderziInternalziScalarziDecode_decodeStringWith_info"
+        ],
+        [
+          0.54,
+          ".",
+          "StepladderziInternalziArena_zdwnew_info"
+        ],
+        [
+          0.51,
+          ".",
+          "stg_ap_pppv_fast"
+        ],
+        [
+          0.51,
+          ".",
+          "stg_ap_p_info+0xffffffffffc0001b"
+        ],
+        [
+          0.45,
+          ".",
+          "__memchr_avx2"
+        ],
+        [
+          0.44,
+          ".",
+          "ghczminternal_GHCziInternalziStorable_writeDoubleOffPtr1_info"
+        ],
+        [
+          0.44,
+          ".",
+          "0x00000000000d03a8"
+        ],
+        [
+          0.42,
+          ".",
+          "0x0000000000045fb8"
+        ],
+        [
+          0.4,
+          ".",
+          "StepladderziAP214ziModel_merge_info"
+        ],
+        [
+          0.39,
+          ".",
+          "0x0000000000046066"
+        ],
+        [
+          0.38,
+          ".",
+          "StepladderziAP214ziDispatch_eventDecoder1_info"
+        ],
+        [
+          0.38,
+          ".",
+          "StepladderziAP214ziDispatch_withEntity_info"
+        ],
+        [
+          0.37,
+          ".",
+          "StepladderziAP214ziModel_readChunks2_info"
+        ],
+        [
+          0.34,
+          ".",
+          "0x00000000000cf469"
+        ],
+        [
+          0.34,
+          ".",
+          "StepladderziInternalziArena_zdwsnapshotPrim_info"
+        ],
+        [
+          0.34,
+          ".",
+          "0x00000000000d0368"
+        ],
+        [
+          0.33,
+          ".",
+          "stg_ap_stk_pp"
+        ],
+        [
+          0.3,
+          ".",
+          "allocateMightFail"
+        ],
+        [
+          0.3,
+          ".",
+          "0x0000000000045fba"
+        ],
+        [
+          0.28,
+          ".",
+          "0x000000000004606e"
+        ],
+        [
+          0.27,
+          ".",
+          "stg_newByteArrayzh"
+        ],
+        [
+          0.27,
+          ".",
+          "todo_block_full"
+        ],
+        [
+          0.27,
+          ".",
+          "0x00000000000cf2f0"
+        ],
+        [
+          0.27,
+          ".",
+          "0x00000000000d0383"
+        ],
+        [
+          0.25,
+          ".",
+          "0x000000000004e4df"
+        ],
+        [
+          0.24,
+          ".",
+          "textzm2zi1zi5zm9c489d059f3682152f92ebed7b49a67f6842f6116e30ce36976eb97c36218bf4_DataziTextziEncoding_zdwdecodeLatin1_info"
+        ],
+        [
+          0.23,
+          ".",
+          "StepladderziInternalziStructure_zdfEqEventzuzdczeze1_info"
+        ],
+        [
+          0.23,
+          ".",
+          "stg_ap_pv_fast"
+        ],
+        [
+          0.23,
+          ".",
+          "0x000000000001ad45"
+        ],
+        [
+          0.22,
+          ".",
+          "0x000000000004e4e3"
+        ],
+        [
+          0.2,
+          ".",
+          "0x000000000032f4ac"
+        ],
+        [
+          0.2,
+          ".",
+          "0x00000000000ceae2"
+        ],
+        [
+          0.2,
+          ".",
+          "allocateArrBytes"
+        ],
+        [
+          0.2,
+          ".",
+          "ghczminternal_GHCziInternalziBignumziInteger_integerAdd_info"
+        ],
+        [
+          0.19,
+          ".",
+          "__memmove_avx_unaligned_erms"
+        ],
+        [
+          0.19,
+          ".",
+          "0x00000000000cf417"
+        ],
+        [
+          0.19,
+          ".",
+          "containerszm0zi8zi1zm1e07_DataziMapziInternal_zdwlinkLzu_info"
+        ],
+        [
+          0.18,
+          ".",
+          "0x0000000000046059"
+        ],
+        [
+          0.18,
+          ".",
+          "0x00000000000cf998"
+        ],
+        [
+          0.17,
+          ".",
+          "StepladderziAP214ziModel_zdszdwsplitzuzdszdwpolyzugo12_info"
+        ],
+        [
+          0.17,
+          ".",
+          "GarbageCollect"
+        ],
+        [
+          0.17,
+          ".",
+          "memcmp@plt"
+        ],
+        [
+          0.17,
+          ".",
+          "StepladderziInternalziEventDecoder_zdwpolyzugo12_info"
+        ],
+        [
+          0.17,
+          ".",
+          "ghczminternal_GHCziInternalziStorable_writeInt64OffPtr1_info"
+        ],
+        [
+          0.17,
+          ".",
+          "stg_ap_pppp_fast"
+        ],
+        [
+          0.16,
+          ".",
+          "StepladderziAP214ziEvents_decodeAction4_info"
+        ],
+        [
+          0.16,
+          ".",
+          "0x0000000000046086"
+        ],
+        [
+          0.16,
+          ".",
+          "0x00000000000cfbd8"
+        ],
+        [
+          0.16,
+          ".",
+          "scavenge_until_all_done"
+        ],
+        [
+          0.15,
+          ".",
+          "0x00000000000aaf24"
+        ],
+        [
+          0.15,
+          ".",
+          "StepladderziInternalziEventDecoder_zdwreference_info"
+        ],
+        [
+          0.15,
+          ".",
+          "0x000000000004608e"
+        ],
+        [
+          0.15,
+          ".",
+          "__gmpn_tdiv_qr"
+        ],
+        [
+          0.15,
+          ".",
+          "0x00000000000cf276"
+        ],
+        [
+          0.14,
+          ".",
+          "StepladderziInternalziEventDecoder_reference7_info"
+        ],
+        [
+          0.14,
+          ".",
+          "freeGroup"
+        ],
+        [
+          0.14,
+          ".",
+          "stg_IND_STATIC_info+0xffffffffffc00007"
+        ],
+        [
+          0.14,
+          ".",
+          "stg_ap_pppv_info+0xffffffffffc00000"
+        ],
+        [
+          0.14,
+          ".",
+          "StepladderziAP214ziEvents_decodeAmountOfSubstanceMeasureWithUnit67_info"
+        ],
+        [
+          0.14,
+          ".",
+          "stg_shrinkMutableByteArrayzh"
+        ],
+        [
+          0.14,
+          ".",
+          "StepladderziInternalziEventDecoder_zdwreal_info"
+        ],
+        [
+          0.14,
+          ".",
+          "stg_ap_pp_info+0xffffffffffc002b2"
+        ],
+        [
+          0.14,
+          ".",
+          "0x00000000000d0330"
+        ],
+        [
+          0.14,
+          ".",
+          "0x00000000000cfc03"
+        ],
+        [
+          0.13,
+          ".",
+          "__memset_avx2_unaligned_erms"
+        ],
+        [
+          0.13,
+          ".",
+          "0x00000000000d0311"
+        ],
+        [
+          0.12,
+          ".",
+          "__gmpn_lshift_zen"
+        ],
+        [
+          0.12,
+          ".",
+          "0x00000000000cf380"
+        ],
+        [
+          0.11,
+          ".",
+          "StepladderziInternalziEventDecoder_packedArray1_info"
+        ],
+        [
+          0.11,
+          ".",
+          "ghczminternal_GHCziInternalziBignumziInteger_integerLezh_info"
+        ],
+        [
+          0.11,
+          ".",
+          "stg_resizzeMutableByteArrayzh"
+        ],
+        [
+          0.11,
+          ".",
+          "ghczminternal_GHCziInternalziBignumziInteger_integerShiftLzh_info"
+        ],
+        [
+          0.11,
+          ".",
+          "0x00000000000d03b8"
+        ],
+        [
+          0.11,
+          ".",
+          "ghczminternal_GHCziInternalziForeignziStorable_sizzeOf_info"
+        ],
+        [
+          0.11,
+          ".",
+          "stg_ap_stk_p"
+        ],
+        [
+          0.11,
+          ".",
+          "0x00000000000ceddc"
+        ],
+        [
+          0.11,
+          ".",
+          "0x00000000000cf292"
+        ],
+        [
+          0.11,
+          ".",
+          "alloc_todo_block"
+        ],
+        [
+          0.1,
+          ".",
+          "StepladderziInternalziEventDecoder_number5_info"
+        ],
+        [
+          0.1,
+          ".",
+          "ghczminternal_GHCziInternalziFloat_zdwzdsfromRatzqzq_info"
+        ],
+        [
+          0.1,
+          ".",
+          "stg_keepAlivezh"
+        ],
+        [
+          0.1,
+          ".",
+          "StepladderziModelziTypes_zdWSuppliedText_info"
+        ],
+        [
+          0.1,
+          ".",
+          "0x0000000000045fbe"
+        ],
+        [
+          0.1,
+          ".",
+          "0x000000000004605e"
+        ],
+        [
+          0.1,
+          ".",
+          "0x000000000004e4d9"
+        ]
+      ]
+    },
+    "native": {
+      "runs": [
+        {
+          "strategy": "file-read/evented-typed-AP214/source-ID-map; save=Builder/file-close",
+          "measurement": "full-typed-load-only; no save or verification reload",
+          "load_start_ns": "541813590893846",
+          "load_stop_ns": "541818363614335",
+          "load_seconds": "4.772720489",
+          "load_gc_elapsed_ns": "641673906",
+          "load_gc_cpu_ns": "640521617",
+          "load_collections": "3229",
+          "load_major_collections": "2",
+          "load_copied_bytes": "1592696040",
+          "load_allocated_bytes": "14057901472",
+          "load_live_bytes_after_gc": "662730128",
+          "entities": "3645173",
+          "cycles:u": 21806746398,
+          "instructions:u": 58126583864,
+          "branches:u": 13594428281,
+          "branch-misses:u": 41701904,
+          "minor-faults": 108480,
+          "major-faults": 0
+        },
+        {
+          "strategy": "file-read/evented-typed-AP214/source-ID-map; save=Builder/file-close",
+          "measurement": "full-typed-load-only; no save or verification reload",
+          "load_start_ns": "541885810859449",
+          "load_stop_ns": "541890625398409",
+          "load_seconds": "4.81453896",
+          "load_gc_elapsed_ns": "650444520",
+          "load_gc_cpu_ns": "648947043",
+          "load_collections": "3229",
+          "load_major_collections": "2",
+          "load_copied_bytes": "1592696040",
+          "load_allocated_bytes": "14057901472",
+          "load_live_bytes_after_gc": "662730128",
+          "entities": "3645173",
+          "cycles:u": 21988920301,
+          "instructions:u": 58126589071,
+          "branches:u": 13594429006,
+          "branch-misses:u": 42492869,
+          "minor-faults": 108480,
+          "major-faults": 0
+        },
+        {
+          "strategy": "file-read/evented-typed-AP214/source-ID-map; save=Builder/file-close",
+          "measurement": "full-typed-load-only; no save or verification reload",
+          "load_start_ns": "541901806061972",
+          "load_stop_ns": "541906581314758",
+          "load_seconds": "4.775252786",
+          "load_gc_elapsed_ns": "647323739",
+          "load_gc_cpu_ns": "646025960",
+          "load_collections": "3229",
+          "load_major_collections": "2",
+          "load_copied_bytes": "1592696040",
+          "load_allocated_bytes": "14057901472",
+          "load_live_bytes_after_gc": "662730128",
+          "entities": "3645173",
+          "cycles:u": 21872497210,
+          "instructions:u": 58126585757,
+          "branches:u": 13594428125,
+          "branch-misses:u": 41781105,
+          "minor-faults": 108480,
+          "major-faults": 0
+        },
+        {
+          "strategy": "file-read/evented-typed-AP214/source-ID-map; save=Builder/file-close",
+          "measurement": "full-typed-load-only; no save or verification reload",
+          "load_start_ns": "541918143521986",
+          "load_stop_ns": "541922932067676",
+          "load_seconds": "4.78854569",
+          "load_gc_elapsed_ns": "650999954",
+          "load_gc_cpu_ns": "649695631",
+          "load_collections": "3229",
+          "load_major_collections": "2",
+          "load_copied_bytes": "1592696040",
+          "load_allocated_bytes": "14057901472",
+          "load_live_bytes_after_gc": "662730128",
+          "entities": "3645173",
+          "cycles:u": 21873207904,
+          "instructions:u": 58126586957,
+          "branches:u": 13594428650,
+          "branch-misses:u": 42141841,
+          "minor-faults": 108478,
+          "major-faults": 0
+        },
+        {
+          "strategy": "file-read/evented-typed-AP214/source-ID-map; save=Builder/file-close",
+          "measurement": "full-typed-load-only; no save or verification reload",
+          "load_start_ns": "541961111249981",
+          "load_stop_ns": "541965882494526",
+          "load_seconds": "4.771244545",
+          "load_gc_elapsed_ns": "645342683",
+          "load_gc_cpu_ns": "644036095",
+          "load_collections": "3229",
+          "load_major_collections": "2",
+          "load_copied_bytes": "1592696040",
+          "load_allocated_bytes": "14057901472",
+          "load_live_bytes_after_gc": "662730128",
+          "entities": "3645173",
+          "cycles:u": 21867794884,
+          "instructions:u": 58126587810,
+          "branches:u": 13594428363,
+          "branch-misses:u": 41990621,
+          "minor-faults": 108479,
+          "major-faults": 0
+        }
+      ],
+      "median": {
+        "load_seconds": 4.775252786,
+        "load_gc_elapsed_ns": 647323739,
+        "load_allocated_bytes": 14057901472,
+        "load_copied_bytes": 1592696040,
+        "load_live_bytes_after_gc": 662730128,
+        "cycles:u": 21872497210,
+        "instructions:u": 58126586957,
+        "branches:u": 13594428363,
+        "branch-misses:u": 41990621,
+        "minor-faults": 108480,
+        "major-faults": 0,
+        "branch_misses_pct": 0.30888110833910465,
+        "load_range_seconds": [
+          4.771244545,
+          4.81453896
+        ]
+      },
+      "samples": [
+        [
+          9.76,
+          ".",
+          "StepladderziInternalziIncremental_zdwzdsdrive_info"
+        ],
+        [
+          9.56,
+          ".",
+          "StepladderziInternalziDocumentStream_zdwrecognizze_info"
+        ],
+        [
+          7.61,
+          ".",
+          "evacuate"
+        ],
+        [
+          4.26,
+          ".",
+          "StepladderziInternalziDecimal_zdwdecodeReal_info"
+        ],
+        [
+          3.21,
+          ".",
+          "__memcmp_avx2_movbe"
+        ],
+        [
+          2.95,
+          ".",
+          "StepladderziInternalziEventDecoder_resume1_info"
+        ],
+        [
+          2.94,
+          ".",
+          "StepladderziInternalziStructure_zdwtransition_info"
+        ],
+        [
+          2.78,
+          ".",
+          "scavenge_block"
+        ],
+        [
+          1.78,
+          "k",
+          "0000000000000000"
+        ],
+        [
+          1.77,
+          ".",
+          "StepladderziInternalziEventDecoder_atom2_info"
+        ],
+        [
+          1.59,
+          ".",
+          "stg_gc_noregs"
+        ],
+        [
+          1.46,
+          ".",
+          "StepladderziAP214ziDispatch_zdwgo12_info"
+        ],
+        [
+          1.33,
+          ".",
+          "bytestringzm0zi12zi2zi0zm8be7_DataziByteStringziInternalziType_zdwcompareBytes_info"
+        ],
+        [
+          1.32,
+          ".",
+          "StepladderziInternalziLabel_zdwdecimalLabelCases_info"
+        ],
+        [
+          1.19,
+          ".",
+          "0x00000000000e207f"
+        ],
+        [
+          1.03,
+          ".",
+          "stg_ap_v_info+0xffffffffffc0001f"
+        ],
+        [
+          0.98,
+          ".",
+          "stg_upd_frame_info+0xffffffffffc00090"
+        ],
+        [
+          0.94,
+          ".",
+          "stg_ap_0_fast"
+        ],
+        [
+          0.87,
+          ".",
+          "allocatePinned"
+        ],
+        [
+          0.86,
+          ".",
+          "0x00000000000a5545"
+        ],
+        [
+          0.86,
+          ".",
+          "0x00000000000a554b"
+        ],
+        [
+          0.81,
+          ".",
+          "stg_ap_stk_pp"
+        ],
+        [
+          0.76,
+          ".",
+          "stg_ap_pp_fast"
+        ],
+        [
+          0.75,
+          ".",
+          "StepladderziInternalziArena_zdwappend_info"
+        ],
+        [
+          0.72,
+          ".",
+          "stg_ap_p_fast"
+        ],
+        [
+          0.71,
+          ".",
+          "stg_ap_p_info+0xffffffffffc00000"
+        ],
+        [
+          0.7,
+          ".",
+          "0x000000000009d0bc"
+        ],
+        [
+          0.69,
+          ".",
+          "ghczminternal_GHCziInternalziList_reverse1_info"
+        ],
+        [
+          0.64,
+          ".",
+          "stg_PAP_apply"
+        ],
+        [
+          0.62,
+          ".",
+          "ghczminternal_GHCziInternalziBignumziInteger_integerMul_info"
+        ],
+        [
+          0.62,
+          ".",
+          "StepladderziAP214ziDispatch_withEntity_info"
+        ],
+        [
+          0.52,
+          ".",
+          "StepladderziInternalziScalarziDecode_decodeStringWith_info"
+        ],
+        [
+          0.51,
+          ".",
+          "stg_ap_ppv_fast"
+        ],
+        [
+          0.5,
+          ".",
+          "ghczminternal_GHCziInternalziStorable_writeDoubleOffPtr1_info"
+        ],
+        [
+          0.49,
+          ".",
+          "stg_ap_pppv_fast"
+        ],
+        [
+          0.47,
+          ".",
+          "0x000000000009d0be"
+        ],
+        [
+          0.46,
+          ".",
+          "0x000000000000f00b"
+        ],
+        [
+          0.45,
+          ".",
+          "StepladderziInternalziArena_zdwnew_info"
+        ],
+        [
+          0.45,
+          ".",
+          "0x000000000006e048"
+        ],
+        [
+          0.44,
+          ".",
+          "stg_newByteArrayzh"
+        ],
+        [
+          0.44,
+          ".",
+          "0x000000000009d010"
+        ],
+        [
+          0.44,
+          ".",
+          "0x00000000000e31b8"
+        ],
+        [
+          0.43,
+          ".",
+          "StepladderziAP214ziModel_merge_info"
+        ],
+        [
+          0.41,
+          ".",
+          "StepladderziAP214ziModel_readChunks2_info"
+        ],
+        [
+          0.39,
+          ".",
+          "0x00000000000e31cc"
+        ],
+        [
+          0.39,
+          ".",
+          "allocateMightFail"
+        ],
+        [
+          0.38,
+          ".",
+          "__memchr_avx2"
+        ],
+        [
+          0.38,
+          ".",
+          "0x00000000000e2279"
+        ],
+        [
+          0.35,
+          ".",
+          "0x00000000000e3178"
+        ],
+        [
+          0.34,
+          ".",
+          "StepladderziAP214ziDispatch_eventDecoder1_info"
+        ],
+        [
+          0.33,
+          ".",
+          "textzm2zi1zi5zm9c489d059f3682152f92ebed7b49a67f6842f6116e30ce36976eb97c36218bf4_DataziTextziEncoding_zdwdecodeLatin1_info"
+        ],
+        [
+          0.32,
+          ".",
+          "0x000000000009d012"
+        ],
+        [
+          0.31,
+          ".",
+          "__memmove_avx_unaligned_erms"
+        ],
+        [
+          0.3,
+          ".",
+          "StepladderziInternalziArena_zdwsnapshotPrim_info"
+        ],
+        [
+          0.28,
+          ".",
+          "0x00000000000e31c4"
+        ],
+        [
+          0.28,
+          ".",
+          "0x00000000000a553b"
+        ],
+        [
+          0.28,
+          ".",
+          "StepladderziAP214ziEvents_decodeActionProperty9_info"
+        ],
+        [
+          0.28,
+          ".",
+          "0x00000000000a5537"
+        ],
+        [
+          0.26,
+          ".",
+          "0x000000000000f00d"
+        ],
+        [
+          0.24,
+          ".",
+          "ghczminternal_GHCziInternalziBignumziInteger_integerAdd_info"
+        ],
+        [
+          0.24,
+          ".",
+          "0x00000000000e20a2"
+        ],
+        [
+          0.23,
+          ".",
+          "0x00000000000e2100"
+        ],
+        [
+          0.23,
+          ".",
+          "0x000000000009d0c6"
+        ],
+        [
+          0.23,
+          ".",
+          "containerszm0zi8zi1zm1e07_DataziMapziInternal_zdwlinkLzu_info"
+        ],
+        [
+          0.22,
+          ".",
+          "stg_newAlignedPinnedByteArrayzh"
+        ],
+        [
+          0.22,
+          ".",
+          "todo_block_full"
+        ],
+        [
+          0.22,
+          ".",
+          "0x00000000000e20c2"
+        ],
+        [
+          0.22,
+          ".",
+          "0x00000000000e31c8"
+        ],
+        [
+          0.21,
+          ".",
+          "allocateArrBytes"
+        ],
+        [
+          0.2,
+          ".",
+          "StepladderziInternalziEventDecoder_packedArray1_info"
+        ],
+        [
+          0.2,
+          ".",
+          "stg_shrinkMutableByteArrayzh"
+        ],
+        [
+          0.2,
+          ".",
+          "0x00000000000e2086"
+        ],
+        [
+          0.19,
+          ".",
+          "StepladderziInternalziStructure_zdfEqEventzuzdczeze1_info"
+        ],
+        [
+          0.18,
+          ".",
+          "0x00000000000e2227"
+        ],
+        [
+          0.18,
+          ".",
+          "StepladderziInternalziEventDecoder_reference7_info"
+        ],
+        [
+          0.18,
+          ".",
+          "StepladderziInternalziEventDecoder_zdwpolyzugo12_info"
+        ],
+        [
+          0.17,
+          ".",
+          "stg_ap_pv_fast"
+        ],
+        [
+          0.17,
+          ".",
+          "0x00000000000e18db"
+        ],
+        [
+          0.17,
+          ".",
+          "stg_IND_STATIC_info+0xffffffffffc00000"
+        ],
+        [
+          0.17,
+          ".",
+          "stg_ap_pppp_fast"
+        ],
+        [
+          0.17,
+          ".",
+          "ghczminternal_GHCziInternalziStorable_writeInt64OffPtr1_info"
+        ],
+        [
+          0.16,
+          ".",
+          "memcmp@plt"
+        ],
+        [
+          0.16,
+          ".",
+          "StepladderziAP214ziModel_zdszdwsplitzuzdszdwpolyzugo12_info"
+        ],
+        [
+          0.16,
+          ".",
+          "0x000000000009d0e6"
+        ],
+        [
+          0.15,
+          ".",
+          "0x00000000000e3121"
+        ],
+        [
+          0.15,
+          ".",
+          "ghczminternal_GHCziInternalziBignumziBigNat_bigNatShiftLzh_info"
+        ],
+        [
+          0.15,
+          ".",
+          "0x000000000009d0de"
+        ],
+        [
+          0.15,
+          ".",
+          "StepladderziAP214ziEvents_decodeAmountOfSubstanceMeasureWithUnit67_info"
+        ],
+        [
+          0.15,
+          ".",
+          "sl_store_ref"
+        ],
+        [
+          0.15,
+          ".",
+          "0x00000000000e27a8"
+        ],
+        [
+          0.14,
+          ".",
+          "__gmpn_tdiv_qr"
+        ],
+        [
+          0.14,
+          ".",
+          "0x00000000000e29e8"
+        ],
+        [
+          0.14,
+          ".",
+          "StepladderziInternalziEventDecoder_zdwreal_info"
+        ],
+        [
+          0.14,
+          ".",
+          "ghczminternal_GHCziInternalziBignumziInteger_integerShiftLzh_info"
+        ],
+        [
+          0.14,
+          ".",
+          "stg_ap_pppv_info+0xffffffffffc00003"
+        ],
+        [
+          0.14,
+          ".",
+          "0x000000000007382c"
+        ],
+        [
+          0.13,
+          ".",
+          "ghczminternal_GHCziInternalziFloat_zdwzdsfromRatzqzq_info"
+        ],
+        [
+          0.13,
+          ".",
+          "0x00000000000e2071"
+        ],
+        [
+          0.12,
+          ".",
+          "0x00000000000e31bc"
+        ],
+        [
+          0.12,
+          ".",
+          "StepladderziModelziTypes_zdWSuppliedText_info"
+        ],
+        [
+          0.11,
+          ".",
+          "ghczminternal_GHCziInternalziBignumziInteger_integerLezh_info"
+        ],
+        [
+          0.11,
+          ".",
+          "integer_gmp_mpn_lshift"
+        ],
+        [
+          0.11,
+          ".",
+          "0x000000000009d0e2"
+        ],
+        [
+          0.11,
+          ".",
+          "0x000000000006e654"
+        ],
+        [
+          0.11,
+          ".",
+          "stg_resizzeMutableByteArrayzh"
+        ],
+        [
+          0.11,
+          ".",
+          "0x00000000000e18f2"
+        ],
+        [
+          0.11,
+          ".",
+          "0x00000000000e3140"
+        ],
+        [
+          0.11,
+          ".",
+          "0x00000000000e228e"
+        ],
+        [
+          0.1,
+          ".",
+          "containerszm0zi8zi1zm1e07_DataziMapziInternal_zdwascLinkTop_info"
+        ],
+        [
+          0.1,
+          ".",
+          "0x000000000009d0c2"
+        ],
+        [
+          0.1,
+          ".",
+          "0x00000000000e319f"
+        ],
+        [
+          0.1,
+          ".",
+          "0x00000000000e31d3"
+        ],
+        [
+          0.1,
+          ".",
+          "0x00000000000e2190"
+        ],
+        [
+          0.1,
+          ".",
+          "StepladderziInternalziEventDecoder_zdwreference_info"
+        ],
+        [
+          0.1,
+          ".",
+          "__memset_avx2_unaligned_erms"
+        ]
+      ]
+    },
+    "bytes": {
+      "runs": [
+        {
+          "strategy": "file-read/evented-typed-AP214/source-ID-map; save=Builder/file-close",
+          "measurement": "full-typed-load-only; no save or verification reload",
+          "load_start_ns": "541808234967321",
+          "load_stop_ns": "541813086842869",
+          "load_seconds": "4.851875548",
+          "load_gc_elapsed_ns": "648469804",
+          "load_gc_cpu_ns": "647360665",
+          "load_collections": "3228",
+          "load_major_collections": "2",
+          "load_copied_bytes": "1592031336",
+          "load_allocated_bytes": "14057901472",
+          "load_live_bytes_after_gc": "662730128",
+          "entities": "3645173",
+          "cycles:u": 22090371521,
+          "instructions:u": 58131246192,
+          "branches:u": 13592082353,
+          "branch-misses:u": 42015089,
+          "minor-faults": 108438,
+          "major-faults": 0
+        },
+        {
+          "strategy": "file-read/evented-typed-AP214/source-ID-map; save=Builder/file-close",
+          "measurement": "full-typed-load-only; no save or verification reload",
+          "load_start_ns": "541880512683277",
+          "load_stop_ns": "541885316277703",
+          "load_seconds": "4.803594426",
+          "load_gc_elapsed_ns": "650293009",
+          "load_gc_cpu_ns": "649255204",
+          "load_collections": "3228",
+          "load_major_collections": "2",
+          "load_copied_bytes": "1592031336",
+          "load_allocated_bytes": "14057901472",
+          "load_live_bytes_after_gc": "662730128",
+          "entities": "3645173",
+          "cycles:u": 21922114496,
+          "instructions:u": 58131243609,
+          "branches:u": 13592081322,
+          "branch-misses:u": 42048258,
+          "minor-faults": 108437,
+          "major-faults": 0
+        },
+        {
+          "strategy": "file-read/evented-typed-AP214/source-ID-map; save=Builder/file-close",
+          "measurement": "full-typed-load-only; no save or verification reload",
+          "load_start_ns": "541896526035826",
+          "load_stop_ns": "541901306817421",
+          "load_seconds": "4.780781595",
+          "load_gc_elapsed_ns": "655685917",
+          "load_gc_cpu_ns": "654444738",
+          "load_collections": "3228",
+          "load_major_collections": "2",
+          "load_copied_bytes": "1592031336",
+          "load_allocated_bytes": "14057901472",
+          "load_live_bytes_after_gc": "662730128",
+          "entities": "3645173",
+          "cycles:u": 21898435684,
+          "instructions:u": 58131242768,
+          "branches:u": 13592081338,
+          "branch-misses:u": 42051999,
+          "minor-faults": 108437,
+          "major-faults": 0
+        },
+        {
+          "strategy": "file-read/evented-typed-AP214/source-ID-map; save=Builder/file-close",
+          "measurement": "full-typed-load-only; no save or verification reload",
+          "load_start_ns": "541939803729260",
+          "load_stop_ns": "541944616097255",
+          "load_seconds": "4.812367995",
+          "load_gc_elapsed_ns": "649348594",
+          "load_gc_cpu_ns": "648176155",
+          "load_collections": "3228",
+          "load_major_collections": "2",
+          "load_copied_bytes": "1592031336",
+          "load_allocated_bytes": "14057901472",
+          "load_live_bytes_after_gc": "662730128",
+          "entities": "3645173",
+          "cycles:u": 22016546293,
+          "instructions:u": 58131244731,
+          "branches:u": 13592082256,
+          "branch-misses:u": 41953799,
+          "minor-faults": 108438,
+          "major-faults": 0
+        },
+        {
+          "strategy": "file-read/evented-typed-AP214/source-ID-map; save=Builder/file-close",
+          "measurement": "full-typed-load-only; no save or verification reload",
+          "load_start_ns": "541955812644249",
+          "load_stop_ns": "541960604964258",
+          "load_seconds": "4.792320009",
+          "load_gc_elapsed_ns": "645333454",
+          "load_gc_cpu_ns": "644197299",
+          "load_collections": "3228",
+          "load_major_collections": "2",
+          "load_copied_bytes": "1592031336",
+          "load_allocated_bytes": "14057901472",
+          "load_live_bytes_after_gc": "662730128",
+          "entities": "3645173",
+          "cycles:u": 21949030300,
+          "instructions:u": 58131242039,
+          "branches:u": 13592080914,
+          "branch-misses:u": 42041583,
+          "minor-faults": 108437,
+          "major-faults": 0
+        }
+      ],
+      "median": {
+        "load_seconds": 4.803594426,
+        "load_gc_elapsed_ns": 649348594,
+        "load_allocated_bytes": 14057901472,
+        "load_copied_bytes": 1592031336,
+        "load_live_bytes_after_gc": 662730128,
+        "cycles:u": 21949030300,
+        "instructions:u": 58131243609,
+        "branches:u": 13592081338,
+        "branch-misses:u": 42041583,
+        "minor-faults": 108437,
+        "major-faults": 0,
+        "branch_misses_pct": 0.30930938356337256,
+        "load_range_seconds": [
+          4.780781595,
+          4.851875548
+        ]
+      },
+      "samples": [
+        [
+          10.19,
+          ".",
+          "StepladderziInternalziIncremental_zdwzdsdrive_info"
+        ],
+        [
+          9.62,
+          ".",
+          "StepladderziInternalziDocumentStream_zdwrecognizze_info"
+        ],
+        [
+          8.09,
+          ".",
+          "evacuate"
+        ],
+        [
+          4.29,
+          ".",
+          "StepladderziInternalziDecimal_zdwdecodeReal_info"
+        ],
+        [
+          3.0,
+          ".",
+          "__memcmp_avx2_movbe"
+        ],
+        [
+          2.83,
+          ".",
+          "StepladderziInternalziStructure_zdwtransition_info"
+        ],
+        [
+          2.54,
+          ".",
+          "scavenge_block"
+        ],
+        [
+          2.51,
+          ".",
+          "StepladderziInternalziEventDecoder_resume1_info"
+        ],
+        [
+          1.77,
+          ".",
+          "StepladderziInternalziEventDecoder_atom2_info"
+        ],
+        [
+          1.7,
+          "k",
+          "0000000000000000"
+        ],
+        [
+          1.53,
+          ".",
+          "StepladderziInternalziLabel_zdwdecimalLabelCases_info"
+        ],
+        [
+          1.44,
+          ".",
+          "stg_gc_noregs"
+        ],
+        [
+          1.31,
+          ".",
+          "StepladderziAP214ziDispatch_zdwgo12_info"
+        ],
+        [
+          1.25,
+          ".",
+          "stg_upd_frame_info+0xffffffffffc00023"
+        ],
+        [
+          1.21,
+          ".",
+          "bytestringzm0zi12zi2zi0zm8be7_DataziByteStringziInternalziType_zdwcompareBytes_info"
+        ],
+        [
+          1.04,
+          ".",
+          "stg_PAP_apply"
+        ],
+        [
+          0.97,
+          ".",
+          "stg_ap_0_fast"
+        ],
+        [
+          0.92,
+          ".",
+          "0x0000000000042f9d"
+        ],
+        [
+          0.86,
+          ".",
+          "0x00000000000cf0e4"
+        ],
+        [
+          0.83,
+          ".",
+          "allocatePinned"
+        ],
+        [
+          0.82,
+          ".",
+          "stg_ap_p_fast"
+        ],
+        [
+          0.77,
+          ".",
+          "0x00000000000cdf9f"
+        ],
+        [
+          0.74,
+          ".",
+          "0x0000000000042fa3"
+        ],
+        [
+          0.69,
+          ".",
+          "stg_ap_v_info+0xffffffffffc00214"
+        ],
+        [
+          0.67,
+          ".",
+          "ghczminternal_GHCziInternalziList_reverse1_info"
+        ],
+        [
+          0.65,
+          ".",
+          "StepladderziInternalziArena_zdwappend_info"
+        ],
+        [
+          0.64,
+          ".",
+          "0x00000000000119c3"
+        ],
+        [
+          0.6,
+          ".",
+          "stg_ap_p_info+0xffffffffffc000e9"
+        ],
+        [
+          0.6,
+          ".",
+          "StepladderziAP214ziDispatch_eventDecoder1_info"
+        ],
+        [
+          0.59,
+          ".",
+          "0x000000000003ab14"
+        ],
+        [
+          0.57,
+          ".",
+          "ghczminternal_GHCziInternalziBignumziInteger_integerMul_info"
+        ],
+        [
+          0.56,
+          ".",
+          "StepladderziInternalziScalarziDecode_decodeStringWith_info"
+        ],
+        [
+          0.56,
+          ".",
+          "__memchr_avx2"
+        ],
+        [
+          0.54,
+          ".",
+          "stg_ap_pp_fast"
+        ],
+        [
+          0.51,
+          ".",
+          "ghczminternal_GHCziInternalziStorable_writeDoubleOffPtr1_info"
+        ],
+        [
+          0.5,
+          ".",
+          "stg_ap_ppv_fast"
+        ],
+        [
+          0.49,
+          ".",
+          "StepladderziAP214ziDispatch_withEntity_info"
+        ],
+        [
+          0.46,
+          ".",
+          "stg_ap_pppv_fast"
+        ],
+        [
+          0.46,
+          ".",
+          "StepladderziInternalziArena_zdwnew_info"
+        ],
+        [
+          0.45,
+          ".",
+          "StepladderziAP214ziModel_merge_info"
+        ],
+        [
+          0.44,
+          ".",
+          "0x000000000003ab16"
+        ],
+        [
+          0.43,
+          ".",
+          "StepladderziInternalziArena_zdwsnapshotPrim_info"
+        ],
+        [
+          0.42,
+          ".",
+          "StepladderziAP214ziModel_readChunks2_info"
+        ],
+        [
+          0.41,
+          ".",
+          "stg_newByteArrayzh"
+        ],
+        [
+          0.41,
+          ".",
+          "allocateMightFail"
+        ],
+        [
+          0.38,
+          ".",
+          "0x00000000000cf0b3"
+        ],
+        [
+          0.38,
+          ".",
+          "0x00000000000cf0d8"
+        ],
+        [
+          0.36,
+          ".",
+          "0x00000000000cf098"
+        ],
+        [
+          0.36,
+          ".",
+          "0x000000000003aa68"
+        ],
+        [
+          0.31,
+          ".",
+          "ghczminternal_GHCziInternalziBignumziInteger_integerAdd_info"
+        ],
+        [
+          0.3,
+          ".",
+          "textzm2zi1zi5zm9c489d059f3682152f92ebed7b49a67f6842f6116e30ce36976eb97c36218bf4_DataziTextziEncoding_zdwdecodeLatin1_info"
+        ],
+        [
+          0.28,
+          ".",
+          "0x000000000003aa6a"
+        ],
+        [
+          0.27,
+          ".",
+          "0x0000000000042f93"
+        ],
+        [
+          0.27,
+          ".",
+          "0x00000000000ce199"
+        ],
+        [
+          0.26,
+          ".",
+          "0x0000000000042f8f"
+        ],
+        [
+          0.25,
+          ".",
+          "StepladderziInternalziStructure_zdfEqEventzuzdczeze1_info"
+        ],
+        [
+          0.24,
+          ".",
+          "containerszm0zi8zi1zm1e07_DataziMapziInternal_zdwlinkLzu_info"
+        ],
+        [
+          0.23,
+          ".",
+          "0x00000000000cdfba"
+        ],
+        [
+          0.23,
+          ".",
+          "allocateArrBytes"
+        ],
+        [
+          0.22,
+          ".",
+          "__memmove_avx_unaligned_erms"
+        ],
+        [
+          0.22,
+          ".",
+          "stg_ap_pv_fast"
+        ],
+        [
+          0.22,
+          ".",
+          "StepladderziInternalziEventDecoder_zdwreal_info"
+        ],
+        [
+          0.22,
+          ".",
+          "stg_shrinkMutableByteArrayzh"
+        ],
+        [
+          0.21,
+          ".",
+          "StepladderziAP214ziEvents_decodeAmountOfSubstanceMeasureWithUnit67_info"
+        ],
+        [
+          0.21,
+          ".",
+          "0x00000000000119c5"
+        ],
+        [
+          0.21,
+          ".",
+          "0x00000000000cd812"
+        ],
+        [
+          0.2,
+          ".",
+          "stg_newAlignedPinnedByteArrayzh"
+        ],
+        [
+          0.2,
+          ".",
+          "0x00000000000ce020"
+        ],
+        [
+          0.2,
+          ".",
+          "StepladderziInternalziEventDecoder_reference7_info"
+        ],
+        [
+          0.2,
+          ".",
+          "stg_ap_stk_pp"
+        ],
+        [
+          0.2,
+          ".",
+          "todo_block_full"
+        ],
+        [
+          0.2,
+          ".",
+          "StepladderziInternalziEventDecoder_zdwpolyzugo12_info"
+        ],
+        [
+          0.2,
+          ".",
+          "StepladderziAP214ziModel_zdszdwsplitzuzdszdwpolyzugo12_info"
+        ],
+        [
+          0.19,
+          ".",
+          "StepladderziAP214ziEvents_decodeAction4_info"
+        ],
+        [
+          0.19,
+          ".",
+          "sl_store_ref"
+        ],
+        [
+          0.19,
+          ".",
+          "0x000000000003ab1e"
+        ],
+        [
+          0.17,
+          ".",
+          "0x00000000000cdfda"
+        ],
+        [
+          0.17,
+          ".",
+          "stg_IND_STATIC_info+0xffffffffffc00004"
+        ],
+        [
+          0.16,
+          ".",
+          "0x00000000000ab00c"
+        ],
+        [
+          0.16,
+          ".",
+          "StepladderziInternalziEventDecoder_textValue2_info"
+        ],
+        [
+          0.16,
+          ".",
+          "StepladderziModelziTypes_zdWSuppliedText_info"
+        ],
+        [
+          0.16,
+          ".",
+          "__gmpn_tdiv_qr"
+        ],
+        [
+          0.15,
+          ".",
+          "0x00000000000ce147"
+        ],
+        [
+          0.15,
+          ".",
+          "0x00000000000cdac8"
+        ],
+        [
+          0.15,
+          ".",
+          "ghczminternal_GHCziInternalziStorable_writeInt64OffPtr1_info"
+        ],
+        [
+          0.15,
+          ".",
+          "stg_ap_pppp_fast"
+        ],
+        [
+          0.15,
+          ".",
+          "stg_ap_pppv_info+0xffffffffffc00000"
+        ],
+        [
+          0.15,
+          ".",
+          "0x000000000003ab3a"
+        ],
+        [
+          0.15,
+          ".",
+          "0x00000000000ce6c8"
+        ],
+        [
+          0.15,
+          ".",
+          "0x00000000000cf041"
+        ],
+        [
+          0.14,
+          ".",
+          "ghczminternal_GHCziInternalziFloat_zdwzdsfromRatzqzq_info"
+        ],
+        [
+          0.14,
+          ".",
+          "ghczminternal_GHCziInternalziForeignziStorable_sizzeOf_info"
+        ],
+        [
+          0.14,
+          ".",
+          "memcmp@plt"
+        ],
+        [
+          0.14,
+          ".",
+          "stg_resizzeMutableByteArrayzh"
+        ],
+        [
+          0.14,
+          ".",
+          "0x00000000000cdfe6"
+        ],
+        [
+          0.14,
+          ".",
+          "0x00000000000ce908"
+        ],
+        [
+          0.13,
+          ".",
+          "0x000000000003ab09"
+        ],
+        [
+          0.13,
+          ".",
+          "0x000000000003ab36"
+        ],
+        [
+          0.13,
+          ".",
+          "StepladderziInternalziEventDecoder_packedArray1_info"
+        ],
+        [
+          0.13,
+          ".",
+          "__gmpn_lshift_zen"
+        ],
+        [
+          0.13,
+          ".",
+          "0x00000000000cf060"
+        ],
+        [
+          0.13,
+          ".",
+          "StepladderziInternalziEventDecoder_number5_info"
+        ],
+        [
+          0.12,
+          ".",
+          "ghczminternal_GHCziInternalziBignumziInteger_integerShiftLzh_info"
+        ],
+        [
+          0.12,
+          ".",
+          "primitivezm0zi9zi1zi0zm3c9dfefb4f7d97bf6ae38eb3502475d873cb3ecbbf14bd2ad44a5c613da0b349_DataziPrimitiveziTypes_sizzeOfTypezh_info"
+        ],
+        [
+          0.12,
+          ".",
+          "stg_ap_v_fast"
+        ],
+        [
+          0.12,
+          ".",
+          "0x00000000000ce1ae"
+        ],
+        [
+          0.12,
+          ".",
+          "0x00000000000ce929"
+        ],
+        [
+          0.12,
+          ".",
+          "ghczminternal_GHCziInternalziBignumziInteger_integerFromBigNatzh_info"
+        ],
+        [
+          0.12,
+          ".",
+          "integer_gmp_mpn_lshift"
+        ],
+        [
+          0.11,
+          ".",
+          "StepladderziInternalziEventDecoder_zdwreference_info"
+        ],
+        [
+          0.11,
+          ".",
+          "__memset_avx2_unaligned_erms"
+        ],
+        [
+          0.1,
+          ".",
+          "stg_ap_stk_p"
+        ],
+        [
+          0.1,
+          ".",
+          "0x00000000000cdf98"
+        ],
+        [
+          0.1,
+          ".",
+          "0x00000000000cf0dc"
+        ],
+        [
+          0.1,
+          ".",
+          "allocateArrBytesPinned"
+        ],
+        [
+          0.1,
+          ".",
+          "ghczminternal_GHCziInternalziBignumziBigNat_bigNatShiftLzh_info"
+        ],
+        [
+          0.1,
+          ".",
+          "ghczminternal_GHCziInternalziForeignziStorable_alignment_info"
+        ],
+        [
+          0.1,
+          ".",
+          "0x000000000003ab3e"
+        ],
+        [
+          0.1,
+          ".",
+          "0x0000000000042f89"
+        ],
+        [
+          0.1,
+          ".",
+          "0x00000000000cdf84"
+        ]
+      ]
+    },
+    "small": {
+      "runs": [
+        {
+          "strategy": "file-read/evented-typed-AP214/source-ID-map; save=Builder/file-close",
+          "measurement": "full-typed-load-only; no save or verification reload",
+          "load_start_ns": "541824549168032",
+          "load_stop_ns": "541829410773022",
+          "load_seconds": "4.86160499",
+          "load_gc_elapsed_ns": "649077466",
+          "load_gc_cpu_ns": "647669765",
+          "load_collections": "3228",
+          "load_major_collections": "2",
+          "load_copied_bytes": "1592031336",
+          "load_allocated_bytes": "14057901472",
+          "load_live_bytes_after_gc": "662730128",
+          "entities": "3645173",
+          "cycles:u": 22178092800,
+          "instructions:u": 58135210128,
+          "branches:u": 13592048920,
+          "branch-misses:u": 42447679,
+          "minor-faults": 108436,
+          "major-faults": 0
+        },
+        {
+          "strategy": "file-read/evented-typed-AP214/source-ID-map; save=Builder/file-close",
+          "measurement": "full-typed-load-only; no save or verification reload",
+          "load_start_ns": "541869629363575",
+          "load_stop_ns": "541874439408939",
+          "load_seconds": "4.810045364",
+          "load_gc_elapsed_ns": "648140795",
+          "load_gc_cpu_ns": "646989257",
+          "load_collections": "3228",
+          "load_major_collections": "2",
+          "load_copied_bytes": "1592031336",
+          "load_allocated_bytes": "14057901472",
+          "load_live_bytes_after_gc": "662730128",
+          "entities": "3645173",
+          "cycles:u": 21910742172,
+          "instructions:u": 58135209531,
+          "branches:u": 13592049534,
+          "branch-misses:u": 41895044,
+          "minor-faults": 108436,
+          "major-faults": 0
+        },
+        {
+          "strategy": "file-read/evented-typed-AP214/source-ID-map; save=Builder/file-close",
+          "measurement": "full-typed-load-only; no save or verification reload",
+          "load_start_ns": "541912773812463",
+          "load_stop_ns": "541917639231597",
+          "load_seconds": "4.865419134",
+          "load_gc_elapsed_ns": "643117683",
+          "load_gc_cpu_ns": "642164055",
+          "load_collections": "3228",
+          "load_major_collections": "2",
+          "load_copied_bytes": "1592031336",
+          "load_allocated_bytes": "14057901472",
+          "load_live_bytes_after_gc": "662730128",
+          "entities": "3645173",
+          "cycles:u": 22142674610,
+          "instructions:u": 58135210168,
+          "branches:u": 13592048865,
+          "branch-misses:u": 42545261,
+          "minor-faults": 108436,
+          "major-faults": 0
+        },
+        {
+          "strategy": "file-read/evented-typed-AP214/source-ID-map; save=Builder/file-close",
+          "measurement": "full-typed-load-only; no save or verification reload",
+          "load_start_ns": "541929098375059",
+          "load_stop_ns": "541933931431869",
+          "load_seconds": "4.83305681",
+          "load_gc_elapsed_ns": "643338099",
+          "load_gc_cpu_ns": "641958919",
+          "load_collections": "3228",
+          "load_major_collections": "2",
+          "load_copied_bytes": "1592031336",
+          "load_allocated_bytes": "14057901472",
+          "load_live_bytes_after_gc": "662730128",
+          "entities": "3645173",
+          "cycles:u": 22165388136,
+          "instructions:u": 58135231123,
+          "branches:u": 13592053101,
+          "branch-misses:u": 42460716,
+          "minor-faults": 108436,
+          "major-faults": 0
+        },
+        {
+          "strategy": "file-read/evented-typed-AP214/source-ID-map; save=Builder/file-close",
+          "measurement": "full-typed-load-only; no save or verification reload",
+          "load_start_ns": "541945121374215",
+          "load_stop_ns": "541949952753290",
+          "load_seconds": "4.831379075",
+          "load_gc_elapsed_ns": "641604688",
+          "load_gc_cpu_ns": "640357203",
+          "load_collections": "3228",
+          "load_major_collections": "2",
+          "load_copied_bytes": "1592031336",
+          "load_allocated_bytes": "14057901472",
+          "load_live_bytes_after_gc": "662730128",
+          "entities": "3645173",
+          "cycles:u": 22143140718,
+          "instructions:u": 58135230502,
+          "branches:u": 13592052996,
+          "branch-misses:u": 42128493,
+          "minor-faults": 108436,
+          "major-faults": 0
+        }
+      ],
+      "median": {
+        "load_seconds": 4.83305681,
+        "load_gc_elapsed_ns": 643338099,
+        "load_allocated_bytes": 14057901472,
+        "load_copied_bytes": 1592031336,
+        "load_live_bytes_after_gc": 662730128,
+        "cycles:u": 22143140718,
+        "instructions:u": 58135210168,
+        "branches:u": 13592049534,
+        "branch-misses:u": 42447679,
+        "minor-faults": 108436,
+        "major-faults": 0,
+        "branch_misses_pct": 0.312297853931585,
+        "load_range_seconds": [
+          4.810045364,
+          4.865419134
+        ]
+      },
+      "samples": [
+        [
+          10.69,
+          ".",
+          "StepladderziInternalziDocumentStream_zdwrecognizze_info"
+        ],
+        [
+          10.27,
+          ".",
+          "StepladderziInternalziIncremental_zdwzdsdrive_info"
+        ],
+        [
+          7.8,
+          ".",
+          "evacuate"
+        ],
+        [
+          4.55,
+          ".",
+          "StepladderziInternalziDecimal_zdwdecodeReal_info"
+        ],
+        [
+          3.21,
+          ".",
+          "__memcmp_avx2_movbe"
+        ],
+        [
+          2.77,
+          ".",
+          "StepladderziInternalziEventDecoder_resume1_info"
+        ],
+        [
+          2.74,
+          ".",
+          "scavenge_block"
+        ],
+        [
+          2.3,
+          ".",
+          "StepladderziInternalziStructure_zdwtransition_info"
+        ],
+        [
+          1.65,
+          "k",
+          "0000000000000000"
+        ],
+        [
+          1.6,
+          ".",
+          "stg_gc_noregs"
+        ],
+        [
+          1.45,
+          ".",
+          "StepladderziAP214ziDispatch_zdwgo12_info"
+        ],
+        [
+          1.35,
+          ".",
+          "StepladderziInternalziEventDecoder_atom2_info"
+        ],
+        [
+          1.31,
+          ".",
+          "StepladderziInternalziLabel_zdwdecimalLabelCases_info"
+        ],
+        [
+          1.26,
+          ".",
+          "bytestringzm0zi12zi2zi0zm8be7_DataziByteStringziInternalziType_zdwcompareBytes_info"
+        ],
+        [
+          1.24,
+          ".",
+          "stg_upd_frame_info+0xffffffffffc00023"
+        ],
+        [
+          1.08,
+          ".",
+          "stg_PAP_apply"
+        ],
+        [
+          1.07,
+          ".",
+          "stg_ap_0_fast"
+        ],
+        [
+          0.92,
+          ".",
+          "allocatePinned"
+        ],
+        [
+          0.85,
+          ".",
+          "0x000000000005b9eb"
+        ],
+        [
+          0.81,
+          ".",
+          "0x000000000005b9e5"
+        ],
+        [
+          0.81,
+          ".",
+          "0x00000000000caa1f"
+        ],
+        [
+          0.79,
+          ".",
+          "0x00000000000cbb64"
+        ],
+        [
+          0.76,
+          ".",
+          "0x000000000005355c"
+        ],
+        [
+          0.69,
+          ".",
+          "StepladderziInternalziArena_zdwappend_info"
+        ],
+        [
+          0.67,
+          ".",
+          "ghczminternal_GHCziInternalziBignumziInteger_integerMul_info"
+        ],
+        [
+          0.67,
+          ".",
+          "ghczminternal_GHCziInternalziList_reverse1_info"
+        ],
+        [
+          0.66,
+          ".",
+          "stg_ap_p_fast"
+        ],
+        [
+          0.65,
+          ".",
+          "ghczminternal_GHCziInternalziStorable_writeDoubleOffPtr1_info"
+        ],
+        [
+          0.58,
+          ".",
+          "stg_ap_pp_fast"
+        ],
+        [
+          0.57,
+          ".",
+          "stg_ap_p_info+0xffffffffffc00238"
+        ],
+        [
+          0.54,
+          ".",
+          "stg_ap_v_info+0xffffffffffc0010d"
+        ],
+        [
+          0.53,
+          ".",
+          "StepladderziInternalziScalarziDecode_decodeStringWith_info"
+        ],
+        [
+          0.53,
+          ".",
+          "StepladderziAP214ziDispatch_withEntity_info"
+        ],
+        [
+          0.51,
+          ".",
+          "StepladderziInternalziArena_zdwnew_info"
+        ],
+        [
+          0.49,
+          ".",
+          "StepladderziAP214ziModel_merge_info"
+        ],
+        [
+          0.48,
+          ".",
+          "stg_ap_ppv_fast"
+        ],
+        [
+          0.47,
+          ".",
+          "StepladderziAP214ziDispatch_eventDecoder1_info"
+        ],
+        [
+          0.46,
+          ".",
+          "StepladderziAP214ziModel_readChunks2_info"
+        ],
+        [
+          0.46,
+          ".",
+          "0x00000000000119c3"
+        ],
+        [
+          0.45,
+          ".",
+          "stg_ap_pppv_fast"
+        ],
+        [
+          0.45,
+          ".",
+          "0x000000000005355e"
+        ],
+        [
+          0.45,
+          ".",
+          "allocateMightFail"
+        ],
+        [
+          0.4,
+          ".",
+          "0x00000000000534b0"
+        ],
+        [
+          0.4,
+          ".",
+          "__memchr_avx2"
+        ],
+        [
+          0.39,
+          ".",
+          "0x00000000000cbb58"
+        ],
+        [
+          0.37,
+          ".",
+          "StepladderziInternalziArena_zdwsnapshotPrim_info"
+        ],
+        [
+          0.34,
+          ".",
+          "stg_newByteArrayzh"
+        ],
+        [
+          0.32,
+          ".",
+          "0x00000000000cac19"
+        ],
+        [
+          0.3,
+          ".",
+          "0x00000000000cbb18"
+        ],
+        [
+          0.28,
+          ".",
+          "textzm2zi1zi5zm9c489d059f3682152f92ebed7b49a67f6842f6116e30ce36976eb97c36218bf4_DataziTextziEncoding_zdwdecodeLatin1_info"
+        ],
+        [
+          0.28,
+          ".",
+          "0x00000000000534b2"
+        ],
+        [
+          0.27,
+          ".",
+          "0x00000000000cbb33"
+        ],
+        [
+          0.26,
+          ".",
+          "stg_ap_stk_pp"
+        ],
+        [
+          0.26,
+          ".",
+          "0x00000000000119c5"
+        ],
+        [
+          0.25,
+          ".",
+          "ghczminternal_GHCziInternalziBignumziInteger_integerAdd_info"
+        ],
+        [
+          0.25,
+          ".",
+          "stg_newAlignedPinnedByteArrayzh"
+        ],
+        [
+          0.25,
+          ".",
+          "0x000000000005b9d7"
+        ],
+        [
+          0.24,
+          ".",
+          "__memmove_avx_unaligned_erms"
+        ],
+        [
+          0.23,
+          ".",
+          "0x000000000005b9db"
+        ],
+        [
+          0.22,
+          ".",
+          "StepladderziInternalziStructure_zdfEqEventzuzdczeze1_info"
+        ],
+        [
+          0.22,
+          ".",
+          "containerszm0zi8zi1zm1e07_DataziMapziInternal_zdwlinkLzu_info"
+        ],
+        [
+          0.22,
+          ".",
+          "0x00000000000ca292"
+        ],
+        [
+          0.22,
+          ".",
+          "allocateArrBytes"
+        ],
+        [
+          0.22,
+          ".",
+          "stg_IND_STATIC_info+0xffffffffffc0000e"
+        ],
+        [
+          0.21,
+          ".",
+          "0x0000000000053566"
+        ],
+        [
+          0.21,
+          ".",
+          "0x00000000000caa3a"
+        ],
+        [
+          0.21,
+          ".",
+          "StepladderziInternalziEventDecoder_reference7_info"
+        ],
+        [
+          0.2,
+          ".",
+          "StepladderziInternalziEventDecoder_zdwpolyzugo12_info"
+        ],
+        [
+          0.2,
+          ".",
+          "stg_ap_pv_fast"
+        ],
+        [
+          0.2,
+          ".",
+          "0x000000000005357e"
+        ],
+        [
+          0.19,
+          ".",
+          "stg_shrinkMutableByteArrayzh"
+        ],
+        [
+          0.19,
+          ".",
+          "0x00000000000caaa0"
+        ],
+        [
+          0.18,
+          ".",
+          "StepladderziAP214ziEvents_decodeActionProperty9_info"
+        ],
+        [
+          0.18,
+          ".",
+          "sl_store_ref"
+        ],
+        [
+          0.18,
+          ".",
+          "todo_block_full"
+        ],
+        [
+          0.17,
+          ".",
+          "stg_ap_pppv_info+0xffffffffffc00003"
+        ],
+        [
+          0.17,
+          ".",
+          "0x00000000000cb388"
+        ],
+        [
+          0.16,
+          ".",
+          "StepladderziAP214ziModel_zdszdwsplitzuzdszdwpolyzugo12_info"
+        ],
+        [
+          0.16,
+          ".",
+          "allocateArrBytesPinned"
+        ],
+        [
+          0.16,
+          ".",
+          "0x0000000000053551"
+        ],
+        [
+          0.16,
+          ".",
+          "0x00000000000cb148"
+        ],
+        [
+          0.15,
+          ".",
+          "ghczminternal_GHCziInternalziStorable_writeInt64OffPtr1_info"
+        ],
+        [
+          0.15,
+          ".",
+          "StepladderziInternalziEventDecoder_zdwreference_info"
+        ],
+        [
+          0.15,
+          ".",
+          "StepladderziAP214ziEvents_decodeAmountOfSubstanceMeasureWithUnit67_info"
+        ],
+        [
+          0.15,
+          ".",
+          "0x000000000005b9e1"
+        ],
+        [
+          0.15,
+          ".",
+          "0x00000000000caa5a"
+        ],
+        [
+          0.14,
+          ".",
+          "0x00000000000cbac1"
+        ],
+        [
+          0.14,
+          ".",
+          "StepladderziInternalziEventDecoder_packedArray1_info"
+        ],
+        [
+          0.14,
+          ".",
+          "StepladderziInternalziEventDecoder_zdwreal_info"
+        ],
+        [
+          0.14,
+          ".",
+          "0x0000000000053582"
+        ],
+        [
+          0.14,
+          ".",
+          "StepladderziInternalziEventDecoder_textValue2_info"
+        ],
+        [
+          0.14,
+          ".",
+          "memcmp@plt"
+        ],
+        [
+          0.14,
+          ".",
+          "0x00000000000b6304"
+        ],
+        [
+          0.13,
+          ".",
+          "ghczminternal_GHCziInternalziFloat_zdwzdsfromRatzqzq_info"
+        ],
+        [
+          0.13,
+          ".",
+          "__gmpn_tdiv_qr"
+        ],
+        [
+          0.13,
+          ".",
+          "integer_gmp_mpn_lshift"
+        ],
+        [
+          0.13,
+          ".",
+          "primitivezm0zi9zi1zi0zm3c9dfefb4f7d97bf6ae38eb3502475d873cb3ecbbf14bd2ad44a5c613da0b349_DataziPrimitiveziTypes_sizzeOfTypezh_info"
+        ],
+        [
+          0.13,
+          ".",
+          "stg_ap_pppp_fast"
+        ],
+        [
+          0.12,
+          ".",
+          "ghczminternal_GHCziInternalziBignumziInteger_integerShiftLzh_info"
+        ],
+        [
+          0.12,
+          ".",
+          "stg_resizzeMutableByteArrayzh"
+        ],
+        [
+          0.12,
+          ".",
+          "0x0000000000053586"
+        ],
+        [
+          0.12,
+          ".",
+          "0x00000000000cbae0"
+        ],
+        [
+          0.12,
+          ".",
+          "StepladderziAP214ziEvents_decodeCartesianPoint2_info"
+        ],
+        [
+          0.12,
+          ".",
+          "0x00000000000cabc7"
+        ],
+        [
+          0.11,
+          ".",
+          "ghczminternal_GHCziInternalziBignumziBigNat_bigNatShiftLzh_info"
+        ],
+        [
+          0.11,
+          ".",
+          "stg_ap_v_fast"
+        ],
+        [
+          0.11,
+          ".",
+          "0x00000000000cbb6c"
+        ],
+        [
+          0.11,
+          ".",
+          "__memset_avx2_unaligned_erms"
+        ],
+        [
+          0.11,
+          ".",
+          "containerszm0zi8zi1zm1e07_DataziMapziInternal_zdwascLinkTop_info"
+        ],
+        [
+          0.11,
+          ".",
+          "0x00000000000cac2e"
+        ],
+        [
+          0.11,
+          ".",
+          "StepladderziModelziTypes_zdWSuppliedText_info"
+        ],
+        [
+          0.11,
+          ".",
+          "0x00000000000ca548"
+        ],
+        [
+          0.1,
+          ".",
+          "stg_newPinnedByteArrayzh"
+        ],
+        [
+          0.1,
+          ".",
+          "__gmpn_lshift_zen"
+        ],
+        [
+          0.1,
+          ".",
+          "0x00000000000caa04"
+        ]
+      ]
+    },
+    "cmm": {
+      "runs": [
+        {
+          "strategy": "file-read/evented-typed-AP214/source-ID-map; save=Builder/file-close",
+          "measurement": "full-typed-load-only; no save or verification reload",
+          "load_start_ns": "541829923565147",
+          "load_stop_ns": "541834981781940",
+          "load_seconds": "5.058216793",
+          "load_gc_elapsed_ns": "670450737",
+          "load_gc_cpu_ns": "669206415",
+          "load_collections": "3228",
+          "load_major_collections": "2",
+          "load_copied_bytes": "1592031336",
+          "load_allocated_bytes": "14057901472",
+          "load_live_bytes_after_gc": "662730128",
+          "entities": "3645173",
+          "cycles:u": 23058104589,
+          "instructions:u": 58152933050,
+          "branches:u": 13602098712,
+          "branch-misses:u": 52796649,
+          "minor-faults": 108439,
+          "major-faults": 0
+        },
+        {
+          "strategy": "file-read/evented-typed-AP214/source-ID-map; save=Builder/file-close",
+          "measurement": "full-typed-load-only; no save or verification reload",
+          "load_start_ns": "541874945043413",
+          "load_stop_ns": "541879968383890",
+          "load_seconds": "5.023340477",
+          "load_gc_elapsed_ns": "669800880",
+          "load_gc_cpu_ns": "668460273",
+          "load_collections": "3228",
+          "load_major_collections": "2",
+          "load_copied_bytes": "1592031336",
+          "load_allocated_bytes": "14057901472",
+          "load_live_bytes_after_gc": "662730128",
+          "entities": "3645173",
+          "cycles:u": 22217296978,
+          "instructions:u": 58152922278,
+          "branches:u": 13602098380,
+          "branch-misses:u": 50915656,
+          "minor-faults": 108439,
+          "major-faults": 0
+        },
+        {
+          "strategy": "file-read/evented-typed-AP214/source-ID-map; save=Builder/file-close",
+          "measurement": "full-typed-load-only; no save or verification reload",
+          "load_start_ns": "541891128379518",
+          "load_stop_ns": "541895997377653",
+          "load_seconds": "4.868998135",
+          "load_gc_elapsed_ns": "647362849",
+          "load_gc_cpu_ns": "646066629",
+          "load_collections": "3228",
+          "load_major_collections": "2",
+          "load_copied_bytes": "1592031336",
+          "load_allocated_bytes": "14057901472",
+          "load_live_bytes_after_gc": "662730128",
+          "entities": "3645173",
+          "cycles:u": 22332456281,
+          "instructions:u": 58152923033,
+          "branches:u": 13602095927,
+          "branch-misses:u": 52856454,
+          "minor-faults": 108439,
+          "major-faults": 0
+        },
+        {
+          "strategy": "file-read/evented-typed-AP214/source-ID-map; save=Builder/file-close",
+          "measurement": "full-typed-load-only; no save or verification reload",
+          "load_start_ns": "541934434064802",
+          "load_stop_ns": "541939299780435",
+          "load_seconds": "4.865715633",
+          "load_gc_elapsed_ns": "642085846",
+          "load_gc_cpu_ns": "640904667",
+          "load_collections": "3228",
+          "load_major_collections": "2",
+          "load_copied_bytes": "1592031336",
+          "load_allocated_bytes": "14057901472",
+          "load_live_bytes_after_gc": "662730128",
+          "entities": "3645173",
+          "cycles:u": 22317726184,
+          "instructions:u": 58152921707,
+          "branches:u": 13602095525,
+          "branch-misses:u": 50462296,
+          "minor-faults": 108439,
+          "major-faults": 0
+        },
+        {
+          "strategy": "file-read/evented-typed-AP214/source-ID-map; save=Builder/file-close",
+          "measurement": "full-typed-load-only; no save or verification reload",
+          "load_start_ns": "541950477858251",
+          "load_stop_ns": "541955306737732",
+          "load_seconds": "4.828879481",
+          "load_gc_elapsed_ns": "643754843",
+          "load_gc_cpu_ns": "642313144",
+          "load_collections": "3228",
+          "load_major_collections": "2",
+          "load_copied_bytes": "1592031336",
+          "load_allocated_bytes": "14057901472",
+          "load_live_bytes_after_gc": "662730128",
+          "entities": "3645173",
+          "cycles:u": 22083233216,
+          "instructions:u": 58152919716,
+          "branches:u": 13602095128,
+          "branch-misses:u": 51814494,
+          "minor-faults": 108439,
+          "major-faults": 0
+        }
+      ],
+      "median": {
+        "load_seconds": 4.868998135,
+        "load_gc_elapsed_ns": 647362849,
+        "load_allocated_bytes": 14057901472,
+        "load_copied_bytes": 1592031336,
+        "load_live_bytes_after_gc": 662730128,
+        "cycles:u": 22317726184,
+        "instructions:u": 58152922278,
+        "branches:u": 13602095927,
+        "branch-misses:u": 51814494,
+        "minor-faults": 108439,
+        "major-faults": 0,
+        "branch_misses_pct": 0.3809302204460185,
+        "load_range_seconds": [
+          4.828879481,
+          5.058216793
+        ]
+      },
+      "samples": [
+        [
+          10.41,
+          ".",
+          "StepladderziInternalziDocumentStream_zdwrecognizze_info"
+        ],
+        [
+          9.97,
+          ".",
+          "StepladderziInternalziIncremental_zdwzdsdrive_info"
+        ],
+        [
+          7.75,
+          ".",
+          "evacuate"
+        ],
+        [
+          4.16,
+          ".",
+          "StepladderziInternalziDecimal_zdwdecodeReal_info"
+        ],
+        [
+          3.04,
+          ".",
+          "__memcmp_avx2_movbe"
+        ],
+        [
+          2.94,
+          ".",
+          "StepladderziInternalziStructure_zdwtransition_info"
+        ],
+        [
+          2.68,
+          ".",
+          "scavenge_block"
+        ],
+        [
+          2.66,
+          ".",
+          "StepladderziInternalziEventDecoder_resume1_info"
+        ],
+        [
+          1.69,
+          "k",
+          "0000000000000000"
+        ],
+        [
+          1.53,
+          ".",
+          "StepladderziInternalziEventDecoder_atom2_info"
+        ],
+        [
+          1.46,
+          ".",
+          "StepladderziInternalziLabel_zdwdecimalLabelCases_info"
+        ],
+        [
+          1.4,
+          ".",
+          "stg_gc_noregs"
+        ],
+        [
+          1.34,
+          ".",
+          "stg_upd_frame_info+0xffffffffffc00000"
+        ],
+        [
+          1.28,
+          ".",
+          "bytestringzm0zi12zi2zi0zm8be7_DataziByteStringziInternalziType_zdwcompareBytes_info"
+        ],
+        [
+          1.26,
+          ".",
+          "StepladderziAP214ziDispatch_zdwgo12_info"
+        ],
+        [
+          1.1,
+          ".",
+          "allocatePinned"
+        ],
+        [
+          1.06,
+          ".",
+          "stg_ap_0_fast"
+        ],
+        [
+          1.05,
+          ".",
+          "stg_PAP_apply"
+        ],
+        [
+          1.01,
+          ".",
+          "0x00000000000e234c"
+        ],
+        [
+          0.86,
+          ".",
+          "0x0000000000051465"
+        ],
+        [
+          0.8,
+          ".",
+          "0x000000000005146b"
+        ],
+        [
+          0.79,
+          ".",
+          "stg_ap_p_fast"
+        ],
+        [
+          0.79,
+          ".",
+          "StepladderziInternalziArena_zdwappend_info"
+        ],
+        [
+          0.68,
+          ".",
+          "ghczminternal_GHCziInternalziBignumziInteger_integerMul_info"
+        ],
+        [
+          0.66,
+          ".",
+          "0x0000000000048fdc"
+        ],
+        [
+          0.63,
+          ".",
+          "ghczminternal_GHCziInternalziList_reverse1_info"
+        ],
+        [
+          0.57,
+          ".",
+          "ghczminternal_GHCziInternalziStorable_writeDoubleOffPtr1_info"
+        ],
+        [
+          0.56,
+          ".",
+          "stg_ap_pp_fast"
+        ],
+        [
+          0.54,
+          ".",
+          "StepladderziAP214ziDispatch_withEntity_info"
+        ],
+        [
+          0.53,
+          ".",
+          "StepladderziInternalziArena_zdwnew_info"
+        ],
+        [
+          0.51,
+          ".",
+          "stg_ap_v_info+0xffffffffffc0010d"
+        ],
+        [
+          0.49,
+          ".",
+          "StepladderziInternalziScalarziDecode_decodeStringWith_info"
+        ],
+        [
+          0.49,
+          ".",
+          "__memchr_avx2"
+        ],
+        [
+          0.49,
+          ".",
+          "0x00000000000e1207"
+        ],
+        [
+          0.47,
+          ".",
+          "0x0000000000022d3b"
+        ],
+        [
+          0.46,
+          ".",
+          "stg_ap_pppv_fast"
+        ],
+        [
+          0.45,
+          ".",
+          "StepladderziAP214ziModel_readChunks2_info"
+        ],
+        [
+          0.45,
+          ".",
+          "StepladderziAP214ziModel_merge_info"
+        ],
+        [
+          0.45,
+          ".",
+          "stg_newPinnedByteArrayzh"
+        ],
+        [
+          0.45,
+          ".",
+          "stg_ap_ppv_fast"
+        ],
+        [
+          0.44,
+          ".",
+          "stg_ap_p_info+0xffffffffffc0001b"
+        ],
+        [
+          0.43,
+          ".",
+          "0x00000000000e2340"
+        ],
+        [
+          0.43,
+          ".",
+          "0x0000000000048fde"
+        ],
+        [
+          0.41,
+          ".",
+          "StepladderziAP214ziDispatch_eventDecoder1_info"
+        ],
+        [
+          0.4,
+          ".",
+          "StepladderziInternalziArena_zdwsnapshotPrim_info"
+        ],
+        [
+          0.38,
+          ".",
+          "0x0000000000048f30"
+        ],
+        [
+          0.37,
+          ".",
+          "stg_newByteArrayzh"
+        ],
+        [
+          0.37,
+          ".",
+          "0x00000000000e2300"
+        ],
+        [
+          0.35,
+          ".",
+          "allocateMightFail"
+        ],
+        [
+          0.34,
+          ".",
+          "0x00000000000e231b"
+        ],
+        [
+          0.33,
+          ".",
+          "0x00000000000e1401"
+        ],
+        [
+          0.29,
+          ".",
+          "0x0000000000048f32"
+        ],
+        [
+          0.27,
+          ".",
+          "ghczminternal_GHCziInternalziBignumziInteger_integerAdd_info"
+        ],
+        [
+          0.27,
+          ".",
+          "stg_ap_stk_pp"
+        ],
+        [
+          0.26,
+          ".",
+          "sl_store_ref"
+        ],
+        [
+          0.25,
+          ".",
+          "0x0000000000051457"
+        ],
+        [
+          0.25,
+          ".",
+          "textzm2zi1zi5zm9c489d059f3682152f92ebed7b49a67f6842f6116e30ce36976eb97c36218bf4_DataziTextziEncoding_zdwdecodeLatin1_info"
+        ],
+        [
+          0.24,
+          ".",
+          "StepladderziInternalziEventDecoder_zdwpolyzugo12_info"
+        ],
+        [
+          0.24,
+          ".",
+          "0x00000000000e1930"
+        ],
+        [
+          0.24,
+          ".",
+          "containerszm0zi8zi1zm1e07_DataziMapziInternal_zdwlinkLzu_info"
+        ],
+        [
+          0.23,
+          ".",
+          "0x000000000005145b"
+        ],
+        [
+          0.23,
+          ".",
+          "__memmove_avx_unaligned_erms"
+        ],
+        [
+          0.23,
+          ".",
+          "0x00000000000e120e"
+        ],
+        [
+          0.22,
+          ".",
+          "0x0000000000022d3d"
+        ],
+        [
+          0.22,
+          ".",
+          "0x00000000000e1288"
+        ],
+        [
+          0.22,
+          ".",
+          "StepladderziAP214ziEvents_decodeAmountOfSubstanceMeasureWithUnit67_info"
+        ],
+        [
+          0.22,
+          ".",
+          "StepladderziAP214ziModel_zdszdwsplitzuzdszdwpolyzugo12_info"
+        ],
+        [
+          0.22,
+          ".",
+          "0x0000000000048fe6"
+        ],
+        [
+          0.21,
+          ".",
+          "0x00000000000e13af"
+        ],
+        [
+          0.21,
+          ".",
+          "StepladderziAP214ziEvents_decodeAction4_info"
+        ],
+        [
+          0.21,
+          ".",
+          "StepladderziInternalziEventDecoder_reference7_info"
+        ],
+        [
+          0.21,
+          ".",
+          "StepladderziInternalziStructure_zdfEqEventzuzdczeze1_info"
+        ],
+        [
+          0.21,
+          ".",
+          "stg_ap_pv_fast"
+        ],
+        [
+          0.2,
+          ".",
+          "allocateArrBytes"
+        ],
+        [
+          0.2,
+          ".",
+          "ghczminternal_GHCziInternalziStorable_writeInt64OffPtr1_info"
+        ],
+        [
+          0.2,
+          ".",
+          "0x0000000000048fd1"
+        ],
+        [
+          0.19,
+          ".",
+          "0x00000000000e122a"
+        ],
+        [
+          0.18,
+          ".",
+          "todo_block_full"
+        ],
+        [
+          0.18,
+          ".",
+          "StepladderziInternalziEventDecoder_packedArray1_info"
+        ],
+        [
+          0.18,
+          ".",
+          "0x0000000000048ffe"
+        ],
+        [
+          0.18,
+          ".",
+          "StepladderziInternalziEventDecoder_zdwreal_info"
+        ],
+        [
+          0.17,
+          ".",
+          "stg_IND_STATIC_info+0xffffffffffc0000e"
+        ],
+        [
+          0.17,
+          ".",
+          "__gmpn_tdiv_qr"
+        ],
+        [
+          0.17,
+          ".",
+          "0x0000000000049002"
+        ],
+        [
+          0.16,
+          ".",
+          "ghczminternal_GHCziInternalziFloat_zdwzdsfromRatzqzq_info"
+        ],
+        [
+          0.16,
+          ".",
+          "0x00000000000e0a7a"
+        ],
+        [
+          0.16,
+          ".",
+          "stg_newAlignedPinnedByteArrayzh"
+        ],
+        [
+          0.15,
+          ".",
+          "stg_ap_pppv_info+0xffffffffffc00003"
+        ],
+        [
+          0.15,
+          ".",
+          "stg_ap_stk_p"
+        ],
+        [
+          0.14,
+          ".",
+          "primitivezm0zi9zi1zi0zm3c9dfefb4f7d97bf6ae38eb3502475d873cb3ecbbf14bd2ad44a5c613da0b349_DataziPrimitiveziTypes_sizzeOfTypezh_info"
+        ],
+        [
+          0.14,
+          ".",
+          "stg_resizzeMutableByteArrayzh"
+        ],
+        [
+          0.14,
+          ".",
+          "stg_shrinkMutableByteArrayzh"
+        ],
+        [
+          0.14,
+          ".",
+          "__memset_avx2_unaligned_erms"
+        ],
+        [
+          0.14,
+          ".",
+          "stg_ap_pppp_fast"
+        ],
+        [
+          0.13,
+          ".",
+          "memcmp@plt"
+        ],
+        [
+          0.13,
+          ".",
+          "stg_ap_v_fast"
+        ],
+        [
+          0.13,
+          ".",
+          "allocateArrBytesPinned"
+        ],
+        [
+          0.13,
+          ".",
+          "0x0000000000022d41"
+        ],
+        [
+          0.13,
+          ".",
+          "0x0000000000048f36"
+        ],
+        [
+          0.13,
+          ".",
+          "0x00000000000a59ac"
+        ],
+        [
+          0.12,
+          ".",
+          "0x0000000000051461"
+        ],
+        [
+          0.12,
+          ".",
+          "0x00000000000e1b91"
+        ],
+        [
+          0.12,
+          ".",
+          "ghczminternal_GHCziInternalziBignumziInteger_integerShiftLzh_info"
+        ],
+        [
+          0.12,
+          ".",
+          "0x00000000000e1b70"
+        ],
+        [
+          0.12,
+          ".",
+          "0x00000000000e22a9"
+        ],
+        [
+          0.12,
+          ".",
+          "__gmpn_lshift_zen"
+        ],
+        [
+          0.12,
+          ".",
+          "0x0000000000049006"
+        ],
+        [
+          0.12,
+          ".",
+          "0x00000000000e11ec"
+        ],
+        [
+          0.12,
+          ".",
+          "0x000000000009c7b4"
+        ],
+        [
+          0.11,
+          ".",
+          "StepladderziInternalziEventDecoder_number5_info"
+        ],
+        [
+          0.11,
+          ".",
+          "0x0000000000048f22"
+        ],
+        [
+          0.11,
+          ".",
+          "0x00000000000e1358"
+        ],
+        [
+          0.11,
+          ".",
+          "0x00000000000e13c2"
+        ],
+        [
+          0.11,
+          ".",
+          "StepladderziInternalziEventDecoder_reference2_info"
+        ],
+        [
+          0.11,
+          ".",
+          "0x00000000000e0ddb"
+        ],
+        [
+          0.11,
+          ".",
+          "0x00000000000e2354"
+        ],
+        [
+          0.1,
+          ".",
+          "integer_gmp_mpn_lshift"
+        ]
+      ]
+    }
+  },
+  "verification": {
+    "stock": {
+      "exe": "94f08cc861391d0dad4521141eef8aa57dc75a185a71f7b49b7e0350ae1d7635",
+      "canonical": "ce8b87af6574a09de208a9fa7765ccb5a3ca6fdb60b8178837609e5fd5eca031",
+      "verified": {
+        "strategy": "file-read/evented-typed-AP214/source-ID-map; save=Builder/file-close",
+        "load_start_ns": "541791917082261",
+        "load_stop_ns": "541797619076984",
+        "load_seconds": "5.701994723",
+        "load_gc_elapsed_ns": "1302306382",
+        "load_gc_cpu_ns": "1300845404",
+        "load_collections": "3283",
+        "load_major_collections": "3",
+        "load_copied_bytes": "2426423152",
+        "load_allocated_bytes": "14289310864",
+        "load_live_bytes_after_gc": "720994960",
+        "entities": "3645173",
+        "save_start_ns": "541798331905533",
+        "save_stop_ns": "541799897722590",
+        "save_seconds": "1.565817057",
+        "save_gc_elapsed_ns": "425922482",
+        "save_gc_cpu_ns": "425339468",
+        "save_collections": "1021",
+        "save_major_collections": "1",
+        "save_copied_bytes": "729831440",
+        "save_allocated_bytes": "4250166704",
+        "save_live_bytes_after_gc": "210800",
+        "verification": "canonical-reread-write-equal"
+      }
+    },
+    "native": {
+      "exe": "59572162f0a534184c4346558502563b86dbf61e69724740e2455f2213588197",
+      "canonical": "ce8b87af6574a09de208a9fa7765ccb5a3ca6fdb60b8178837609e5fd5eca031",
+      "verified": {
+        "strategy": "file-read/evented-typed-AP214/source-ID-map; save=Builder/file-close",
+        "load_start_ns": "541791917097760",
+        "load_stop_ns": "541797018986821",
+        "load_seconds": "5.101889061",
+        "load_gc_elapsed_ns": "701333239",
+        "load_gc_cpu_ns": "700237547",
+        "load_collections": "3229",
+        "load_major_collections": "2",
+        "load_copied_bytes": "1592728552",
+        "load_allocated_bytes": "14057870000",
+        "load_live_bytes_after_gc": "662823728",
+        "entities": "3645173",
+        "save_start_ns": "541797884434931",
+        "save_stop_ns": "541799442312272",
+        "save_seconds": "1.557877341",
+        "save_gc_elapsed_ns": "432011460",
+        "save_gc_cpu_ns": "431325181",
+        "save_collections": "1071",
+        "save_major_collections": "2",
+        "save_copied_bytes": "731440104",
+        "save_allocated_bytes": "4455083664",
+        "save_live_bytes_after_gc": "210728",
+        "verification": "canonical-reread-write-equal"
+      }
+    },
+    "bytes": {
+      "exe": "4dac2b73473cfb1e10e539c75b900e5ad84c6fca49b8bf8d8aef9d2814e79dcf",
+      "canonical": "ce8b87af6574a09de208a9fa7765ccb5a3ca6fdb60b8178837609e5fd5eca031",
+      "verified": {
+        "strategy": "file-read/evented-typed-AP214/source-ID-map; save=Builder/file-close",
+        "load_start_ns": "541791917476544",
+        "load_stop_ns": "541797077708826",
+        "load_seconds": "5.160232282",
+        "load_gc_elapsed_ns": "704424578",
+        "load_gc_cpu_ns": "703494628",
+        "load_collections": "3228",
+        "load_major_collections": "2",
+        "load_copied_bytes": "1592286968",
+        "load_allocated_bytes": "14057869440",
+        "load_live_bytes_after_gc": "662823704",
+        "entities": "3645173",
+        "save_start_ns": "541797925639164",
+        "save_stop_ns": "541799452852323",
+        "save_seconds": "1.527213159",
+        "save_gc_elapsed_ns": "423046184",
+        "save_gc_cpu_ns": "422428803",
+        "save_collections": "1071",
+        "save_major_collections": "2",
+        "save_copied_bytes": "731440056",
+        "save_allocated_bytes": "4455083664",
+        "save_live_bytes_after_gc": "210704",
+        "verification": "canonical-reread-write-equal"
+      }
+    },
+    "small": {
+      "exe": "0fa73b866e08d8a286f37f5a8fe0c98d7e720ea1297dcc70c269edd0e700727b",
+      "canonical": "ce8b87af6574a09de208a9fa7765ccb5a3ca6fdb60b8178837609e5fd5eca031",
+      "verified": {
+        "strategy": "file-read/evented-typed-AP214/source-ID-map; save=Builder/file-close",
+        "load_start_ns": "541791917857723",
+        "load_stop_ns": "541797060629650",
+        "load_seconds": "5.142771927",
+        "load_gc_elapsed_ns": "703915641",
+        "load_gc_cpu_ns": "703062368",
+        "load_collections": "3228",
+        "load_major_collections": "2",
+        "load_copied_bytes": "1592286968",
+        "load_allocated_bytes": "14057869440",
+        "load_live_bytes_after_gc": "662823704",
+        "entities": "3645173",
+        "save_start_ns": "541797919159541",
+        "save_stop_ns": "541799448968577",
+        "save_seconds": "1.529809036",
+        "save_gc_elapsed_ns": "420454812",
+        "save_gc_cpu_ns": "419906287",
+        "save_collections": "1071",
+        "save_major_collections": "2",
+        "save_copied_bytes": "731440056",
+        "save_allocated_bytes": "4455083664",
+        "save_live_bytes_after_gc": "210704",
+        "verification": "canonical-reread-write-equal"
+      }
+    },
+    "cmm": {
+      "exe": "4bf99d08bdbbcebab7d097da75744505d60bbb08e72833e222826f1379394361",
+      "canonical": "ce8b87af6574a09de208a9fa7765ccb5a3ca6fdb60b8178837609e5fd5eca031",
+      "verified": {
+        "strategy": "file-read/evented-typed-AP214/source-ID-map; save=Builder/file-close",
+        "load_start_ns": "541791917864837",
+        "load_stop_ns": "541797107684629",
+        "load_seconds": "5.189819792",
+        "load_gc_elapsed_ns": "698903250",
+        "load_gc_cpu_ns": "698093948",
+        "load_collections": "3228",
+        "load_major_collections": "2",
+        "load_copied_bytes": "1592286824",
+        "load_allocated_bytes": "14057869424",
+        "load_live_bytes_after_gc": "662823656",
+        "entities": "3645173",
+        "save_start_ns": "541797969853965",
+        "save_stop_ns": "541799509716354",
+        "save_seconds": "1.539862389",
+        "save_gc_elapsed_ns": "416656240",
+        "save_gc_cpu_ns": "416285131",
+        "save_collections": "1071",
+        "save_major_collections": "2",
+        "save_copied_bytes": "731439960",
+        "save_allocated_bytes": "4455083664",
+        "save_live_bytes_after_gc": "210656",
+        "verification": "canonical-reread-write-equal"
+      }
+    }
+  },
+  "plan": {
+    "seed": 13910870893039491858,
+    "rng": "Python random.Random MT19937; shuffle then rotate",
+    "orders": [
+      [
+        "bytes",
+        "native",
+        "stock",
+        "small",
+        "cmm"
+      ],
+      [
+        "stock",
+        "small",
+        "cmm",
+        "bytes",
+        "native"
+      ],
+      [
+        "cmm",
+        "bytes",
+        "native",
+        "stock",
+        "small"
+      ],
+      [
+        "native",
+        "stock",
+        "small",
+        "cmm",
+        "bytes"
+      ],
+      [
+        "small",
+        "cmm",
+        "bytes",
+        "native",
+        "stock"
+      ]
+    ],
+    "input": "/home/carter/Downloads/stepladder-monsters/Voron_2.4r2_Assembly.step",
+    "sha3": "ac7c5547b6d7c3a2a5a1171c1513768360d21d7899cb100c1949b0050cefedf3",
+    "cpu": 2
+  }
+}

@@ -1,0 +1,1 @@
+79 layouts: two fresh records each, major before writes, minor after each write, major before observation: passed

@@ -1,4 +1,5 @@
--- Local evaluation of the structural monadic traversal in Carter's ralist.
--- Requires ralist commit a674d1b0e5eef5c1b948229a188a6411083e795e
--- on intern/strict-monadic-fold; this API is not in the Hackage 0.4.1.0 tarball.
-packages: . ../ralist
+-- Structural monadic fold not yet in the Hackage 0.4.1.0 release.
+source-repository-package
+  type: git
+  location: https://github.com/cartazio/ralist.git
+  tag: a674d1b0e5eef5c1b948229a188a6411083e795e

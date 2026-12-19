@@ -1,0 +1,44 @@
+{
+  "seed": 13910870893039491858,
+  "rng": "Python random.Random MT19937; shuffle then rotate",
+  "orders": [
+    [
+      "bytes",
+      "native",
+      "stock",
+      "small",
+      "cmm"
+    ],
+    [
+      "stock",
+      "small",
+      "cmm",
+      "bytes",
+      "native"
+    ],
+    [
+      "cmm",
+      "bytes",
+      "native",
+      "stock",
+      "small"
+    ],
+    [
+      "native",
+      "stock",
+      "small",
+      "cmm",
+      "bytes"
+    ],
+    [
+      "small",
+      "cmm",
+      "bytes",
+      "native",
+      "stock"
+    ]
+  ],
+  "input": "/home/carter/Downloads/stepladder-monsters/Voron_2.4r2_Assembly.step",
+  "sha3": "ac7c5547b6d7c3a2a5a1171c1513768360d21d7899cb100c1949b0050cefedf3",
+  "cpu": 2
+}

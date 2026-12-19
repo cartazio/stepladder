@@ -1,0 +1,19 @@
+#include "Cmm.h"
+// GHC 9.14.2, x86-64, nonprofiling, single-capability copying collector.
+// The token-dependent result keeps a native allocation fresh under full laziness.
+sl_ticket (P_ tag) { return (tag); }
+sl_seal (P_ obj) { return (obj); }
+sl_stamp (P_ obj) { return (P_[UNTAG(obj) + SIZEOF_StgHeader]); }
+sl_store_ref (P_ obj, W_ i, P_ x) {
+    P_ base; W_ slot;
+    base = UNTAG(obj);
+    slot = base + SIZEOF_StgHeader + WDS(i);
+    updateRemembSetPushPtr(P_[slot]);
+    P_[slot] = x;
+    recordMutable(base);
+    return ();
+}
+sl_store_word (P_ obj, W_ i, W_ x) {
+    W_[UNTAG(obj) + SIZEOF_StgHeader + WDS(i)] = x;
+    return ();
+}

@@ -1,0 +1,4 @@
+# Keep the generators' final blank lines for exact snapshot comparisons.
+input/** whitespace=blank-at-eol,space-before-tab,-blank-at-eof
+generated/** whitespace=blank-at-eol,space-before-tab,-blank-at-eof
+tests/Laws.hs whitespace=blank-at-eol,space-before-tab,-blank-at-eof

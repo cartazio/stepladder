@@ -18,7 +18,14 @@ extra-source-files: test/upstream/unicode/*.TXT,
                     test/upstream/express/ap238.exp,
                     test/upstream/express/provenance.toml,
                     test/upstream/express/naming.exp,
-                    test-geometry/*.step, test-ap242/*.step
+                    test-geometry/*.step, test-ap242/*.step,
+                    test/corpus/voron-manta.step,
+                    experiments/mixed-layout/shapes.txt,
+                    experiments/mixed-layout/entities.txt,
+                    experiments/mixed-layout/native/Probe.hs,
+                    experiments/mixed-layout/direct/*.py,
+                    experiments/mixed-layout/direct/input/Stepladder/AP214.hs,
+                    experiments/mixed-layout/direct/input/Stepladder/AP214/*.hs
 
 flag specialize-byte-scans
   description: Specialize incremental lexer byte predicates at their call sites
@@ -346,3 +353,99 @@ test-suite internal-laws
   build-depends: parsec >=3.1 && <3.2, transformers >=0.6 && <0.7,
                  primitive >=0.9 && <0.10, bytestring >=0.12 && <0.13,
                  monad-ste ==0.1.0.0, ralist ==0.4.1.0, vector >=0.13 && <0.14
+
+-- Direct AP214 loader: native. Compile the generated decoder once for all clients.
+library ap214-native-core
+  import: settings
+  hs-source-dirs: experiments/mixed-layout/direct/generated, experiments/mixed-layout/direct, src
+  exposed-modules: Layout,
+                   Slots,
+                   Stepladder.AP214,
+                   Stepladder.AP214.ComponentDecode,
+                   Stepladder.AP214.Components,
+                   Stepladder.AP214.Decode,
+                   Stepladder.AP214.Dispatch,
+                   Stepladder.AP214.Encode,
+                   Stepladder.AP214.Events,
+                   Stepladder.AP214.Model,
+                   Stepladder.Codec,
+                   Stepladder.Core,
+                   Stepladder.Internal.Arena,
+                   Stepladder.Internal.Binary,
+                   Stepladder.Internal.CPSState,
+                   Stepladder.Internal.CodePage,
+                   Stepladder.Internal.Core,
+                   Stepladder.Internal.Decimal,
+                   Stepladder.Internal.Diagnostic,
+                   Stepladder.Internal.DocumentStream,
+                   Stepladder.Internal.EventDecoder,
+                   Stepladder.Internal.Incremental,
+                   Stepladder.Internal.Interpret,
+                   Stepladder.Internal.Label,
+                   Stepladder.Internal.NumericAggregate,
+                   Stepladder.Internal.RecordDecoder,
+                   Stepladder.Internal.Ryu.Arithmetic,
+                   Stepladder.Internal.Ryu.Double,
+                   Stepladder.Internal.Scalar,
+                   Stepladder.Internal.Scalar.Decode,
+                   Stepladder.Internal.Scanner,
+                   Stepladder.Internal.Structure,
+                   Stepladder.Internal.Table,
+                   Stepladder.Internal.TypedDecoder,
+                   Stepladder.Model.Component,
+                   Stepladder.Model.Decoder,
+                   Stepladder.Model.Direct,
+                   Stepladder.Model.Encoder,
+                   Stepladder.Model.EventDecoder,
+                   Stepladder.Model.Header,
+                   Stepladder.Model.RecordDecoder,
+                   Stepladder.Model.Stream,
+                   Stepladder.Model.Types,
+                   Stepladder.Numeric,
+                   Stepladder.Reader,
+                   Stepladder.Types
+  cmm-sources: experiments/mixed-layout/direct/Direct.cmm
+  ghc-options: -O2 -g1 -fmax-inline-alloc-size=184
+  cpp-options: -DUSE_AP214
+  build-depends: parsec, primitive, transformers, bytestring, monad-ste ==0.1.0.0,
+                 deepseq, vector, ralist ==0.4.1.0, structs
+
+executable ap214-native
+  import: settings
+  hs-source-dirs: experiments/mixed-layout/direct
+  main-is: Timed.hs
+  cpp-options: -DUSE_AP214
+  ghc-options: -O2 -g1 -rtsopts
+  c-sources: experiments/mixed-layout/direct/gate.c
+  build-depends: stepladder:ap214-native-core, bytestring, directory
+
+test-suite ap214-native-laws
+  import: settings
+  type: exitcode-stdio-1.0
+  hs-source-dirs: experiments/mixed-layout/direct/tests
+  main-is: Laws.hs
+  cpp-options: -DUSE_AP214
+  ghc-options: -rtsopts "-with-rtsopts=-A64k -G3 -T"
+  build-depends: stepladder:ap214-native-core, bytestring, primitive
+
+test-suite ap214-native-stress
+  import: settings
+  type: exitcode-stdio-1.0
+  hs-source-dirs: experiments/mixed-layout/direct/tests
+  main-is: Stress.hs
+  cpp-options: -DUSE_AP214
+  ghc-options: -rtsopts "-with-rtsopts=-A64k -G3 -T"
+  build-depends: stepladder:ap214-native-core, bytestring, primitive
+
+test-suite ap214-native-generation
+  import: settings
+  type: exitcode-stdio-1.0
+  hs-source-dirs: experiments/mixed-layout/direct/tests
+  main-is: Generation.hs
+  build-depends: process
+
+executable ap214-native-generate
+  import: settings
+  hs-source-dirs: experiments/mixed-layout/direct
+  main-is: Generate.hs
+  build-depends: process
