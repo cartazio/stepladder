@@ -1,5 +1,6 @@
 {-# LANGUAGE BangPatterns #-}
 {-# LANGUAGE CPP #-}
+{-# LANGUAGE ForeignFunctionInterface #-}
 -- Author: Carter Schonwald
 -- Full typed schema load and disk save; verification is outside measured phases.
 module Main (main) where
@@ -30,6 +31,12 @@ import System.Directory (canonicalizePath, doesPathExist)
 import System.Environment (getArgs)
 import System.IO (IOMode(..), withBinaryFile)
 import System.Mem (performGC)
+#ifdef COZ_MEASURE
+import Foreign.C.String (CString, withCString)
+import Foreign.C.Types (CInt(..))
+import Control.Monad (replicateM_)
+import Text.Read (readMaybe)
+#endif
 #ifdef USE_MIXED
 import qualified Stepladder.Mixed.Model as Model
 #elif defined(USE_AP242)
@@ -38,6 +45,11 @@ import qualified Stepladder.AP242.Model as Model
 import qualified Stepladder.AP214.Model as Model
 #else
 import qualified Stepladder.AP203.Model as Model
+#endif
+
+#ifdef COZ_MEASURE
+foreign import ccall unsafe "stepladder_coz_mark"
+  cozMark :: CInt -> CString -> IO ()
 #endif
 
 load :: FilePath -> IO Model.Model
@@ -116,12 +128,18 @@ measure :: String -> IO a -> IO a
 measure name action = do
   performGC
   before <- getRTSStats
+#ifdef COZ_MEASURE
+  withCString name (cozMark 2)
+#endif
 #ifdef RECORD_EVENTS
   traceMarkerIO ("cad." ++ name ++ ".start")
 #endif
   start <- getMonotonicTimeNSec
   !result <- action
   stop <- getMonotonicTimeNSec
+#ifdef COZ_MEASURE
+  withCString name (cozMark 3)
+#endif
 #ifdef RECORD_EVENTS
   traceMarkerIO ("cad." ++ name ++ ".complete")
 #endif
@@ -145,6 +163,16 @@ main = do
   arguments <- getArgs
   describeStrategy
   case arguments of
+#ifdef COZ_MEASURE
+    ["--coz-loads", count, input] -> case readMaybe count of
+      Just n | n >= (6 :: Int) -> do
+        enabled <- getRTSStatsEnabled
+        unless enabled (fail "enable RTS counters with +RTS -T")
+        replicateM_ n $ do
+          model <- measure "load" (load input)
+          putStrLn ("entities=" ++ show (Map.size (snd model)))
+      _ -> fail "--coz-loads requires at least six complete loads"
+#endif
     ["--load-only", input] -> do
       enabled <- getRTSStatsEnabled
       unless enabled (fail "enable RTS counters with +RTS -T")
