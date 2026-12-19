@@ -44,12 +44,6 @@ data Build s tag c b = Build
   !(MutVar s (Bool, Bool, B.ByteString))
 #endif
 
-type EventConsumer s = forall r. () -> D.Event
-  -> (() -> STE E.DecodeError s r) -> STE E.DecodeError s r
-
-type ParameterConsumer s = forall r. () -> S.Event
-  -> (() -> STE E.DecodeError s r) -> STE E.DecodeError s r
-
 -- | Fold complete named DATA entities into caller-chosen storage. The schema's
 -- result-indexed constructor arrows select concrete domain values directly.
 -- No token tape or generic parameter tree is built. One STE scope covers all
@@ -107,13 +101,8 @@ foldExchangeWithRecords lookupEntity decode records consume consumeComplex initi
 #else
   let live = Build constructionRoot headerRoot resultRoot
 #endif
-  let
-      onEvent :: EventConsumer s
-      onEvent = event live
-      onParameter :: ParameterConsumer s
-      onParameter = parameter constructionRoot
-  (lexer, state) <- foldM (chunk onEvent onParameter) (I.initial, D.initial) chunks
-  document <- I.finishSpansWith# (token onEvent onParameter) state lexer >>= checked
+  (lexer, state) <- foldM (chunk live) (I.initial, D.initial) chunks
+  document <- I.finishSpansWith# (token live) state lexer >>= checked
   checked (D.finish 0 document)
   construction <- readMutVar constructionRoot
   header <- readMutVar headerRoot
@@ -125,33 +114,41 @@ foldExchangeWithRecords lookupEntity decode records consume consumeComplex initi
     checked :: Show e => Either e a -> STE E.DecodeError s a
     checked = either (throwSTE . E.Expected . show) pure
 
-    chunk :: EventConsumer s -> ParameterConsumer s -> (I.Lexer, D.Document) -> B.ByteString
+    chunk :: Build s tag c b -> (I.Lexer, D.Document) -> B.ByteString
           -> STE E.DecodeError s (I.Lexer, D.Document)
-    chunk onEvent onParameter (lexer, state) bytes = I.feedSpansWith# (token onEvent onParameter) state lexer bytes >>= checked
+    chunk live (lexer, state) bytes = I.feedSpansWith# (token live) state lexer bytes >>= checked
 
-    token :: EventConsumer s -> ParameterConsumer s -> D.Document -> Int -> B.ByteString -> Int# -> Int#
+    -- Eliminate the unboxed transition here so the two handlers are known
+    -- and saturated, including the STE state argument. No generic unit state.
+    token :: Build s tag c b -> D.Document -> Int -> B.ByteString -> Int# -> Int#
           -> (D.Document -> STE E.DecodeError s r)
           -> STE E.DecodeError s r
-    token onEvent onParameter document offset bytes begin count continue =
-      D.stepParametersC (throwSTE . E.Expected . show)
-        (\ !next () -> continue next)
-        onEvent onParameter () document offset bytes (I# begin) (I# count)
+    token live@(Build root _ _
+#ifdef RECORD_EVENTS
+                      _
+#endif
+                     ) document offset bytes begin count continue =
+      case D.recognize document offset bytes (I# begin) (I# count) of
+        D.Rejected err -> throwSTE (E.Expected (show err))
+        D.Advanced next -> continue next
+        D.Emitted item next -> event live item >> continue next
+        D.ParameterEmitted item next -> parameter root item >> continue next
+        D.RecordClosed item next ->
+          parameter root item >> event live D.EndRecord >> continue next
 
-    parameter :: MutVar s (Construction s tag c) -> ParameterConsumer s
-    parameter root () item continue = do
+    parameter :: MutVar s (Construction s tag c) -> S.Event -> STE E.DecodeError s ()
+    parameter root item = do
       construction <- readMutVar root
       case construction of
-        Reading resume -> resume item >> continue ()
+        Reading resume -> resume item
         _ -> throwSTE (E.Expected "active constructor before parameter")
 
-    event :: forall s r. Build s tag c b -> () -> D.Event
-          -> (() -> STE E.DecodeError s r)
-          -> STE E.DecodeError s r
+    event :: forall s. Build s tag c b -> D.Event -> STE E.DecodeError s ()
     event (Build constructionRoot headerRoot resultRoot
 #ifdef RECORD_EVENTS
       traceRoot
 #endif
-      ) () item continue = do
+      ) item = do
       !construction <- readMutVar constructionRoot
       !header <- readMutVar headerRoot
       !result <- readMutVar resultRoot
@@ -185,11 +182,10 @@ foldExchangeWithRecords lookupEntity decode records consume consumeComplex initi
 #endif
             {-# SCC "start_typed_decoder" #-}
               begin (decode tag) (\ !value -> writeMutVar constructionRoot (Ready identity tag value))
-            {-# SCC "resume_after_entity_start" #-} continue ()
           _ -> bad "entity identity before record"
-        D.Parameter itemParameter -> parameter constructionRoot () itemParameter continue
+        D.Parameter itemParameter -> parameter constructionRoot itemParameter
         D.EndRecord -> case construction of
-          RecordDone complete -> complete >> continue ()
+          RecordDone complete -> complete
           Reading _ -> bad "remaining fields or closing event"
           _ -> bad "active constructor before record end"
         D.EndEntity -> case construction of
@@ -222,7 +218,7 @@ foldExchangeWithRecords lookupEntity decode records consume consumeComplex initi
           writeMutVar traceRoot (False, firstPoint && not point, name)
 #endif
         bad = throwSTE . E.Expected
-        keep !next = writeMutVar constructionRoot next >> continue ()
+        keep !next = writeMutVar constructionRoot next
         begin :: E.Decoder s a -> (a -> STE E.DecodeError s ()) -> STE E.DecodeError s ()
         begin decoder complete = E.run decoder
           (\resume -> writeMutVar constructionRoot (Reading resume))
@@ -231,11 +227,9 @@ foldExchangeWithRecords lookupEntity decode records consume consumeComplex initi
           begin arguments $ \ !value -> do
             following <- next value
             writeMutVar constructionRoot (Between identity following)
-          continue ()
-        beginHeader :: E.Decoder s a -> (a -> HeaderState) -> STE E.DecodeError s r
+        beginHeader :: E.Decoder s a -> (a -> HeaderState) -> STE E.DecodeError s ()
         beginHeader decoder complete = do
           begin decoder $ \ !value -> do
             let !metadata = complete value
             writeMutVar headerRoot metadata
             writeMutVar constructionRoot Outside
-          continue ()

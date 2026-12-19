@@ -15,6 +15,7 @@ module Stepladder.Internal.Incremental
 
 import qualified Data.ByteString as B
 import qualified Data.ByteString.Internal as BI
+import Control.Monad.STE (STE)
 import Data.Word (Word8)
 import Foreign.Storable (pokeByteOff)
 #ifdef UNBOX_BYTE_CURSOR
@@ -60,6 +61,11 @@ feedSpansWith consume = feedSpansWith# (\acc offset bytes begin count next ->
   consume acc offset bytes (I# begin) (I# count) next)
 
 -- | The same scanner with unboxed local span coordinates at the consumer boundary.
+-- Keep the state argument visible through both entry points and the driver.
+-- Otherwise a typed consumer can build a partial application at every token.
+{-# SPECIALIZE feedSpansWith# ::
+              (forall r. a -> Int -> B.ByteString -> Int# -> Int# -> (a -> STE e s r) -> STE e s r)
+              -> a -> Lexer -> B.ByteString -> STE e s (Either ScanError (Lexer, a)) #-}
 feedSpansWith# :: Monad m
               => (forall r. a -> Int -> B.ByteString -> Int# -> Int# -> (a -> m r) -> m r)
               -> a -> Lexer -> B.ByteString -> m (Either ScanError (Lexer, a))
@@ -85,6 +91,9 @@ finishSpansWith :: Monad m
 finishSpansWith consume = finishSpansWith# (\acc offset bytes begin count next ->
   consume acc offset bytes (I# begin) (I# count) next)
 
+{-# SPECIALIZE finishSpansWith# ::
+                (forall r. a -> Int -> B.ByteString -> Int# -> Int# -> (a -> STE e s r) -> STE e s r)
+                -> a -> Lexer -> STE e s (Either ScanError a) #-}
 finishSpansWith# :: Monad m
                 => (forall r. a -> Int -> B.ByteString -> Int# -> Int# -> (a -> m r) -> m r)
                 -> a -> Lexer -> m (Either ScanError a)
@@ -110,6 +119,9 @@ logicalChunk bytes
     size = B.length bytes
     control byte = byte < 32 || byte == 127
 
+{-# SPECIALIZE drive ::
+      Bool -> (forall r. a -> Int -> B.ByteString -> Int# -> Int# -> (a -> STE e s r) -> STE e s r) -> a -> Lexer -> B.ByteString
+      -> STE e s (Either ScanError (Lexer, a)) #-}
 drive :: Monad m
       => Bool -> (forall r. a -> Int -> B.ByteString -> Int# -> Int# -> (a -> m r) -> m r) -> a -> Lexer -> B.ByteString
       -> m (Either ScanError (Lexer, a))

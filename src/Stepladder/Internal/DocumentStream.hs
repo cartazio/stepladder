@@ -11,7 +11,9 @@
 -- schema checking are consumer responsibilities. This covers the same section
 -- forms as Reader; it does not add Edition 3 anchors, references or signatures.
 module Stepladder.Internal.DocumentStream
-  ( Document, initial, step, stepWith, stepC, stepParametersC, finish, Event(..), pattern BeginEntity, RecordKind(..), Error(..) ) where
+  ( Document, initial, step, stepWith, stepC, stepParametersC, finish, Event(..), pattern BeginEntity, RecordKind(..), Error(..)
+  , recognize, Transition, pattern Rejected, pattern Advanced, pattern Emitted
+  , pattern ParameterEmitted, pattern RecordClosed ) where
 
 import qualified Data.ByteString as B
 import Stepladder.Internal.Label
