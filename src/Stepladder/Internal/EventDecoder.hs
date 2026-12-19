@@ -42,19 +42,20 @@ newtype Decoder s a = Decoder
     -> Input -> STE DecodeError s r)
 
 -- Suspensions retain typed environments, not event-entry closures. The caller
--- supplies the same suspension sink when resuming; it need not be captured.
+-- sink is retained only by general dispatch, which can suspend again.
 data Suspension s r where
   AwaitAtom :: String -> (B.ByteString -> Either String a)
             -> (a -> Input -> STE DecodeError s r) -> Suspension s r
   AwaitDispatch :: (S.Event -> Decoder s a)
-                -> (a -> Input -> STE DecodeError s r) -> Suspension s r
+                -> (a -> Input -> STE DecodeError s r)
+                -> (Suspension s r -> STE DecodeError s r) -> Suspension s r
 
-resume :: (# Suspension s r, Suspension s r -> STE DecodeError s r, S.Event #)
+resume :: (# Suspension s r, S.Event #)
        -> STE DecodeError s r
-resume (# suspended, waiting, event #) = STE $ \state -> case suspended of
+resume (# suspended, event #) = STE $ \state -> case suspended of
   AwaitAtom expected decode next ->
     unSTE (consumeAtom expected decode next event) state
-  AwaitDispatch choose next -> case choose event of
+  AwaitDispatch choose next waiting -> case choose event of
     Decoder selected -> unSTE (selected next waiting Consumed) state
 
 deriving via (WrappedMonad (Decoder s)) instance Functor (Decoder s)
@@ -89,7 +90,7 @@ dispatch choose = Decoder $ \next waiting !input ->
   let consume event = case choose event of Decoder selected -> selected next waiting Consumed
   in case input of
     Pending event -> consume event
-    Consumed -> waiting (AwaitDispatch choose next)
+    Consumed -> waiting (AwaitDispatch choose next waiting)
 
 forward :: S.Event -> Decoder s a -> Decoder s a
 forward event (Decoder action) = Decoder $ \next waiting !input ->

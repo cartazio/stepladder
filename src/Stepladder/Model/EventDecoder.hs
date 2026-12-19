@@ -16,7 +16,7 @@ import qualified Stepladder.Internal.Structure as S
 import qualified Stepladder.Internal.Incremental as I
 
 data Construction s a = Opening !(Construction s a)
-                      | Reading !S.Structure !(Suspension s (Construction s a))
+                      | Reading !S.Structure (Suspension s (Construction s a))
                       | Complete !a
 
 decodeArgumentChunks :: forall a. (forall s. Decoder s a) -> [B.ByteString] -> Either DecodeError a
@@ -36,12 +36,12 @@ decodeArgumentChunks decoder chunks = handleSTE id $ do
       Opening ready
         | count == 1 && B.index bytes begin == 40 -> pure ready
         | otherwise -> throwSTE (Expected "argument opening parenthesis")
-      Reading structure resume -> S.stepWith (throwSTE . Expected . show)
+      Reading structure suspended -> S.stepWith (throwSTE . Expected . show)
         (\next updated -> case (S.complete next, updated) of
           (True, Complete value) -> pure (Complete value)
           (False, Reading _ following) -> pure (Reading next following)
           _ -> throwSTE (Expected "decoder completion at argument closure"))
-        consume (Reading structure resume) structure offset bytes begin count
+        consume (Reading structure suspended) structure offset bytes begin count
       Complete _ -> throwSTE (Expected "end of argument input")
-    consume (Reading _ suspended) event = resume (# suspended, pure . Reading S.initial, event #)
+    consume (Reading _ suspended) event = resume (# suspended, event #)
     consume _ _ = throwSTE (Expected "end of decoded value")

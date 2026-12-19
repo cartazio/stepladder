@@ -32,7 +32,7 @@ data HeaderState
 data Construction s tag c where
   Outside :: Construction s tag c
   Awaiting :: {-# UNPACK #-} !Int64 -> Construction s tag c
-  Reading :: !(E.Suspension s ()) -> Construction s tag c
+  Reading :: E.Suspension s () -> Construction s tag c
   RecordDone :: STE E.DecodeError s () -> Construction s tag c
   Ready :: {-# UNPACK #-} !Int64 -> !(tag a) -> !a -> Construction s tag c
   Between :: {-# UNPACK #-} !Int64 -> !(R.Step s c) -> Construction s tag c
@@ -140,7 +140,7 @@ foldExchangeWithRecords lookupEntity decode records consume consumeComplex initi
     parameter root item = do
       construction <- readMutVar root
       case construction of
-        Reading suspended -> E.resume (# suspended, \next -> writeMutVar root (Reading next), item #)
+        Reading suspended -> E.resume (# suspended, item #)
         _ -> throwSTE (E.Expected "active constructor before parameter")
 
     event :: forall s. Build s tag c b -> D.Event -> STE E.DecodeError s ()
