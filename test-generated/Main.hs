@@ -15,11 +15,27 @@ import qualified Stepladder.Model.EventDecoder as Event
 import qualified Data.ByteString as Bytes
 import qualified Data.ByteString.Builder as B
 import qualified Data.ByteString.Lazy as L
+import Data.Primitive.PrimArray (sizeofPrimArray)
 import Stepladder.Model.Decoder (decodeBytes)
 import Stepladder.Model.Types (Ref(..))
 
 main :: IO ()
 main = do
+  -- Empty aggregates never invoke their element decoder. Nonempty aggregates
+  -- must reject an element decoder that leaves the forwarded event unconsumed.
+  let stationary = Event.arguments 1 (Event.packedArray (pure (0 :: Int)))
+      dormant = Event.arguments 1 (Event.packedArray
+        (error "empty aggregate forced its decoder" `asTypeOf` pure (0 :: Int)))
+  forM_ [0 .. 4] $ \split ->
+    case Event.decodeArgumentChunks dormant
+      [Bytes.take split "(())", Bytes.empty, Bytes.drop split "(())"] of
+      Right values | sizeofPrimArray values == 0 -> pure ()
+      _ -> fail "empty packed aggregate invoked its element decoder"
+  forM_ [0 .. 5] $ \split ->
+    case Event.decodeArgumentChunks stationary
+      [Bytes.take split "((1))", Bytes.empty, Bytes.drop split "((1))"] of
+      Left (Event.Expected "event-consuming element decoder") -> pure ()
+      _ -> fail "packed aggregate accepted an unconsumed forwarded event"
   case Records.decodeComplexChunks (Records.branch (const (Just (pure ())))) ["()"] of
     Left _ -> pure ()
     Right _ -> fail "end-aware protocol accepted an empty external entity"
