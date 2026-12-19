@@ -50,6 +50,9 @@ data Suspension s r where
                 -> (a -> Input -> STE DecodeError s r)
                 -> (Suspension s r -> STE DecodeError s r) -> Suspension s r
 
+  AwaitEndArguments :: Int -> a -> (a -> Input -> STE DecodeError s r)
+                    -> Suspension s r
+
 resume :: (# Suspension s r, S.Event #)
        -> STE DecodeError s r
 resume (# suspended, event #) = STE $ \state -> case suspended of
@@ -57,6 +60,8 @@ resume (# suspended, event #) = STE $ \state -> case suspended of
     unSTE (consumeAtom expected decode next event) state
   AwaitDispatch choose next waiting -> case choose event of
     Decoder selected -> unSTE (selected next waiting Consumed) state
+  AwaitEndArguments arity value next ->
+    unSTE (endArguments (# arity, value, next, event #)) state
 
 deriving via (WrappedMonad (Decoder s)) instance Functor (Decoder s)
 instance Applicative (Decoder s) where
@@ -274,10 +279,15 @@ number = dispatch $ \event -> case event of
 -- EndArguments event closes the record after the selected fields complete.
 arguments :: Int -> Decoder s a -> Decoder s a
 arguments arity (Decoder fields) = Decoder $ \next waiting input ->
-  let completed !value remaining =
-        case dispatch (\event -> case event of
-               S.EndArguments count | count == arity -> pure value
-               _ -> failure "record argument count and closure") of
-          Decoder close -> close next waiting remaining
+  let completed !value remaining = case remaining of
+        Consumed -> waiting (AwaitEndArguments arity value next)
+        Pending event -> endArguments (# arity, value, next, event #)
   in STE $ \state -> case input of
        !ready -> unSTE (fields completed waiting ready) state
+
+endArguments :: (# Int, a, a -> Input -> STE DecodeError s r, S.Event #)
+             -> STE DecodeError s r
+endArguments (# arity, value, next, event #) = STE $ \state ->
+  unSTE (case event of
+    S.EndArguments count | count == arity -> next value Consumed
+    _ -> throwSTE (Expected "record argument count and closure")) state

@@ -21,8 +21,6 @@ import Stepladder.Model.Types (Ref(..))
 
 main :: IO ()
 main = do
-  -- Empty aggregates never invoke their element decoder. Nonempty aggregates
-  -- must reject an element decoder that leaves the forwarded event unconsumed.
   -- Alternate dispatch and atom suspensions, including forwarded events.
   let mixedSuspensions = Event.arguments 3 $
         (,,) <$> Event.optional Event.integer64
@@ -35,6 +33,14 @@ main = do
     forM_ partitions $ \pieces ->
       unless (Event.decodeArgumentChunks mixedSuspensions pieces == Right expected)
         (fail "tagged suspension lost or duplicated a forwarded event")
+  forM_ ["()", "(1,2)", "(1", "(1))"] $ \source ->
+    forM_ [0 .. Bytes.length source] $ \split ->
+      case Event.decodeArgumentChunks (Event.arguments 1 Event.integer64)
+          [Bytes.take split source, Bytes.empty, Bytes.drop split source] of
+        Left _ -> pure ()
+        Right _ -> fail "argument completion accepted missing, extra, or incomplete fields"
+  -- Empty aggregates never invoke their element decoder. Nonempty aggregates
+  -- must reject an element decoder that leaves the forwarded event unconsumed.
   let stationary = Event.arguments 1 (Event.packedArray (pure (0 :: Int)))
       dormant = Event.arguments 1 (Event.packedArray
         (error "empty aggregate forced its decoder" `asTypeOf` pure (0 :: Int)))
