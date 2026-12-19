@@ -57,7 +57,8 @@ instance Monad (Decoder s) where
 run :: Decoder s a
     -> ((S.Event -> STE DecodeError s r) -> STE DecodeError s r)
     -> (a -> STE DecodeError s r) -> STE DecodeError s r
-run (Decoder action) waiting completed = action complete waiting Consumed
+run (Decoder action) waiting completed = STE $ \state ->
+  unSTE (action complete waiting Consumed) state
   where
     complete !value Consumed = completed value
     complete _ (Pending _) = throwSTE (Expected "consumed input before completion")
