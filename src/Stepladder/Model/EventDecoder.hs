@@ -1,4 +1,4 @@
-{-# LANGUAGE BangPatterns, RankNTypes, ScopedTypeVariables, OverloadedStrings #-}
+{-# LANGUAGE BangPatterns, RankNTypes, ScopedTypeVariables, OverloadedStrings, UnboxedTuples #-}
 -- Author: Carter Schonwald
 -- Schema constructors driven by committed structure events. The chunk runner
 -- handles one parenthesized argument group, not a complete exchange document.
@@ -16,7 +16,7 @@ import qualified Stepladder.Internal.Structure as S
 import qualified Stepladder.Internal.Incremental as I
 
 data Construction s a = Opening !(Construction s a)
-                      | Reading !S.Structure (S.Event -> STE DecodeError s (Construction s a))
+                      | Reading !S.Structure !(Suspension s (Construction s a))
                       | Complete !a
 
 decodeArgumentChunks :: forall a. (forall s. Decoder s a) -> [B.ByteString] -> Either DecodeError a
@@ -43,5 +43,5 @@ decodeArgumentChunks decoder chunks = handleSTE id $ do
           _ -> throwSTE (Expected "decoder completion at argument closure"))
         consume (Reading structure resume) structure offset bytes begin count
       Complete _ -> throwSTE (Expected "end of argument input")
-    consume (Reading _ resume) event = resume event
+    consume (Reading _ suspended) event = resume (# suspended, pure . Reading S.initial, event #)
     consume _ _ = throwSTE (Expected "end of decoded value")

@@ -23,6 +23,18 @@ main :: IO ()
 main = do
   -- Empty aggregates never invoke their element decoder. Nonempty aggregates
   -- must reject an element decoder that leaves the forwarded event unconsumed.
+  -- Alternate dispatch and atom suspensions, including forwarded events.
+  let mixedSuspensions = Event.arguments 3 $
+        (,,) <$> Event.optional Event.integer64
+             <*> Event.derivedOr 0 Event.integer64 <*> Event.real
+  forM_ [("($,*,2.5)", (Nothing, 0, 2.5)),
+         ("(7,8,9.)", (Just 7, 8, 9))] $ \(source, expected) -> do
+    let partitions = [ [Bytes.take split source, Bytes.empty, Bytes.drop split source]
+                     | split <- [0 .. Bytes.length source] ]
+                     ++ [map Bytes.singleton (Bytes.unpack source)]
+    forM_ partitions $ \pieces ->
+      unless (Event.decodeArgumentChunks mixedSuspensions pieces == Right expected)
+        (fail "tagged suspension lost or duplicated a forwarded event")
   let stationary = Event.arguments 1 (Event.packedArray (pure (0 :: Int)))
       dormant = Event.arguments 1 (Event.packedArray
         (error "empty aggregate forced its decoder" `asTypeOf` pure (0 :: Int)))

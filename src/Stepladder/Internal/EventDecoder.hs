@@ -1,9 +1,9 @@
-{-# LANGUAGE BangPatterns, RankNTypes, OverloadedStrings, DerivingVia #-}
+{-# LANGUAGE BangPatterns, RankNTypes, OverloadedStrings, DerivingVia, GADTs, UnboxedTuples #-}
 -- Author: Carter Schonwald
 -- Schema-selected construction from committed structure events. A suspension
 -- owns only unfinished typed construction; it does not buffer tokens or values.
 module Stepladder.Internal.EventDecoder
-  ( Decoder, DecodeError(..), run
+  ( Decoder, Suspension, DecodeError(..), run, resume
   , atom, text, textValue, real, integer64, integralNumber, reference, optional, derivedOr, packedArray, array, arguments
   , symbol, enumeration, select, boolean, logical, number, binary, real1To3
   ) where
@@ -38,8 +38,24 @@ data Input = Consumed | Pending !S.Event
 
 newtype Decoder s a = Decoder
   (forall r. (a -> Input -> STE DecodeError s r)
-    -> ((S.Event -> STE DecodeError s r) -> STE DecodeError s r)
+    -> (Suspension s r -> STE DecodeError s r)
     -> Input -> STE DecodeError s r)
+
+-- Suspensions retain typed environments, not event-entry closures. The caller
+-- supplies the same suspension sink when resuming; it need not be captured.
+data Suspension s r where
+  AwaitAtom :: String -> (B.ByteString -> Either String a)
+            -> (a -> Input -> STE DecodeError s r) -> Suspension s r
+  AwaitDispatch :: (S.Event -> Decoder s a)
+                -> (a -> Input -> STE DecodeError s r) -> Suspension s r
+
+resume :: (# Suspension s r, Suspension s r -> STE DecodeError s r, S.Event #)
+       -> STE DecodeError s r
+resume (# suspended, waiting, event #) = STE $ \state -> case suspended of
+  AwaitAtom expected decode next ->
+    unSTE (consumeAtom expected decode next event) state
+  AwaitDispatch choose next -> case choose event of
+    Decoder selected -> unSTE (selected next waiting Consumed) state
 
 deriving via (WrappedMonad (Decoder s)) instance Functor (Decoder s)
 instance Applicative (Decoder s) where
@@ -55,7 +71,7 @@ instance Monad (Decoder s) where
 -- | The caller handles suspension and completion in its own result type.
 -- Bind composes completion; suspension retains that composed continuation.
 run :: Decoder s a
-    -> ((S.Event -> STE DecodeError s r) -> STE DecodeError s r)
+    -> (Suspension s r -> STE DecodeError s r)
     -> (a -> STE DecodeError s r) -> STE DecodeError s r
 run (Decoder action) waiting completed = STE $ \state ->
   unSTE (action complete waiting Consumed) state
@@ -73,7 +89,7 @@ dispatch choose = Decoder $ \next waiting !input ->
   let consume event = case choose event of Decoder selected -> selected next waiting Consumed
   in case input of
     Pending event -> consume event
-    Consumed -> waiting consume
+    Consumed -> waiting (AwaitDispatch choose next)
 
 forward :: S.Event -> Decoder s a -> Decoder s a
 forward event (Decoder action) = Decoder $ \next waiting !input ->
@@ -85,13 +101,21 @@ failure :: String -> Decoder s a
 failure = effect . throwSTE . Expected
 
 atom :: String -> (B.ByteString -> Either String a) -> Decoder s a
-atom expected decode = dispatch $ \event -> case event of
+atom expected decode = Decoder $ \next waiting !input -> case input of
+  Consumed -> waiting (AwaitAtom expected decode next)
+  Pending event -> consumeAtom expected decode next event
+
+consumeAtom :: String -> (B.ByteString -> Either String a)
+            -> (a -> Input -> STE DecodeError s r) -> S.Event
+            -> STE DecodeError s r
+consumeAtom expected decode next event = STE $ \state -> unSTE (case event of
   S.Atom path index buffer offset count ->
-    either (\message -> effect $ throwSTE $ InvalidScalar $
-      message ++ " at " ++ show path ++ " argument " ++ show index
-        ++ " (token buffer byte " ++ show offset ++ ")")
-      pure (decode (B.take count (B.drop offset buffer)))
-  _ -> failure expected
+    case decode (B.take count (B.drop offset buffer)) of
+      Left message -> throwSTE $ InvalidScalar $
+        message ++ " at " ++ show path ++ " argument " ++ show index
+          ++ " (token buffer byte " ++ show offset ++ ")"
+      Right !value -> next value Consumed
+  _ -> throwSTE (Expected expected)) state
 
 reject :: r -> ScalarCases r
 reject no = ScalarCases (const no) (const no) (const no) (const no)

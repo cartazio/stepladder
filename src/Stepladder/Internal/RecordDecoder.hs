@@ -1,3 +1,4 @@
+{-# LANGUAGE UnboxedTuples #-}
 {-# LANGUAGE BangPatterns, GADTs, RankNTypes, ScopedTypeVariables, DerivingVia #-}
 -- Author: Carter Schonwald
 -- Typed construction across external component boundaries. Only the current
@@ -100,7 +101,7 @@ data Construction s a where
   Between :: !(Step s a) -> Construction s a
   RecordOpening :: !(E.Decoder s field)
                 -> !(field -> STE E.DecodeError s (Step s a)) -> Construction s a
-  Reading :: !S.Structure -> (S.Event -> STE E.DecodeError s (Construction s a)) -> Construction s a
+  Reading :: !S.Structure -> !(E.Suspension s (Construction s a)) -> Construction s a
   RecordDone :: STE E.DecodeError s (Step s a) -> Construction s a
   Closed :: !a -> Construction s a
 
@@ -148,5 +149,5 @@ decodeComplexChunks decoder chunks = handleSTE id $ do
           pure (RecordOpening arguments next)
         singleton byte = count == 1 && B.index bytes begin == byte
         bad = throwSTE . E.Expected
-    consume (Reading _ resume) event = resume event
+    consume (Reading _ suspended) event = E.resume (# suspended, pure . Reading S.initial, event #)
     consume _ _ = throwSTE (E.Expected "end of decoded component")
