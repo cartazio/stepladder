@@ -46,23 +46,23 @@ main = do
   unless (L.toStrict (B.toLazyByteString (External.encodeIntegerChild directInteger)) ==
       "(INTEGER_CHILD()NUMERIC_PARENT(9007199254740993))")
     (fail "external writer lost inherited numeric narrowing or empty child component")
-  unless (directInteger.value == exact) (fail "aliased NUMBER narrowing lost exact integer")
+  unless (directInteger.numericPayload == exact) (fail "aliased NUMBER narrowing lost exact integer")
   let externalInteger = "(INTEGER_CHILD()NUMERIC_PARENT(9007199254740993.0))"
   forM_ [0 .. Bytes.length externalInteger] $ \split -> do
     value <- either (fail . show) pure (Records.decodeComplexChunks RecordRead.decodeIntegerChild
       [Bytes.take split externalInteger, Bytes.empty, Bytes.drop split externalInteger])
-    unless (value.value == exact) (fail "generated external reader rounded narrowed NUMBER")
+    unless (value.numericPayload == exact) (fail "generated external reader rounded narrowed NUMBER")
     let saved = L.toStrict (B.toLazyByteString (External.encodeIntegerChild value))
     restored <- either (fail . show) pure (Records.decodeComplexChunks RecordRead.decodeIntegerChild
       (map Bytes.singleton (Bytes.unpack saved)))
-    unless (restored.value == exact) (fail "generated external semantic roundtrip changed value")
+    unless (restored.numericPayload == exact) (fail "generated external semantic roundtrip changed value")
   forM_ [0 .. Bytes.length integerSource] $ \split -> do
     streamedInteger <- either (fail . show) pure (Event.decodeArgumentChunks Events.decodeIntegerChild
       [Bytes.take split integerSource, Bytes.empty, Bytes.drop split integerSource])
-    unless (streamedInteger.value == exact) (fail "event aliased NUMBER narrowing lost exact integer")
+    unless (streamedInteger.numericPayload == exact) (fail "event aliased NUMBER narrowing lost exact integer")
     let saved = L.toStrict (B.toLazyByteString (Write.encodeIntegerChild streamedInteger))
     restored <- either (fail . show) pure (decodeBytes Read.decodeIntegerChild saved)
-    unless (restored.value == exact) (fail "aliased integer writer changed value")
+    unless (restored.numericPayload == exact) (fail "aliased integer writer changed value")
   let arguments = "(2.5,3.5,42)"
   forM_ [0 .. Bytes.length arguments] $ \split -> do
     streamed <- either (fail . show) pure (Event.decodeArgumentChunks Events.decodeVector
