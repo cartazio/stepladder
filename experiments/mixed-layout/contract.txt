@@ -1,0 +1,8 @@
+Build = Int# -> Any -> Cell -> Word# -> State# RealWorld -> (# State# RealWorld, Rep #)
+Pre: the index selects a shapes.txt row (W,H), and singleton and cell are in WHNF.
+Post: the value is tagged +1, constructor ordinal 0; the pointer prefix contains
+the singleton followed by H references to the cell; the raw suffix is W copies
+of the input word. The observed size is exactly 8*(2+H+W) bytes on this ABI.
+A fresh allocation is expected in this compiled benchmark. No address survives
+a GC point. Calls do not mutate previously returned objects. All live children
+and payloads must survive minor and major collection.
