@@ -9,6 +9,7 @@ module Stepladder.Internal.EventDecoder
   ) where
 
 import Control.Monad.STE
+import Control.Monad.STE.Internal (STE(..), unSTE)
 import Control.Applicative (WrappedMonad(..))
 import qualified Data.ByteString as B
 import Data.Int (Int64)
@@ -246,8 +247,11 @@ number = dispatch $ \event -> case event of
 -- Generated entity field decoders do not consume punctuation. Exactly one
 -- EndArguments event closes the record after the selected fields complete.
 arguments :: Int -> Decoder s a -> Decoder s a
-arguments arity fields = do
-  value <- fields
-  dispatch $ \event -> case event of
-    S.EndArguments count | count == arity -> pure value
-    _ -> failure "record argument count and closure"
+arguments arity (Decoder fields) = Decoder $ \next waiting input ->
+  let completed !value remaining =
+        case dispatch (\event -> case event of
+               S.EndArguments count | count == arity -> pure value
+               _ -> failure "record argument count and closure") of
+          Decoder close -> close next waiting remaining
+  in STE $ \state -> case input of
+       !ready -> unSTE (fields completed waiting ready) state
