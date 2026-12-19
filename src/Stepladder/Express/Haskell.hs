@@ -26,6 +26,7 @@ import Stepladder.Express.Schema
 import Stepladder.Express.Type
 import Stepladder.Express.Layout
 import qualified Stepladder.Express.Names as N
+import qualified Stepladder.Express.Expression as X
 
 data SchemaModules = SchemaModules
   { domainModule :: !String
@@ -432,6 +433,9 @@ generateEncoders moduleName typesModule layout = do
     , "module " ++ moduleName ++ " where"
     , "import Prelude"
     , "import qualified Stepladder.Model.Encoder as E"
+    , "import qualified Data.ByteString.Builder.Internal as Build"
+    , "import qualified Data.Primitive.PrimArray as A"
+    , "import qualified Data.Primitive.SmallArray as S"
     , "import qualified " ++ typesModule ++ " as Domain"
     , ""
     ] ++ concat bodies
@@ -503,6 +507,9 @@ generateExternalEncoders moduleName typesModule writerModule layout = do
     , "{-# LANGUAGE OverloadedStrings #-}"
     , "module " ++ moduleName ++ " where"
     , "import qualified Stepladder.Model.Encoder as E"
+    , "import qualified Data.ByteString.Builder.Internal as Build"
+    , "import qualified Data.Primitive.PrimArray as A"
+    , "import qualified Data.Primitive.SmallArray as S"
     , "import qualified " ++ typesModule ++ " as Domain"
     , "import qualified " ++ writerModule ++ " as Write"
     , ""
@@ -763,12 +770,15 @@ generateComponents moduleName typesModule eventsModule writerModule source = do
     , "import qualified Stepladder.Model.Component as C"
     , "import qualified Stepladder.Model.EventDecoder as D"
     , "import qualified Stepladder.Model.Encoder as E"
+    , "import qualified Data.ByteString.Builder.Internal as Build"
+    , "import qualified Data.Primitive.PrimArray as A"
+    , "import qualified Data.Primitive.SmallArray as S"
     , "import qualified " ++ typesModule ++ " as Domain"
     , "import qualified " ++ eventsModule ++ " as Read"
     , "import qualified " ++ writerModule ++ " as Write"
     ] ++ unlines ["import qualified " ++ imported ++ " as " ++ qualifier
       | (qualifier, imported) <- [("P", "Prelude"), ("I", "Data.Int"), ("T", "Data.Text"),
-          ("A", "Data.Primitive.PrimArray"), ("S", "Data.Primitive.SmallArray"), ("M", "Stepladder.Model.Types")],
+          ("M", "Stepladder.Model.Types")],
         (qualifier ++ ".") `isInfixOf` declarationsText] ++ "\n" ++ declarationsText ++
       "data Tag a where\n" ++ concat ["  " ++ tag owner ++ " :: Tag " ++ block owner ++ "\n" | owner <- entities] ++
       "\ninstance TestEquality Tag where\n" ++
@@ -895,12 +905,15 @@ generateComposite moduleName typesModule eventsModule writerModule leaves source
     , "import qualified Stepladder.Model.EventDecoder as D"
     , "import qualified Stepladder.Model.RecordDecoder as R"
     , "import qualified Stepladder.Model.Encoder as E"
+    , "import qualified Data.ByteString.Builder.Internal as Build"
+    , "import qualified Data.Primitive.PrimArray as A"
+    , "import qualified Data.Primitive.SmallArray as S"
     , "import qualified " ++ typesModule ++ " as Domain"
     , "import qualified " ++ eventsModule ++ " as Read"
     , "import qualified " ++ writerModule ++ " as Write", ""
     ] ++ unlines ["import qualified " ++ imported ++ " as " ++ qualifier
       | (qualifier, imported) <- [("P", "Prelude"), ("I", "Data.Int"), ("T", "Data.Text"),
-          ("A", "Data.Primitive.PrimArray"), ("S", "Data.Primitive.SmallArray"), ("M", "Stepladder.Model.Types")],
+          ("M", "Stepladder.Model.Types")],
         (qualifier ++ ".") `isInfixOf` concat declarations] ++ "\n" ++ concat declarations ++ "data Composite = " ++
       (if null stored then "Composite" else "Composite\n  { " ++ intercalate "\n  , "
         [part record ++ " :: !(" ++ block record ++ ")" | record <- stored] ++ "\n  }") ++
@@ -923,17 +936,43 @@ encoderForUsing names prefix expression = case expression of
   RealType _ -> pure "E.real"
   StringType _ -> pure "E.textValue"
   BinaryType _ -> pure "E.binary"
-  ArrayType _ presence _ element -> aggregate presence element
-  ListType _ _ element -> aggregate Required element
-  SetType _ element -> aggregate Required element
-  BagType _ element -> aggregate Required element
+  ArrayType bounds presence _ element -> aggregate (fixedCounts bounds) presence element
+  ListType bounds _ element -> aggregate (boundedCounts bounds) Required element
+  SetType bounds element -> aggregate (boundedCounts bounds) Required element
+  BagType bounds element -> aggregate (boundedCounts bounds) Required element
   _ -> Left "anonymous enumeration/SELECT encoder needs a generated field declaration"
   where
-    aggregate presence element = do
+    literal (BoundExpr (X.Expression _ (X.Literal X.IntegerLiteral bytes))) =
+      case B.readInteger bytes of
+        Just (n, rest) | B.null rest -> Just n
+        _ -> Nothing
+    literal _ = Nothing
+    smallCounts lo hi = [n | n <- [max 0 lo .. min 8 hi]]
+    fixedCounts (Bounds lo hi) = case (literal lo, literal hi) of
+      (Just l, Just h) -> let n = h - l + 1 in smallCounts n n
+      _ -> []
+    boundedCounts (Just (Bounds lo hi)) = case (literal lo, literal hi) of
+      (Just l, Just h) | l == h -> smallCounts l l
+      _ -> []
+    boundedCounts Nothing = []
+    aggregate counts presence element = do
       value <- encoderForUsing names prefix element
       packed <- packedType Set.empty element
-      pure $ (if packed && presence == Required then "E.packedArray (" else "E.array (")
-        ++ (if presence == Optional then "E.optional (" ++ value ++ ")" else value) ++ ")"
+      let array = if packed && presence == Required then "A." else "S."
+          size = array ++ (if packed && presence == Required then "sizeofPrimArray" else "sizeofSmallArray")
+          index = array ++ (if packed && presence == Required then "indexPrimArray" else "indexSmallArray")
+          encode = if presence == Optional then "E.optional (" ++ value ++ ")" else value
+      -- Keep the element encoder syntactically known inside the generated loop.
+      -- The continuation is the Builder refill protocol, not an encoder argument.
+      let item n = "(" ++ encode ++ ") (" ++ index ++ " values " ++ show n ++ ")"
+          unrolled n = intercalate " <> E.symbol \",\" <> " (map item [0 .. n - 1])
+          cases = concat [show n ++ " -> " ++ (if n == 0 then "mempty" else unrolled n) ++ "; " | n <- counts]
+      pure $ "(\\values -> E.symbol \"(\" <> (case " ++ size ++ " values of { " ++ cases ++ "_ -> Build.builder (\\done -> " ++
+        "let { count = " ++ size ++ " values; " ++
+        "go index buffer = index `seq` if index == count then done buffer else " ++
+        "Build.runBuilderWith ((if index == 0 then mempty else E.symbol \",\") <> " ++
+        "(" ++ encode ++ ") (" ++ index ++ " values index)) (go (index + 1)) buffer " ++
+        "} in go 0) }) <> E.symbol \")\")"
 
 unboxInstance :: String -> String -> String -> String
 unboxInstance owner constructor representation = unlines

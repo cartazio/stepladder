@@ -31,6 +31,10 @@ import Stepladder.AP242.Model (Entity(..))
 import qualified Stepladder.AP242.Model as Model
 #elif defined(USE_AP214)
 import qualified Stepladder.AP214 as Domain
+import qualified Stepladder.AP214.Encode as Generated
+import qualified Stepladder.Model.Encoder as Encoder
+import qualified Stepladder.Model.Types as ModelTypes
+import Data.Primitive.PrimArray (primArrayFromList)
 import qualified Stepladder.AP214.Dispatch as Simple
 import qualified Stepladder.AP214.Components as Parts
 import qualified Stepladder.AP214.ComponentDecode as ComponentRead
@@ -75,6 +79,19 @@ locateFailure bytes = case Raw.readStepBytes bytes of
 
 main :: IO ()
 main = do
+#ifdef USE_AP214
+  -- Includes common short aggregates and lengths outside the schema bounds.
+  -- The writer serializes stored values; it does not validate cardinality.
+  forM_ [0 .. 12 :: Int] $ \count -> do
+    let coordinates = primArrayFromList
+          [Domain.LengthMeasure (fromIntegral i * (-0.125)) | i <- [1 .. count]]
+        label = Domain.Label ModelTypes.MissingText
+        actual = Generated.encodeCartesianPoint (Domain.CartesianPoint label coordinates)
+        expected = Encoder.symbol "($," <>
+          Encoder.packedArray Generated.encodeLengthMeasure coordinates <> Encoder.symbol ")"
+    unless (Builder.toLazyByteString actual == Builder.toLazyByteString expected)
+      (fail ("generated CartesianPoint aggregate differs at length " ++ show count))
+#endif
 #if defined(USE_AP214) || defined(USE_AP242)
   forM_ [("EDGE", "(*,*)"), ("EDGE", "(#4,#5)"),
          ("TOPOLOGICAL_REPRESENTATION_ITEM", "()"),
@@ -113,6 +130,28 @@ main = do
       ending = "ENDSEC;END-ISO-10303-21;"
       records = ["#1=CARTESIAN_POINT('a',(1.));", "#2=CARTESIAN_POINT('b',(2.,3.));",
                  "#3=CARTESIAN_POINT('c',(4.,5.,6.));"]
+  -- Exercise numeric buffer growth and suspension independently of schema
+  -- cardinality; this reader preserves the supplied coordinate sequence.
+  forM_ [0 .. 65 :: Int] $ \count -> do
+    let values = [fromIntegral i * (-0.125) | i <- [1 .. count]]
+        bytes = header <> "DATA;#1=CARTESIAN_POINT('growth',(" <>
+          BC.intercalate "," (map (BC.pack . show) values) <> "));" <> ending
+        chunks width input
+          | B.null input = []
+          | otherwise = let (front, rest) = B.splitAt width input
+                        in front : chunks width rest
+        check model = case Map.lookup 1 (snd model) of
+          Just (Simple Simple.IsCartesianPoint point) ->
+            unless (primArrayToList point.coordinates == map Domain.LengthMeasure values)
+              (fail ("numeric aggregate growth differs at length " ++ show count))
+          _ -> fail "numeric aggregate growth point missing"
+    reference <- either (fail . show) pure (Model.readBytesDirect bytes)
+    check reference
+    forM_ [1,7,64,B.length bytes] $ \width -> do
+      streamed <- either fail pure (load (chunks width bytes))
+      check streamed
+      unless (save streamed == save reference)
+        (fail "numeric aggregate chunking changed serialized model")
   -- Preserve scalar sequences, including multi-codepoint graphemes. Neither
   -- decoding nor writing may normalize, split, or drop combining/format marks.
   forM_ ["e\x0301", "\x00e9", "\x1f469\x200d\x1f4bb", "\x1f44d\x1f3fd",
