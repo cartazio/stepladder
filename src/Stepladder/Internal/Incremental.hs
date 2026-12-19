@@ -15,9 +15,10 @@ module Stepladder.Internal.Incremental
 
 import qualified Data.ByteString as B
 import qualified Data.ByteString.Internal as BI
+import qualified Data.ByteString.Unsafe as BU
 import Control.Monad.STE (STE)
 import Data.Word (Word8)
-import Foreign.Storable (pokeByteOff)
+import Foreign.Storable (peekByteOff, pokeByteOff)
 #ifdef UNBOX_BYTE_CURSOR
 import GHC.Exts ((+#), (>=#), isTrue#)
 #endif
@@ -106,14 +107,18 @@ finishSpansWith# consume accumulator lexer =
 logicalChunk :: B.ByteString -> B.ByteString
 logicalChunk bytes
   | B.any control bytes = BI.unsafeCreateUptoN size $ \target ->
-      let copy !input !output
-            | input == size = pure output
-            | control (B.index bytes input) = copy (input+1) output
-            | otherwise = do
-                -- output <= input < size; every exposed output byte is written.
-                pokeByteOff target output (B.index bytes input)
-                copy (input+1) (output+1)
-      in copy 0 0
+      BU.unsafeUseAsCString bytes $ \source ->
+        let copy !input !output
+              | input == size = pure output
+              | otherwise = do
+                  current <- peekByteOff source input :: IO Word8
+                  if control current then copy (input+1) output
+                  else do
+                    -- output <= input < size; input is read-only and remains
+                    -- alive for this copy. Every exposed output byte is written.
+                    pokeByteOff target output current
+                    copy (input+1) (output+1)
+        in copy 0 0
   | otherwise = bytes
   where
     size = B.length bytes
