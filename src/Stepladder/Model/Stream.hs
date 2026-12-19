@@ -1,5 +1,6 @@
 {-# LANGUAGE BangPatterns, GADTs, RankNTypes, ScopedTypeVariables, OverloadedStrings #-}
 {-# LANGUAGE MagicHash #-}
+{-# LANGUAGE UnboxedTuples #-}
 {-# LANGUAGE CPP #-}
 -- Author: Carter Schonwald
 -- Whole-document framing connected directly to schema-selected constructors.
@@ -102,7 +103,7 @@ foldExchangeWithRecords lookupEntity decode records consume consumeComplex initi
   let live = Build constructionRoot headerRoot resultRoot
 #endif
   (lexer, state) <- foldM (chunk live) (I.initial, D.initial) chunks
-  document <- I.finishSpansWith# (token live) state lexer >>= checked
+  document <- I.finishSpansM# token live state lexer >>= checked
   checked (D.finish 0 document)
   construction <- readMutVar constructionRoot
   header <- readMutVar headerRoot
@@ -116,25 +117,24 @@ foldExchangeWithRecords lookupEntity decode records consume consumeComplex initi
 
     chunk :: Build s tag c b -> (I.Lexer, D.Document) -> B.ByteString
           -> STE E.DecodeError s (I.Lexer, D.Document)
-    chunk live (lexer, state) bytes = I.feedSpansWith# (token live) state lexer bytes >>= checked
+    chunk live (lexer, state) bytes = I.feedSpansM# token live state lexer bytes >>= checked
 
     -- Eliminate the unboxed transition here so the two handlers are known
     -- and saturated, including the STE state argument. No generic unit state.
-    token :: Build s tag c b -> D.Document -> Int -> B.ByteString -> Int# -> Int#
-          -> (D.Document -> STE E.DecodeError s r)
-          -> STE E.DecodeError s r
-    token live@(Build root _ _
+    token :: (# Build s tag c b, D.Document, Int, B.ByteString, Int#, Int# #)
+          -> STE E.DecodeError s D.Document
+    token (# live@(Build root _ _
 #ifdef RECORD_EVENTS
                       _
 #endif
-                     ) document offset bytes begin count continue =
+                     ), document, offset, bytes, begin, count #) =
       case D.recognize document offset bytes (I# begin) (I# count) of
         D.Rejected err -> throwSTE (E.Expected (show err))
-        D.Advanced next -> continue next
-        D.Emitted item next -> event live item >> continue next
-        D.ParameterEmitted item next -> parameter root item >> continue next
+        D.Advanced next -> pure next
+        D.Emitted item next -> event live item >> pure next
+        D.ParameterEmitted item next -> parameter root item >> pure next
         D.RecordClosed item next ->
-          parameter root item >> event live D.EndRecord >> continue next
+          parameter root item >> event live D.EndRecord >> pure next
 
     parameter :: MutVar s (Construction s tag c) -> S.Event -> STE E.DecodeError s ()
     parameter root item = do
