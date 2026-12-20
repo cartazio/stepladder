@@ -186,5 +186,21 @@ internal.parent.mkdir(parents=True)
 s=(root/'src/Stepladder/Internal/EventDecoder.hs').read_text()
 marker='( Decoder, Suspension, DecodeError(..), run, resume'
 assert s.count(marker)==1
-internal.write_text(s.replace(marker,marker+', effect'))
+s=s.replace(marker,marker+', effect, complete')
+s += r"""
+-- Constructor-at-end return; strict checks remain under the state lambda.
+-- Like pure for defined value/input, with an explicitly saturated STE handoff.
+complete :: a -> Decoder s a
+complete value = Decoder $ \next _ input -> STE $ \state ->
+  case value of
+    !ready -> case input of
+      !remaining -> unSTE (next ready remaining) state
+"""
+internal.write_text(s)
+saturated=out/'saturated/Stepladder/AP214'
+saturated.mkdir(parents=True)
+events_source=(src/'Events.hs').read_text()
+assert events_source.count('  pure (Domain.') == 915
+events_source=events_source.replace('import Prelude', 'import qualified Stepladder.Internal.EventDecoder as Terminal\nimport Prelude')
+(saturated/'Events.hs').write_text(events_source.replace('  pure (Domain.', '  Terminal.complete (Domain.'))
 emit(v)

@@ -1,5 +1,6 @@
-"""Measure the two Cabal builds on the same AP214 Voron assembly (Linux x86-64)."""
+"""Measure the three Cabal builds on the same AP214 Voron assembly (Linux x86-64)."""
 from pathlib import Path
+from itertools import permutations
 import argparse
 import hashlib
 import json
@@ -9,7 +10,7 @@ import subprocess
 
 here = Path(__file__).resolve().parent
 root = here.parents[2]
-arms = ("incremental", "immutable")
+arms = ("incremental", "immutable", "saturated")
 source_sha = "ac7c5547b6d7c3a2a5a1171c1513768360d21d7899cb100c1949b0050cefedf3"
 saved_sha = "ce8b87af6574a09de208a9fa7765ccb5a3ca6fdb60b8178837609e5fd5eca031"
 
@@ -36,7 +37,7 @@ def measure(source, out):
     out.mkdir()
     cpu = os.getenv("CPU", "2")
     binaries = {arm: loader(arm) for arm in arms}
-    # Warm both binaries and the file cache. Verification includes the separate
+    # Warm all binaries and the file cache. Verification includes the separate
     # writer, reread and comparison, never a trial in the timed distribution.
     for arm, binary in binaries.items():
         dest = out / (arm + ".step")
@@ -47,11 +48,12 @@ def measure(source, out):
         read_stats(check)
         assert "verification=canonical-reread-write-equal" in check.read_text()
         assert sha(dest) == saved_sha
-    subprocess.run(["cmp", out / "incremental.step", out / "immutable.step"], check=True)
+    for arm in arms[1:]:
+        subprocess.run(["cmp", out / "incremental.step", out / (arm + ".step")], check=True)
     # Counterbalance adjacency and time trend without random scheduling noise.
     rows = []
-    for pair in range(8):
-        for arm in (arms if pair % 2 == 0 else arms[::-1]):
+    for pair, order in enumerate(list(permutations(arms)) * 2):
+        for arm in order:
             name = arm + "-" + str(pair)
             subprocess.run([here / "perf-phase.sh", "stat", name, binaries[arm],
                             "--load-only", source, "+RTS", "-T", "-s"], cwd=out, check=True)
@@ -59,18 +61,24 @@ def measure(source, out):
             stats["non_gc_seconds"] = stats["load_seconds"] - stats["load_gc_elapsed_ns"] / 1e9
             data = [line.split(";") for line in (out / (name + ".stat")).read_text().splitlines()
                     if ";" in line]
-            assert len(data) == 6 and all(float(row[4]) == 100 for row in data), data
-            assert abs(int(data[0][3]) / 1e9 - stats["load_seconds"]) < 0.15
-            stats.update({row[2]: int(row[0]) for row in data})
+            assert len(data) == 9 and all(float(row[4]) == 100 for row in data), data
+            # perf time_running is scheduled event time, not elapsed wall time.
+            # All grouped hardware counters must run together, without multiplexing.
+            assert len({row[3] for row in data[:4]}) == 1
+            stats["event_cpu_seconds"] = int(data[0][3]) / 1e9
+            stats["wall_minus_event_cpu_seconds"] = stats["load_seconds"] - stats["event_cpu_seconds"]
+            stats.update({row[2]: float(row[0]) if row[2] == "task-clock" else int(row[0])
+                          for row in data})
             print(pair, arm, stats["load_seconds"], stats["load_allocated_bytes"], flush=True)
             rows.append(dict(pair=pair, arm=arm, **stats))
     med = {arm: {k: statistics.median(r[k] for r in rows if r["arm"] == arm) for k in stats}
            for arm in arms}
-    by_pair = [{r["arm"]: r["load_seconds"] for r in rows if r["pair"] == i} for i in range(8)]
-    delta = [r["immutable"] - r["incremental"] for r in by_pair]
+    by_pair = [{r["arm"]: r["load_seconds"] for r in rows if r["pair"] == i} for i in range(12)]
+    delta = {a + "_minus_" + b: [r[a]-r[b] for r in by_pair]
+             for a,b in (("immutable","incremental"),("saturated","incremental"),("saturated","immutable"))}
     result = dict(author="Carter Schonwald", cpu=int(cpu), input_sha3_256=source_sha,
                   canonical_sha3_256=saved_sha, executable_sha3_256={a: sha(b) for a,b in binaries.items()},
-                  median=med, paired_immutable_minus_incremental_seconds=delta, runs=rows)
+                  median=med, paired_seconds=delta, runs=rows)
     (out / "comparison.json").write_text(json.dumps(result, indent=2) + "\n")
     print(json.dumps(med, indent=2))
     for arm, binary in binaries.items():

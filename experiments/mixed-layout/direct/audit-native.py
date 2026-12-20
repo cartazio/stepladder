@@ -17,7 +17,7 @@ def exactly_one(paths):
 
 def audit(arm, out):
     build = root / ("dist-" + arm)
-    src = "input" if arm == "immutable" else "generated/incremental"
+    src = "input" if arm == "immutable" else "generated/" + arm
     stem = build / "dumps" / here.relative_to(root) / src / "Stepladder/AP214/Events"
     final = stem.with_suffix(".dump-stg-final").read_text()
     cmm = stem.with_suffix(".dump-cmm").read_text()
@@ -25,7 +25,7 @@ def audit(arm, out):
     reloc = subprocess.check_output(["objdump", "-r", obj], text=True)
     code = reloc.split("RELOCATION RECORDS FOR [.text]:", 1)[1].split("RELOCATION RECORDS FOR [", 1)[0]
     calls = Counter(re.findall(r"\b(sl_\w+|stg_ap_\w+|stg_PAP_\w+)", code))
-    expected = Counter() if arm == "immutable" else Counter(
+    expected = Counter() if arm != "incremental" else Counter(
         sl_ticket=915, sl_store_ref=1570, sl_store_word=1160, sl_seal=915)
     assert Counter(re.findall(r"\b(sl_\w+)", code)) == expected
     assert Counter(re.findall(r"\b(sl_\w+)", final)) == expected
@@ -37,6 +37,9 @@ def audit(arm, out):
     point = exactly_one(s for s in final.split("\n\n")
                         if s.startswith("Stepladder.AP214.Events.decodeCartesianPoint2\n"))
     assert "Layout.S2!" in point and "PrimArray.PrimArray" in point
+    terminal=re.findall(r"next_\w+\s+\w+\s+\w+(?:\s+GHC.Internal.Prim.void#)?;", point)
+    assert len(terminal)==1, terminal
+    assert ("GHC.Internal.Prim.void#" in terminal[0]) == (arm != "immutable")
     assert (point.index("Layout.S2!") < point.index("PrimArray.PrimArray")) == (arm == "incremental")
     # Dispatch inlines arguments1. Recover the actual caller, not merely
     # the generic definition or the first source line in its DWARF span.
@@ -64,6 +67,7 @@ def audit(arm, out):
         assert data
         shared[rel] = hashlib.sha3_256(data).hexdigest()
     return dict(shared_text_sha3_256=shared,
+                point_terminal_handoff=terminal[0],
                 text_bytes=int(re.search(r"(?m)^\.text\s+(\d+)", sizes)[1]),
                 stg_layout_sites=len(re.findall(r"\bLayout\.S\d+!", final)),
                 cmm_layout_header_stores=records,
@@ -78,7 +82,7 @@ if __name__ == "__main__":
     import sys
     out = Path(sys.argv[1])
     out.mkdir()
-    result = {a: audit(a, out) for a in ["incremental", "immutable"]}
-    assert result["incremental"]["shared_text_sha3_256"] == result["immutable"]["shared_text_sha3_256"]
+    result = {a: audit(a, out) for a in ["incremental", "immutable", "saturated"]}
+    assert result["incremental"]["shared_text_sha3_256"] == result["immutable"]["shared_text_sha3_256"] == result["saturated"]["shared_text_sha3_256"]
     (out / "static.json").write_text(json.dumps(result, indent=2) + "\n")
     print(json.dumps(result, indent=2))

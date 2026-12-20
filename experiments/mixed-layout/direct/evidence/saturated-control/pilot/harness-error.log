@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-saturated/experiments/mixed-layout/direct/compare-native.py", line 89, in <module>
+    measure(args.input.resolve(strict=True), args.new_directory.resolve())
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-saturated/experiments/mixed-layout/direct/compare-native.py", line 65, in measure
+    assert abs(int(data[0][3]) / 1e9 - stats["load_seconds"]) < 0.15
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

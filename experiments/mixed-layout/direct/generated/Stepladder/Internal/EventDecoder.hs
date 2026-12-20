@@ -3,7 +3,7 @@
 -- Schema-selected construction from committed structure events. A suspension
 -- owns only unfinished typed construction; it does not buffer tokens or values.
 module Stepladder.Internal.EventDecoder
-  ( Decoder, Suspension, DecodeError(..), run, resume, effect
+  ( Decoder, Suspension, DecodeError(..), run, resume, effect, complete
   , atom, text, textValue, real, integer64, integralNumber, reference, optional, derivedOr, packedArray, array, arguments
   , symbol, enumeration, select, boolean, logical, number, binary, real1To3
   ) where
@@ -312,3 +312,11 @@ endArguments (# arity, value, next, event #) = STE $ \state ->
   unSTE (case event of
     S.EndArguments count | count == arity -> next value Consumed
     _ -> throwSTE (Expected "record argument count and closure")) state
+
+-- Constructor-at-end return; strict checks remain under the state lambda.
+-- Like pure for defined value/input, with an explicitly saturated STE handoff.
+complete :: a -> Decoder s a
+complete value = Decoder $ \next _ input -> STE $ \state ->
+  case value of
+    !ready -> case input of
+      !remaining -> unSTE (next ready remaining) state

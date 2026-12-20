@@ -3,9 +3,10 @@
 set -euo pipefail
 cd "$(dirname "$0")/../../.."
 case ${1-} in
-    immutable) selection=-fnative-immutable ;;
-    incremental) selection=-f-native-immutable ;;
-    *) echo "usage: $0 incremental|immutable [ticky]" >&2; exit 2 ;;
+    immutable) selection=(-fnative-immutable -f-native-saturated) ;;
+    saturated) selection=(-fnative-saturated -f-native-immutable) ;;
+    incremental) selection=(-f-native-immutable -f-native-saturated) ;;
+    *) echo "usage: $0 incremental|immutable|saturated [ticky]" >&2; exit 2 ;;
 esac
 build="dist-$1"
 case ${2-} in
@@ -14,7 +15,7 @@ case ${2-} in
         ghc="-ddump-to-file -dumpdir $PWD/$build/dumps/ -ddump-stg-final -ddump-stg-cg -ddump-cmm -dsuppress-ticks -dsuppress-type-signatures" ;;
     *) echo "unexpected build mode $2" >&2; exit 2 ;;
 esac
-opts=(--builddir="$build" "$selection" --disable-shared --disable-executable-dynamic "--ghc-options=$ghc")
+opts=(--builddir="$build" "${selection[@]}" --disable-shared --disable-executable-dynamic "--ghc-options=$ghc")
 tests=()
 if [[ ${2-} != ticky ]]; then
     tests=(test:ap214-native-generation test:ap214-native-laws test:ap214-native-stress)

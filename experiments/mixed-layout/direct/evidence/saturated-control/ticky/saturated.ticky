@@ -1,0 +1,884 @@
+'/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-saturated/dist-ticky-saturated/build/x86_64-linux/ghc-9.14.2/stepladder-0.1.0.0/x/ap214-native/build/ap214-native/ap214-native' '--load-only' '/home/carter/Downloads/stepladder-monsters/Voron_2.4r2_Assembly.step' +RTS '-T' '-r/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-saturated/dist-ticky-saturated-results/saturated.ticky' 
+
+STACK USAGE:
+
+ENTERS: 778480665  of which 752463492 (96.7%) direct to the entry code
+		  [the rest indirected via Node's info ptr]
+   34111102 (  4.4%) thunks
+          0 (  0.0%) data values
+    9784412 (  1.3%) normal indirections
+          0 (  0.0%) permanent indirections
+
+FUNCTION ENTRIES: 718348616
+
+TAIL CALLS: 531065674, of which 361890564 (68%) were to known functions
+
+SLOW APPLICATIONS: 0 evaluated, 0 unevaluated
+
+         Too few args   Correct args   Too many args
+   FUN            0              0               0
+   PAP            0              0               0
+
+
+RETURNS: 343482413
+   56085144 ( 16.3%) from entering a new constructor
+		  [the rest from entering an existing constructor]
+
+RET_NEW:            56085144:   3.7% 39.2%  0.1% 54.5%  1.2%  0.9%  0.5%  0.0%  0.0%
+RET_OLD:                   0:   0.0%  0.0%  0.0%  0.0%  0.0%  0.0%  0.0%  0.0%  0.0%
+RET_UNBOXED_TUP:   287397269:   0.0% 33.7% 15.8% 31.5%  0.0%  0.0% 19.0%  0.0%  0.0%
+
+UPDATE FRAMES: 34111053 (0 omitted from thunks)
+CATCH FRAMES:  48
+UPDATES: 35451270
+   35451270 (100.0%) data values
+		  [0 in place, 35451270 allocated new space]
+          0 (  0.0%) partial applications
+		  [0 in place, 0 allocated new space]
+          0 (  0.0%) updates by squeezing
+
+NEW GEN UPDATES:  35452499 (100.0%)
+OLD GEN UPDATES:         1 (  0.0%)
+
+The following table is explained by https://gitlab.haskell.org/ghc/ghc/wikis/debugging/ticky-ticky
+All allocation numbers are in bytes.
+
+**************************************************
+
+    Entries       Alloc     Alloc'd  Non-void Arguments                                              STG Name
+--------------------------------------------------------------------------------
+          1          16           0   1 T                                                            $j{v rryk} (Main) (fun)
+        118        3776           0   2 SM                                                           eventDecoder1_sat_s3Tlw{v} (Stepladder.AP214.Dispatch) (fun) in r3Rlu
+        118        5664           0   2 DM                                                           next1{v sTgA} (Stepladder.AP214.Events) (fun) in sTgw
+        118        8496           0   2 dM                                                           $wnext1{v sTgw} (Stepladder.AP214.Events) (fun) in g12W0
+        118           0           0   2 DM                                                           next1{v sTgY} (Stepladder.AP214.Events) (fun) in g12W0
+        118       10384           0   5 >M>dM                                                        $l$wnext_g12W0{v} (Stepladder.AP214.Events) (fun)
+        118           0           0   2 DM                                                           next1{v sTh7} (Stepladder.AP214.Events) (fun) in sThg
+        118        7552           0   2 SM                                                           decodeColourRgb2_sat_sThg{v} (Stepladder.AP214.Events) (fun) in rRkR
+        118        2832           0   3 >>M                                                          Stepladder.AP214.Events.decodeColourRgb2{v rRkR} (fun)
+        118        3776           0   2 SM                                                           eventDecoder1_sat_s3Unp{v} (Stepladder.AP214.Dispatch) (fun) in r3Rlu
+        118        3776           0   2 SM                                                           next1{v sTLH} (Stepladder.AP214.Events) (fun) in sTM1
+        118        6608           0   2 SM                                                           decodeFillAreaStyleColour2_sat_sTM1{v} (Stepladder.AP214.Events) (fun) in rRwf
+        118        2832           0   3 >>M                                                          Stepladder.AP214.Events.decodeFillAreaStyleColour2{v rRwf} (fun)
+        118        3776           0   2 SM                                                           eventDecoder1_sat_s3Un8{v} (Stepladder.AP214.Dispatch) (fun) in r3Rlu
+        118        3776           0   2 SM                                                           decodeFillAreaStyle2_sat_sUP0{v} (Stepladder.AP214.Events) (fun) in sUP1
+        118        1888           0   2 SM                                                           decodeFillAreaStyle6_sat_sSBv{v} (Stepladder.AP214.Events) (fun,se) in rRwb
+        118        1888           0   3 >>M                                                          Stepladder.AP214.Events.decodeFillAreaStyle6{v rRwb} (fun)
+        118           0           0   3 >>M                                                          Stepladder.AP214.Events.decodeFillAreaStyle3{v rRw8} (fun)
+        118        2832           0   2 SM                                                           decodeFillAreaStyle2_sat_sUP1{v} (Stepladder.AP214.Events) (fun) in rRw7
+        118        2832           0   3 >>M                                                          Stepladder.AP214.Events.decodeFillAreaStyle2{v rRw7} (fun)
+        118        3776           0   2 SM                                                           eventDecoder1_sat_s3Wxy{v} (Stepladder.AP214.Dispatch) (fun) in r3Rlu
+        118        2832           0   2 SM                                                           decodeSurfaceStyleFillArea2_sat_s12J0{v} (Stepladder.AP214.Events) (fun) in rRTx
+        118        5664           0   3 >>M                                                          Stepladder.AP214.Events.decodeSurfaceStyleFillArea2{v rRTx} (fun)
+        118        3776           0   2 SM                                                           eventDecoder1_sat_s3Wwu{v} (Stepladder.AP214.Dispatch) (fun) in r3Rlu
+        118        3776           0   2 SM                                                           decodeSurfaceSideStyle2_sat_sX3q{v} (Stepladder.AP214.Events) (fun) in sX3r
+        118        1888           0   2 SM                                                           decodeSurfaceSideStyle6_sat_sX31{v} (Stepladder.AP214.Events) (fun,se) in rRTj
+        118        1888           0   3 >>M                                                          Stepladder.AP214.Events.decodeSurfaceSideStyle6{v rRTj} (fun)
+        118           0           0   3 >>M                                                          Stepladder.AP214.Events.decodeSurfaceSideStyle3{v rRTg} (fun)
+        118        2832           0   2 SM                                                           decodeSurfaceSideStyle2_sat_sX3r{v} (Stepladder.AP214.Events) (fun) in rRTf
+        118        2832           0   3 >>M                                                          Stepladder.AP214.Events.decodeSurfaceSideStyle2{v rRTf} (fun)
+        118        3776           0   2 SM                                                           eventDecoder1_sat_s3WAA{v} (Stepladder.AP214.Dispatch) (fun) in r3Rlu
+        118        3776           0   2 MM                                                           decodeSurfaceStyleUsage2_sat_sX2F{v} (Stepladder.AP214.Events) (fun) in sX2G
+        118        1888           0   2 SM                                                           decodeSurfaceSideStyleSelect4_sat_sX2e{v} (Stepladder.AP214.Events) (fun,se) in rRTp
+        118        1888           0   3 >>M                                                          Stepladder.AP214.Events.decodeSurfaceSideStyleSelect4{v rRTp} (fun)
+        118        7552           0   2 EM                                                           decodeSurfaceStyleUsage2_sat_sX2G{v} (Stepladder.AP214.Events) (fun) in rRTR
+          1           0           0   1 M                                                            Stepladder.AP214.Events.decodeSurfaceSide4{v rRT1} (fun)
+          1           0           0   1 M                                                            Stepladder.AP214.Events.decodeSurfaceSide3{v rRT0} (fun)
+          3         184           0   3 T>M                                                          Stepladder.AP214.Events.decodeSurfaceSide8{v rRT5} (fun)
+        118        2832           0   3 >>M                                                          Stepladder.AP214.Events.decodeSurfaceStyleUsage2{v rRTR} (fun)
+          1           0           0   2 EM                                                           decodePresentationStyleAssignment6_sat_sVVe{v} (Stepladder.AP214.Events) (fun) in rRIr
+          1          16           0   3 >>M                                                          Stepladder.AP214.Events.decodePresentationStyleAssignment6{v rRIr} (fun)
+        119        6664           0   2 SM                                                           eventDecoder1_sat_s3VF3{v} (Stepladder.AP214.Dispatch) (fun) in r3Rlu
+        118        1888           0   2 SM                                                           decodePresentationStyleAssignment10_sat_sVV5{v} (Stepladder.AP214.Events) (fun,se) in rRIv
+        118        1888           0   3 >>M                                                          Stepladder.AP214.Events.decodePresentationStyleAssignment10{v rRIv} (fun)
+        119           0           0   3 >>M                                                          Stepladder.AP214.Events.decodePresentationStyleAssignment3{v rRIo} (fun)
+       1438       46016           0   2 SM                                                           eventDecoder1_sat_s3VIq{v} (Stepladder.AP214.Dispatch) (fun) in r3Rlu
+       1438       69024           0   2 SM                                                           decodeProduct2_sat_s10e7{v} (Stepladder.AP214.Events) (fun) in s10e8
+       1438       57520           0   2 MM                                                           decodeProduct2_sat_s10e8{v} (Stepladder.AP214.Events) (fun) in s10e9
+       1438       57520           0   2 SM                                                           decodeProduct2_sat_s10e9{v} (Stepladder.AP214.Events) (fun) in s10ea
+       1438       46016           0   2 SM                                                           decodeProduct2_sat_s10ea{v} (Stepladder.AP214.Events) (fun) in rRJ5
+       1438       34512           0   3 >>M                                                          Stepladder.AP214.Events.decodeProduct2{v rRJ5} (fun)
+          1          32           0   2 SM                                                           eventDecoder1_sat_s3VLG{v} (Stepladder.AP214.Dispatch) (fun) in r3Rlu
+          1          40           0   2 SM                                                           $wnext_decodeProductContext2_sat_sUmP{v} (Stepladder.AP214.Events) (fun) in g12Ws
+          1          32           0   5 >M>iM                                                        $l$wnext_g12Ws{v} (Stepladder.AP214.Events) (fun)
+          1           0           0   2 SM                                                           next1{v sUmQ} (Stepladder.AP214.Events) (fun) in sUmZ
+          1          64           0   2 SM                                                           decodeProductContext2_sat_sUmZ{v} (Stepladder.AP214.Events) (fun) in rRJr
+          1          24           0   3 >>M                                                          Stepladder.AP214.Events.decodeProductContext2{v rRJr} (fun)
+          1          56           0   2 SM                                                           eventDecoder1_sat_s3SLH{v} (Stepladder.AP214.Dispatch) (fun) in r3Rlu
+          1          32           0   2 SM                                                           eventDecoder1_sat_s3SMA{v} (Stepladder.AP214.Dispatch) (fun) in r3Rlu
+          1          48           0   2 iM                                                           $wnext{v s11FT} (Stepladder.AP214.Events) (fun) in s11Gk
+          1           0           0   2 SM                                                           next1{v s11Gb} (Stepladder.AP214.Events) (fun) in s11Gk
+          1          88           0   2 SM                                                           decodeApplicationProtocolDefinition2_sat_s11Gk{v} (Stepladder.AP214.Events) (fun) in s11Gl
+          1           0           0   2 IM                                                           decodeApplicationProtocolDefinition3_sat_s11Fd{v} (Stepladder.AP214.Events) (fun) in rRab
+          1          48           0   3 >>M                                                          Stepladder.AP214.Events.decodeApplicationProtocolDefinition3{v rRab} (fun)
+          1          40           0   2 SM                                                           decodeApplicationProtocolDefinition2_sat_s11Gl{v} (Stepladder.AP214.Events) (fun) in s11Gm
+          1          32           0   2 SM                                                           decodeApplicationProtocolDefinition2_sat_s11Gm{v} (Stepladder.AP214.Events) (fun) in rRaa
+          1          24           0   3 >>M                                                          Stepladder.AP214.Events.decodeApplicationProtocolDefinition2{v rRaa} (fun)
+       1438       46016           0   2 SM                                                           eventDecoder1_sat_s3VRw{v} (Stepladder.AP214.Dispatch) (fun) in r3Rlu
+       1438       57520           0   2 SM                                                           decodeProductRelatedProductCategory2_sat_sZ84{v} (Stepladder.AP214.Events) (fun) in sZ85
+       1438       46016           0   2 MM                                                           decodeProductRelatedProductCategory2_sat_sZ85{v} (Stepladder.AP214.Events) (fun) in sZ86
+       1438       46016           0   2 SM                                                           decodeProductRelatedProductCategory2_sat_sZ86{v} (Stepladder.AP214.Events) (fun) in rRKk
+       1438       34512           0   3 >>M                                                          Stepladder.AP214.Events.decodeProductRelatedProductCategory2{v rRKk} (fun)
+       1438       46016           0   2 SM                                                           eventDecoder1_sat_s3VNp{v} (Stepladder.AP214.Dispatch) (fun) in r3Rlu
+       1438       57520           0   5 >MMiM                                                        $l$wnext_g12Yf{v} (Stepladder.AP214.Events) (fun)
+       1438           0           0   2 SM                                                           next1{v s10hN} (Stepladder.AP214.Events) (fun) in s10hW
+       1438       92032           0   2 MM                                                           decodeProductDefinitionFormation2_sat_s10hW{v} (Stepladder.AP214.Events) (fun) in s10hX
+       1438       46016           0   2 SM                                                           decodeProductDefinitionFormation2_sat_s10hX{v} (Stepladder.AP214.Events) (fun) in rRJD
+       1438       34512           0   3 >>M                                                          Stepladder.AP214.Events.decodeProductDefinitionFormation2{v rRJD} (fun)
+       1438       46016           0   2 SM                                                           eventDecoder1_sat_s3VLZ{v} (Stepladder.AP214.Dispatch) (fun) in r3Rlu
+       1438       69024           0   2 iM                                                           $wnext1{v s10gG} (Stepladder.AP214.Events) (fun) in s10gC
+       1438           0           0   2 SM                                                           next1{v s10h0} (Stepladder.AP214.Events) (fun) in s10gC
+       1438      126544           0   2 iM                                                           $wnext{v s10gC} (Stepladder.AP214.Events) (fun) in s10hi
+       1438           0           0   2 SM                                                           next1{v s10h9} (Stepladder.AP214.Events) (fun) in s10hi
+       1438      126544           0   2 MM                                                           decodeProductDefinition2_sat_s10hi{v} (Stepladder.AP214.Events) (fun) in s10hj
+       1438       46016           0   2 SM                                                           decodeProductDefinition2_sat_s10hj{v} (Stepladder.AP214.Events) (fun) in rRJt
+       1438       34512           0   3 >>M                                                          Stepladder.AP214.Events.decodeProductDefinition2{v rRJt} (fun)
+          1          32           0   2 SM                                                           eventDecoder1_sat_s3VMh{v} (Stepladder.AP214.Dispatch) (fun) in r3Rlu
+          1          40           0   2 SM                                                           $wnext_decodeProductDefinitionContext2_sat_sUns{v} (Stepladder.AP214.Events) (fun) in g12Wt
+          1          32           0   5 >M>iM                                                        $l$wnext_g12Wt{v} (Stepladder.AP214.Events) (fun)
+          1           0           0   2 SM                                                           next1{v sUnt} (Stepladder.AP214.Events) (fun) in sUnC
+          1          64           0   2 SM                                                           decodeProductDefinitionContext2_sat_sUnC{v} (Stepladder.AP214.Events) (fun) in rRJv
+          1          24           0   3 >>M                                                          Stepladder.AP214.Events.decodeProductDefinitionContext2{v rRJv} (fun)
+       1438       46016           0   2 SM                                                           eventDecoder1_sat_s3Whn{v} (Stepladder.AP214.Dispatch) (fun) in r3Rlu
+       1438       57520           0   2 SM                                                           next1{v sUtb} (Stepladder.AP214.Events) (fun) in sUtx
+       1438       92032           0   2 SM                                                           decodeShapeRepresentation2_sat_sUtx{v} (Stepladder.AP214.Events) (fun) in sUty
+       1438       46016           0   2 SM                                                           decodeShapeRepresentation2_sat_sUty{v} (Stepladder.AP214.Events) (fun) in rRO6
+       1438       34512           0   3 >>M                                                          Stepladder.AP214.Events.decodeShapeRepresentation2{v rRO6} (fun)
+       2989       95648           0   2 SM                                                           eventDecoder1_sat_s3VPD{v} (Stepladder.AP214.Dispatch) (fun) in r3Rlu
+       2989      119560           0   2 MM                                                           decodeProductDefinitionShape2_sat_s10IY{v} (Stepladder.AP214.Events) (fun) in s10IZ
+       2989       95648           0   2 MM                                                           decodeProductDefinitionShape2_sat_s10IZ{v} (Stepladder.AP214.Events) (fun) in s10J0
+       2989       95648           0   2 SM                                                           decodeProductDefinitionShape2_sat_s10J0{v} (Stepladder.AP214.Events) (fun) in rRK6
+       2989       71736           0   3 >>M                                                          Stepladder.AP214.Events.decodeProductDefinitionShape2{v rRK6} (fun)
+       1438       46016           0   2 SM                                                           eventDecoder1_sat_s3WgN{v} (Stepladder.AP214.Dispatch) (fun) in r3Rlu
+       1438       46016           0   2 SM                                                           next1{v sWHJ} (Stepladder.AP214.Events) (fun) in sWI3
+       1438       80528           0   2 MM                                                           decodeShapeDefinitionRepresentation2_sat_sWI3{v} (Stepladder.AP214.Events) (fun) in rRO2
+       1438       34512           0   3 >>M                                                          Stepladder.AP214.Events.decodeShapeDefinitionRepresentation2{v rRO2} (fun)
+       1439       80584           0   2 SM                                                           decode1_sat_s6P5z{v} (Stepladder.AP214.Components) (fun) in s6P5A
+       1439       46048           0   2 SM                                                           decode1_sat_s6P5A{v} (Stepladder.AP214.Components) (fun) in r6GUn
+       1439       69072           0   2 SM                                                           decode1_sat_s6NDg{v} (Stepladder.AP214.Components) (fun) in r6GUn
+       4317           0           0   3 >>M                                                          Stepladder.AP214.Events.decodeGlobalUnitAssignedContext3{v rRxV} (fun)
+       1439       69072           0   2 SM                                                           decode1_sat_s6NCZ{v} (Stepladder.AP214.Components) (fun) in r6GUn
+       1439       69072           0   2 SM                                                           decode1_sat_s6NzD{v} (Stepladder.AP214.Components) (fun) in r6GUn
+       1439           0           0   2 IM                                                           decodeDimensionCount1_sat_sSu2{v} (Stepladder.AP214.Events) (fun) in rRrv
+       1439       69072           0   3 >>M                                                          Stepladder.AP214.Events.decodeDimensionCount1{v rRrv} (fun)
+       1439       46048           0   2 SM                                                           eventDecoder1_sat_s3WRH{v} (Stepladder.AP214.Dispatch) (fun) in r3Rlu
+       1439       69072           0   2 MM                                                           decodeUncertaintyMeasureWithUnit2_sat_s11E9{v} (Stepladder.AP214.Events) (fun) in s11Ea
+       1439       57560           0   2 SM                                                           decodeUncertaintyMeasureWithUnit2_sat_s11Ea{v} (Stepladder.AP214.Events) (fun) in s11Eb
+       1439       57560           0   2 MM                                                           decodeUncertaintyMeasureWithUnit2_sat_s11Eb{v} (Stepladder.AP214.Events) (fun) in s11Ec
+       1439       46048           0   2 MM                                                           decodeUncertaintyMeasureWithUnit2_sat_s11Ec{v} (Stepladder.AP214.Events) (fun) in rRWM
+       1439       23024           0   2 SM                                                           decodeAmountOfSubstanceMeasureWithUnit99_sat_s11v1{v} (Stepladder.AP214.Events) (fun) in rR7X
+       1439       23024           0   3 >>M                                                          Stepladder.AP214.Events.decodeAmountOfSubstanceMeasureWithUnit99{v rR7X} (fun)
+       1439       34536           0   3 >>M                                                          Stepladder.AP214.Events.decodeUncertaintyMeasureWithUnit2{v rRWM} (fun)
+    1121632    35892224           0   2 SM                                                           eventDecoder1_sat_s3Tdt{v} (Stepladder.AP214.Dispatch) (fun) in r3Rlu
+    1121632    35892224           0   2 SM                                                           decodeCartesianPoint2_sat_sVGf{v} (Stepladder.AP214.Events) (fun) in sVGg
+    3364896           0           0   2 DM                                                           decodeAmountOfSubstanceMeasureWithUnit67_sat_sVnv{v} (Stepladder.AP214.Events) (fun,se) in rR7r
+    1121632    26919168           0   2 SM                                                           decodeCartesianPoint2_sat_sVGg{v} (Stepladder.AP214.Events) (fun) in rRiR
+    1121632    26919168           0   3 >>M                                                          Stepladder.AP214.Events.decodeCartesianPoint2{v rRiR} (fun)
+     489966    15678912           0   2 SM                                                           eventDecoder1_sat_s3TV0{v} (Stepladder.AP214.Dispatch) (fun) in r3Rlu
+     489966    15678912           0   2 SM                                                           decodeDirection2_sat_sTvr{v} (Stepladder.AP214.Events) (fun) in sTvs
+     489966    11759184           0   2 SM                                                           decodeDirection2_sat_sTvs{v} (Stepladder.AP214.Events) (fun) in rRsj
+     489966    11759184           0   3 >>M                                                          Stepladder.AP214.Events.decodeDirection2{v rRsj} (fun)
+     170912     5469184           0   2 SM                                                           eventDecoder1_sat_s3T11{v} (Stepladder.AP214.Dispatch) (fun) in r3Rlu
+     170912     8203776           0   2 MM                                                           $wnext_decodeAxis2Placement3D2_sat_sT71{v} (Stepladder.AP214.Events) (fun) in sT72
+     170912     6836480           0   2 MM                                                           $wnext_decodeAxis2Placement3D2_sat_sT72{v} (Stepladder.AP214.Events) (fun) in g12VP
+     170912     6836480           0   5 >M>iM                                                        $l$wnext_g12VP{v} (Stepladder.AP214.Events) (fun)
+     170912           0           0   2 SM                                                           next1{v sT73} (Stepladder.AP214.Events) (fun) in sT7b
+     170912    10938368           0   2 SM                                                           decodeAxis2Placement3D2_sat_sT7b{v} (Stepladder.AP214.Events) (fun) in rRf8
+     170912     4101888           0   3 >>M                                                          Stepladder.AP214.Events.decodeAxis2Placement3D2{v rRf8} (fun)
+       2362       75584           0   2 SM                                                           eventDecoder1_sat_s3VTo{v} (Stepladder.AP214.Dispatch) (fun) in r3Rlu
+       2362       94480           0   2 MM                                                           decodePropertyDefinition2_sat_s10Jv{v} (Stepladder.AP214.Events) (fun) in s10Jw
+       5351       85616           0   2 SM                                                           decodeCharacterizedDefinition4_sat_sSdJ{v} (Stepladder.AP214.Events) (fun,se) in rRjX
+       5351       85616           0   3 >>M                                                          Stepladder.AP214.Events.decodeCharacterizedDefinition4{v rRjX} (fun)
+       2362       75584           0   2 MM                                                           decodePropertyDefinition2_sat_s10Jw{v} (Stepladder.AP214.Events) (fun) in s10Jx
+       2362       75584           0   2 SM                                                           decodePropertyDefinition2_sat_s10Jx{v} (Stepladder.AP214.Events) (fun) in rRKw
+       2362       56688           0   3 >>M                                                          Stepladder.AP214.Events.decodePropertyDefinition2{v rRKw} (fun)
+       1181       37792           0   2 SM                                                           eventDecoder1_sat_s3TOZ{v} (Stepladder.AP214.Dispatch) (fun) in r3Rlu
+       1181       37792           0   2 SM                                                           decodeDescriptiveRepresentationItem2_sat_sXKM{v} (Stepladder.AP214.Events) (fun) in sXKN
+       2620           0           0   2 MM                                                           decodeAction3_sat_sX5Y{v} (Stepladder.AP214.Events) (fun) in rR51
+       1181       28344           0   2 SM                                                           decodeDescriptiveRepresentationItem2_sat_sXKN{v} (Stepladder.AP214.Events) (fun) in rRrm
+       1181       28344           0   3 >>M                                                          Stepladder.AP214.Events.decodeDescriptiveRepresentationItem2{v rRrm} (fun)
+       2362       75584           0   2 SM                                                           eventDecoder1_sat_s3W1S{v} (Stepladder.AP214.Dispatch) (fun) in r3Rlu
+       2362       94480           0   2 SM                                                           next1{v sUoR} (Stepladder.AP214.Events) (fun) in sUpd
+       2362      151168           0   2 SM                                                           decodeRepresentation2_sat_sUpd{v} (Stepladder.AP214.Events) (fun) in sUpe
+       2362       75584           0   2 SM                                                           decodeRepresentation2_sat_sUpe{v} (Stepladder.AP214.Events) (fun) in rRLA
+       2362       56688           0   3 >>M                                                          Stepladder.AP214.Events.decodeRepresentation2{v rRLA} (fun)
+       2362       75584           0   2 SM                                                           eventDecoder1_sat_s3VTY{v} (Stepladder.AP214.Dispatch) (fun) in r3Rlu
+       2362       75584           0   2 SM                                                           next1{v sWHg} (Stepladder.AP214.Events) (fun) in sWHA
+       2362      132272           0   2 MM                                                           decodePropertyDefinitionRepresentation2_sat_sWHA{v} (Stepladder.AP214.Events) (fun) in rRKA
+       3800       60800           0   2 SM                                                           decodeKinematicPropertyRepresentationRelation5_sat_sWFW{v} (Stepladder.AP214.Events) (fun,se) in rRzW
+       3800       60800           0   3 >>M                                                          Stepladder.AP214.Events.decodeKinematicPropertyRepresentationRelation5{v rRzW} (fun)
+       2362       56688           0   3 >>M                                                          Stepladder.AP214.Events.decodePropertyDefinitionRepresentation2{v rRKA} (fun)
+       1181       37792           0   2 SM                                                           eventDecoder1_sat_s3UZe{v} (Stepladder.AP214.Dispatch) (fun) in r3Rlu
+       1181       47240           0   2 MM                                                           decodeMeasureRepresentationItem2_sat_s11AZ{v} (Stepladder.AP214.Events) (fun) in s11B0
+       6937      110992           0   2 SM                                                           decodeAmountOfSubstanceMeasureWithUnit5_sat_s11bV{v} (Stepladder.AP214.Events) (fun,se) in rR6r
+       6937      110992           0   3 >>M                                                          Stepladder.AP214.Events.decodeAmountOfSubstanceMeasureWithUnit5{v rR6r} (fun)
+       1181       37792           0   2 MM                                                           decodeMeasureRepresentationItem2_sat_s11B0{v} (Stepladder.AP214.Events) (fun) in s11B1
+       2621           0           0   4 M>>M                                                         choose_select1_sat_s29xD{v} (Stepladder.Internal.EventDecoder) (fun) in s29xO
+       2621      167744           0   2 .M                                                           choose_select1_sat_s29xO{v} (Stepladder.Internal.EventDecoder) (fun) in s29wn
+       1181       18896           0   2 SM                                                           decodeAmountOfSubstanceMeasureWithUnit57_sat_s11wB{v} (Stepladder.AP214.Events) (fun) in rR7h
+       1181           0           0   2 DM                                                           decodeAmountOfSubstanceMeasureWithUnit53_sat_sWy5{v} (Stepladder.AP214.Events) (fun) in rR7d
+       1181       56688           0   3 >>M                                                          Stepladder.AP214.Events.decodeAmountOfSubstanceMeasureWithUnit53{v rR7d} (fun)
+       1181       18896           0   3 >>M                                                          Stepladder.AP214.Events.decodeAmountOfSubstanceMeasureWithUnit57{v rR7h} (fun)
+       7603       41936           0   4 PMiM                                                         $wpoly_go1{v r29n0} (Stepladder.Internal.EventDecoder) (fun)
+          1           0           0   1 M                                                            Stepladder.AP214.Events.decodeAmountOfSubstanceMeasureWithUnit29{v rR6P} (fun)
+          1           0           0   1 M                                                            Stepladder.AP214.Events.decodeAmountOfSubstanceMeasureWithUnit28{v rR6O} (fun)
+          1           0           0   1 M                                                            Stepladder.AP214.Events.decodeAmountOfSubstanceMeasureWithUnit27{v rR6N} (fun)
+          1           0           0   1 M                                                            Stepladder.AP214.Events.decodeAmountOfSubstanceMeasureWithUnit26{v rR6M} (fun)
+          1           0           0   1 M                                                            Stepladder.AP214.Events.decodeAmountOfSubstanceMeasureWithUnit25{v rR6L} (fun)
+          1           0           0   1 M                                                            Stepladder.AP214.Events.decodeAmountOfSubstanceMeasureWithUnit24{v rR6K} (fun)
+          1           0           0   1 M                                                            Stepladder.AP214.Events.decodeAmountOfSubstanceMeasureWithUnit23{v rR6J} (fun)
+          1           0           0   1 M                                                            Stepladder.AP214.Events.decodeAmountOfSubstanceMeasureWithUnit22{v rR6I} (fun)
+          1           0           0   1 M                                                            Stepladder.AP214.Events.decodeAmountOfSubstanceMeasureWithUnit21{v rR6H} (fun)
+          1           0           0   1 M                                                            Stepladder.AP214.Events.decodeAmountOfSubstanceMeasureWithUnit20{v rR6G} (fun)
+          1           0           0   1 M                                                            Stepladder.AP214.Events.decodeAmountOfSubstanceMeasureWithUnit19{v rR6F} (fun)
+          1           0           0   1 M                                                            Stepladder.AP214.Events.decodeAmountOfSubstanceMeasureWithUnit18{v rR6E} (fun)
+          1           0           0   1 M                                                            Stepladder.AP214.Events.decodeAmountOfSubstanceMeasureWithUnit17{v rR6D} (fun)
+          1           0           0   1 M                                                            Stepladder.AP214.Events.decodeAmountOfSubstanceMeasureWithUnit16{v rR6C} (fun)
+          1           0           0   1 M                                                            Stepladder.AP214.Events.decodeAmountOfSubstanceMeasureWithUnit15{v rR6B} (fun)
+          1           0           0   1 M                                                            Stepladder.AP214.Events.decodeAmountOfSubstanceMeasureWithUnit14{v rR6A} (fun)
+          1           0           0   1 M                                                            Stepladder.AP214.Events.decodeAmountOfSubstanceMeasureWithUnit13{v rR6z} (fun)
+          1           0           0   1 M                                                            Stepladder.AP214.Events.decodeAmountOfSubstanceMeasureWithUnit12{v rR6y} (fun)
+          1           0           0   1 M                                                            Stepladder.AP214.Events.decodeAmountOfSubstanceMeasureWithUnit11{v rR6x} (fun)
+          1           0           0   1 M                                                            Stepladder.AP214.Events.decodeAmountOfSubstanceMeasureWithUnit10{v rR6w} (fun)
+          1           0           0   1 M                                                            Stepladder.AP214.Events.decodeAmountOfSubstanceMeasureWithUnit9{v rR6v} (fun)
+         22        2024           0   3 T>M                                                          Stepladder.AP214.Events.decodeAmountOfSubstanceMeasureWithUnit35{v rR6V} (fun)
+       1181       37792           0   2 SM                                                           decodeMeasureRepresentationItem2_sat_s11B1{v} (Stepladder.AP214.Events) (fun) in rRD8
+       1181       28344           0   3 >>M                                                          Stepladder.AP214.Events.decodeMeasureRepresentationItem2{v rRD8} (fun)
+       1181       66136           0   2 SM                                                           eventDecoder1_sat_s3TNN{v} (Stepladder.AP214.Dispatch) (fun) in r3Rlu
+          5         280           0   2 EM                                                           decode1_sat_s6PmY{v} (Stepladder.AP214.Components) (fun) in s6PmZ
+          1           0           0   1 M                                                            Stepladder.AP214.Events.decodeSiUnit30{v rRPS} (fun)
+          1           0           0   1 M                                                            Stepladder.AP214.Events.decodeSiUnit29{v rRPR} (fun)
+          1           0           0   1 M                                                            Stepladder.AP214.Events.decodeSiUnit28{v rRPQ} (fun)
+          1           0           0   1 M                                                            Stepladder.AP214.Events.decodeSiUnit27{v rRPP} (fun)
+          1           0           0   1 M                                                            Stepladder.AP214.Events.decodeSiUnit26{v rRPO} (fun)
+          1           0           0   1 M                                                            Stepladder.AP214.Events.decodeSiUnit25{v rRPN} (fun)
+          1           0           0   1 M                                                            Stepladder.AP214.Events.decodeSiUnit24{v rRPM} (fun)
+          1           0           0   1 M                                                            Stepladder.AP214.Events.decodeSiUnit23{v rRPL} (fun)
+          1           0           0   1 M                                                            Stepladder.AP214.Events.decodeSiUnit22{v rRPK} (fun)
+          1           0           0   1 M                                                            Stepladder.AP214.Events.decodeSiUnit21{v rRPJ} (fun)
+          1           0           0   1 M                                                            Stepladder.AP214.Events.decodeSiUnit20{v rRPI} (fun)
+          1           0           0   1 M                                                            Stepladder.AP214.Events.decodeSiUnit19{v rRPH} (fun)
+          1           0           0   1 M                                                            Stepladder.AP214.Events.decodeSiUnit18{v rRPG} (fun)
+          1           0           0   1 M                                                            Stepladder.AP214.Events.decodeSiUnit17{v rRPF} (fun)
+          1           0           0   1 M                                                            Stepladder.AP214.Events.decodeSiUnit16{v rRPE} (fun)
+          1           0           0   1 M                                                            Stepladder.AP214.Events.decodeSiUnit15{v rRPD} (fun)
+          1           0           0   1 M                                                            Stepladder.AP214.Events.decodeSiUnit14{v rRPC} (fun)
+          1           0           0   1 M                                                            Stepladder.AP214.Events.decodeSiUnit13{v rRPB} (fun)
+          1           0           0   1 M                                                            Stepladder.AP214.Events.decodeSiUnit12{v rRPA} (fun)
+          1           0           0   1 M                                                            Stepladder.AP214.Events.decodeSiUnit11{v rRPz} (fun)
+          1           0           0   1 M                                                            Stepladder.AP214.Events.decodeSiUnit10{v rRPy} (fun)
+          1           0           0   1 M                                                            Stepladder.AP214.Events.decodeSiUnit9{v rRPx} (fun)
+          1           0           0   1 M                                                            Stepladder.AP214.Events.decodeSiUnit8{v rRPw} (fun)
+          1           0           0   1 M                                                            Stepladder.AP214.Events.decodeSiUnit7{v rRPv} (fun)
+          1           0           0   1 M                                                            Stepladder.AP214.Events.decodeSiUnit6{v rRPu} (fun)
+          1           0           0   1 M                                                            Stepladder.AP214.Events.decodeSiUnit5{v rRPt} (fun)
+          1           0           0   1 M                                                            Stepladder.AP214.Events.decodeSiUnit4{v rRPs} (fun)
+         28        1384           0   3 T>M                                                          Stepladder.AP214.Events.decodeSiUnit34{v rRPW} (fun)
+          5         160           0   2 MM                                                           decode1_sat_s6PmZ{v} (Stepladder.AP214.Components) (fun) in r6GUn
+          1           0           0   1 M                                                            Stepladder.AP214.Events.decodeSiPrefix17{v rROz} (fun)
+          1           0           0   1 M                                                            Stepladder.AP214.Events.decodeSiPrefix16{v rROy} (fun)
+          1           0           0   1 M                                                            Stepladder.AP214.Events.decodeSiPrefix15{v rROx} (fun)
+          1           0           0   1 M                                                            Stepladder.AP214.Events.decodeSiPrefix14{v rROw} (fun)
+          1           0           0   1 M                                                            Stepladder.AP214.Events.decodeSiPrefix13{v rROv} (fun)
+          1           0           0   1 M                                                            Stepladder.AP214.Events.decodeSiPrefix12{v rROu} (fun)
+          1           0           0   1 M                                                            Stepladder.AP214.Events.decodeSiPrefix11{v rROt} (fun)
+          1           0           0   1 M                                                            Stepladder.AP214.Events.decodeSiPrefix10{v rROs} (fun)
+          1           0           0   1 M                                                            Stepladder.AP214.Events.decodeSiPrefix9{v rROr} (fun)
+          1           0           0   1 M                                                            Stepladder.AP214.Events.decodeSiPrefix8{v rROq} (fun)
+          1           0           0   1 M                                                            Stepladder.AP214.Events.decodeSiPrefix7{v rROp} (fun)
+          1           0           0   1 M                                                            Stepladder.AP214.Events.decodeSiPrefix6{v rROo} (fun)
+          1           0           0   1 M                                                            Stepladder.AP214.Events.decodeSiPrefix5{v rROn} (fun)
+          1           0           0   1 M                                                            Stepladder.AP214.Events.decodeSiPrefix4{v rROm} (fun)
+          1           0           0   1 M                                                            Stepladder.AP214.Events.decodeSiPrefix3{v rROl} (fun)
+         16         896           0   3 T>M                                                          Stepladder.AP214.Events.decodeSiPrefix21{v rROD} (fun)
+          2           0           0   3 >>M                                                          Stepladder.AP214.Events.decodeSiPrefix1{v rROj} (fun)
+          5         240           0   2 MM                                                           decode1_sat_s6O8b{v} (Stepladder.AP214.Components) (fun) in r6GUn
+          5           0           0   3 >>M                                                          derivedOr1_sat_s29vb{v} (Stepladder.Internal.EventDecoder) (fun) in s29ve
+       2362       75584           0   2 SM                                                           eventDecoder1_sat_s3TO4{v} (Stepladder.AP214.Dispatch) (fun) in r3Rlu
+       2362       75584           0   2 DM                                                           $wnext_decodeDerivedUnitElement2_sat_s11YI{v} (Stepladder.AP214.Events) (fun) in g12YK
+       2362      132272           0   4 >>iM                                                         $l$wnext_g12YK{v} (Stepladder.AP214.Events) (fun)
+       2362           0           0   2 SM                                                           next1{v s11YZ} (Stepladder.AP214.Events) (fun) in rRra
+       2362      132272           0   3 >>M                                                          Stepladder.AP214.Events.decodeDerivedUnitElement2{v rRra} (fun)
+       1574       50368           0   2 SM                                                           eventDecoder1_sat_s3TkL{v} (Stepladder.AP214.Dispatch) (fun) in r3Rlu
+       1574       50368           0   2 SM                                                           decodeClosedShell2_sat_sTgi{v} (Stepladder.AP214.Events) (fun) in sTgj
+       1574       37776           0   2 SM                                                           decodeClosedShell2_sat_sTgj{v} (Stepladder.AP214.Events) (fun) in rRkL
+       1574       37776           0   3 >>M                                                          Stepladder.AP214.Events.decodeClosedShell2{v rRkL} (fun)
+     100800     3225600           0   2 SM                                                           eventDecoder1_sat_s3SEI{v} (Stepladder.AP214.Dispatch) (fun) in r3Rlu
+     100800           0           0   1 M                                                            $wnext_decodeAdvancedFace2_sat_sSZh{v} (Stepladder.AP214.Events) (fun) in sSZi
+     100800    12096000           0   1 E                                                            $wnext_decodeAdvancedFace2_sat_sSZi{v} (Stepladder.AP214.Events) (fun) in sSYM
+     100800     4032000           0   2 iM                                                           $wnext{v sSYM} (Stepladder.AP214.Events) (fun) in sSZs
+     100800           0           0   2 SM                                                           next1{v sSZj} (Stepladder.AP214.Events) (fun) in sSZs
+     100800     8870400           0   2 SM                                                           decodeAdvancedFace2_sat_sSZs{v} (Stepladder.AP214.Events) (fun) in sSZt
+     100800     3225600           0   2 SM                                                           decodeAdvancedFace2_sat_sSZt{v} (Stepladder.AP214.Events) (fun) in rR63
+     100800     2419200           0   3 >>M                                                          Stepladder.AP214.Events.decodeAdvancedFace2{v rR63} (fun)
+      48125     1540000           0   2 SM                                                           eventDecoder1_sat_s3Vrq{v} (Stepladder.AP214.Dispatch) (fun) in r3Rlu
+      48125     1540000           0   2 SM                                                           next1{v sUdH} (Stepladder.AP214.Events) (fun) in sUe1
+      48125     2695000           0   2 SM                                                           decodePlane2_sat_sUe1{v} (Stepladder.AP214.Events) (fun) in rRGx
+      48125     1155000           0   3 >>M                                                          Stepladder.AP214.Events.decodePlane2{v rRGx} (fun)
+     537150    17188800           0   2 SM                                                           eventDecoder1_sat_s3VeE{v} (Stepladder.AP214.Dispatch) (fun) in r3Rlu
+     537150           0           0   1 M                                                            lvl2_decodeOrientedEdge2_sat_sU5h{v} (Stepladder.AP214.Events) (fun) in sU5i
+     537150    55863600           0   1 E                                                            lvl2_decodeOrientedEdge2_sat_sU5i{v} (Stepladder.AP214.Events) (fun) in g12Wk
+     537150    17188800           0   5 M>>iM                                                        $l$wnext_g12Wk{v} (Stepladder.AP214.Events) (fun)
+     537150           0           0   2 SM                                                           next1{v sU5j} (Stepladder.AP214.Events) (fun) in sU5A
+     537150    17188800           0   2 TM                                                           lvl2_decodeOrientedEdge2_sat_sU5w{v} (Stepladder.AP214.Events) (fun) in sU5A
+     537150           0           0   1 T                                                            decodeOrientedEdge2_sat_sU5z{v} (Stepladder.AP214.Events) (fun) in sU5A
+     537150    60160800           0   1 S                                                            decodeOrientedEdge2_sat_sU5A{v} (Stepladder.AP214.Events) (fun) in rRFa
+     537150    12891600           0   3 >>M                                                          Stepladder.AP214.Events.decodeOrientedEdge2{v rRFa} (fun)
+     268575     8594400           0   2 SM                                                           eventDecoder1_sat_s3U6p{v} (Stepladder.AP214.Dispatch) (fun) in r3Rlu
+     268575           0           0   1 M                                                            $wnext_decodeEdgeCurve2_sat_sTDK{v} (Stepladder.AP214.Events) (fun) in sTDL
+     268575    36526200           0   1 E                                                            $wnext_decodeEdgeCurve2_sat_sTDL{v} (Stepladder.AP214.Events) (fun) in sTDc
+     268575    12891600           0   2 iM                                                           $wnext2{v sTDc} (Stepladder.AP214.Events) (fun) in sTD8
+     268575           0           0   2 SM                                                           next1{v sTDM} (Stepladder.AP214.Events) (fun) in sTD8
+     268575    25783200           0   2 iM                                                           $wnext1{v sTD8} (Stepladder.AP214.Events) (fun) in g12W9
+     268575           0           0   2 SM                                                           next1{v sTDV} (Stepladder.AP214.Events) (fun) in g12W9
+     268575    23634600           0   5 M>>iM                                                        $l$wnext_g12W9{v} (Stepladder.AP214.Events) (fun)
+     268575           0           0   2 SM                                                           next1{v sTE4} (Stepladder.AP214.Events) (fun) in sTEd
+     268575    17188800           0   2 SM                                                           decodeEdgeCurve2_sat_sTEd{v} (Stepladder.AP214.Events) (fun) in rRu8
+     268575     6445800           0   3 >>M                                                          Stepladder.AP214.Events.decodeEdgeCurve2{v rRu8} (fun)
+     171163     5477216           0   2 SM                                                           eventDecoder1_sat_s3WXN{v} (Stepladder.AP214.Dispatch) (fun) in r3Rlu
+     171163     5477216           0   2 SM                                                           next1{v sUHA} (Stepladder.AP214.Events) (fun) in sUHU
+     171163     9585128           0   2 SM                                                           decodeVertexPoint2_sat_sUHU{v} (Stepladder.AP214.Events) (fun) in rRXz
+     171163     4107912           0   3 >>M                                                          Stepladder.AP214.Events.decodeVertexPoint2{v rRXz} (fun)
+     148142     4740544           0   2 SM                                                           eventDecoder1_sat_s3WVA{v} (Stepladder.AP214.Dispatch) (fun) in r3Rlu
+     148142     5925680           0   2 SM                                                           $wnext_decodeVector2_sat_sVKX{v} (Stepladder.AP214.Events) (fun) in g12Xg
+     148142     4740544           0   5 >M>iM                                                        $l$wnext_g12Xg{v} (Stepladder.AP214.Events) (fun)
+     148142           0           0   2 SM                                                           next1{v sVKY} (Stepladder.AP214.Events) (fun) in sVL7
+     148142     9481088           0   2 SM                                                           decodeVector2_sat_sVL7{v} (Stepladder.AP214.Events) (fun) in rRXf
+     148142     3555408           0   3 >>M                                                          Stepladder.AP214.Events.decodeVector2{v rRXf} (fun)
+     148142     4740544           0   2 SM                                                           eventDecoder1_sat_s3URl{v} (Stepladder.AP214.Dispatch) (fun) in r3Rlu
+     148142     5925680           0   2 SM                                                           next1{v sTWg} (Stepladder.AP214.Events) (fun) in g12Wh
+     148142     9481088           0   5 >M>iM                                                        $l$wnext_g12Wh{v} (Stepladder.AP214.Events) (fun)
+     148142           0           0   2 SM                                                           next1{v sTWC} (Stepladder.AP214.Events) (fun) in sTWL
+     148142     9481088           0   2 SM                                                           decodeLine2_sat_sTWL{v} (Stepladder.AP214.Events) (fun) in rRBk
+     148142     3555408           0   3 >>M                                                          Stepladder.AP214.Events.decodeLine2{v rRBk} (fun)
+      75192     2406144           0   2 SM                                                           eventDecoder1_sat_s3ThT{v} (Stepladder.AP214.Dispatch) (fun) in r3Rlu
+      75192     3007680           0   2 SM                                                           decodeCircle2_sat_sVDq{v} (Stepladder.AP214.Events) (fun) in sVDr
+      75192     2406144           0   2 MM                                                           decodeCircle2_sat_sVDr{v} (Stepladder.AP214.Events) (fun) in sVDs
+      75192     2406144           0   2 SM                                                           decodeCircle2_sat_sVDs{v} (Stepladder.AP214.Events) (fun) in rRkl
+      75192     1804608           0   3 >>M                                                          Stepladder.AP214.Events.decodeCircle2{v rRkl} (fun)
+     109967     3518944           0   2 SM                                                           eventDecoder1_sat_s3U6G{v} (Stepladder.AP214.Dispatch) (fun) in r3Rlu
+     109967     3518944           0   2 SM                                                           decodeEdgeLoop2_sat_sTEC{v} (Stepladder.AP214.Events) (fun) in sTED
+     109967     2639208           0   2 SM                                                           decodeEdgeLoop2_sat_sTED{v} (Stepladder.AP214.Events) (fun) in rRua
+     109967     2639208           0   3 >>M                                                          Stepladder.AP214.Events.decodeEdgeLoop2{v rRua} (fun)
+     100800     3225600           0   2 SM                                                           eventDecoder1_sat_s3Uk0{v} (Stepladder.AP214.Dispatch) (fun) in r3Rlu
+     100800           0           0   1 M                                                            $wnext_decodeFaceOuterBound2_sat_sTIN{v} (Stepladder.AP214.Events) (fun) in sTIO
+     100800    10483200           0   1 E                                                            $wnext_decodeFaceOuterBound2_sat_sTIO{v} (Stepladder.AP214.Events) (fun) in g12Wd
+     100800     3225600           0   5 M>>iM                                                        $l$wnext_g12Wd{v} (Stepladder.AP214.Events) (fun)
+     100800           0           0   2 SM                                                           next1{v sTIP} (Stepladder.AP214.Events) (fun) in sTIY
+     100800     6451200           0   2 SM                                                           decodeFaceOuterBound2_sat_sTIY{v} (Stepladder.AP214.Events) (fun) in rRvL
+     100800     2419200           0   3 >>M                                                          Stepladder.AP214.Events.decodeFaceOuterBound2{v rRvL} (fun)
+      28043      897376           0   2 SM                                                           eventDecoder1_sat_s3TGf{v} (Stepladder.AP214.Dispatch) (fun) in r3Rlu
+      28043     1121720           0   2 SM                                                           $wnext_decodeCylindricalSurface2_sat_sVqD{v} (Stepladder.AP214.Events) (fun) in g12X1
+      28043      897376           0   5 >M>iM                                                        $l$wnext_g12X1{v} (Stepladder.AP214.Events) (fun)
+      28043           0           0   2 SM                                                           next1{v sVqE} (Stepladder.AP214.Events) (fun) in sVqN
+      28043     1794752           0   2 SM                                                           decodeCylindricalSurface2_sat_sVqN{v} (Stepladder.AP214.Events) (fun) in rRpV
+      28043      673032           0   3 >>M                                                          Stepladder.AP214.Events.decodeCylindricalSurface2{v rRpV} (fun)
+       9543      305376           0   2 SM                                                           eventDecoder1_sat_s3Tx7{v} (Stepladder.AP214.Dispatch) (fun) in r3Rlu
+       9543      458064           0   2 SM                                                           $wnext_decodeConicalSurface2_sat_sWk6{v} (Stepladder.AP214.Events) (fun) in sWk7
+       9543           0           0   2 DM                                                           decodeAmountOfSubstanceMeasureWithUnit62_sat_sW8P{v} (Stepladder.AP214.Events) (fun) in rR7m
+       9543      458064           0   3 >>M                                                          Stepladder.AP214.Events.decodeAmountOfSubstanceMeasureWithUnit62{v rR7m} (fun)
+       9543      381720           0   2 SM                                                           $wnext_decodeConicalSurface2_sat_sWk7{v} (Stepladder.AP214.Events) (fun) in g12XN
+       9543      381720           0   5 >M>iM                                                        $l$wnext_g12XN{v} (Stepladder.AP214.Events) (fun)
+       9543           0           0   2 SM                                                           next1{v sWk8} (Stepladder.AP214.Events) (fun) in sWkh
+       9543      610752           0   2 SM                                                           decodeConicalSurface2_sat_sWkh{v} (Stepladder.AP214.Events) (fun) in rRnk
+       9543      229032           0   3 >>M                                                          Stepladder.AP214.Events.decodeConicalSurface2{v rRnk} (fun)
+      38332     1226624           0   2 SM                                                           eventDecoder1_sat_s3T1K{v} (Stepladder.AP214.Dispatch) (fun) in r3Rlu
+      38332     3373216           0   2 EM                                                           $wnext_decodeBSplineCurveWithKnots2_sat_sW5V{v} (Stepladder.AP214.Events) (fun) in sW5W
+      38332     3066560           0   2 SM                                                           $wnext_decodeBSplineCurveWithKnots2_sat_sW5W{v} (Stepladder.AP214.Events) (fun) in sW5X
+      38332     3066560           0   2 SM                                                           $wnext_decodeBSplineCurveWithKnots2_sat_sW5X{v} (Stepladder.AP214.Events) (fun) in sW5Y
+      38332     4293184           0   2 EM                                                           $wnext_decodeBSplineCurveWithKnots2_sat_sW5Y{v} (Stepladder.AP214.Events) (fun) in sW5Z
+      38332     3986528           0   2 EM                                                           $wnext_decodeBSplineCurveWithKnots2_sat_sW5Z{v} (Stepladder.AP214.Events) (fun) in sW60
+      38332     3679872           0   2 EM                                                           $wnext_decodeBSplineCurveWithKnots2_sat_sW60{v} (Stepladder.AP214.Events) (fun) in sW61
+      38332     1839936           0   2 SM                                                           $wnext_decodeBSplineCurveWithKnots2_sat_sW61{v} (Stepladder.AP214.Events) (fun) in g12Xs
+      38332     1533280           0   5 >M>iM                                                        $l$wnext_g12Xs{v} (Stepladder.AP214.Events) (fun)
+      38332           0           0   2 IM                                                           next1{v sW62} (Stepladder.AP214.Events) (fun) in sW6b
+      38332     2453248           0   2 SM                                                           decodeBSplineCurveWithKnots2_sat_sW6b{v} (Stepladder.AP214.Events) (fun) in rRfE
+      38332      919968           0   3 >>M                                                          Stepladder.AP214.Events.decodeBSplineCurveWithKnots2{v rRfE} (fun)
+       9167      293344           0   2 SM                                                           eventDecoder1_sat_s3UjI{v} (Stepladder.AP214.Dispatch) (fun) in r3Rlu
+       9167           0           0   1 M                                                            $wnext_decodeFaceBound2_sat_sTI1{v} (Stepladder.AP214.Events) (fun) in sTI2
+       9167      953368           0   1 E                                                            $wnext_decodeFaceBound2_sat_sTI2{v} (Stepladder.AP214.Events) (fun) in g12Wc
+       9167      293344           0   5 M>>iM                                                        $l$wnext_g12Wc{v} (Stepladder.AP214.Events) (fun)
+       9167           0           0   2 SM                                                           next1{v sTI3} (Stepladder.AP214.Events) (fun) in sTIc
+       9167      586688           0   2 SM                                                           decodeFaceBound2_sat_sTIc{v} (Stepladder.AP214.Events) (fun) in rRvJ
+       9167      220008           0   3 >>M                                                          Stepladder.AP214.Events.decodeFaceBound2{v rRvJ} (fun)
+       4104      131328           0   2 SM                                                           eventDecoder1_sat_s3U9U{v} (Stepladder.AP214.Dispatch) (fun) in r3Rlu
+       4104      196992           0   2 SM                                                           decodeEllipse2_sat_sVE6{v} (Stepladder.AP214.Events) (fun) in sVE7
+       4104      164160           0   2 SM                                                           decodeEllipse2_sat_sVE7{v} (Stepladder.AP214.Events) (fun) in sVE8
+       4104      164160           0   2 MM                                                           decodeEllipse2_sat_sVE8{v} (Stepladder.AP214.Events) (fun) in sVE9
+      79296     1268736           0   2 SM                                                           decodeAnnotationText5_sat_sS79{v} (Stepladder.AP214.Events) (fun,se) in rR9O
+      79296     1268736           0   3 >>M                                                          Stepladder.AP214.Events.decodeAnnotationText5{v rR9O} (fun)
+       4104      131328           0   2 SM                                                           decodeEllipse2_sat_sVE9{v} (Stepladder.AP214.Events) (fun) in rRuw
+       4104       98496           0   3 >>M                                                          Stepladder.AP214.Events.decodeEllipse2{v rRuw} (fun)
+      11657      373024           0   2 SM                                                           eventDecoder1_sat_s3T2z{v} (Stepladder.AP214.Dispatch) (fun) in r3Rlu
+      11657     1398840           0   2 EM                                                           $wnext_decodeBSplineSurfaceWithKnots2_sat_sW4h{v} (Stepladder.AP214.Events) (fun) in sW4i
+      11657     1305584           0   2 SM                                                           $wnext_decodeBSplineSurfaceWithKnots2_sat_sW4i{v} (Stepladder.AP214.Events) (fun) in sW4j
+      11657     1305584           0   2 SM                                                           $wnext_decodeBSplineSurfaceWithKnots2_sat_sW4j{v} (Stepladder.AP214.Events) (fun) in sW4k
+      11657     1212328           0   2 SM                                                           $wnext_decodeBSplineSurfaceWithKnots2_sat_sW4k{v} (Stepladder.AP214.Events) (fun) in sW4l
+      11657     1119072           0   2 SM                                                           $wnext_decodeBSplineSurfaceWithKnots2_sat_sW4l{v} (Stepladder.AP214.Events) (fun) in sW4m
+      11657     1492096           0   2 EM                                                           $wnext_decodeBSplineSurfaceWithKnots2_sat_sW4m{v} (Stepladder.AP214.Events) (fun) in sW4n
+      11657     1398840           0   2 EM                                                           $wnext_decodeBSplineSurfaceWithKnots2_sat_sW4n{v} (Stepladder.AP214.Events) (fun) in sW4o
+      11657     1305584           0   2 EM                                                           $wnext_decodeBSplineSurfaceWithKnots2_sat_sW4o{v} (Stepladder.AP214.Events) (fun) in sW4p
+      11657     1212328           0   2 EM                                                           $wnext_decodeBSplineSurfaceWithKnots2_sat_sW4p{v} (Stepladder.AP214.Events) (fun) in sW4q
+      11657      652792           0   2 SM                                                           $wnext_decodeBSplineSurfaceWithKnots2_sat_sW4q{v} (Stepladder.AP214.Events) (fun) in sW2R
+      56085           0           0   3 >>M                                                          lvl{v rRY1} (Stepladder.AP214.Events) (fun)
+      11657      559536           0   2 iM                                                           $wnext1{v sW2R} (Stepladder.AP214.Events) (fun) in g12Xr
+      11657           0           0   2 IM                                                           next1{v sW4r} (Stepladder.AP214.Events) (fun) in g12Xr
+      11657     1025816           0   5 >M>iM                                                        $l$wnext_g12Xr{v} (Stepladder.AP214.Events) (fun)
+      11657           0           0   2 IM                                                           next1{v sW4A} (Stepladder.AP214.Events) (fun) in sW4J
+      11657      746048           0   2 SM                                                           decodeBSplineSurfaceWithKnots2_sat_sW4J{v} (Stepladder.AP214.Events) (fun) in rRgu
+      11657      279768           0   3 >>M                                                          Stepladder.AP214.Events.decodeBSplineSurfaceWithKnots2{v rRgu} (fun)
+       2232       71424           0   2 SM                                                           eventDecoder1_sat_s3WO5{v} (Stepladder.AP214.Dispatch) (fun) in r3Rlu
+       2232      107136           0   2 SM                                                           $wnext_decodeToroidalSurface2_sat_sVxF{v} (Stepladder.AP214.Events) (fun) in sVxG
+       2232       89280           0   2 SM                                                           $wnext_decodeToroidalSurface2_sat_sVxG{v} (Stepladder.AP214.Events) (fun) in g12X8
+       2232       89280           0   5 >M>iM                                                        $l$wnext_g12X8{v} (Stepladder.AP214.Events) (fun)
+       2232           0           0   2 SM                                                           next1{v sVxH} (Stepladder.AP214.Events) (fun) in sVxQ
+       2232      142848           0   2 SM                                                           decodeToroidalSurface2_sat_sVxQ{v} (Stepladder.AP214.Events) (fun) in rRVU
+       2232       53568           0   3 >>M                                                          Stepladder.AP214.Events.decodeToroidalSurface2{v rRVU} (fun)
+        517       24816           0   2 SM                                                           decode1_sat_s6P1t{v} (Stepladder.AP214.Components) (fun) in r6GUn
+       5263           0           0   3 >>M                                                          lvl17{v r6I6u} (Stepladder.AP214.Components) (fun)
+        517       41360           0   2 EM                                                           decode1_sat_s6Mcn{v} (Stepladder.AP214.Components) (fun) in s6Mco
+        517       28952           0   2 SM                                                           decode1_sat_s6Mco{v} (Stepladder.AP214.Components) (fun) in s6Mcp
+        517       24816           0   2 SM                                                           decode1_sat_s6Mcp{v} (Stepladder.AP214.Components) (fun) in s6Mcq
+        517       20680           0   2 SM                                                           decode1_sat_s6Mcq{v} (Stepladder.AP214.Components) (fun) in s6Mcr
+        517       16544           0   2 SM                                                           decode1_sat_s6Mcr{v} (Stepladder.AP214.Components) (fun) in r6GUn
+        517       49632           0   2 EM                                                           $wnext_decode1_sat_s6Mbr{v} (Stepladder.AP214.Components) (fun) in s6Mbs
+        517       37224           0   2 EM                                                           $wnext_decode1_sat_s6Mbs{v} (Stepladder.AP214.Components) (fun) in s6Mbt
+        517       33088           0   2 EM                                                           $wnext_decode1_sat_s6Mbt{v} (Stepladder.AP214.Components) (fun) in s6Mbu
+        517       28952           0   2 EM                                                           $wnext_decode1_sat_s6Mbu{v} (Stepladder.AP214.Components) (fun) in s6Mbv
+          1           0           0   1 M                                                            Stepladder.AP214.Events.decodeBSplineSurfaceForm12{v rRfU} (fun)
+          1           0           0   1 M                                                            Stepladder.AP214.Events.decodeBSplineSurfaceForm11{v rRfT} (fun)
+          1           0           0   1 M                                                            Stepladder.AP214.Events.decodeBSplineSurfaceForm10{v rRfS} (fun)
+          1           0           0   1 M                                                            Stepladder.AP214.Events.decodeBSplineSurfaceForm9{v rRfR} (fun)
+          1           0           0   1 M                                                            Stepladder.AP214.Events.decodeBSplineSurfaceForm8{v rRfQ} (fun)
+          1           0           0   1 M                                                            Stepladder.AP214.Events.decodeBSplineSurfaceForm7{v rRfP} (fun)
+          1           0           0   1 M                                                            Stepladder.AP214.Events.decodeBSplineSurfaceForm6{v rRfO} (fun)
+          1           0           0   1 M                                                            Stepladder.AP214.Events.decodeBSplineSurfaceForm5{v rRfN} (fun)
+          1           0           0   1 M                                                            Stepladder.AP214.Events.decodeBSplineSurfaceForm4{v rRfM} (fun)
+          1           0           0   1 M                                                            Stepladder.AP214.Events.decodeBSplineSurfaceForm3{v rRfL} (fun)
+         11         568           0   3 T>M                                                          Stepladder.AP214.Events.decodeBSplineSurfaceForm14{v rRfW} (fun)
+        517       24816           0   2 SM                                                           $wnext_decode1_sat_s6Mbv{v} (Stepladder.AP214.Components) (fun) in g79Sq
+       5263           0           0   3 >>M                                                          lvl8{v r6I6l} (Stepladder.AP214.Components) (fun)
+        517       20680           0   5 i>>iM                                                        $l$wnext1_g79Sq{v} (Stepladder.AP214.Components) (fun)
+        517           0           0   2 IM                                                           next{v s6Mbw} (Stepladder.AP214.Components) (fun) in g79Sp
+        517       33088           0   4 >>iM                                                         $l$wnext_g79Sp{v} (Stepladder.AP214.Components) (fun,se)
+        517           0           0   2 IM                                                           next{v s6MbF} (Stepladder.AP214.Components) (fun) in r6GUn
+       1560       49920           0   2 SM                                                           eventDecoder1_sat_s3UVH{v} (Stepladder.AP214.Dispatch) (fun) in r3Rlu
+       1560       49920           0   2 SM                                                           next1{v sTXN} (Stepladder.AP214.Events) (fun) in sTY7
+       1560       87360           0   2 SM                                                           decodeManifoldSolidBrep2_sat_sTY7{v} (Stepladder.AP214.Events) (fun) in rRBY
+       1560       37440           0   3 >>M                                                          Stepladder.AP214.Events.decodeManifoldSolidBrep2{v rRBY} (fun)
+       7193      230176           0   2 SM                                                           eventDecoder1_sat_s3Wrt{v} (Stepladder.AP214.Dispatch) (fun) in r3Rlu
+       7193      287720           0   2 SM                                                           next1{v sUvn} (Stepladder.AP214.Events) (fun) in sUvJ
+       7193      460352           0   2 SM                                                           decodeStyledItem2_sat_sUvJ{v} (Stepladder.AP214.Events) (fun) in sUvK
+       7193      230176           0   2 SM                                                           decodeStyledItem2_sat_sUvK{v} (Stepladder.AP214.Events) (fun) in rRSt
+       7193      172632           0   3 >>M                                                          Stepladder.AP214.Events.decodeStyledItem2{v rRSt} (fun)
+       1314       42048           0   2 SM                                                           eventDecoder1_sat_s3SEp{v} (Stepladder.AP214.Dispatch) (fun) in r3Rlu
+       1314       52560           0   2 SM                                                           next1{v sSYb} (Stepladder.AP214.Events) (fun) in sSYx
+       1314       84096           0   2 SM                                                           decodeAdvancedBrepShapeRepresentation2_sat_sSYx{v} (Stepladder.AP214.Events) (fun) in sSYy
+       1314       42048           0   2 SM                                                           decodeAdvancedBrepShapeRepresentation2_sat_sSYy{v} (Stepladder.AP214.Events) (fun) in rR61
+       1314       31536           0   3 >>M                                                          Stepladder.AP214.Events.decodeAdvancedBrepShapeRepresentation2{v rR61} (fun)
+       1314       42048           0   2 SM                                                           eventDecoder1_sat_s3WhG{v} (Stepladder.AP214.Dispatch) (fun) in r3Rlu
+       1314       63072           0   2 iM                                                           $wnext1{v sZvG} (Stepladder.AP214.Events) (fun) in sZvC
+       1314           0           0   2 SM                                                           next1{v sZw0} (Stepladder.AP214.Events) (fun) in sZvC
+       1314      115632           0   2 iM                                                           $wnext{v sZvC} (Stepladder.AP214.Events) (fun) in sZwi
+       1314           0           0   2 SM                                                           next1{v sZw9} (Stepladder.AP214.Events) (fun) in sZwi
+       1314      115632           0   2 MM                                                           decodeShapeRepresentationRelationship2_sat_sZwi{v} (Stepladder.AP214.Events) (fun) in sZwj
+       1314       42048           0   2 SM                                                           decodeShapeRepresentationRelationship2_sat_sZwj{v} (Stepladder.AP214.Events) (fun) in rRO8
+       1314       31536           0   3 >>M                                                          Stepladder.AP214.Events.decodeShapeRepresentationRelationship2{v rRO8} (fun)
+     520215    16646880           0   3 Mii                                                          $wscaleExact{v rbih} (Stepladder.Internal.Decimal) (fun)
+       3322      159456           0   2 SM                                                           decode1_sat_s6P5Q{v} (Stepladder.AP214.Components) (fun) in r6GUn
+       2805      134640           0   2 SM                                                           decode1_sat_s6P1c{v} (Stepladder.AP214.Components) (fun) in r6GUn
+    1496029           0           0   3 >>M                                                          Stepladder.Internal.EventDecoder.real1{v r29lM} (fun)
+       2805      179520           0   2 EM                                                           decode1_sat_s6MaL{v} (Stepladder.AP214.Components) (fun) in s6MaM
+          1           0           0   1 M                                                            Stepladder.AP214.Events.decodeKnotType5{v rRA5} (fun)
+          1           0           0   1 M                                                            Stepladder.AP214.Events.decodeKnotType4{v rRA4} (fun)
+          1           0           0   1 M                                                            Stepladder.AP214.Events.decodeKnotType3{v rRA3} (fun)
+          4         232           0   3 T>M                                                          Stepladder.AP214.Events.decodeKnotType7{v rRA7} (fun)
+       2805      112200           0   2 SM                                                           decode1_sat_s6MaM{v} (Stepladder.AP214.Components) (fun) in s6MaN
+     233538           0           0   2 DM                                                           decodeAmountOfSubstanceMeasureWithUnit76_sat_sVYe{v} (Stepladder.AP214.Events) (fun,se) in rR7A
+     233538     3736608           0   3 >>M                                                          Stepladder.AP214.Events.decodeAmountOfSubstanceMeasureWithUnit76{v rR7A} (fun)
+       2805       89760           0   2 SM                                                           decode1_sat_s6MaN{v} (Stepladder.AP214.Components) (fun) in r6GUn
+     233538           0           0   3 >>M                                                          Stepladder.Internal.EventDecoder.integer1{v r29kJ} (fun)
+       2805      224400           0   2 EM                                                           $wnext_decode1_sat_s6Ma9{v} (Stepladder.AP214.Components) (fun) in s6Maa
+       2805      157080           0   2 EM                                                           $wnext_decode1_sat_s6Maa{v} (Stepladder.AP214.Components) (fun) in s6Mab
+          3          48           0   6 SPMi.M                                                       Stepladder.Internal.EventDecoder.$w$sgo12{v r29jx} (fun)
+          1           0           0   1 M                                                            Stepladder.Internal.EventDecoder.logical4{v r29ld} (fun)
+          1           0           0   1 M                                                            Stepladder.Internal.EventDecoder.logical3{v r29lc} (fun)
+          3         232           0   3 T>M                                                          Stepladder.Internal.EventDecoder.logical6{v r29lf} (fun)
+       2805      134640           0   2 EM                                                           $wnext_decode1_sat_s6Mab{v} (Stepladder.AP214.Components) (fun) in s6Mac
+          1           0           0   1 M                                                            Stepladder.AP214.Events.decodeBSplineCurveForm7{v rRfh} (fun)
+          1           0           0   1 M                                                            Stepladder.AP214.Events.decodeBSplineCurveForm6{v rRfg} (fun)
+          1           0           0   1 M                                                            Stepladder.AP214.Events.decodeBSplineCurveForm5{v rRff} (fun)
+        246        8064           0   6 SPMi.M                                                       Stepladder.AP214.Events.$w$sgo12{v rR4P} (fun)
+          1           0           0   1 M                                                            Stepladder.AP214.Events.decodeBSplineCurveForm4{v rRfe} (fun)
+          1           0           0   1 M                                                            Stepladder.AP214.Events.decodeBSplineCurveForm3{v rRfd} (fun)
+          6         328           0   3 T>M                                                          Stepladder.AP214.Events.decodeBSplineCurveForm11{v rRfl} (fun)
+       2805      112200           0   2 SM                                                           $wnext_decode1_sat_s6Mac{v} (Stepladder.AP214.Components) (fun) in g79So
+       2805       89760           0   4 >>iM                                                         $l$wnext_g79So{v} (Stepladder.AP214.Components) (fun,se)
+       2805           0           0   2 IM                                                           next{v s6Mad} (Stepladder.AP214.Components) (fun) in r6GUn
+     300463     4807408           0   1 I                                                            Stepladder.Internal.EventDecoder.integer8{v r29kR} (fun)
+     300463           0           0   6 .>>PMi                                                       Stepladder.Internal.Scalar.Decode.$wdecodeIntegerWith{v r1UCg} (fun)
+     300463    21633336           0   3 >SS                                                          Stepladder.Internal.Scalar.Decode.decodeScalarWith{v r1TL9} (fun)
+     300463           0           0   1 S                                                            Stepladder.Internal.EventDecoder.integer2{v r29kK} (fun)
+       1551       49632           0   2 SM                                                           eventDecoder1_sat_s3V6Y{v} (Stepladder.AP214.Dispatch) (fun) in r3Rlu
+       1551       99264           0   2 MM                                                           $wnext_decodeNextAssemblyUsageOccurrence2_sat_s109L{v} (Stepladder.AP214.Events) (fun) in s109i
+       1551           0           0   2 MM                                                           decodeAppliedExternalIdentificationAssignment9_sat_sSEC{v} (Stepladder.AP214.Events) (fun,se) in rRbC
+       1551       86856           0   2 iM                                                           $wnext1{v s109i} (Stepladder.AP214.Events) (fun) in s109e
+       1551           0           0   2 SM                                                           next1{v s109M} (Stepladder.AP214.Events) (fun) in s109e
+       1551      161304           0   2 iM                                                           $wnext{v s109e} (Stepladder.AP214.Events) (fun) in s10a3
+       1551           0           0   2 SM                                                           next1{v s109U} (Stepladder.AP214.Events) (fun) in s10a3
+       1551      148896           0   2 MM                                                           decodeNextAssemblyUsageOccurrence2_sat_s10a3{v} (Stepladder.AP214.Events) (fun) in s10a4
+     352919     5646704           0   2 .M                                                           choose_optional1_sat_s29ue{v} (Stepladder.Internal.EventDecoder) (fun) in s29ug
+       9542           0           0   2 MM                                                           decodeAction3_sat_sX65{v} (Stepladder.AP214.Events) (fun,se) in rR51
+      12162      278432           0   3 >>M                                                          Stepladder.AP214.Events.decodeAction3{v rR51} (fun)
+     352919    14116760           0   3 >>M                                                          choose_optional1_sat_s29ug{v} (Stepladder.Internal.EventDecoder) (fun) in s29tC
+       1551       62040           0   2 SM                                                           decodeNextAssemblyUsageOccurrence2_sat_s10a4{v} (Stepladder.AP214.Events) (fun) in s10a5
+       1551       49632           0   2 SM                                                           decodeNextAssemblyUsageOccurrence2_sat_s10a5{v} (Stepladder.AP214.Events) (fun) in rRE8
+       7304           0           0   2 MM                                                           decodeAppliedExternalIdentificationAssignment9_sat_sSEv{v} (Stepladder.AP214.Events) (fun) in rRbC
+       8855      375408           0   3 >>M                                                          Stepladder.AP214.Events.decodeAppliedExternalIdentificationAssignment9{v rRbC} (fun)
+       1551       37224           0   3 >>M                                                          Stepladder.AP214.Events.decodeNextAssemblyUsageOccurrence2{v rRE8} (fun)
+       1551       49632           0   2 SM                                                           eventDecoder1_sat_s3TzI{v} (Stepladder.AP214.Dispatch) (fun) in r3Rlu
+       1551       49632           0   2 SM                                                           $wnext_decodeContextDependentShapeRepresentation2_sat_s11Tv{v} (Stepladder.AP214.Events) (fun) in g12YF
+       1551       86856           0   4 >>iM                                                         $l$wnext_g12YF{v} (Stepladder.AP214.Events) (fun)
+       1551           0           0   2 SM                                                           next1{v s11TM} (Stepladder.AP214.Events) (fun) in rRnN
+       1551       86856           0   3 >>M                                                          Stepladder.AP214.Events.decodeContextDependentShapeRepresentation2{v rRnN} (fun)
+       6317      656968           0   3 SIS                                                          Stepladder.AP214.Model.readChunks1{v rcHTs} (fun)
+       6317      252680           0   1 .                                                            Stepladder.Internal.RecordDecoder.start1{v r2m8E} (fun)
+      12634           0           0   1 M                                                            Stepladder.Internal.RecordDecoder.finishRecords1{v r2m8z} (fun)
+      27361      437776           0   1 .                                                            $s$wmore_$wcollect_sat_s2mj1{v} (Stepladder.Internal.RecordDecoder) (fun) in s2mj3
+       1551       74448           0   2 MM                                                           decode1_sat_s6P7g{v} (Stepladder.AP214.Components) (fun) in r6GUn
+       1551       24816           0   2 SM                                                           decodeTransformation4_sat_s1153{v} (Stepladder.AP214.Events) (fun,se) in rRW2
+       1551       24816           0   3 >>M                                                          Stepladder.AP214.Events.decodeTransformation4{v rRW2} (fun)
+      33678     4041056           0   1 M                                                            $s$wmore_$wcollect_sat_s2mj3{v} (Stepladder.Internal.RecordDecoder) (fun) in s2mif
+      33678      808272           0   2 IM                                                           Stepladder.Model.Stream.$WBetween{v r2otd} (fun)
+      33678     2155392           0   3 SiP                                                          $s$wmore{v s2mif} (Stepladder.Internal.RecordDecoder) (fun) in r2m8w
+       6317      101072           0   1 .                                                            $wcollect_sat_s2mjw{v} (Stepladder.Internal.RecordDecoder) (fun) in s2mjy
+      33678     1077696           0   0                                                              $wtoken_foldExchangeWithRecords_sat_s2pqe{v} (Stepladder.Model.Stream) (fun) in s2pqi
+      33678     1885968           0   2 .M                                                           $wtoken_foldExchangeWithRecords_sat_s2pqi{v} (Stepladder.Model.Stream) (fun) in s2pqo
+      33678      808272           0   2 .M                                                           decode1_sat_s2scM{v} (Stepladder.Model.Component) (fun) in s2scN
+       1551      111672           0   2 MM                                                           $wnext_decode1_sat_s6P6Q{v} (Stepladder.AP214.Components) (fun) in s6P6z
+       1551           0           0   2 .M                                                           forward_sat_s29ti{v} (Stepladder.Internal.EventDecoder) (fun) in r29mn
+       1551       24816           0   2 SM                                                           lvl19_sat_s6LDs{v} (Stepladder.AP214.Components) (fun,se) in r6I6w
+       1551       24816           0   3 >>M                                                          lvl19{v r6I6w} (Stepladder.AP214.Components) (fun)
+       1551       99264           0   5 MS>>M                                                        forward{v r29mn} (Stepladder.Internal.EventDecoder) (fun)
+       1556          80           0   1 M                                                            derivedOr1_sat_s29ve{v} (Stepladder.Internal.EventDecoder) (fun) in r29kH
+       1556       87136           0   5 .S>>M                                                        Stepladder.Internal.EventDecoder.derivedOr1{v r29kH} (fun)
+       1551       74448           0   2 iM                                                           $wnext{v s6P6z} (Stepladder.AP214.Components) (fun) in s6P6Z
+       1551           0           0   2 SM                                                           next{v s6P6R} (Stepladder.AP214.Components) (fun) in s6P6Z
+       1551      136488           0   2 MM                                                           decode1_sat_s6P6Z{v} (Stepladder.AP214.Components) (fun) in s6P70
+       1551       49632           0   2 SM                                                           decode1_sat_s6P70{v} (Stepladder.AP214.Components) (fun) in r6GUn
+     199669     3194704           0   1 M                                                            $wtoken_foldExchangeWithRecords_sat_s2pqn{v} (Stepladder.Model.Stream) (fun) in s2pqo
+      33678     1006752           0   4 M>>M                                                         Stepladder.AP214.Components.decode1{v r6GUn} (fun)
+      33678      808272           0   2 >>                                                           decode1_sat_s2scN{v} (Stepladder.Model.Component) (fun) in s2scO
+      33678     1616544           0   2 S>                                                           $wtoken_foldExchangeWithRecords_sat_s2pqo{v} (Stepladder.Model.Stream) (fun,se) in s2pkn
+      33678     2424816           0   1 .                                                            decode1_sat_s2scO{v} (Stepladder.Model.Component) (fun) in s2scP
+     304849      538848           0   4 PMiM                                                         Stepladder.AP214.Components.$wgo12{v r6I6c} (fun)
+        888          16           0   2 ML                                                           Stepladder.AP214.Components.tags_$sgo3{v r6I6a} (fun)
+      10921      441312           0   6 SPMi.M                                                       Stepladder.AP214.Components.$w$sgo12{v r6F07} (fun)
+         27        1144           0   2 ML                                                           Stepladder.AP214.Components.tags_$sgo2{v r6I69} (fun)
+          1          72           0   6 PMiSLM                                                       Stepladder.AP214.Components.tags_$sgo1{v r6I68} (fun)
+      33678           0           0   3 S..                                                          Stepladder.AP214.Components.withComponent{v r5g6n} (fun)
+      33678      538848           0   1 S                                                            decode1_sat_s2scP{v} (Stepladder.Model.Component) (fun) in r2sbu
+       6317      707504           0   1 M                                                            $wcollect_sat_s2mjy{v} (Stepladder.Internal.RecordDecoder) (fun) in r2m8w
+      67356      538848           0   3 SM.                                                          Stepladder.Internal.RecordDecoder.matchRecord1{v r2m8A} (fun)
+       6317      656968           0   2 >>                                                           Stepladder.Internal.RecordDecoder.$wcollect{v r2m8w} (fun)
+       6317      252680           0   3 ..>                                                          Stepladder.Model.Component.decode1{v r2sbu} (fun)
+       6317           0           0   1 >                                                            Stepladder.AP214.Model.readChunks3{v rcHTu} (fun)
+       1551       49632           0   2 SM                                                           eventDecoder1_sat_s3UGb{v} (Stepladder.AP214.Dispatch) (fun) in r3Rlu
+       1551       74448           0   2 iM                                                           $wnext1{v sYnt} (Stepladder.AP214.Events) (fun) in sYnp
+       1551           0           0   2 SM                                                           next1{v sYnN} (Stepladder.AP214.Events) (fun) in sYnp
+       1551      136488           0   2 iM                                                           $wnext{v sYnp} (Stepladder.AP214.Events) (fun) in sYo5
+       1551           0           0   2 SM                                                           next1{v sYnW} (Stepladder.AP214.Events) (fun) in sYo5
+       1551      136488           0   2 MM                                                           decodeItemDefinedTransformation2_sat_sYo5{v} (Stepladder.AP214.Events) (fun) in sYo6
+       8970           0           0   3 >>M                                                          Stepladder.Internal.EventDecoder.optional4{v r29lH} (fun)
+     361889     8470056           0   1 M                                                            choose{v s29tC} (Stepladder.Internal.EventDecoder) (fun) in r29lE
+     361889    17370672           0   4 S>>M                                                         Stepladder.Internal.EventDecoder.optional1{v r29lE} (fun)
+       1551       49632           0   2 SM                                                           decodeItemDefinedTransformation2_sat_sYo6{v} (Stepladder.AP214.Events) (fun) in rRyU
+       1551       37224           0   3 >>M                                                          Stepladder.AP214.Events.decodeItemDefinedTransformation2{v rRyU} (fun)
+     378930    16821792           0   4 Ii.M                                                         Stepladder.AP214.Model.$w$sgo12{v rcHSV} (fun)
+      14238      911232           0   8 ii.MM.iI                                                     Stepladder.AP214.Model.$sinsert_$s$w$sgo12{v rcHSW} (fun)
+    2652510           0           0   2 iM                                                           Stepladder.AP214.Model.$s$wsplit_$s$wpoly_go12{v rcHST} (fun)
+     213571           0           0   2 MM                                                           Stepladder.AP214.Model.$sunion{v rcHT0} (fun)
+      14239   116645560           0   2 LM                                                           Stepladder.AP214.Model.merge{v rcGLG} (fun)
+        683       21856           0   2 SM                                                           eventDecoder1_sat_s3WoY{v} (Stepladder.AP214.Dispatch) (fun) in r3Rlu
+        683       27320           0   2 SM                                                           $wnext_decodeSphericalSurface2_sat_sVvB{v} (Stepladder.AP214.Events) (fun) in g12X6
+     275714           0           0   2 DM                                                           decodeAmountOfSubstanceMeasureWithUnit67_sat_sVnn{v} (Stepladder.AP214.Events) (fun) in rR7r
+   72169167           0           0   4 MPii                                                         $l$wdigitsEnd_gbEK{v} (Stepladder.Internal.Decimal) (fun)
+    5917843    94685488           0   4 MPii                                                         $l$s$wsignAt_gbEJ{v} (Stepladder.Internal.Decimal) (fun)
+    5383617   444377096           0   3 PMi                                                          Stepladder.Internal.Decimal.$wdecodeReal{v rbhk} (fun)
+    5383617           0           0   3 PMi                                                          Stepladder.Internal.EventDecoder.$wreal{v r29ls} (fun)
+    5383617           0           0   1 S                                                            Stepladder.Internal.EventDecoder.number5{v r29lr} (fun)
+   71167534           0           0   4 MPii                                                         $lgo1_gKKp{v} (Stepladder.Internal.Incremental) (fun,se)
+    3640610    67072608           0   3 >>M                                                          Stepladder.AP214.Events.decodeAmountOfSubstanceMeasureWithUnit67{v rR7r} (fun)
+        683       21856           0   5 >M>iM                                                        $l$wnext_g12X6{v} (Stepladder.AP214.Events) (fun)
+        683           0           0   2 SM                                                           next1{v sVvC} (Stepladder.AP214.Events) (fun) in sVvL
+        683       43712           0   2 SM                                                           decodeSphericalSurface2_sat_sVvL{v} (Stepladder.AP214.Events) (fun) in rRS6
+        683       16392           0   3 >>M                                                          Stepladder.AP214.Events.decodeSphericalSurface2{v rRS6} (fun)
+          3          96           0   2 SM                                                           eventDecoder1_sat_s3Tat{v} (Stepladder.AP214.Dispatch) (fun) in r3Rlu
+          3         120           0   2 SM                                                           $wnext_decodeBrepWithVoids2_sat_sTav{v} (Stepladder.AP214.Events) (fun) in g12VT
+          3          96           0   5 >M>iM                                                        $l$wnext_g12VT{v} (Stepladder.AP214.Events) (fun)
+          3           0           0   2 SM                                                           next1{v sTaw} (Stepladder.AP214.Events) (fun) in sTaF
+          3         192           0   2 SM                                                           decodeBrepWithVoids2_sat_sTaF{v} (Stepladder.AP214.Events) (fun) in rRiv
+          3          72           0   3 >>M                                                          Stepladder.AP214.Events.decodeBrepWithVoids2{v rRiv} (fun)
+         11         352           0   2 SM                                                           eventDecoder1_sat_s3Vem{v} (Stepladder.AP214.Dispatch) (fun) in r3Rlu
+         11           0           0   1 M                                                            $wnext_decodeOrientedClosedShell2_sat_sU4r{v} (Stepladder.AP214.Events) (fun) in sU4s
+         11        1144           0   1 E                                                            $wnext_decodeOrientedClosedShell2_sat_sU4s{v} (Stepladder.AP214.Events) (fun) in g12Wj
+    2271133    19872752           0   4 PMiM                                                         Stepladder.Internal.EventDecoder.$wpoly_go12{v r29kF} (fun)
+          1           0           0   1 M                                                            Stepladder.Internal.EventDecoder.boolean3{v r29ks} (fun)
+          2         184           0   3 T>M                                                          Stepladder.Internal.EventDecoder.boolean7{v r29kw} (fun)
+    1242047    19872752           0   5 MLPMi                                                        $l$wdecode_g29L6{v} (Stepladder.Internal.EventDecoder) (fun,se)
+    1242047           0           0   1 S                                                            decode{v s29G1} (Stepladder.Internal.EventDecoder) (fun) in r29kC
+    3550702           0           0   4 MPii                                                         $lgo_gKKo{v} (Stepladder.Internal.Incremental) (fun,se)
+    1242047    69554568           0   5 LM>>M                                                        Stepladder.Internal.EventDecoder.boolean13{v r29kC} (fun)
+         11         352           0   5 M>>iM                                                        $l$wnext_g12Wj{v} (Stepladder.AP214.Events) (fun)
+         11           0           0   2 SM                                                           next1{v sU4t} (Stepladder.AP214.Events) (fun) in sU4H
+         11         352           0   2 TM                                                           decodeOrientedClosedShell2_sat_sU4G{v} (Stepladder.AP214.Events) (fun) in sU4H
+    1074311           0           0   5 LSPMi                                                        $l$wdecode_g29L5{v} (Stepladder.Internal.EventDecoder) (fun)
+    1074311           0           0   1 S                                                            decode{v s29F1} (Stepladder.Internal.EventDecoder) (fun) in r29m5
+    1074311    34377952           0   3 >>M                                                          symbol1_sat_s29Fe{v} (Stepladder.Internal.EventDecoder) (fun) in r29m5
+          2         192           0   1 S                                                            Stepladder.Internal.EventDecoder.symbol1{v r29m5} (fun)
+         11         616           0   1 S                                                            decodeOrientedClosedShell2_sat_sU4H{v} (Stepladder.AP214.Events) (fun) in rRF7
+         11         264           0   3 >>M                                                          Stepladder.AP214.Events.decodeOrientedClosedShell2{v rRF7} (fun)
+          1          32           0   2 SM                                                           eventDecoder1_sat_s3W2P{v} (Stepladder.AP214.Dispatch) (fun) in r3Rlu
+          1          32           0   2 SM                                                           $wnext_decodeRepresentationMap2_sat_s12zN{v} (Stepladder.AP214.Events) (fun) in g12Z9
+          1          56           0   4 >>iM                                                         $l$wnext_g12Z9{v} (Stepladder.AP214.Events) (fun)
+          1           0           0   2 SM                                                           next1{v s12A4} (Stepladder.AP214.Events) (fun) in rRLG
+          1          56           0   3 >>M                                                          Stepladder.AP214.Events.decodeRepresentationMap2{v rRLG} (fun)
+          1          32           0   2 SM                                                           eventDecoder1_sat_s3UWz{v} (Stepladder.AP214.Dispatch) (fun) in r3Rlu
+          1          40           0   2 SM                                                           next1{v sTZw} (Stepladder.AP214.Events) (fun) in g12Wi
+          1          64           0   5 >M>iM                                                        $l$wnext_g12Wi{v} (Stepladder.AP214.Events) (fun)
+          1           0           0   2 SM                                                           next1{v sTZS} (Stepladder.AP214.Events) (fun) in sU01
+          1          64           0   2 SM                                                           decodeMappedItem2_sat_sU01{v} (Stepladder.AP214.Events) (fun) in rRC4
+          1          24           0   3 >>M                                                          Stepladder.AP214.Events.decodeMappedItem2{v rRC4} (fun)
+         26         832           0   2 SM                                                           eventDecoder1_sat_s3Tzr{v} (Stepladder.AP214.Dispatch) (fun) in r3Rlu
+         26        1456           0   2 SM                                                           $wnext_decodeContextDependentOverRidingStyledItem2_sat_sWZv{v} (Stepladder.AP214.Events) (fun) in sWZ5
+      97534           0           0   2 .M                                                           choose_select1_sat_s29x3{v} (Stepladder.Internal.EventDecoder) (fun) in s29wn
+        127        2032           0   2 SM                                                           decodePresentationStyleByContext5_sat_sWYn{v} (Stepladder.AP214.Events) (fun,se) in rRIC
+        127        2032           0   3 >>M                                                          Stepladder.AP214.Events.decodePresentationStyleByContext5{v rRIC} (fun)
+     100155     4006200           0   4 M>>M                                                         choose{v s29wn} (Stepladder.Internal.EventDecoder) (fun) in r29m4
+     100155     6256352           0   6 LMM>>M                                                       Stepladder.Internal.EventDecoder.select1{v r29m4} (fun)
+        127           0           0   3 >>M                                                          Stepladder.AP214.Events.decodeStyleContextSelect1{v rRSr} (fun)
+         26        1248           0   2 iM                                                           $wnext1{v sWZ5} (Stepladder.AP214.Events) (fun) in sWZ1
+         26           0           0   2 SM                                                           next1{v sWZw} (Stepladder.AP214.Events) (fun) in sWZ1
+         26        2496           0   2 iM                                                           $wnext{v sWZ1} (Stepladder.AP214.Events) (fun) in sWZO
+         26           0           0   2 SM                                                           next1{v sWZF} (Stepladder.AP214.Events) (fun) in sWZO
+         26        2288           0   2 SM                                                           decodeContextDependentOverRidingStyledItem2_sat_sWZO{v} (Stepladder.AP214.Events) (fun) in sWZP
+         26         832           0   2 SM                                                           decodeContextDependentOverRidingStyledItem2_sat_sWZP{v} (Stepladder.AP214.Events) (fun) in rRnL
+         26         624           0   3 >>M                                                          Stepladder.AP214.Events.decodeContextDependentOverRidingStyledItem2{v rRnL} (fun)
+    3638856   291108480           0   4 SIM.                                                         Stepladder.AP214.Model.readChunks2{v rcHTt} (fun)
+    3638856   261997632           0   0                                                              $wtoken_foldExchangeWithRecords_sat_s2ppH{v} (Stepladder.Model.Stream) (fun) in s2ppL
+    3638856   203775936           0   2 .M                                                           $wtoken_foldExchangeWithRecords_sat_s2ppL{v} (Stepladder.Model.Stream) (fun) in s2ppR
+          1          32           0   2 SM                                                           eventDecoder1_sat_s3V05{v} (Stepladder.AP214.Dispatch) (fun) in r3Rlu
+          1          40           0   2 SM                                                           next1{v sU0Q} (Stepladder.AP214.Events) (fun) in sU1c
+          1          64           0   2 SM                                                           decodeMechanicalDesignGeometricPresentationRepresentation2_sat_sU1c{v} (Stepladder.AP214.Events) (fun) in sU1d
+    2083295           0           0   0                                                              $wsnapshotPrim_sat_s4f3{v} (Stepladder.Internal.Arena) (fun) in r4bB
+    2083295    83331800           0   4 ++PP                                                         Stepladder.Internal.Arena.$wsnapshotPrim{v r4bB} (fun)
+     115103           0           0   0                                                              $wappend_sat_s4mY{v} (Stepladder.Internal.Arena) (fun) in s4mZ
+     115103     4604120           0   0                                                              $wappend_sat_s4mZ{v} (Stepladder.Internal.Arena) (fun) in r4bk
+    6735347   226580992           0   4 +PP.                                                         Stepladder.Internal.Arena.$wappend{v r4bk} (fun)
+    6735347           0           0   2 .M                                                           resume1_sat_s29KC{v} (Stepladder.Internal.EventDecoder) (fun) in r29lY
+    4315162    69042592           0   1 I                                                            Stepladder.Internal.EventDecoder.reference7{v r29lV} (fun)
+    4315162           0           0   3 PMi                                                          Stepladder.Internal.EventDecoder.$wreference{v r29lQ} (fun)
+    4315162           0           0   1 S                                                            Stepladder.Internal.EventDecoder.reference2{v r29lP} (fun)
+    1749170           0           0   3 >>M                                                          Stepladder.Internal.EventDecoder.reference1{v r29lO} (fun)
+    2083295   149997240           0   1 +                                                            Stepladder.Internal.Arena.$wnew{v r4bx} (fun)
+    2016684   209735136           0   4 M>>M                                                         packedArray1_sat_s29sT{v} (Stepladder.Internal.EventDecoder) (fun) in r29lI
+    2083295   135995320           0   6 ++S>>M                                                       Stepladder.Internal.EventDecoder.packedArray1{v r29lI} (fun)
+          1          32           0   2 SM                                                           decodeMechanicalDesignGeometricPresentationRepresentation2_sat_sU1d{v} (Stepladder.AP214.Events) (fun) in rRDf
+    3631606           0           0   2 MM                                                           decodeAction4_sat_sSVa{v} (Stepladder.AP214.Events) (fun) in rR52
+    3647970   116735040           0   1 S                                                            Stepladder.Model.Types.$WSuppliedText{v r10zs} (fun)
+    3647970   145918800           0   1 S                                                            Stepladder.Internal.EventDecoder.textValue4{v r29mi} (fun)
+    3652623           0           0   1 S                                                            Stepladder.Internal.EventDecoder.textValue2{v r29mf} (fun)
+   23650917   378414672           0   1 M                                                            $wtoken_foldExchangeWithRecords_sat_s2ppQ{v} (Stepladder.Model.Stream) (fun) in s2ppR
+    3631606   174317088           0   3 >>M                                                          Stepladder.AP214.Events.decodeAction4{v rR52} (fun)
+          1          24           0   3 >>M                                                          Stepladder.AP214.Events.decodeMechanicalDesignGeometricPresentationRepresentation2{v rRDf} (fun)
+    3638856    87332544           0   4 M>>M                                                         Stepladder.AP214.Dispatch.eventDecoder1{v r3Rlu} (fun)
+    3638856   174665088           0   1 .                                                            $wtoken_foldExchangeWithRecords_sat_s2ppR{v} (Stepladder.Model.Stream) (fun) in s2pkn
+   33960928    58221696           0   4 PMiM                                                         Stepladder.AP214.Dispatch.$wgo12{v r3Sxj} (fun)
+        888          16           0   2 ML                                                           Stepladder.AP214.Dispatch.withEntity_$sgo3{v r3Sxh} (fun)
+      10921      441312           0   6 SPMi.M                                                       Stepladder.AP214.Dispatch.$w$sgo12{v r3R6x} (fun)
+         27        1144           0   2 ML                                                           Stepladder.AP214.Dispatch.withEntity_$sgo2{v r3Sxg} (fun)
+          1          72           0   6 PMiSLM                                                       Stepladder.AP214.Dispatch.withEntity_$sgo1{v r3Sxf} (fun)
+    3638856           0           0   3 S..                                                          Stepladder.AP214.Dispatch.withEntity{v r377b} (fun)
+    3645173   116645536           0   2 IT                                                           lvl53{v rTZj} (Stepladder.Internal.DocumentStream) (fun)
+    8260798   132172768           0   6 .>>PMi                                                       Stepladder.Internal.Label.$wdecimalLabelCases{v rezR} (fun)
+          1          48           0   0                                                              $wtoken_foldExchangeWithRecords_sat_s2pou{v} (Stepladder.Model.Stream) (fun) in s2po7
+          1         120           0   2 SM                                                           next1{v s2po7} (Stepladder.Model.Stream) (fun) in s2pkn
+          1          48           0   2 SM                                                           $wtoken_foldExchangeWithRecords_sat_s2pp8{v} (Stepladder.Model.Stream) (fun) in s2pkn
+          4          64           0   1 M                                                            $wtoken_foldExchangeWithRecords_sat_s2ppd{v} (Stepladder.Model.Stream) (fun) in s2pkn
+          1          24           0   0                                                              $wtoken_foldExchangeWithRecords_sat_s2pn3{v} (Stepladder.Model.Stream) (fun) in s2pmJ
+          1         104           0   2 SM                                                           next1{v s2pmJ} (Stepladder.Model.Stream) (fun) in s2pkn
+          1          48           0   2 SM                                                           $wtoken_foldExchangeWithRecords_sat_s2pnE{v} (Stepladder.Model.Stream) (fun) in s2pkn
+          1          64           0   5 SSSSS                                                        next3_decodeName2_sat_s2g4J{v} (Stepladder.Model.Header) (fun) in s2g4K
+          1           0           0   2 SM                                                           next_decodeName2_sat_s2g2Q{v} (Stepladder.Model.Header) (fun) in s2g2v
+          1          56           0   2 >M                                                           next{v s2g2v} (Stepladder.Model.Header) (fun) in r2fMy
+          1           0           0   2 SM                                                           next1_decodeName2_sat_s2g3o{v} (Stepladder.Model.Header) (fun) in s2g39
+          1          56           0   2 >M                                                           next1{v s2g39} (Stepladder.Model.Header) (fun) in r2fMy
+          1           0           0   2 SM                                                           next2_decodeName2_sat_s2g44{v} (Stepladder.Model.Header) (fun) in s2g4h
+          1          56           0   2 SM                                                           next2_decodeName2_sat_s2g4h{v} (Stepladder.Model.Header) (fun) in s2g4i
+          1          32           0   2 SM                                                           next2_decodeName2_sat_s2g4i{v} (Stepladder.Model.Header) (fun) in s2g3B
+          1          32           0   2 >M                                                           next2{v s2g3B} (Stepladder.Model.Header) (fun) in r2fMy
+          1          24           0   2 SM                                                           next3_decodeName2_sat_s2g4K{v} (Stepladder.Model.Header) (fun) in s2g4j
+          1          56           0   2 SM                                                           next3{v s2g4j} (Stepladder.Model.Header) (fun) in r2fMy
+         11         176           0   1 M                                                            $wtoken_foldExchangeWithRecords_sat_s2pnJ{v} (Stepladder.Model.Stream) (fun) in s2pkn
+          1         128           0   3 >>M                                                          Stepladder.Model.Header.decodeName2{v r2fMy} (fun)
+          1          16           0   0                                                              $wtoken_foldExchangeWithRecords_sat_s2plQ{v} (Stepladder.Model.Stream) (fun) in s2plE
+          1          48           0   2 SM                                                           next1{v s2plE} (Stepladder.Model.Stream) (fun) in s2pkn
+          1          48           0   2 SM                                                           $wtoken_foldExchangeWithRecords_sat_s2pmh{v} (Stepladder.Model.Stream) (fun) in s2pkn
+          1          24           0   2 SM                                                           decodeDescription2_sat_s2g2e{v} (Stepladder.Model.Header) (fun) in s2g2q
+          1          56           0   2 SM                                                           decodeDescription2_sat_s2g2q{v} (Stepladder.Model.Header) (fun) in r2fMv
+    2167043           0           0   2 MM                                                           Stepladder.Internal.Structure.$fEqEvent_$c==1{v rPpq} (fun)
+      71415       16736           0   2 .M                                                           choose_array1_sat_s29yT{v} (Stepladder.Internal.EventDecoder) (fun) in s29yn
+         11         176           0   1 S                                                            Stepladder.Internal.EventDecoder.text3{v r29ma} (fun)
+    3647981   242849960           0   3 >>S                                                          Stepladder.Internal.Scalar.Decode.decodeStringWith{v r1TL7} (fun)
+         11           0           0   1 S                                                            Stepladder.Internal.EventDecoder.text2{v r29m9} (fun)
+   15968234  1532950464           0   4 L>>M                                                         Stepladder.Internal.EventDecoder.atom2{v r29kb} (fun)
+          5           0           0   3 >>M                                                          Stepladder.Internal.EventDecoder.text1{v r29m8} (fun)
+      85930     5945440           0   4 M>>M                                                         choose1{v s29yn} (Stepladder.Internal.EventDecoder) (fun) in s29yg
+      85930     8249280           0   4 i>>M                                                         $wmore{v s29yg} (Stepladder.Internal.EventDecoder) (fun) in s29xX
+      14515     1974040           0   4 M>>M                                                         choose{v s29xX} (Stepladder.Internal.EventDecoder) (fun) in r29k9
+   23850608   949339912           0   2 MM                                                           Stepladder.Internal.EventDecoder.resume1{v r29lY} (fun)
+   36169423  2101024928           0   5 MiSii                                                        Stepladder.Internal.Structure.$wtransition{v rPqZ} (fun)
+      38666           0           0   4 MPii                                                         $lgo3_gKKr{v} (Stepladder.Internal.Incremental) (fun,se)
+          4          64           0   1 M                                                            $wtoken_foldExchangeWithRecords_sat_s2pmm{v} (Stepladder.Model.Stream) (fun) in s2pkn
+      14515      696720           0   4 S>>M                                                         Stepladder.Internal.EventDecoder.array1{v r29k9} (fun)
+          1          24           0   3 >>M                                                          Stepladder.Model.Header.decodeDescription2{v r2fMv} (fun)
+   54462665   901456320           0   5 MISii                                                        Stepladder.Internal.DocumentStream.$wrecognize{v rTY0} (fun)
+   54462665   292658008           0   8 PPPMISii                                                     $wtoken{v s2pkn} (Stepladder.Model.Stream) (fun) in s2ptr
+   54462665           0           0   6 MMMMMM                                                       token{v s2prH} (Stepladder.Model.Stream) (fun) in s2ptr
+  107001796           0           0   4 MPii                                                         $lgo2_gKKq{v} (Stepladder.Internal.Incremental) (fun,se)
+          2   949643512           0   9 E>..MiLSS                                                    Stepladder.Internal.Incremental.$w$sdrive{v rKd1} (fun)
+          1          16           0   0                                                              $wlogicalChunk_sat_sKFS{v} (Stepladder.Internal.Incremental) (fun) in sKFT
+          1          32           0   0                                                              $wlogicalChunk_sat_sKFT{v} (Stepladder.Internal.Incremental) (fun) in rKcY
+          1          56           0   3 PMi                                                          Stepladder.Internal.Incremental.$wlogicalChunk{v rKcY} (fun)
+          1         168           0   0                                                              foldExchangeWithRecords_sat_s2ptr{v} (Stepladder.Model.Stream) (fun) in r2onc
+          1         136           0   7 ....>.L                                                      Stepladder.Model.Stream.foldExchangeWithRecords{v r2onc} (fun)
+          1          40           0   1 L                                                            Stepladder.AP214.Model.readChunks{v rcGLD} (fun)
+          1          24           0   1 L                                                            load{v rryl} (Main) (fun)
+          1           0           0   0                                                              main1_sat_srLf{v} (Main) (fun) in rrxV
+          1        1016           0   2 LS                                                           measure{v rryf} (Main) (fun)
+          1          64           0   0                                                              Main.main1{v rrxV} (fun)
+          1           0           0   0                                                              Main.main2{v rrxW} (fun)
+          1           0           0   0                                                              :Main.main{v 48_1D} (fun)
+
+**************************************************
+  484708341 ALLOC_HEAP_ctr
+12581682137 ALLOC_HEAP_tot
+  473118925 HEAP_CHK_ctr
+  499272965 STK_CHK_ctr
+   33560030 ALLOC_RTS_ctr
+  777846705 ALLOC_RTS_tot
+   60155250 ALLOC_FUN_ctr
+ 1637481040 ALLOC_FUN_gds
+   16807378 ALLOC_PAP_ctr
+          0 ALLOC_PAP_adm
+  618248096 ALLOC_PAP_gds
+   35012447 ALLOC_UP_THK_ctr
+         33 ALLOC_SE_THK_ctr
+ 1693699656 ALLOC_THK_gds
+  352749597 ALLOC_CON_ctr
+ 8421191240 ALLOC_CON_gds
+   18856727 ALLOC_PRIM_ctr
+  131382079 ALLOC_PRIM_gds
+          0 ALLOC_PRIM_slp
+          3 ALLOC_TSO_ctr
+         54 ALLOC_TSO_tot
+          4 ALLOC_STACK_ctr
+       4426 ALLOC_STACK_tot
+   26017173 ENT_VIA_NODE_ctr
+          0 ENT_STATIC_CON_ctr
+          0 ENT_DYN_CON_ctr
+  534099246 ENT_STATIC_FUN_DIRECT_ctr
+  184249370 ENT_DYN_FUN_DIRECT_ctr
+ 1301821040 ENT_LNE_ctr
+    9780638 ENT_STATIC_IND_ctr
+       3774 ENT_DYN_IND_ctr
+          0 ENT_PERM_IND_ctr requires +RTS -Z
+          0 ENT_AP_ctr
+   16236535 ENT_PAP_ctr
+          0 ENT_AP_STACK_ctr
+          0 ENT_CONTINUATION_ctr
+          0 ENT_BH_ctr
+          0 ENT_STATIC_THK_SINGLE_ctr
+         16 ENT_STATIC_THK_MANY_ctr
+         33 ENT_DYN_THK_SINGLE_ctr
+   34111053 ENT_DYN_THK_MANY_ctr
+          0 UPD_CAF_BH_UPDATABLE_ctr
+         16 UPD_CAF_BH_SINGLE_ENTRY_ctr
+          0 SLOW_CALL_fast_v16_ctr
+    3672637 SLOW_CALL_fast_v_ctr
+          0 SLOW_CALL_fast_f_ctr
+          0 SLOW_CALL_fast_d_ctr
+          0 SLOW_CALL_fast_l_ctr
+          0 SLOW_CALL_fast_n_ctr
+   48700907 SLOW_CALL_fast_p_ctr
+   23573467 SLOW_CALL_fast_pv_ctr
+    8792836 SLOW_CALL_fast_pp_ctr
+   25864439 SLOW_CALL_fast_ppv_ctr
+     394465 SLOW_CALL_fast_ppp_ctr
+   17314798 SLOW_CALL_fast_pppv_ctr
+    3638856 SLOW_CALL_fast_pppp_ctr
+          0 SLOW_CALL_fast_ppppp_ctr
+          0 SLOW_CALL_fast_pppppp_ctr
+   60680072 VERY_SLOW_CALL_ctr
+  169175110 UNKNOWN_CALL_ctr
+  338433197 KNOWN_CALL_ctr
+       1551 KNOWN_CALL_TOO_FEW_ARGS_ctr
+   23455816 KNOWN_CALL_EXTRA_ARGS_ctr
+          0 MULTI_CHUNK_SLOW_CALL_ctr
+          0 MULTI_CHUNK_SLOW_CALL_CHUNKS_ctr
+          0 SLOW_CALL_ctr
+          0 SLOW_CALL_FUN_TOO_FEW_ctr
+          0 SLOW_CALL_FUN_CORRECT_ctr
+          0 SLOW_CALL_FUN_TOO_MANY_ctr
+          0 SLOW_CALL_PAP_TOO_FEW_ctr
+          0 SLOW_CALL_PAP_CORRECT_ctr
+          0 SLOW_CALL_PAP_TOO_MANY_ctr
+          0 SLOW_CALL_UNEVALD_ctr
+   56085144 RET_NEW_ctr
+          0 RET_OLD_ctr
+  287397269 RET_UNBOXED_TUP_ctr
+    2100431 RET_NEW_hst_0
+   21969389 RET_NEW_hst_1
+      33678 RET_NEW_hst_2
+   30581892 RET_NEW_hst_3
+     647129 RET_NEW_hst_4
+     484049 RET_NEW_hst_5
+     268575 RET_NEW_hst_6
+          1 RET_NEW_hst_7
+          0 RET_NEW_hst_8
+          0 RET_OLD_hst_0
+          0 RET_OLD_hst_1
+          0 RET_OLD_hst_2
+          0 RET_OLD_hst_3
+          0 RET_OLD_hst_4
+          0 RET_OLD_hst_5
+          0 RET_OLD_hst_6
+          0 RET_OLD_hst_7
+          0 RET_OLD_hst_8
+          0 RET_UNBOXED_TUP_hst_0
+   96801695 RET_UNBOXED_TUP_hst_1
+   45500820 RET_UNBOXED_TUP_hst_2
+   90632089 RET_UNBOXED_TUP_hst_3
+          0 RET_UNBOXED_TUP_hst_4
+          0 RET_UNBOXED_TUP_hst_5
+   54462665 RET_UNBOXED_TUP_hst_6
+          0 RET_UNBOXED_TUP_hst_7
+          0 RET_UNBOXED_TUP_hst_8
+          0 UPDF_OMITTED_ctr
+   34111053 UPDF_PUSHED_ctr
+         48 CATCHF_PUSHED_ctr
+          0 UPDF_RCC_PUSHED_ctr
+          0 UPDF_RCC_OMITTED_ctr
+          0 UPD_SQUEEZED_ctr
+   35451270 UPD_CON_IN_NEW_ctr
+          0 UPD_CON_IN_PLACE_ctr
+          0 UPD_PAP_IN_NEW_ctr
+          0 UPD_PAP_IN_PLACE_ctr
+   35452499 UPD_NEW_IND_ctr
+          0 UPD_NEW_PERM_IND_ctr requires +RTS -Z
+          1 UPD_OLD_IND_ctr
+          0 UPD_OLD_PERM_IND_ctr requires +RTS -Z
+          0 GC_SEL_ABANDONED_ctr
+          0 GC_SEL_MINOR_ctr
+          0 GC_SEL_MAJOR_ctr
+        494 GC_FAILED_PROMOTION_ctr

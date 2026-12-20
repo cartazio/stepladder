@@ -16,7 +16,7 @@ command=$mode
 case "$mode" in
 pap-count) command=stat; opts+=(-x ';' -e "mem:${PAP_IP:?}:x:u" -o "$dst.stat");;
 pap-targets) command=record; opts+=(-k mono --user-regs=AX -e "mem:${PAP_IP:?}:x:u" -c 4001 -o "$dst.data");;
-stat) opts+=(-x ';' -e '{cycles:u,instructions:u,branches:u,branch-misses:u}' -e minor-faults,major-faults -o "$dst.stat");;
+stat) opts+=(-x ';' -e '{cycles:u,instructions:u,branches:u,branch-misses:u}' -e minor-faults,major-faults,task-clock,context-switches,cpu-migrations -o "$dst.stat");;
 record) opts+=(-k mono -e cycles:u -c 500009 -o "$dst.data");;
 esac
 timeout 120 taskset -c "${CPU:-2}" "$p" "$command" "${opts[@]}" -- "$@" >"$dst.out" 2>"$dst.err"

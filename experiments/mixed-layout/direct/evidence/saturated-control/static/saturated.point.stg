@@ -1,0 +1,98 @@
+          Stepladder.AP214.IsCartesianPoint ->
+              case eta2_s2rwC of ready_s2sbb {
+              __DEFAULT ->
+              let {
+                eventDecoder1_sat_s2sbr [Occ=Once1, Dmd=LC(S,C(1,C(1,L)))]
+                [LclId, Unf=OtherCon []] =
+                    {eta_s2rwA, eta1_s2rwB} \r [value_s2sbc remaining_s2sbd void_XF]
+                        case value_s2sbc of nt_s2sbf {
+                        Layout.S2 _ [Occ=Dead] _ [Occ=Dead] _ [Occ=Dead] ->
+                        case remaining_s2sbd of wild1_s2sbj {
+                          Stepladder.Internal.EventDecoder.Consumed ->
+                              let {
+                                eventDecoder1_sat_s2sbk [Occ=Once1]
+                                [LclId, Unf=OtherCon []] =
+                                    Stepladder.Internal.EventDecoder.AwaitEndArguments! [Stepladder.AP214.Events.decodeActionRequestSolution3
+                                                                                         nt_s2sbf
+                                                                                         eta_s2rwA];
+                              } in  eta1_s2rwB eventDecoder1_sat_s2sbk GHC.Internal.Prim.void#;
+                          Stepladder.Internal.EventDecoder.Pending event_s2sbl [Occ=Once1!] ->
+                              let-no-escape {
+                                fail_s2sbm [Occ=Once2!T[1], Dmd=MC(1,L)]
+                                [LclId[JoinId(1)(Nothing)], Arity=1, Str=<A>x, Unf=OtherCon []] =
+                                    {} \j [void_XG]
+                                        Stepladder.Internal.EventDecoder.arguments2
+                                            GHC.Internal.Prim.void#;
+                              } in 
+                                case event_s2sbl<TagVal[TagEPT]> of wild2_s2sbo {
+                                  __DEFAULT -> fail_s2sbm GHC.Internal.Types.(##);
+                                  Stepladder.Internal.Structure.EndArguments bx_s2sbp [Occ=Once1!] ->
+                                      case bx_s2sbp<TagVal[TagEPT]> of wild3_s2sbq {
+                                        __DEFAULT -> fail_s2sbm GHC.Internal.Types.(##);
+                                        2# ->
+                                            eta_s2rwA
+                                                nt_s2sbf
+                                                Stepladder.Internal.EventDecoder.Consumed
+                                                GHC.Internal.Prim.void#;
+                                      };
+                                };
+                        };
+                        };
+              } in 
+                Stepladder.AP214.Events.decodeCartesianPoint2
+                    eventDecoder1_sat_s2sbr
+                    eta1_s2rwB
+                    ready_s2sbb
+                    GHC.Internal.Prim.void#;
+              };
+
+Stepladder.AP214.Events.decodeCartesianPoint2
+[GblId,
+ Arity=4,
+ Str=<LC(S,C(1,C(1,L)))><L><1L><L>,
+ Unf=OtherCon []] =
+    {} \r [next_sVFR waiting_sVFS eta_sVFT void_48_E]
+        let {
+          decodeCartesianPoint2_sat_sVGg [Occ=Once1, Dmd=LC(S,C(1,L))]
+          [LclId, Unf=OtherCon []] =
+              {next_sVFR, waiting_sVFS} \r [value_sVFV eta2_sVFW void_XF]
+                  case value_sVFV of nt_sVFY {
+                  __DEFAULT ->
+                  let {
+                    decodeCartesianPoint2_sat_sVGf [Occ=Once1]
+                    [LclId, Unf=OtherCon []] =
+                        {next_sVFR, nt_sVFY} \r [value1_sVFZ eta4_sVG0 void_XG]
+                            case value1_sVFZ of value2_sVG2 {
+                            Data.Primitive.PrimArray.PrimArray ipv_sVG3 [Occ=Once1] ->
+                            case nt_sVFY<TagVal[TagEPT]> of ds_sVG8 {
+                            __DEFAULT ->
+                            case eta4_sVG0 of remaining_sVGb {
+                            __DEFAULT ->
+                            let {
+                              decodeCartesianPoint2_sat_sVGe [Occ=Once1]
+                              [LclId, Unf=OtherCon []] =
+                                  Layout.S2! [Stepladder.AP214.$bCartesianPoint1 ds_sVG8 ipv_sVG3];
+                            } in 
+                              next_sVFR
+                                  decodeCartesianPoint2_sat_sVGe
+                                  remaining_sVGb
+                                  GHC.Internal.Prim.void#;
+                            };
+                            };
+                            };
+                  } in 
+                    Stepladder.Internal.EventDecoder.packedArray1
+                        Stepladder.AP214.$fPrimLengthMeasure
+                        Stepladder.AP214.$fStorableLengthMeasure
+                        Stepladder.AP214.Events.decodeAmountOfSubstanceMeasureWithUnit67
+                        decodeCartesianPoint2_sat_sVGf
+                        waiting_sVFS
+                        eta2_sVFW
+                        GHC.Internal.Prim.void#;
+                  };
+        } in 
+          Stepladder.AP214.Events.decodeAction4
+              decodeCartesianPoint2_sat_sVGg
+              waiting_sVFS
+              eta_sVFT
+              GHC.Internal.Prim.void#;

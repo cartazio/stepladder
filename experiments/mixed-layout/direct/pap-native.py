@@ -86,10 +86,12 @@ if __name__ == "__main__":
     parser.add_argument("mode", choices=["ticky", "sample"])
     parser.add_argument("input", type=Path)
     parser.add_argument("new_directory", type=Path)
+    parser.add_argument("--arms", nargs="+", choices=["incremental","immutable","saturated"],
+                        default=["incremental","immutable","saturated"])
     args = parser.parse_args()
     out = args.new_directory.resolve()
     out.mkdir()
-    for arm in ("incremental", "immutable"):
+    for arm in args.arms:
         measure = ticky_counts if args.mode == "ticky" else sample
         result = measure(arm, args.input.resolve(strict=True), out)
         print(arm, str(result)[:180], flush=True)
