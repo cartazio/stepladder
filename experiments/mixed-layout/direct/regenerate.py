@@ -10,6 +10,11 @@ root = here.parents[2]
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--check", action="store_true")
 args = parser.parse_args()
+# The two source roots must differ only at Events. A stale file from the
+# pre-control layout would take precedence over both Cabal alternatives.
+event = Path("Stepladder/AP214/Events.hs")
+if (here / "generated" / event).exists():
+    sys.exit("stale shared Events.hs would shadow the construction control")
 with tempfile.TemporaryDirectory() as tmp:
     out = Path(tmp)
     subprocess.run([sys.executable, here / "generate.py", here / "input",

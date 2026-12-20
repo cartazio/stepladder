@@ -20,7 +20,7 @@ prefix = {'native': 'sl_ticket', 'bytes': 'sl_shape_',
 starts = sum(n for symbol, n in counts.items() if symbol.startswith(prefix))
 actual = (starts, counts['sl_seal'], counts['sl_store_ref'], counts['sl_store_word'])
 assert actual == (915, 915, 1570, 1160), actual
-events = (generated / 'Stepladder/AP214/Events.hs').read_text()
+events = (generated / 'incremental/Stepladder/AP214/Events.hs').read_text()
 assert not re.search(r'pure \(Domain\.', events[events.index('decodeAbsFunctionFields ='):])
 assert events.count('Q.prim (') == 179
 assert events.count('Q.small (') == 98

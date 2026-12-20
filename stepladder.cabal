@@ -27,6 +27,11 @@ extra-source-files: test/upstream/unicode/*.TXT,
                     experiments/mixed-layout/direct/input/Stepladder/AP214.hs,
                     experiments/mixed-layout/direct/input/Stepladder/AP214/*.hs
 
+flag native-immutable
+  description: Build the Native AP214 loader with constructor-at-end decoding
+  default: False
+  manual: True
+
 flag specialize-byte-scans
   description: Specialize incremental lexer byte predicates at their call sites
   default: True
@@ -358,6 +363,12 @@ test-suite internal-laws
 library ap214-native-core
   import: settings
   hs-source-dirs: experiments/mixed-layout/direct/generated, experiments/mixed-layout/direct, src
+  -- Only Events is absent from the common tree. Always resolve the Native
+  -- domain, dispatch, model and writer before consulting the stock input.
+  if flag(native-immutable)
+    hs-source-dirs: experiments/mixed-layout/direct/input
+  else
+    hs-source-dirs: experiments/mixed-layout/direct/generated/incremental
   exposed-modules: Layout,
                    Slots,
                    Stepladder.AP214,

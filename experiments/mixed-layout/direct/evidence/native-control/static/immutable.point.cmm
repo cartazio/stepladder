@@ -1,0 +1,163 @@
+ decodeCartesianPoint2_sat_s5lpC_entry() { //  [R3, R2, R1]
+         { info_tbls: [(c5F75,
+                        label: block_c5F75_info
+                        rep: StackRep [False, False, False]
+                        srt: Nothing),
+                       (c5F7b,
+                        label: block_c5F7b_info
+                        rep: StackRep [False, False, False]
+                        srt: Nothing),
+                       (c5F7g,
+                        label: decodeCartesianPoint2_sat_s5lpC_info
+                        rep: HeapRep 2 ptrs { Fun {arity: 2 fun_type: ArgSpec 15} }
+                        srt: Nothing)]
+           stack_info: arg_space: 8
+         }
+     {offset
+       c5F7g:
+           unwind Sp = Just Sp;
+           if ((Sp + -32) < SpLim) (likely: False) goto c5F7i; else goto c5F7j;
+       c5F7i:
+           unwind Sp = Just Sp;
+           call (stg_gc_fun)(R3, R2, R1) args: 8, res: 0, upd: 8;
+       c5F7j:
+           unwind Sp = Just Sp;
+           I64[Sp - 32] = c5F75;
+           _s5lpf::P64 = P64[R1 + 6];
+           _s5lpm::P64 = P64[R1 + 14];
+           R1 = R2;
+           P64[Sp - 24] = _s5lpf::P64;
+           P64[Sp - 16] = _s5lpm::P64;
+           P64[Sp - 8] = R3;
+           Sp = Sp - 32;
+           unwind Sp = Just Sp + 32;
+           if (R1 & 7 != 0) goto c5F75; else goto c5F76;
+       c5F76:
+           unwind Sp = Just Sp + 32;
+           call (I64![R1])(R1) returns to c5F75, args: 8, res: 8, upd: 8;
+       c5F75:
+           unwind Sp = Just Sp + 32;
+           I64[Sp] = c5F7b;
+           _s5lpq::P64 = P64[R1 + 7];
+           R1 = P64[Sp + 24];
+           P64[Sp + 16] = P64[Sp + 16];
+           P64[Sp + 24] = _s5lpq::P64;
+           if (R1 & 7 != 0) goto c5F7b; else goto c5F7c;
+       c5F7c:
+           unwind Sp = Just Sp + 32;
+           call (I64![R1])(R1) returns to c5F7b, args: 8, res: 8, upd: 8;
+       c5F7b:
+           unwind Sp = Just Sp + 32;
+           Hp = Hp + 32;
+           if (Hp > HpLim) (likely: False) goto c5F7n; else goto c5F7m;
+       c5F7n:
+           unwind Sp = Just Sp + 32;
+           HpAlloc = 32;
+           call stg_gc_unpt_r1(R1) returns to c5F7b, args: 8, res: 8, upd: 8;
+       c5F7m:
+           unwind Sp = Just Sp + 32;
+           I64[Hp - 24] = Layout.S2_con_info;
+           P64[Hp - 16] = Stepladder.AP214.$bCartesianPoint1_closure+1;
+           P64[Hp - 8] = P64[Sp + 16];
+           P64[Hp] = P64[Sp + 24];
+           R3 = R1;
+           R2 = Hp - 23;
+           R1 = P64[Sp + 8];
+           Sp = Sp + 32;
+           unwind Sp = Just Sp;
+           call stg_ap_pp_fast(R3, R2, R1) args: 8, res: 0, upd: 8;
+     }
+ }
+
+ decodeCartesianPoint2_sat_s5lpD_entry() { //  [R3, R2, R1]
+         { info_tbls: [(c5F6V,
+                        label: block_c5F6V_info
+                        rep: StackRep [False, False, False]
+                        srt: Just _u7sq_srt),
+                       (c5F7o,
+                        label: decodeCartesianPoint2_sat_s5lpD_info
+                        rep: HeapRep 2 ptrs { Fun {arity: 3 fun_type: ArgSpec 15} }
+                        srt: Just _u7sq_srt)]
+           stack_info: arg_space: 8
+         }
+     {offset
+       c5F7o:
+           unwind Sp = Just Sp;
+           if ((Sp + -32) < SpLim) (likely: False) goto c5F7p; else goto c5F7q;
+       c5F7p:
+           unwind Sp = Just Sp;
+           call (stg_gc_fun)(R3, R2, R1) args: 8, res: 0, upd: 8;
+       c5F7q:
+           unwind Sp = Just Sp;
+           I64[Sp - 32] = c5F6V;
+           _s5lpf::P64 = P64[R1 + 5];
+           _s5lpg::P64 = P64[R1 + 13];
+           R1 = R2;
+           P64[Sp - 24] = _s5lpf::P64;
+           P64[Sp - 16] = _s5lpg::P64;
+           P64[Sp - 8] = R3;
+           Sp = Sp - 32;
+           unwind Sp = Just Sp + 32;
+           if (R1 & 7 != 0) goto c5F6V; else goto c5F6W;
+       c5F6W:
+           unwind Sp = Just Sp + 32;
+           call (I64![R1])(R1) returns to c5F6V, args: 8, res: 8, upd: 8;
+       c5F6V:
+           unwind Sp = Just Sp + 32;
+           Hp = Hp + 24;
+           if (Hp > HpLim) (likely: False) goto c5F7t; else goto c5F7s;
+       c5F7t:
+           unwind Sp = Just Sp + 32;
+           HpAlloc = 24;
+           call stg_gc_unpt_r1(R1) returns to c5F6V, args: 8, res: 8, upd: 8;
+       c5F7s:
+           unwind Sp = Just Sp + 32;
+           I64[Hp - 16] = decodeCartesianPoint2_sat_s5lpC_info;
+           P64[Hp - 8] = P64[Sp + 8];
+           P64[Hp] = R1;
+           R6 = P64[Sp + 16];
+           R5 = Hp - 14;
+           R4 = Stepladder.AP214.Events.decodeAmountOfSubstanceMeasureWithUnit67_closure+4;
+           R3 = Stepladder.AP214.$fStorableLengthMeasure_closure+1;
+           R2 = Stepladder.AP214.$fPrimLengthMeasure_closure+1;
+           Sp = Sp + 24;
+           unwind Sp = Just Sp + 8;
+           call Stepladder.Internal.EventDecoder.packedArray1_info(R6,
+                                                                   R5,
+                                                                   R4,
+                                                                   R3,
+                                                                   R2) args: 16, res: 0, upd: 8;
+     }
+ }
+
+ Stepladder.AP214.Events.decodeCartesianPoint2_entry() { //  [R4,
+                                                              R3, R2]
+         { info_tbls: [(c5F7u,
+                        label: Stepladder.AP214.Events.decodeCartesianPoint2_info
+                        rep: HeapRep static { Fun {arity: 4 fun_type: ArgSpec 23} }
+                        srt: Nothing)]
+           stack_info: arg_space: 8
+         }
+     {offset
+       c5F7u:
+           unwind Sp = Just Sp;
+           unwind Sp = Just Sp;
+           Hp = Hp + 24;
+           if (Hp > HpLim) (likely: False) goto c5F7y; else goto c5F7x;
+       c5F7y:
+           unwind Sp = Just Sp;
+           HpAlloc = 24;
+           unwind Sp = Just Sp;
+           R1 = Stepladder.AP214.Events.decodeCartesianPoint2_closure;
+           call (stg_gc_fun)(R4, R3, R2, R1) args: 8, res: 0, upd: 8;
+       c5F7x:
+           unwind Sp = Just Sp;
+           I64[Hp - 16] = decodeCartesianPoint2_sat_s5lpD_info;
+           P64[Hp - 8] = R2;
+           P64[Hp] = R3;
+           R2 = Hp - 13;
+           call Stepladder.AP214.Events.decodeAction4_info(R4,
+                                                           R3,
+                                                           R2) args: 8, res: 0, upd: 8;
+     }
+ }

@@ -28,7 +28,7 @@ python3 "$here/stress.py" > Stress.hs
 cmp "$here/tests/Stress.hs" Stress.hs
 flags=(-O2 -g1 -XGHC2024 -rtsopts -fmax-inline-alloc-size=184
        -package-db "$store" -package-db "$db" -hide-all-packages -package directory
-       -DUSE_AP214 -DSPECIALIZE_BYTE_SCANS -DUNBOX_BYTE_CURSOR -i -ischema
+       -DUSE_AP214 -DSPECIALIZE_BYTE_SCANS -DUNBOX_BYTE_CURSOR -i -ischema -ischema/incremental
        "-i$here" "-i$root/src" "-i$here/../tables" -outputdir obj)
 while read -r pkg; do flags+=(-package-id "$pkg"); done < <(
   awk '/^depends:/{d=1;next} d && /^$/{exit} d{for(i=1;i<=NF;i++)print $i}' "$conf")

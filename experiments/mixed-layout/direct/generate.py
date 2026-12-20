@@ -169,7 +169,9 @@ import Stepladder.Internal.EventDecoder (Decoder,effect)''']
 def emit(v):
     dst=out/'Stepladder/AP214'; dst.mkdir(parents=True,exist_ok=True)
     (out/'Stepladder/AP214.hs').write_text(domainSource())
-    (dst/'Events.hs').write_text(events())
+    incremental=out/'incremental/Stepladder/AP214'
+    incremental.mkdir(parents=True,exist_ok=True)
+    (incremental/'Events.hs').write_text(events())
     (dst/'Dispatch.hs').write_text(dispatch.replace(tags,'import Stepladder.AP214 (Entity(..))\n'))
     (dst/'Model.hs').write_text(model())
     for f in ['Decode.hs','Encode.hs','Components.hs','ComponentDecode.hs']:copyfile(src/f,dst/f)

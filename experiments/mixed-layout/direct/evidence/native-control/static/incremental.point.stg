@@ -1,0 +1,145 @@
+          Stepladder.AP214.IsCartesianPoint ->
+              case eta2_skuNH of ready_skvqO {
+              __DEFAULT ->
+              let {
+                eventDecoder1_sat_skvr4 [Occ=Once1, Dmd=LC(S,C(1,C(1,L)))]
+                [LclId, Unf=OtherCon []] =
+                    {eta_skuNF, eta1_skuNG} \r [value_skvqP remaining_skvqQ void_XF]
+                        case value_skvqP of nt_skvqS {
+                        Layout.S2 _ [Occ=Dead] _ [Occ=Dead] _ [Occ=Dead] ->
+                        case remaining_skvqQ of wild1_skvqW {
+                          Stepladder.Internal.EventDecoder.Consumed ->
+                              let {
+                                eventDecoder1_sat_skvqX [Occ=Once1]
+                                [LclId, Unf=OtherCon []] =
+                                    Stepladder.Internal.EventDecoder.AwaitEndArguments! [Stepladder.AP214.Events.decodeActionRequestSolution4
+                                                                                         nt_skvqS
+                                                                                         eta_skuNF];
+                              } in  eta1_skuNG eventDecoder1_sat_skvqX GHC.Internal.Prim.void#;
+                          Stepladder.Internal.EventDecoder.Pending event_skvqY [Occ=Once1!] ->
+                              let-no-escape {
+                                fail_skvqZ [Occ=Once2!T[1], Dmd=MC(1,L)]
+                                [LclId[JoinId(1)(Nothing)], Arity=1, Str=<A>x, Unf=OtherCon []] =
+                                    {} \j [void_XG]
+                                        Stepladder.Internal.EventDecoder.arguments2
+                                            GHC.Internal.Prim.void#;
+                              } in 
+                                case event_skvqY<TagVal[TagEPT]> of wild2_skvr1 {
+                                  __DEFAULT -> fail_skvqZ GHC.Internal.Types.(##);
+                                  Stepladder.Internal.Structure.EndArguments bx_skvr2 [Occ=Once1!] ->
+                                      case bx_skvr2<TagVal[TagEPT]> of wild3_skvr3 {
+                                        __DEFAULT -> fail_skvqZ GHC.Internal.Types.(##);
+                                        2# ->
+                                            eta_skuNF
+                                                nt_skvqS
+                                                Stepladder.Internal.EventDecoder.Consumed
+                                                GHC.Internal.Prim.void#;
+                                      };
+                                };
+                        };
+                        };
+              } in 
+                Stepladder.AP214.Events.decodeCartesianPoint2
+                    eventDecoder1_sat_skvr4
+                    eta1_skuNG
+                    ready_skvqO
+                    GHC.Internal.Prim.void#;
+              };
+
+Stepladder.AP214.Events.decodeCartesianPoint2
+[GblId,
+ Arity=4,
+ Str=<LC(S,C(1,C(1,L)))><L><1L><L>,
+ Unf=OtherCon []] =
+    {} \r [next_s5ILh waiting_s5ILi eta2_s5ILj void_48_E]
+        case eta2_s5ILj of input1_s5ILl {
+        __DEFAULT ->
+        case
+            __primcall stepladder-0.1.0.0-inplace-ap214-native-core sl_ticket [Stepladder.AP214.Events.decodeCartesianPoint3
+                                                                               GHC.Internal.Prim.void#]
+        of
+        ds_s5ILp
+        {
+        GHC.Internal.Types.MkSolo# ipv1_s5ILr [Occ=Once1] ->
+        case ipv1_s5ILr of ds1_s5ILw {
+        __DEFAULT ->
+        let {
+          r1_s5ILx
+          [LclId, Unf=OtherCon []] =
+              Layout.S2! [ds1_s5ILw ds1_s5ILw ds1_s5ILw];
+        } in 
+          let {
+            decodeCartesianPoint2_sat_s5IM5 [Occ=Once1, Dmd=LC(S,C(1,L))]
+            [LclId, Unf=OtherCon []] =
+                {next_s5ILh, r1_s5ILx, waiting_s5ILi} \r [value_s5ILA
+                                                          eta_s5ILB
+                                                          void_XF]
+                    case value_s5ILA of nt_s5ILD {
+                    __DEFAULT ->
+                    case nt_s5ILD<TagVal[TagEPT]> of x_s5ILG {
+                    __DEFAULT ->
+                    case eta_s5ILB of input2_s5ILH {
+                    __DEFAULT ->
+                    case
+                        __primcall stepladder-0.1.0.0-inplace-ap214-native-core sl_store_ref [r1_s5ILx
+                                                                                              1#
+                                                                                              x_s5ILG
+                                                                                              GHC.Internal.Prim.void#]
+                    of
+                    s'_s5ILJ
+                    {
+                    (##) ->
+                    let {
+                      decodeCartesianPoint2_sat_s5IM4 [Occ=Once1]
+                      [LclId, Unf=OtherCon []] =
+                          {next_s5ILh, r1_s5ILx} \r [value1_s5ILK eta5_s5ILL void_XG]
+                              case value1_s5ILK of value2_s5ILN {
+                              Data.Primitive.PrimArray.PrimArray ipv2_s5ILO [Occ=Once1] ->
+                              case eta5_s5ILL of input3_s5ILR {
+                              __DEFAULT ->
+                              case
+                                  __primcall stepladder-0.1.0.0-inplace-ap214-native-core sl_store_ref [r1_s5ILx
+                                                                                                        2#
+                                                                                                        ipv2_s5ILO
+                                                                                                        GHC.Internal.Prim.void#]
+                              of
+                              s'1_s5ILT
+                              {
+                              (##) ->
+                              case
+                                  __primcall stepladder-0.1.0.0-inplace-ap214-native-core sl_seal [r1_s5ILx
+                                                                                                   GHC.Internal.Prim.void#]
+                              of
+                              ds2_s5ILV
+                              {
+                              GHC.Internal.Types.MkSolo# ipv4_s5ILX [Occ=Once1!] ->
+                              case ipv4_s5ILX of nt1_s5IM0 {
+                              Layout.S2 _ [Occ=Dead] _ [Occ=Dead] _ [Occ=Dead] ->
+                              next_s5ILh nt1_s5IM0 input3_s5ILR GHC.Internal.Prim.void#;
+                              };
+                              };
+                              };
+                              };
+                              };
+                    } in 
+                      Stepladder.Internal.EventDecoder.packedArray1
+                          Stepladder.AP214.$fPrimLengthMeasure
+                          Stepladder.AP214.$fStorableLengthMeasure
+                          Stepladder.AP214.Events.decodeAmountOfSubstanceMeasureWithUnit67
+                          decodeCartesianPoint2_sat_s5IM4
+                          waiting_s5ILi
+                          input2_s5ILH
+                          GHC.Internal.Prim.void#;
+                    };
+                    };
+                    };
+                    };
+          } in 
+            Stepladder.AP214.Events.decodeActionProperty9
+                decodeCartesianPoint2_sat_s5IM5
+                waiting_s5ILi
+                input1_s5ILl
+                GHC.Internal.Prim.void#;
+        };
+        };
+        };
