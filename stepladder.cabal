@@ -24,8 +24,22 @@ extra-source-files: test/upstream/unicode/*.TXT,
                     experiments/mixed-layout/entities.txt,
                     experiments/mixed-layout/native/Probe.hs,
                     experiments/mixed-layout/direct/*.py,
+                    experiments/mixed-layout/direct/*.sh,
+                    experiments/mixed-layout/direct/*.c,
                     experiments/mixed-layout/direct/input/Stepladder/AP214.hs,
-                    experiments/mixed-layout/direct/input/Stepladder/AP214/*.hs
+                    experiments/mixed-layout/direct/input/Stepladder/AP214/*.hs,
+                    experiments/mixed-layout/direct/control/Stepladder/Internal/*.hs,
+                    experiments/mixed-layout/direct/control/Stepladder/Model/*.hs
+
+flag native-shared
+  description: Native immutable constructors with state-saturated shared handoffs
+  default: False
+  manual: True
+
+flag native-stock
+  description: Original stock ADT representation and pinned pre-control shared sources
+  default: False
+  manual: True
 
 flag native-saturated
   description: Native immutable constructors with saturated terminal STE handoff
@@ -367,19 +381,28 @@ test-suite internal-laws
 -- Direct AP214 loader: native. Compile the generated decoder once for all clients.
 library ap214-native-core
   import: settings
-  hs-source-dirs: experiments/mixed-layout/direct/generated, experiments/mixed-layout/direct, src
-  -- Only Events is absent from the common tree. Always resolve the Native
-  -- domain, dispatch, model and writer before consulting the stock input.
-  if flag(native-saturated)
-    hs-source-dirs: experiments/mixed-layout/direct/generated/saturated
+  if flag(native-stock)
+    hs-source-dirs: experiments/mixed-layout/direct/input,
+                    experiments/mixed-layout/direct/control, src
   else
-    if flag(native-immutable)
-      hs-source-dirs: experiments/mixed-layout/direct/input
+    if flag(native-shared)
+      hs-source-dirs: experiments/mixed-layout/direct/generated/shared,
+                      experiments/mixed-layout/direct/generated,
+                      experiments/mixed-layout/direct, src
     else
-      hs-source-dirs: experiments/mixed-layout/direct/generated/incremental
-  exposed-modules: Layout,
-                   Slots,
-                   Stepladder.AP214,
+      hs-source-dirs: experiments/mixed-layout/direct/generated,
+                      experiments/mixed-layout/direct,
+                      experiments/mixed-layout/direct/control, src
+    if flag(native-shared) || flag(native-saturated)
+      hs-source-dirs: experiments/mixed-layout/direct/generated/saturated
+    else
+      if flag(native-immutable)
+        hs-source-dirs: experiments/mixed-layout/direct/input
+      else
+        hs-source-dirs: experiments/mixed-layout/direct/generated/incremental
+    exposed-modules: Layout, Slots
+    cmm-sources: experiments/mixed-layout/direct/Direct.cmm
+  exposed-modules: Stepladder.AP214,
                    Stepladder.AP214.ComponentDecode,
                    Stepladder.AP214.Components,
                    Stepladder.AP214.Decode,
@@ -423,7 +446,6 @@ library ap214-native-core
                    Stepladder.Numeric,
                    Stepladder.Reader,
                    Stepladder.Types
-  cmm-sources: experiments/mixed-layout/direct/Direct.cmm
   ghc-options: -O2 -g1 -fmax-inline-alloc-size=184
   cpp-options: -DUSE_AP214
   build-depends: parsec, primitive, transformers, bytestring, monad-ste ==0.1.0.0,
@@ -446,6 +468,8 @@ test-suite ap214-native-laws
   cpp-options: -DUSE_AP214
   ghc-options: -rtsopts "-with-rtsopts=-A64k -G3 -T"
   build-depends: stepladder:ap214-native-core, bytestring, primitive
+  if flag(native-stock)
+    cpp-options: -DNATIVE_STOCK
 
 test-suite ap214-native-stress
   import: settings
@@ -455,6 +479,8 @@ test-suite ap214-native-stress
   cpp-options: -DUSE_AP214
   ghc-options: -rtsopts "-with-rtsopts=-A64k -G3 -T"
   build-depends: stepladder:ap214-native-core, bytestring, primitive
+  if flag(native-stock)
+    buildable: False
 
 test-suite ap214-native-generation
   import: settings
@@ -468,3 +494,12 @@ executable ap214-native-generate
   hs-source-dirs: experiments/mixed-layout/direct
   main-is: Generate.hs
   build-depends: process
+
+test-suite ap214-shared-handoffs
+  import: settings
+  type: exitcode-stdio-1.0
+  hs-source-dirs: experiments/mixed-layout/direct/tests
+  main-is: Handoffs.hs
+  build-depends: stepladder:ap214-native-core, bytestring, primitive, monad-ste ==0.1.0.0
+  if !flag(native-shared) || flag(native-stock)
+    buildable: False

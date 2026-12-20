@@ -73,14 +73,21 @@ resume (# suspended, event #) = STE $ \state -> case suspended of
 
 deriving via (WrappedMonad (Decoder s)) instance Functor (Decoder s)
 instance Applicative (Decoder s) where
-  pure !value = Decoder $ \next _ !input -> next value input
-  Decoder function <*> Decoder argument = Decoder $ \next waiting ->
-    function (\ !f -> argument (\ !value !input ->
-      let !result = f value in next result input) waiting) waiting
+  pure !value = Decoder $ \next _ input -> STE $ \state ->
+    case input of !ready -> unSTE (next value ready) state
+  Decoder function <*> Decoder argument = Decoder $ \next waiting input -> STE $ \state ->
+    let supplied f value rest = STE $ \s ->
+          case value of
+            !v -> case rest of
+              !i -> let !result = f v in unSTE (next result i) s
+        applied f remaining = STE $ \s -> case f of
+          !ready -> unSTE (argument (supplied ready) waiting remaining) s
+    in unSTE (function applied waiting input) state
 instance Monad (Decoder s) where
-  Decoder action >>= following = Decoder $ \next waiting ->
-    action (\ !value -> case following value of
-      Decoder rest -> rest next waiting) waiting
+  Decoder action >>= following = Decoder $ \next waiting input -> STE $ \state ->
+    unSTE (action (\value remaining -> STE $ \s -> case value of
+      !ready -> case following ready of
+        Decoder rest -> unSTE (rest next waiting remaining) s) waiting input) state
 
 -- | The caller handles suspension and completion in its own result type.
 -- Bind composes completion; suspension retains that composed continuation.
@@ -90,8 +97,10 @@ run :: Decoder s a
 run (Decoder action) waiting completed = STE $ \state ->
   unSTE (action complete waiting Consumed) state
   where
-    complete !value Consumed = completed value
-    complete _ (Pending _) = throwSTE (Expected "consumed input before completion")
+    complete value remaining = STE $ \s -> case value of
+      !ready -> unSTE (case remaining of
+        Consumed -> completed ready
+        Pending _ -> throwSTE (Expected "consumed input before completion")) s
 
 effect :: STE DecodeError s a -> Decoder s a
 effect action = Decoder $ \next _ !input -> action >>= \ !value -> next value input
@@ -106,10 +115,14 @@ dispatch choose = Decoder $ \next waiting !input ->
     Consumed -> waiting (AwaitDispatch choose next waiting)
 
 forward :: S.Event -> Decoder s a -> Decoder s a
-forward event (Decoder action) = Decoder $ \next waiting !input ->
-  action (\ !value remaining -> case remaining of
-    Consumed -> next value input
-    Pending _ -> throwSTE (Expected "event-consuming element decoder")) waiting (Pending event)
+forward event (Decoder action) = Decoder $ \next waiting input -> STE $ \state ->
+  case input of
+    !ready ->
+      let completed value remaining = STE $ \s -> case value of
+            !v -> unSTE (case remaining of
+              Consumed -> next v ready
+              Pending _ -> throwSTE (Expected "event-consuming element decoder")) s
+      in unSTE (action completed waiting (Pending event)) state
 
 failure :: String -> Decoder s a
 failure = effect . throwSTE . Expected
@@ -224,11 +237,12 @@ packedStep (# path, index, count, buffer, element, next, waiting, event #) =
     S.CloseAggregate {} -> throwSTE (Expected "matching aggregate closure")
     _ -> case element of
       Decoder action ->
-        let completed !value remaining = case remaining of
-              Consumed -> do
-                _ <- A.append buffer value
-                waiting (AwaitPacked path index (count + 1) buffer element next waiting)
-              Pending _ -> throwSTE (Expected "event-consuming element decoder")
+        let completed value remaining = STE $ \s -> case value of
+              !v -> unSTE (case remaining of
+                Consumed -> do
+                  _ <- A.append buffer v
+                  waiting (AwaitPacked path index (count + 1) buffer element next waiting)
+                Pending _ -> throwSTE (Expected "event-consuming element decoder")) s
         in action completed waiting (Pending event)) state
 
 -- Boxed storage is only for variable-sized fields, such as packed spline rows.

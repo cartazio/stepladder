@@ -39,9 +39,11 @@ import qualified Stepladder.AP214.Dispatch as Simple
 import qualified Stepladder.AP214.Components as Parts
 import qualified Stepladder.AP214.ComponentDecode as ComponentRead
 import qualified Stepladder.Model.Decoder as Direct
+#ifndef NATIVE_STOCK
 import qualified Slots
 import GHC.Exts (Any)
 import Unsafe.Coerce (unsafeCoerce)
+#endif
 import Data.Primitive.SmallArray (SmallArray)
 import qualified Stepladder.AP214.Model as Model
 #else
@@ -62,11 +64,16 @@ import Stepladder.Model.Types (TextValue(..))
 data Observation where
   Simple :: Simple.Entity a -> a -> Observation
   External :: SmallArray (C.Component Parts.Tag) -> Observation
-data ComplexRecord = ComplexRecord !Domain.Stamp !(SmallArray (C.Component Parts.Tag))
 observe :: Model.Entity -> Observation
+#ifdef NATIVE_STOCK
+observe (Model.Simple tag value) = Simple tag value
+observe (Model.External parts) = External parts
+#else
+data ComplexRecord = ComplexRecord !Domain.Stamp !(SmallArray (C.Component Parts.Tag))
 observe x = case Slots.stamp (unsafeCoerce x :: Any) of
   Domain.Named t -> Simple t (unsafeCoerce x)
   Domain.Complex -> case unsafeCoerce x of ComplexRecord _ parts -> External parts
+#endif
 observed key table = fmap observe (Map.lookup key table)
 
 load :: [B.ByteString] -> Either String Model.Model

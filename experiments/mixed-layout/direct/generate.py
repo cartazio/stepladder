@@ -183,7 +183,7 @@ def emit(v):
 out.mkdir(parents=True,exist_ok=False)
 internal=out/'Stepladder/Internal/EventDecoder.hs'
 internal.parent.mkdir(parents=True)
-s=(root/'src/Stepladder/Internal/EventDecoder.hs').read_text()
+s=(here/'control/Stepladder/Internal/EventDecoder.hs').read_text()
 marker='( Decoder, Suspension, DecodeError(..), run, resume'
 assert s.count(marker)==1
 s=s.replace(marker,marker+', effect, complete')
@@ -204,3 +204,34 @@ assert events_source.count('  pure (Domain.') == 915
 events_source=events_source.replace('import Prelude', 'import qualified Stepladder.Internal.EventDecoder as Terminal\nimport Prelude')
 (saturated/'Events.hs').write_text(events_source.replace('  pure (Domain.', '  Terminal.complete (Domain.'))
 emit(v)
+
+# Shared-handoff control: identical Native domain/layout/slots; only the four
+# shared implementation modules and the schema lookup handoff differ.
+shared=out/'shared'
+for name in ['Internal/Label', 'Internal/DocumentStream', 'Model/Stream']:
+    rel=Path('Stepladder')/(name+'.hs')
+    dest=shared/rel
+    dest.parent.mkdir(parents=True,exist_ok=True)
+    copyfile(root/'src'/rel,dest)
+dest=shared/'Stepladder/Internal/EventDecoder.hs'
+current=(root/'src/Stepladder/Internal/EventDecoder.hs').read_text()
+assert current.count(marker)==1
+dest.write_text(current.replace(marker,marker+', effect, complete')+s[s.index('\n-- Constructor-at-end return;'):])
+dest=shared/'Stepladder/AP214'
+dest.mkdir(parents=True,exist_ok=True)
+lookup=(out/'Stepladder/AP214/Dispatch.hs').read_text()
+lookup=lookup.replace('withEntity, entityName', 'withEntity, withEntitySTE, entityName')
+lookup=lookup.replace('import qualified Data.ByteString as B', 'import Control.Monad.STE.Internal (STE(..), unSTE)\nimport qualified Data.ByteString as B')
+lookup += r'''
+-- Same table and selected tag; the state token reaches the selected callback
+-- in this function, rather than returning an underapplied STE action.
+withEntitySTE :: B.ByteString -> STE S.DecodeError s r
+              -> (forall a. Entity a -> STE S.DecodeError s r) -> STE S.DecodeError s r
+withEntitySTE name missing found = STE $ \state -> case Map.lookup name entities of
+  Nothing -> unSTE missing state
+  Just (SomeEntity tag) -> unSTE (found tag) state
+'''
+(dest/'Dispatch.hs').write_text(lookup)
+model_source=model()
+assert model_source.count('Stream.foldExchangeWithRecords Simple.withEntity ')==1
+(dest/'Model.hs').write_text(model_source.replace('Stream.foldExchangeWithRecords Simple.withEntity ', 'Stream.foldExchangeWithRecords Simple.withEntitySTE '))

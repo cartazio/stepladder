@@ -2,19 +2,26 @@
 from pathlib import Path
 import sys,re
 s=Path(sys.argv[1]).read_text()
-s=s.replace('import Stepladder.AP214.Model (Entity(..))','''import qualified Slots
+s=s.replace('import Stepladder.AP214.Model (Entity(..))','''#ifndef NATIVE_STOCK
+import qualified Slots
 import GHC.Exts (Any)
 import Unsafe.Coerce (unsafeCoerce)
+#endif
 import Data.Primitive.SmallArray (SmallArray)''')
 s=s.replace('load :: [B.ByteString]', '''-- Test-only materialized view. This is never imported by the loader.
 data Observation where
   Simple :: Simple.Entity a -> a -> Observation
   External :: SmallArray (C.Component Parts.Tag) -> Observation
-data ComplexRecord = ComplexRecord !Domain.Stamp !(SmallArray (C.Component Parts.Tag))
 observe :: Model.Entity -> Observation
+#ifdef NATIVE_STOCK
+observe (Model.Simple tag value) = Simple tag value
+observe (Model.External parts) = External parts
+#else
+data ComplexRecord = ComplexRecord !Domain.Stamp !(SmallArray (C.Component Parts.Tag))
 observe x = case Slots.stamp (unsafeCoerce x :: Any) of
   Domain.Named t -> Simple t (unsafeCoerce x)
   Domain.Complex -> case unsafeCoerce x of ComplexRecord _ parts -> External parts
+#endif
 observed key table = fmap observe (Map.lookup key table)
 
 load :: [B.ByteString]''')

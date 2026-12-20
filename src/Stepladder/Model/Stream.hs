@@ -8,6 +8,7 @@ module Stepladder.Model.Stream (foldEntityChunks, foldExchangeChunks, foldExchan
 
 import Control.Monad (foldM)
 import Control.Monad.STE
+import Control.Monad.STE.Internal (STE(..), unSTE)
 import qualified Data.ByteString as B
 import Data.Int (Int64)
 import Data.Primitive.MutVar
@@ -33,7 +34,9 @@ data Construction s tag c where
   Outside :: Construction s tag c
   Awaiting :: {-# UNPACK #-} !Int64 -> Construction s tag c
   Reading :: E.Suspension s () -> Construction s tag c
-  RecordDone :: STE E.DecodeError s () -> Construction s tag c
+  -- Keep the function and its argument, not an underapplied state action.
+  -- Application and all its effects still happen only at EndRecord.
+  RecordDone :: (a -> STE E.DecodeError s ()) -> !a -> Construction s tag c
   Ready :: {-# UNPACK #-} !Int64 -> !(tag a) -> !a -> Construction s tag c
   Between :: {-# UNPACK #-} !Int64 -> !(R.Step s c) -> Construction s tag c
 
@@ -56,7 +59,8 @@ data Build s tag c b = Build
 -- Empty chunks are harmless; exhausting the input signals EOF.
 foldEntityChunks
   :: forall tag b.
-     (forall r. B.ByteString -> r -> (forall a. tag a -> r) -> r)
+      (forall s r. B.ByteString -> STE E.DecodeError s r
+        -> (forall a. tag a -> STE E.DecodeError s r) -> STE E.DecodeError s r)
   -> (forall s a. tag a -> E.Decoder s a)
   -> (forall a. b -> Int64 -> tag a -> a -> b)
   -> b -> [B.ByteString] -> Either E.DecodeError b
@@ -69,7 +73,8 @@ foldEntityChunks lookupEntity decode consume initial chunks =
 -- semantic text; it does not select or validate the caller's decoder schema.
 foldExchangeChunks
   :: forall tag b.
-     (forall r. B.ByteString -> r -> (forall a. tag a -> r) -> r)
+      (forall s r. B.ByteString -> STE E.DecodeError s r
+        -> (forall a. tag a -> STE E.DecodeError s r) -> STE E.DecodeError s r)
   -> (forall s a. tag a -> E.Decoder s a)
   -> (forall a. b -> Int64 -> tag a -> a -> b)
   -> b -> [B.ByteString] -> Either E.DecodeError (H.Header, b)
@@ -84,7 +89,8 @@ foldExchangeChunks lookupEntity decode consume =
 -- Schema selection and the result storage are supplied by the caller.
 foldExchangeWithRecords
   :: forall tag c b.
-     (forall r. B.ByteString -> r -> (forall a. tag a -> r) -> r)
+      (forall s r. B.ByteString -> STE E.DecodeError s r
+        -> (forall a. tag a -> STE E.DecodeError s r) -> STE E.DecodeError s r)
   -> (forall s a. tag a -> E.Decoder s a)
   -> (forall s. R.Records s c)
   -> (forall a. b -> Int64 -> tag a -> a -> b)
@@ -185,7 +191,7 @@ foldExchangeWithRecords lookupEntity decode records consume consumeComplex initi
           _ -> bad "entity identity before record"
         D.Parameter itemParameter -> parameter constructionRoot itemParameter
         D.EndRecord -> case construction of
-          RecordDone complete -> complete
+          RecordDone complete value -> STE $ \state -> unSTE (complete value) state
           Reading _ -> bad "remaining fields or closing event"
           _ -> bad "active constructor before record end"
         D.EndEntity -> case construction of
@@ -222,7 +228,8 @@ foldExchangeWithRecords lookupEntity decode records consume consumeComplex initi
         begin :: E.Decoder s a -> (a -> STE E.DecodeError s ()) -> STE E.DecodeError s ()
         begin decoder complete = E.run decoder
           (\resume -> writeMutVar constructionRoot (Reading resume))
-          (\ !value -> writeMutVar constructionRoot (RecordDone (complete value)))
+          (\value -> STE $ \state -> case value of
+            !ready -> unSTE (writeMutVar constructionRoot (RecordDone complete ready)) state)
         beginComponent identity name pending = R.matchRecord name pending $ \arguments next -> do
           begin arguments $ \ !value -> do
             following <- next value

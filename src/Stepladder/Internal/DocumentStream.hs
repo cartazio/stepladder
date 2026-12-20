@@ -5,6 +5,7 @@
 {-# LANGUAGE RankNTypes #-}
 {-# LANGUAGE UnboxedTuples #-}
 {-# LANGUAGE UnboxedSums #-}
+{-# LANGUAGE MagicHash #-}
 {-# LANGUAGE CPP #-}
 -- Author: Carter Schonwald
 -- Part 21 document framing over committed lexical spans. Scalar spelling and
@@ -140,8 +141,10 @@ recognize state offset buffer start count
         | otherwise -> bad "expected semicolon after DATA parameters"
       Entities
         | token == "ENDSEC" -> emit EndData (SpecialSemi (offset+count) AfterData)
-        | B.head token == 35 -> decimalLabelWith (\() -> bad "expected entity instance or ENDSEC")
-            (\label () -> emit (BeginEntityLabel label) EntityEquals) (B.tail token) ()
+        | B.head token == 35 -> case decimalLabel# (B.tail token) of
+            (# (# #) | | #) -> bad "expected entity instance or ENDSEC"
+            (# | small | #) -> emit (BeginEntityLabel (SmallLabel small)) EntityEquals
+            (# | | large #) -> emit (BeginEntityLabel (LargeLabel large)) EntityEquals
         | otherwise -> bad "expected entity instance or ENDSEC"
       EntityEquals
         | token == "=" -> accept EntityBody

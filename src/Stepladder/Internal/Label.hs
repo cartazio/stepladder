@@ -1,7 +1,8 @@
 {-# LANGUAGE BangPatterns #-}
+{-# LANGUAGE MagicHash, UnboxedTuples, UnboxedSums #-}
 -- Author: Carter Schonwald
 -- Exact source labels, with machine-sized labels kept unboxed in consumers.
-module Stepladder.Internal.Label (Label(..), fromIntegerLabel, labelInteger, decimalLabel, decimalLabelWith, decimalLabelCases) where
+module Stepladder.Internal.Label (Label(..), fromIntegerLabel, labelInteger, decimalLabel, decimalLabelWith, decimalLabelCases, decimalLabel#) where
 
 import qualified Data.ByteString as B
 import qualified Data.ByteString.Unsafe as B
@@ -28,11 +29,25 @@ decimalLabelWith :: r -> (Label -> r) -> B.ByteString -> r
 decimalLabelWith failure success = decimalLabelCases failure (success . SmallLabel) (success . LargeLabel)
 
 decimalLabelCases :: r -> (Int64 -> r) -> (Integer -> r) -> B.ByteString -> r
-decimalLabelCases failure smallLabel largeLabel bytes
+decimalLabelCases failure smallLabel largeLabel bytes = case decimalLabel# bytes of
+  (# (# #) | | #) -> failure
+  (# | small | #) -> smallLabel small
+  (# | | large #) -> largeLabel large
+
+-- The scanner returns its result directly. In particular, an unboxed-result
+-- consumer need not smuggle its return through a () -> result continuation.
+decimalLabel# :: B.ByteString -> (# (# #) | Int64 | Integer #)
+decimalLabel# bytes
   | B.null bytes = failure
   | end <= 18 = short 0 0
   | otherwise = small 0 0
   where
+    failure :: (# (# #) | Int64 | Integer #)
+    failure = (# (# #) | | #)
+    smallLabel :: Int64 -> (# (# #) | Int64 | Integer #)
+    smallLabel n = (# | n | #)
+    largeLabel :: Integer -> (# (# #) | Int64 | Integer #)
+    largeLabel n = (# | | n #)
     !end = B.length bytes
     -- At most eighteen digits fit in Int64. The length dispatch removes
     -- overflow checks from this loop. Every index starts at zero, increases
