@@ -17,11 +17,13 @@ import qualified Data.ByteString.Builder as Out
 import qualified Data.ByteString.Internal as BI
 import qualified Data.ByteString.Lazy as L
 import qualified Data.ByteString.Short.Internal as Short
+import Data.Bits ((.&.), unsafeShiftR)
 import Data.Int (Int64)
 import Data.Primitive.ByteArray
   ( ByteArray, MutableByteArray, copyPtrToMutableByteArray, indexByteArray
   , newByteArray, sizeofByteArray, getSizeofMutableByteArray, freezeByteArray
   , copyMutableByteArray, readByteArray, writeByteArray, setByteArray, cloneByteArray )
+import Data.Primitive.PrimArray (PrimArray, primArrayFromList, indexPrimArray)
 import Data.Word (Word8, Word64)
 import Foreign.ForeignPtr.Unsafe (unsafeForeignPtrToPtr)
 import Foreign.Ptr (Ptr, plusPtr)
@@ -52,8 +54,24 @@ data BuildState s = BuildState
 problem :: Int -> String -> String
 problem pos message = "byte " ++ show pos ++ ": " ++ message
 
+-- Four words cover the complete Word8 domain. The word index is in [0,3]
+-- and the shift count in [0,63]; neither operation needs a range branch.
+byteMember :: PrimArray Word64 -> Word8 -> Bool
+byteMember bits c =
+  let !i = fromIntegral c :: Int
+      !word = indexPrimArray bits (i `unsafeShiftR` 6)
+  in (word `unsafeShiftR` (i .&. 63)) .&. 1 /= 0
+
+-- Controls 0..31 and 127; delimiters space / backslash ( ) , ; =.
+physicalBits, delimiterBits :: PrimArray Word64
+physicalBits = primArrayFromList [0x00000000ffffffff, 0x8000000000000000, 0, 0]
+delimiterBits = primArrayFromList [0x2800930100000000, 0x0000000010000000, 0, 0]
+
 physical :: Word8 -> Bool
-physical c = c < 32 || c == 127
+physical = byteMember physicalBits
+
+delimiter :: Word8 -> Bool
+delimiter = byteMember delimiterBits
 
 -- Physical controls disappear even inside a token. Comments and print
 -- controls are trivia only at token boundaries (or inside quoted literals).
@@ -119,8 +137,7 @@ tokenEnd src st
     plain !i !end
       | i == size = end
       | physical b = plain (i+1) end
-      | b == 32 || b == 47 || b == 92 || b == 40 || b == 41 || b == 44 ||
-        b == 59 || b == 61 = end
+      | delimiter b = end
       | otherwise = plain (i+1) (i+1)
       where b = B.index src i
 
