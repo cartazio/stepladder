@@ -22,7 +22,7 @@ import Data.Int (Int64)
 import Data.Primitive.ByteArray
   ( ByteArray, MutableByteArray, copyPtrToMutableByteArray, indexByteArray
   , newByteArray, sizeofByteArray, getSizeofMutableByteArray, freezeByteArray
-  , copyMutableByteArray, writeByteArray, setByteArray, cloneByteArray )
+  , copyMutableByteArray, readByteArray, writeByteArray, setByteArray, cloneByteArray )
 import Data.Primitive.PrimArray (PrimArray, primArrayFromList, indexPrimArray)
 import Data.Word (Word8, Word64)
 import Foreign.ForeignPtr.Unsafe (unsafeForeignPtrToPtr)
@@ -36,22 +36,20 @@ import StructuralIndex (comment, quoted)
 data Slab = Slab
   { objectWords :: !ByteArray, rootSlot :: !SlotWord }
 
--- Grammar states; Exchange and Section close into arena objects 9 and 10.
+-- A frame is exactly two Int words: the grammar tag and previous frame depth.
+-- Typed and Named share object kind 1; Header and
+-- Aggregate share kind 0. A tag is live only while the production is open.
 data Frame = Aggregate | Typed | Named | Complex | Header | Exchange | Section | Assignment
+  deriving (Enum)
 
-data Slots = NoSlots | SlotCons
-  { pendingSlot :: !SlotWord, remainingSlots :: !Slots }
-
-data Frames = NoFrames | FrameCons
-  { production :: !Frame, parentCount :: !Int, parentSlots :: !Slots
-  , parentFrames :: !Frames }
-
--- The arena contains only completed objects. Open arguments and enclosing
--- productions live in ordinary strict data stacks, never in its spare bytes.
+-- One arena: completed objects occupy the low prefix; a single stack of
+-- frames and pending slots occupies the high suffix. All coordinates count
+-- words. Stack depths are measured from the end, so they survive relocation.
+-- Invariant: wordFrontier + stackDepth <= arena capacity in words.
 data BuildState s = BuildState
   { cursor :: !Int, entities :: !Int
   , buffer :: !(MutableByteArray s), wordFrontier :: !Int
-  , pendingCount :: !Int, pendingSlots :: !Slots, frames :: !Frames }
+  , stackDepth :: !Int, frameDepth :: !Int }
 
 problem :: Int -> String -> String
 problem pos message = "byte " ++ show pos ++ ": " ++ message
@@ -181,8 +179,8 @@ advance !used !count
   | count < 0 || count > 0x1000000000000 - used = throwSTE "slab exceeds 48-bit word offsets"
   | otherwise = pure (used + count)
 
--- Grow the sole arena, preserving only its completed-object prefix.
--- The requested extent counts words.
+-- Grow the sole arena, preserving its live prefix and suffix. No absolute
+-- stack address escapes this operation. The requested extent counts words.
 ensure :: Int -> BuildState s -> STE String s (BuildState s)
 ensure !needed st = do
   capacityBytes <- getSizeofMutableByteArray (buffer st)
@@ -196,58 +194,75 @@ ensure !needed st = do
     size <- grow capacity
     new <- newByteArray (8*size)
     copyMutableByteArray new 0 (buffer st) 0 (8 * wordFrontier st)
+    let !depth = stackDepth st
+    copyMutableByteArray new (8*(size-depth)) (buffer st) (8*(capacity-depth)) (8*depth)
     pure $! st { buffer = new }
 
 push :: SlotWord -> BuildState s -> STE String s (BuildState s)
-push slot st = pure $! st
-  { pendingCount = pendingCount st + 1
-  , pendingSlots = SlotCons slot (pendingSlots st) }
+push slot st = do
+  let !i = stackDepth st
+  end <- advance i 1
+  next <- ensure (wordFrontier st + end) st
+  size <- getSizeofMutableByteArray (buffer next)
+  writeByteArray (buffer next) (size `quot` 8 - end) (slotBits slot)
+  pure $! next { stackDepth = end }
 
 open :: Frame -> BuildState s -> STE String s (BuildState s)
-open tag st = pure $! st
-  { pendingCount = 0, pendingSlots = NoSlots
-  , frames = FrameCons tag (pendingCount st) (pendingSlots st)
-                       (frames st) }
+open tag st = do
+  end <- advance (stackDepth st) 2
+  next <- ensure (wordFrontier st + end) st
+  size <- getSizeofMutableByteArray (buffer next)
+  let !at = size `quot` 8 - end
+  writeByteArray (buffer next) (at+1) (fromEnum tag)
+  writeByteArray (buffer next) at (frameDepth st)
+  pure $! next { stackDepth = end, frameDepth = end }
 
 reserve :: Word8 -> Int -> BuildState s -> STE String s (BuildState s)
 reserve kind count st = do
   let !base = wordFrontier st
   header <- checked (packHeader kind count)
   end <- advance base (count+1)
-  next <- ensure end st
+  next <- ensure (end + stackDepth st) st
   writeByteArray (buffer next) base header
   pure $! next { wordFrontier = end }
 
--- Consume reverse cons order directly into descending positional slots.
--- DATA collects completed assignment references; exchange collects sections.
+-- Fold the pending suffix into the object's positional slots, in source order.
+-- Children were pushed toward lower addresses; reading by increasing depth
+-- recovers their original order. There is no intermediate list or result tree.
 close :: BuildState s -> STE String s (BuildState s)
-close st = case frames st of
-  NoFrames -> throwSTE "empty grammar stack"
-  FrameCons tag oldCount oldSlots parents -> do
-    let !base = wordFrontier st
-        !n = pendingCount st
-    kind <- case tag of
-      Aggregate -> pure 0
-      Typed | n /= 2 -> throwSTE (problem (cursor st) "typed value needs one argument")
-            | otherwise -> pure 1
-      Named -> pure 1
-      Complex -> pure 8
-      Header -> pure 0
-      Exchange | n < 2 -> throwSTE (problem (cursor st) "missing DATA section")
-               | otherwise -> pure 9
-      Section -> pure 10
-      Assignment -> pure 11
-    next <- reserve kind n st
-    let fill !i NoSlots
-          | i == base = pure ()
-          | otherwise = throwSTE "pending slot count mismatch"
-        fill !i (SlotCons slot rest) = do
-          writeByteArray (buffer next) i (slotBits slot)
-          fill (i-1) rest
-    fill (base+n) (pendingSlots st)
-    slot <- checked (refSlot (WordOffset base))
-    push slot next
-      { pendingCount = oldCount, pendingSlots = oldSlots, frames = parents }
+close st = do
+  let !depth = frameDepth st
+      !base = wordFrontier st
+  when (depth < 2) (throwSTE "empty grammar stack")
+  oldSize <- getSizeofMutableByteArray (buffer st)
+  let !at = oldSize `quot` 8 - depth
+  tag <- readByteArray (buffer st) (at+1)
+  previous <- readByteArray (buffer st) at
+  let !n = stackDepth st - depth
+  when (n < 0) (throwSTE "invalid pending slot base")
+  kind <- case toEnum tag of
+    Aggregate -> pure 0
+    Typed | n /= 2 -> throwSTE (problem (cursor st) "typed value needs one argument")
+          | otherwise -> pure 1
+    Named -> pure 1
+    Complex -> pure 8
+    Header -> pure 0
+    Exchange | n < 2 -> throwSTE (problem (cursor st) "missing DATA section")
+             | otherwise -> pure 9
+    Section -> pure 10
+    Assignment -> pure 11
+  next <- reserve kind n st
+  size <- getSizeofMutableByteArray (buffer next)
+  let !first = size `quot` 8 - depth - 1
+      fill !i
+        | i == n = pure ()
+        | otherwise = do
+            word <- readByteArray (buffer next) (first-i)
+            writeByteArray (buffer next) (base+1+i) (word :: Word64)
+            fill (i+1)
+  fill 0
+  slot <- checked (refSlot (WordOffset base))
+  push slot next { stackDepth = depth-2, frameDepth = previous }
 
 box :: Word8 -> Word64 -> BuildState s -> STE String s (BuildState s)
 box kind payload st = do
@@ -266,7 +281,7 @@ atom src kind start end st = do
       !dst = 8*(base+1)
   header <- checked (packHeader kind len)
   frontier <- advance base (wordsNeeded+1)
-  next <- ensure frontier st
+  next <- ensure (frontier + stackDepth st) st
   writeByteArray (buffer next) base header
   copyPtrToMutableByteArray (buffer next) dst (plusPtr src start :: Ptr Word8) len
   setByteArray (buffer next) (dst+len) (8*wordsNeeded-len) (0 :: Word8)
@@ -274,7 +289,7 @@ atom src kind start end st = do
   push slot next { wordFrontier = frontier }
 
 -- The strict StateT boundary exposes the machine as one named record. Every
--- grammar transition below is a saturated tail call. Only the strict data
+-- grammar transition below is a saturated tail call. Only the packed rear
 -- stack remembers enclosing productions; a child never returns to its parent
 -- via a suspended Haskell parser.
 walk :: Word8 -> B.ByteString -> Ptr Word8 -> StateT (BuildState s) (STE String s) ()
@@ -340,7 +355,7 @@ walk entry src ptr = StateT $ \initial -> do
           body = if B.head bs == 33 then B.tail bs else bs
       unless (identifier body) (throwSTE (problem begin "expected constructor name"))
       frame <- open tag st
-      -- The name becomes positional slot zero when the strict argument stack closes.
+      -- The name occupies slot zero of the pending suffix.
       next <- atom ptr 2 begin end frame
       arguments next
 
@@ -361,28 +376,31 @@ walk entry src ptr = StateT $ \initial -> do
 
     -- A slot just became available. The enclosing grammar tag determines
     -- what token must follow it, not the representation of the slot itself.
-    after st = case frames st of
-      NoFrames -> pure ((),st)
-      FrameCons tag _ _ _ -> case tag of
-        Aggregate -> separator st
-        Typed -> separator st
-        Named -> separator st
-        Complex | peek src st == 41 -> endGroup st
-                | otherwise -> named Named st
-        Header -> do
-          next <- punct src 59 st
-          headers next
-        Exchange -> sections st
-        Section -> do
-          next <- punct src 59 st
-          assignments next
-        Assignment -> do
-          next <- punct src 59 st
-          row <- close next
-          assignments $! row { entities = entities row + 1 }
+    after st
+      | frameDepth st == 0 = pure ((),st)
+      | otherwise = do
+          size <- getSizeofMutableByteArray (buffer st)
+          tag <- readByteArray (buffer st) (size `quot` 8 - frameDepth st + 1)
+          case toEnum tag of
+            Aggregate -> separator st
+            Typed -> separator st
+            Named -> separator st
+            Complex | peek src st == 41 -> endGroup st
+                    | otherwise -> named Named st
+            Header -> do
+              next <- punct src 59 st
+              headers next
+            Exchange -> sections st
+            Section -> do
+              next <- punct src 59 st
+              assignments next
+            Assignment -> do
+              next <- punct src 59 st
+              row <- close next
+              assignments $! row { entities = entities row + 1 }
 
-    -- 9 exchange [HEADER aggregate, DATA sections ...]
-    -- 10 DATA [parameters aggregate or $, completed assignments ...]
+    -- 9 exchange [header aggregate, DATA sections ...]
+    -- 10 DATA [parameters aggregate or $, assignments ...]
     -- 11 assignment [positive external id box, simple or complex record]
     keyword expected st = do
       end <- tokenEnd src st
@@ -441,18 +459,18 @@ walk entry src ptr = StateT $ \initial -> do
 load :: Word8 -> B.ByteString -> Either String (Slab,Int)
 load entry src = handleSTE id $ do
   arena <- newByteArray 4096
-  let initial = BuildState 0 0 arena 0 0 NoSlots NoFrames
+  let initial = BuildState 0 0 arena 0 0 0
       (owner,start,_) = BI.toForeignPtr src
       ptr = plusPtr (unsafeForeignPtrToPtr owner) start
   ((), final) <- runStateT (walk entry src ptr) initial
   touch owner
   unless (cursor final == B.length src) (throwSTE (problem (cursor final) "unexpected token"))
-  root <- case (frames final, pendingSlots final) of
-    (NoFrames, SlotCons slot NoSlots) -> pure slot
-    _ -> throwSTE "expected completed parse with empty frame stack"
-  -- freezeByteArray copies exactly the completed prefix, with no scratch tail.
+  unless (frameDepth final == 0 && stackDepth final == 1) (throwSTE "expected one complete root")
+  capacity <- getSizeofMutableByteArray (buffer final)
+  root <- readByteArray (buffer final) (capacity `quot` 8 - 1)
+  -- freezeByteArray copies exactly this prefix into a fresh immutable array.
   heap <- freezeByteArray (buffer final) 0 (8 * wordFrontier final)
-  let !slab = Slab heap root
+  let !slab = Slab heap (SlotWord root)
       !count = entities final
   pure (slab,count)
 
