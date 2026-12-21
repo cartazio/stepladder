@@ -458,7 +458,12 @@ walk entry src ptr = StateT $ \initial -> do
 
 load :: Word8 -> B.ByteString -> Either String (Slab,Int)
 load entry src = handleSTE id $ do
-  arena <- newByteArray 4096
+  -- Round half the input up to whole words, retaining the small-input floor.
+  -- Divide first so the rounding cannot overflow for a valid ByteString size.
+  let !inputBytes = B.length src
+      !halfInputWords = inputBytes `quot` 16
+        + (if inputBytes `rem` 16 == 0 then 0 else 1)
+  arena <- newByteArray (max 4096 (8 * halfInputWords))
   let initial = BuildState 0 0 arena 0 0 0
       (owner,start,_) = BI.toForeignPtr src
       ptr = plusPtr (unsafeForeignPtrToPtr owner) start
