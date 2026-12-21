@@ -235,3 +235,74 @@ withEntitySTE name missing found = STE $ \state -> case Map.lookup name entities
 model_source=model()
 assert model_source.count('Stream.foldExchangeWithRecords Simple.withEntity ')==1
 (dest/'Model.hs').write_text(model_source.replace('Stream.foldExchangeWithRecords Simple.withEntity ', 'Stream.foldExchangeWithRecords Simple.withEntitySTE '))
+
+# A static string-dependency slice, not a runtime policy threaded through Decoder.
+# Only string-dependent schema functions take Pool s; all other signatures and
+# definitions remain byte-for-byte the saturated control.
+import json
+pooled = out/'pooled/Stepladder/AP214'
+pooled.mkdir(parents=True)
+base_events = (saturated/'Events.hs').read_text()
+pattern = re.compile(r'^(decode\w+) :: ([^\n]+)\n\1 = (.*?)(?=\n(?=decode\w+ ::)|\Z)', re.M|re.S)
+blocks = {m[1]:m[3] for m in pattern.finditer(base_events)}
+assert len(blocks) == len(re.findall(r'^decode\w+ ::', base_events, re.M))
+refs = lambda body: set(re.findall(r'(?<![.\w])decode\w+\b', body))
+needs = {name for name,body in blocks.items() if re.search(r'\bD\.text(?:Value)?\b',body)}
+while True:
+    closure = needs | {name for name,body in blocks.items() if refs(body) & needs}
+    if closure == needs: break
+    needs = closure
+assert 'decodeLabel' in needs and 'decodeCartesianPoint' in needs
+assert 'decodeLengthMeasure' not in needs
+assert all(refs(body) <= blocks.keys() for body in blocks.values())
+def thread(body, prefix=''):
+    if prefix:
+        body = re.sub(r'\b'+re.escape(prefix)+r'(decode\w+)\b',
+                      lambda m: '('+prefix+m[1]+' pool)' if m[1] in needs else m[0], body)
+    else:
+        body = re.sub(r'(?<![.\w])(decode\w+)\b',
+                      lambda m: '('+m[1]+' pool)' if m[1] in needs else m[0], body)
+    return re.sub(r'\bD\.text(Value)?\b',
+                  lambda m: '(Terminal.pooledText'+('Value' if m[1] else '')+' pool)',body)
+def pool_event(m):
+    if m[1] not in needs: return m[0]
+    return m[1]+' :: Pool.Pool s -> '+m[2]+'\n'+m[1]+' pool = '+thread(m[3])
+pooled_events = pattern.sub(pool_event, base_events)
+pooled_events = pooled_events.replace('import Prelude', 'import qualified Stepladder.Internal.StringPool as Pool\nimport Prelude')
+(pooled/'Events.hs').write_text(pooled_events)
+lookup = (dest/'Dispatch.hs').read_text()
+lookup = lookup.replace('import qualified Data.ByteString as B', 'import qualified Stepladder.Internal.StringPool as Pool\nimport qualified Data.ByteString as B')
+lookup = lookup.replace('eventDecoder :: Entity a ->', 'eventDecoder :: Pool.Pool s -> Entity a ->')
+lookup = re.sub(r'^eventDecoder (Is\w+) = Stream\.(decode\w+)$',
+                lambda m: 'eventDecoder '+('pool' if m[2] in needs else '_')+' '+m[1]+' = Stream.'+m[2]+(' pool' if m[2] in needs else ''), lookup, flags=re.M)
+(pooled/'Dispatch.hs').write_text(lookup)
+components = (out/'Stepladder/AP214/Components.hs').read_text()
+components = components.replace('import Prelude', 'import qualified Stepladder.Internal.StringPool as Pool\nimport qualified Stepladder.Internal.EventDecoder as Terminal\nimport Prelude')
+components = components.replace('decode :: Tag a ->', 'decode :: Pool.Pool s -> Tag a ->')
+pattern_component = re.compile(r'^decode (Is\w+) = (.*?)(?=\ndecode Is|\n\w+ ::|\Z)', re.M|re.S)
+def pool_component(m):
+    changed = thread(m[2], 'Read.')
+    return 'decode '+('pool' if changed != m[2] else '_')+' '+m[1]+' = '+changed
+components = pattern_component.sub(pool_component,components)
+(pooled/'Components.hs').write_text(components)
+model_source = (dest/'Model.hs').read_text()
+model_source = model_source.replace('import GHC.Exts (Any)', 'import Control.Monad.STE (handleSTE)\nimport qualified Stepladder.Internal.StringPool as Pool\nimport GHC.Exts (Any)')
+old = r"""readChunks chunks = finish $ Stream.foldExchangeWithRecords Simple.withEntitySTE Simple.eventDecoder
+  (C.decode Parts.withComponent Parts.decode)
+  (\entities identity _ value -> collect entities identity (simple value))
+  (\entities identity value -> collect entities identity (external value)) emptyBatch chunks"""
+new = r"""-- Only these constructor-only sinks see reserved Texts. Neither inspects
+-- payload bytes. Seal before leaving this private STE scope and publishing.
+readChunks chunks = finish $ handleSTE id $ do
+  pool <- Pool.new
+  result <- Stream.foldExchangeWithRecordsIn Simple.withEntitySTE (Simple.eventDecoder pool)
+    (C.decode Parts.withComponent (Parts.decode pool))
+    (\entities identity _ value -> collect entities identity (simple value))
+    (\entities identity value -> collect entities identity (external value)) emptyBatch chunks
+  Pool.finish pool
+  pure result"""
+assert old in model_source
+(pooled/'Model.hs').write_text(model_source.replace(old,new))
+(out/'string-dependencies.json').write_text(json.dumps(dict(
+    author='Carter Schonwald', total=len(blocks), string_dependent=sorted(needs),
+    unchanged=sorted(blocks.keys()-needs)),indent=2)+'\n')

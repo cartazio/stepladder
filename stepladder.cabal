@@ -36,6 +36,16 @@ flag native-shared
   default: False
   manual: True
 
+flag pooled-strings
+  description: Static string-dependent pool arguments in the native shared loader
+  default: False
+  manual: True
+
+flag share-empty-strings
+  description: Independent control for sharing SuppliedText empty
+  default: False
+  manual: True
+
 flag native-stock
   description: Original stock ADT representation and pinned pre-control shared sources
   default: False
@@ -95,7 +105,7 @@ library
                    Stepladder.Model.Types, Stepladder.Model.Decoder, Stepladder.Model.EventDecoder, Stepladder.Model.Encoder, Stepladder.Model.Stream, Stepladder.Model.Header, Stepladder.Model.RecordDecoder, Stepladder.Model.Component
   other-modules: Stepladder.Internal.Arena, Stepladder.Internal.Scanner,
                  Stepladder.Internal.NumericAggregate,
-                 Stepladder.Internal.TypedDecoder, Stepladder.Internal.EventDecoder, Stepladder.Internal.RecordDecoder, Stepladder.Internal.Binary,
+                 Stepladder.Internal.StringPool, Stepladder.Internal.TypedDecoder, Stepladder.Internal.EventDecoder, Stepladder.Internal.RecordDecoder, Stepladder.Internal.Binary,
                  Stepladder.Internal.Interpret, Stepladder.Internal.Table,
                  Stepladder.Internal.CodePage, Stepladder.Internal.Core,
                  Stepladder.Internal.Ryu.Arithmetic, Stepladder.Internal.Ryu.Double,
@@ -365,7 +375,7 @@ test-suite internal-laws
   other-modules: IncrementalLaws, StructureLaws, DocumentLaws, ScalarLaws, ReadIOLaws,
                  Stepladder.Internal.ReadIO,
                  Stepladder.Internal.NumericAggregate, Stepladder.Internal.Decimal,
-                 Stepladder.Internal.TypedDecoder, Stepladder.Internal.EventDecoder, Stepladder.Internal.Binary,
+                 Stepladder.Internal.StringPool, Stepladder.Internal.TypedDecoder, Stepladder.Internal.EventDecoder, Stepladder.Internal.Binary,
                  Stepladder.Model.Types,
                  Stepladder.Internal.Scalar, Stepladder.Internal.Scalar.Decode,
                  Stepladder.Internal.CPSState,
@@ -386,9 +396,15 @@ library ap214-native-core
                     experiments/mixed-layout/direct/control, src
   else
     if flag(native-shared)
-      hs-source-dirs: experiments/mixed-layout/direct/generated/shared,
-                      experiments/mixed-layout/direct/generated,
-                      experiments/mixed-layout/direct, src
+      if flag(pooled-strings)
+        hs-source-dirs: experiments/mixed-layout/direct/generated/pooled,
+                        experiments/mixed-layout/direct/generated/shared,
+                        experiments/mixed-layout/direct/generated,
+                        experiments/mixed-layout/direct, src
+      else
+        hs-source-dirs: experiments/mixed-layout/direct/generated/shared,
+                        experiments/mixed-layout/direct/generated,
+                        experiments/mixed-layout/direct, src
     else
       hs-source-dirs: experiments/mixed-layout/direct/generated,
                       experiments/mixed-layout/direct,
@@ -421,6 +437,7 @@ library ap214-native-core
                    Stepladder.Internal.Diagnostic,
                    Stepladder.Internal.DocumentStream,
                    Stepladder.Internal.EventDecoder,
+                   Stepladder.Internal.StringPool,
                    Stepladder.Internal.Incremental,
                    Stepladder.Internal.Interpret,
                    Stepladder.Internal.Label,
@@ -446,6 +463,10 @@ library ap214-native-core
                    Stepladder.Numeric,
                    Stepladder.Reader,
                    Stepladder.Types
+  if flag(pooled-strings)
+    cpp-options: -DPOOLED_STRINGS
+  if flag(share-empty-strings)
+    cpp-options: -DSHARE_EMPTY_STRINGS
   ghc-options: -O2 -g1 -fmax-inline-alloc-size=184
   cpp-options: -DUSE_AP214
   build-depends: parsec, primitive, transformers, bytestring, monad-ste ==0.1.0.0,
@@ -503,3 +524,32 @@ test-suite ap214-shared-handoffs
   build-depends: stepladder:ap214-native-core, bytestring, primitive, monad-ste ==0.1.0.0
   if !flag(native-shared) || flag(native-stock)
     buildable: False
+
+-- Reservation/materialization laws plus completed model publication checks.
+test-suite ap214-string-pool-laws
+  import: settings
+  type: exitcode-stdio-1.0
+  hs-source-dirs: experiments/mixed-layout/direct/tests
+  main-is: StringPool.hs
+  build-depends: stepladder:ap214-native-core, bytestring, primitive, monad-ste ==0.1.0.0
+  ghc-options: -rtsopts "-with-rtsopts=-A64k -G3 -T"
+  if !flag(native-shared) || flag(native-stock)
+    buildable: False
+
+-- Diagnostic only: count lexical categories, never construct a semantic model.
+common lexical-count-settings
+  hs-source-dirs: experiments/mixed-layout/direct/lex, src
+  other-modules: TokenCount, Stepladder.Internal.Incremental,
+                 Stepladder.Internal.Scanner, Stepladder.Internal.Arena
+  build-depends: bytestring, primitive, monad-ste ==0.1.0.0, vector
+  ghc-options: -O2 -g2 -fmax-inline-alloc-size=184 -rtsopts
+
+executable step-token-count
+  import: settings, lexical-count-settings
+  main-is: Main.hs
+  c-sources: experiments/mixed-layout/direct/gate.c
+
+test-suite token-count-laws
+  import: settings, lexical-count-settings
+  type: exitcode-stdio-1.0
+  main-is: Laws.hs

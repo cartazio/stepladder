@@ -1,9 +1,13 @@
+{-# LANGUAGE CPP #-}
 {-# LANGUAGE BangPatterns, RankNTypes, OverloadedStrings, DerivingVia, GADTs, UnboxedTuples #-}
 -- Author: Carter Schonwald
 -- Schema-selected construction from committed structure events. A suspension
 -- owns only unfinished typed construction; it does not buffer tokens or values.
 module Stepladder.Internal.EventDecoder
   ( Decoder, Suspension, DecodeError(..), run, resume
+#ifdef POOLED_STRINGS
+  , pooledText, pooledTextValue
+#endif
   , atom, text, textValue, real, integer64, integralNumber, reference, optional, derivedOr, packedArray, array, arguments
   , symbol, enumeration, select, boolean, logical, number, binary, real1To3
   ) where
@@ -14,6 +18,12 @@ import Control.Applicative (WrappedMonad(..))
 import qualified Data.ByteString as B
 import Data.Int (Int64)
 import Data.Text (Text)
+#ifdef SHARE_EMPTY_STRINGS
+import qualified Data.Text as Text
+#endif
+#ifdef POOLED_STRINGS
+import qualified Stepladder.Internal.StringPool as Pool
+#endif
 import qualified Data.Map.Strict as Map
 import Data.Primitive.PrimArray (PrimArray)
 import Data.Primitive.SmallArray
@@ -59,11 +69,19 @@ data Suspension s r where
               -> (PrimArray a -> Input -> STE DecodeError s r)
               -> (Suspension s r -> STE DecodeError s r) -> Suspension s r
 
+#ifdef POOLED_STRINGS
+  AwaitPooled :: Pool.Pool s -> StringField a
+              -> (a -> Input -> STE DecodeError s r) -> Suspension s r
+#endif
+
 resume :: (# Suspension s r, S.Event #)
        -> STE DecodeError s r
 resume (# suspended, event #) = STE $ \state -> case suspended of
   AwaitAtom expected decode next ->
     unSTE (consumeAtom expected decode next event) state
+#ifdef POOLED_STRINGS
+  AwaitPooled pool field next -> unSTE (consumePooled (# pool, field, next, event #)) state
+#endif
   AwaitDispatch choose next waiting -> case choose event of
     Decoder selected -> unSTE (selected next waiting Consumed) state
   AwaitEndArguments arity value next ->
@@ -154,7 +172,64 @@ text = atom "STRING" $ decodeStringWith Left Right
 textValue :: Decoder s Model.TextValue
 textValue = atom "STRING or absent text" $ \spelling ->
   if spelling == "$" then Right Model.MissingText
+#ifdef SHARE_EMPTY_STRINGS
+  else decodeStringWith Left (Right . suppliedText) spelling
+#else
   else decodeStringWith Left (Right . Model.SuppliedText) spelling
+#endif
+
+-- Empty sharing is a compile-time control independent of pooled storage.
+#if defined(SHARE_EMPTY_STRINGS) || defined(POOLED_STRINGS)
+suppliedText :: Text -> Model.TextValue
+#ifdef SHARE_EMPTY_STRINGS
+suppliedText value | Text.null value = suppliedEmpty
+                  | otherwise = Model.SuppliedText value
+suppliedEmpty :: Model.TextValue
+suppliedEmpty = Model.SuppliedText Text.empty
+#else
+suppliedText = Model.SuppliedText
+#endif
+#endif
+
+#ifdef POOLED_STRINGS
+data StringField a where
+  PlainText :: StringField Text
+  TextValueField :: StringField Model.TextValue
+
+-- Internal constructor-only operations. The generated model loader owns the
+-- pool and seals it before returning; ordinary decoder combinators are unchanged.
+pooledText :: Pool.Pool s -> Decoder s Text
+pooledText pool = pooledString pool PlainText
+
+pooledTextValue :: Pool.Pool s -> Decoder s Model.TextValue
+pooledTextValue pool = pooledString pool TextValueField
+
+pooledString :: Pool.Pool s -> StringField a -> Decoder s a
+pooledString pool field = Decoder $ \next waiting input -> case input of
+  Consumed -> waiting (AwaitPooled pool field next)
+  Pending event -> consumePooled (# pool, field, next, event #)
+
+consumePooled :: (# Pool.Pool s, StringField a,
+                   a -> Input -> STE DecodeError s r, S.Event #)
+              -> STE DecodeError s r
+consumePooled (# pool, field, next, event #) = STE $ \state -> unSTE (case event of
+  S.Atom path index buffer offset count -> case field of
+    TextValueField | count == 1 && B.index buffer offset == 36 ->
+      next Model.MissingText Consumed
+    _ -> do
+      decoded <- Pool.stage pool buffer offset count
+      case decoded of
+        Left message -> throwSTE $ InvalidScalar $
+          message ++ " at " ++ show path ++ " argument " ++ show index
+            ++ " (token buffer byte " ++ show offset ++ ")"
+        Right value -> case field of
+          PlainText -> next value Consumed
+          TextValueField -> next (suppliedText value) Consumed
+  _ -> throwSTE (Expected (case field of
+    PlainText -> "STRING"
+    TextValueField -> "STRING or absent text"))) state
+
+#endif
 
 integer64 :: Decoder s Int64
 integer64 = atom "INTEGER within Int64" $ decodeScalarWith Left

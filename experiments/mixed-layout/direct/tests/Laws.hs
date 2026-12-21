@@ -321,8 +321,9 @@ main = do
   forM_ ["()", "(LENGTH_UNIT()LENGTH_UNIT())", "(SI_UNIT($,.METRE.)NAMED_UNIT(*))",
           "(UNKNOWN_COMPONENT())", "(LENGTH_UNIT(1))", "(SI_UNIT($))"] $ \invalid ->
     forM_ [0 .. B.length invalid] $ \split ->
-      case R.decodeComplexChunks (C.decode Parts.withComponent Parts.decode)
-          [B.take split invalid, B.empty, B.drop split invalid] of
+      case load [fst (B.breakSubstring "DATA;" source) <> "DATA;#1=",
+          B.take split invalid, B.empty, B.drop split invalid,
+          ";ENDSEC;END-ISO-10303-21;"] of
         Left _ -> pure ()
         Right _ -> fail ("accepted malformed external components: " ++ show invalid)
 #ifdef USE_AP242

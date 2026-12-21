@@ -4,7 +4,11 @@
 {-# LANGUAGE CPP #-}
 -- Author: Carter Schonwald
 -- Whole-document framing connected directly to schema-selected constructors.
-module Stepladder.Model.Stream (foldEntityChunks, foldExchangeChunks, foldExchangeWithRecords) where
+module Stepladder.Model.Stream (foldEntityChunks, foldExchangeChunks, foldExchangeWithRecords
+#ifdef POOLED_STRINGS
+  , foldExchangeWithRecordsIn
+#endif
+  ) where
 
 import Control.Monad (foldM)
 import Control.Monad.STE
@@ -96,7 +100,25 @@ foldExchangeWithRecords
   -> (forall a. b -> Int64 -> tag a -> a -> b)
   -> (b -> Int64 -> c -> b)
   -> b -> [B.ByteString] -> Either E.DecodeError (H.Header, b)
+#ifdef POOLED_STRINGS
+foldExchangeWithRecords lookupEntity decode records consume consumeComplex initial chunks =
+  handleSTE id (foldExchangeWithRecordsIn lookupEntity decode records consume consumeComplex initial chunks)
+
+-- Same fold within the caller's STE lifetime. No extra mode or environment is
+-- added to the decoder, Build record, numeric paths or suspension handoffs.
+foldExchangeWithRecordsIn
+  :: forall s tag c b.
+      (forall r. B.ByteString -> STE E.DecodeError s r
+        -> (forall a. tag a -> STE E.DecodeError s r) -> STE E.DecodeError s r)
+  -> (forall a. tag a -> E.Decoder s a)
+  -> R.Records s c
+  -> (forall a. b -> Int64 -> tag a -> a -> b)
+  -> (b -> Int64 -> c -> b)
+  -> b -> [B.ByteString] -> STE E.DecodeError s (H.Header, b)
+foldExchangeWithRecordsIn lookupEntity decode records consume consumeComplex initial chunks = do
+#else
 foldExchangeWithRecords lookupEntity decode records consume consumeComplex initial chunks = handleSTE id $ do
+#endif
   (constructionRoot :: MutVar s (Construction s tag c)) <- newMutVar Outside
   headerRoot <- newMutVar NeedDescription
   resultRoot <- newMutVar initial
@@ -149,7 +171,11 @@ foldExchangeWithRecords lookupEntity decode records consume consumeComplex initi
         Reading suspended -> E.resume (# suspended, item #)
         _ -> throwSTE (E.Expected "active constructor before parameter")
 
+#ifdef POOLED_STRINGS
+    event :: Build s tag c b -> D.Event -> STE E.DecodeError s ()
+#else
     event :: forall s. Build s tag c b -> D.Event -> STE E.DecodeError s ()
+#endif
     event (Build constructionRoot headerRoot resultRoot
 #ifdef RECORD_EVENTS
       traceRoot
