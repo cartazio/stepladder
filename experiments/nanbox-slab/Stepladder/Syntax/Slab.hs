@@ -458,12 +458,12 @@ walk entry src ptr = StateT $ \initial -> do
 
 load :: Word8 -> B.ByteString -> Either String (Slab,Int)
 load entry src = handleSTE id $ do
-  -- Round half the input up to whole words, retaining the small-input floor.
-  -- Divide first so the rounding cannot overflow for a valid ByteString size.
+  -- Reserve 3x input bytes, rounded to words, with the small-input floor.
   let !inputBytes = B.length src
-      !halfInputWords = inputBytes `quot` 16
-        + (if inputBytes `rem` 16 == 0 then 0 else 1)
-  arena <- newByteArray (max 4096 (8 * halfInputWords))
+  when (inputBytes > (maxBound - 7) `quot` 3)
+    (throwSTE "initial arena byte count exceeds Int range")
+  let !initialArenaBytes = ((inputBytes * 3 + 7) `quot` 8) * 8
+  arena <- newByteArray (max 4096 initialArenaBytes)
   let initial = BuildState 0 0 arena 0 0 0
       (owner,start,_) = BI.toForeignPtr src
       ptr = plusPtr (unsafeForeignPtrToPtr owner) start
