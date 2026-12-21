@@ -90,11 +90,51 @@ def resolve(exe, rows):
 
 def display(name):
     # Presentation only; full original names and addresses remain in JSON.
+    # C/kernel names are not Z-encoded: e.g. folio_zero_user must stay intact.
+    if not (re.search(r"(?:^|_)[A-Z][A-Za-z0-9]*zi", name) or name.startswith("stg_")):
+        return name
     if "_Stepladderzi" in name:
         name = "Stepladderzi" + name.split("_Stepladderzi", 1)[1]
     translations = {"zi": ".", "zd": "$", "zu": "_", "zm": "-", "zh": "#",
                     "zs": "/", "ze": "=", "zz": "z", "ZC": ":", "zp": "+"}
     return re.sub(r"z[idzumhsezp]|ZC", lambda m: translations.get(m[0], m[0]), name)
+
+
+def module_times(rows, resolved):
+    """Partition sampled leaf time by module, then machine procedure.
+
+    Source modules take precedence; symbol modules cover libraries without line
+    tables. Native/unknown code stays in explicit DSO buckets, not guessed modules.
+    Each sample contributes exactly once. Raw attribution and source lines remain.
+    """
+    totals, procedures, sources = Counter(), {}, {}
+    for row in rows:
+        ip, symbol, dso = row["frames"][0]
+        info = resolved.get(ip, {})
+        name = display(info.get("function", symbol))
+        source = info.get("source", "")
+        match = re.search(r"/(Stepladder/[^:]+)\.hs:", source)
+        symbol_module = re.search(r"(?:^|_)((?:[A-Z][A-Za-z0-9]*\.)+[A-Z][A-Za-z0-9]*)_", name)
+        if match:
+            module = match[1].replace("/", ".")
+        elif symbol_module:
+            module = symbol_module[1]
+        else:
+            module = "Native/unresolved in " + Path(dso).name
+        weight = row["weight"]
+        totals[module] += weight
+        procedures.setdefault(module, Counter())[name] += weight
+        sources.setdefault((module, name), Counter())[source] += weight
+    total = sum(totals.values())
+    assert total == sum(row["weight"] for row in rows)
+    result = []
+    for module, weight in totals.most_common():
+        assert sum(procedures[module].values()) == weight
+        result.append(dict(module=module, cpu_ns=weight, percent=100*weight/total,
+            functions=[dict(name=name, cpu_ns=n, percent_of_module=100*n/weight,
+                sources=[dict(source=s, cpu_ns=w) for s,w in sources[(module,name)].most_common()])
+                for name,n in procedures[module].most_common()]))
+    return result
 
 
 def svg_flame(path, title, samples, weights, names):
@@ -187,7 +227,8 @@ def main():
                                  instruction=hex(row["frames"][0][0])))
         total = sum(weights)
         assert sum(self_time.values()) == total
-        profile = dict(type="sampled", name=arm+" / normal O2 / CPU time",unit="nanoseconds",
+        build_label = run.get("build_label", "normal -O2 -g1")
+        profile = dict(type="sampled", name=arm+" / "+build_label+" / CPU time",unit="nanoseconds",
                        startValue=0,endValue=total,samples=stacks,weights=weights)
         profiles.append(profile)
         result = dict(samples=len(accepted),outside_phase=len(rows)-len(accepted),
@@ -197,8 +238,9 @@ def main():
                 self_percent=100*w/total,inclusive_percent=100*inclusive_time[i]/total)
                 for i,w in self_time.most_common()],samples_with_timestamps=detailed,
             addresses={hex(ip):info for ip,info in resolved.items()})
+        result["modules"] = module_times(accepted, resolved)
         results[arm] = result
-        svg_flame(args.new_directory/(arm+"-flame.svg"), arm+" — normal -O2 -g1 CPU-time flame graph",
+        svg_flame(args.new_directory/(arm+"-flame.svg"), arm+" — "+build_label+" CPU-time flame graph",
                   stacks, weights, [f["name"] for f in frames])
         print(arm, len(accepted), 'samples;', total/1e9, 'sampled CPU seconds;',
               unresolved, 'unresolved leaves; depths', dict(depths), flush=True)

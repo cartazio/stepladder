@@ -1,0 +1,320 @@
+{
+  "author": "Carter Schonwald",
+  "files": {
+    "time_profile_source": {
+      "file": "time_profile_source_v1_20261220T192017NYC_c3f37061d481.py",
+      "kind": "source",
+      "sha3_256": "c3f37061d481dcf81dc44b6d86d6c3c87db76750187ff7689e547de07b31183d",
+      "origin": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-shared/experiments/mixed-layout/direct/time-profile.py",
+      "bytes": 12917
+    },
+    "stack_capture_audit_source": {
+      "file": "stack_capture_audit_source_v1_20261220T192017NYC_5a0e4842db3b.py",
+      "kind": "source",
+      "sha3_256": "5a0e4842db3bc6a1750ce76be9891c3e042fa6dffa7ddbe7ef8725a96a5a8fed",
+      "origin": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-shared/experiments/mixed-layout/direct/check-stack-capture.py",
+      "bytes": 5163
+    },
+    "ibs_audit_source": {
+      "file": "ibs_audit_source_v1_20261220T192017NYC_07a6d36e44a3.py",
+      "kind": "source",
+      "sha3_256": "07a6d36e44a3e9f737b1ebd1da7dfe21aa79293331a4c3233e344bc92b3d7920",
+      "origin": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-shared/experiments/mixed-layout/direct/check-ibs.py",
+      "bytes": 5899
+    },
+    "ibs_annotation_source": {
+      "file": "ibs_annotation_source_v1_20261220T192017NYC_9985008b9c07.py",
+      "kind": "source",
+      "sha3_256": "9985008b9c07304470266f2fbab8151c9b7d665c2fcc9db484432d097e924e97",
+      "origin": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-shared/experiments/mixed-layout/direct/annotate-ibs.py",
+      "bytes": 3723
+    },
+    "ibs_symbolization_source": {
+      "file": "ibs_symbolization_source_v1_20261220T192017NYC_ccaca5a013fc.py",
+      "kind": "source",
+      "sha3_256": "ccaca5a013fc4f30cea375593abf3aef03a60fe1b87d445fb0afdf34a61fb176",
+      "origin": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-shared/experiments/mixed-layout/direct/profile-layers.py",
+      "bytes": 5211
+    },
+    "perf_capture_source": {
+      "file": "perf_capture_source_v1_20261220T192017NYC_279566d203ed.sh",
+      "kind": "source",
+      "sha3_256": "279566d203edd7d7ef09453f97866c78d5c761fe9fc848b265dbe82047cf12ae",
+      "origin": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-shared/experiments/mixed-layout/direct/perf-phase.sh",
+      "bytes": 1819
+    },
+    "build_control_source": {
+      "file": "build_control_source_v1_20261220T192017NYC_0d5952ebad77.sh",
+      "kind": "source",
+      "sha3_256": "0d5952ebad773865bd32897f1995ee69076befeb20ba4de832d6c2837c82acdf",
+      "origin": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-shared/experiments/mixed-layout/direct/build-control.sh",
+      "bytes": 1835
+    },
+    "incremental_definition": {
+      "file": "incremental_definition_v1_20261220T192017NYC_60a8d789020b.hs",
+      "kind": "source",
+      "sha3_256": "60a8d789020ba735baa0e4fd540512e1e9c964c197c7395471555e0305c9c933",
+      "origin": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-shared/src/Stepladder/Internal/Incremental.hs",
+      "bytes": 11931
+    },
+    "document_stream_definition": {
+      "file": "document_stream_definition_v1_20261220T192017NYC_73971bbfc48f.hs",
+      "kind": "source",
+      "sha3_256": "73971bbfc48f12838af0be9b61f7b34de529192870c7a22c4ad28daa5f9102a2",
+      "origin": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-shared/experiments/mixed-layout/direct/generated/shared/Stepladder/Internal/DocumentStream.hs",
+      "bytes": 10633
+    },
+    "model_stream_definition": {
+      "file": "model_stream_definition_v1_20261220T192017NYC_012e7406ee49.hs",
+      "kind": "source",
+      "sha3_256": "012e7406ee490a40c367ea5deba44cd51a41c3dee164fabcdf2658f3df36dd00",
+      "origin": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-shared/experiments/mixed-layout/direct/generated/shared/Stepladder/Model/Stream.hs",
+      "bytes": 11958
+    },
+    "event_decoder_definition": {
+      "file": "event_decoder_definition_v1_20261220T192017NYC_e956df980cf8.hs",
+      "kind": "source",
+      "sha3_256": "e956df980cf8de04c682e5cf3e7c6186bea1128a5d098f875438ae77e13faf09",
+      "origin": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-shared/experiments/mixed-layout/direct/generated/shared/Stepladder/Internal/EventDecoder.hs",
+      "bytes": 16173
+    },
+    "decimal_definition": {
+      "file": "decimal_definition_v1_20261220T192017NYC_843e5a61bc82.hs",
+      "kind": "source",
+      "sha3_256": "843e5a61bc828c8e2224c544db0c320aa418b7702ef12220e909f3ae5e29aec7",
+      "origin": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-shared/src/Stepladder/Internal/Decimal.hs",
+      "bytes": 9009
+    },
+    "structure_definition": {
+      "file": "structure_definition_v1_20261220T192017NYC_c98f7d397b40.hs",
+      "kind": "source",
+      "sha3_256": "c98f7d397b40f803c870a5bee02e30ae803855cf7a41fb4a33da18d8f13f5056",
+      "origin": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-shared/src/Stepladder/Internal/Structure.hs",
+      "bytes": 6979
+    },
+    "report_source": {
+      "file": "report_source_v1_20261220T192017NYC_b0585cfcef33.py",
+      "kind": "source",
+      "sha3_256": "b0585cfcef33a0a4b8f2edc9ff0cbe8d959ed16c624c53386a438ed5fd5cbe6d",
+      "origin": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-shared/dist-perf-g2/write-report.py",
+      "bytes": 12439
+    },
+    "g2_time_layers": {
+      "file": "g2_time_layers_v1_20261220T192017NYC_5866f84085c9.json",
+      "kind": "output",
+      "sha3_256": "5866f84085c9e51f527c6a8fdbbb1cd4cef2684e98994dcc0c9e0d83b4d85184",
+      "origin": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-shared/dist-perf-g2-render-v2/time-layers.json",
+      "bytes": 1998964
+    },
+    "g2_flame_graph": {
+      "file": "g2_flame_graph_v1_20261220T192017NYC_9bcb959078a5.svg",
+      "kind": "output",
+      "sha3_256": "9bcb959078a54d6a443ddee13a51e241ecd2252afb23f67298220efb940f588e",
+      "origin": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-shared/dist-perf-g2-render-v2/shared-flame.svg",
+      "bytes": 97165
+    },
+    "g2_flame_preview": {
+      "file": "g2_flame_preview_v1_20261220T192017NYC_0e7503f0b805.png",
+      "kind": "output",
+      "sha3_256": "0e7503f0b80544781bb321761870e2838aea5161b0029892f7be0c70496f9735",
+      "origin": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-shared/dist-perf-g2-render-v2/shared-flame.png",
+      "bytes": 54857
+    },
+    "g2_speedscope": {
+      "file": "g2_speedscope_v1_20261220T192017NYC_fc1819051028.json",
+      "kind": "output",
+      "sha3_256": "fc1819051028303e2a562133309ca29fc2512e0eaa04fae0580536a94c9e15c2",
+      "origin": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-shared/dist-perf-g2-render-v2/time.speedscope.json",
+      "bytes": 137403
+    },
+    "g2_hot_instructions": {
+      "file": "g2_hot_instructions_v1_20261220T192017NYC_6c41a463bb08.json",
+      "kind": "output",
+      "sha3_256": "6c41a463bb08850cc6b3418d1a6ab640a4cbd982fc9d293afee59186b156b38e",
+      "origin": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-shared/dist-perf-g2-render/shared-instructions.json",
+      "bytes": 1850263
+    },
+    "g2_instruction_listing": {
+      "file": "g2_instruction_listing_v1_20261220T192017NYC_93e4fa3964f6.txt",
+      "kind": "output",
+      "sha3_256": "93e4fa3964f6833926509806fb3b0359e3e7b8b9322127b1c763da499b57cf41",
+      "origin": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-shared/dist-perf-g2-render/shared-instructions.txt",
+      "bytes": 1035171
+    },
+    "g2_stack_audit": {
+      "file": "g2_stack_audit_v1_20261220T192017NYC_4b1197498715.json",
+      "kind": "output",
+      "sha3_256": "4b119749871574950bc5ff9382fdcc4fd42febabedb4455758ffcb07ea1c1e99",
+      "origin": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-shared/dist-perf-g2/shared-stack-audit.json",
+      "bytes": 3476548
+    },
+    "g2_build_verification": {
+      "file": "g2_build_verification_v1_20261220T192017NYC_90e5a155bc7b.json",
+      "kind": "output",
+      "sha3_256": "90e5a155bc7b01838062580e9d6ca66f7ee3c232c944d1cfe3df51401005dd14",
+      "origin": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-shared/dist-perf-g2/build-verification.json",
+      "bytes": 66772
+    },
+    "g2_capture_manifest": {
+      "file": "g2_capture_manifest_v1_20261220T192017NYC_50c98a608402.json",
+      "kind": "output",
+      "sha3_256": "50c98a608402c98b407063a844410b82659a7a43e57bcbcfb4dfe0b52fcd9bc5",
+      "origin": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-shared/dist-perf-g2/manifest.json",
+      "bytes": 3363
+    },
+    "g2_unwind_diagnostics": {
+      "file": "g2_unwind_diagnostics_v1_20261220T192017NYC_f28fe3165572.txt",
+      "kind": "output",
+      "sha3_256": "f28fe31655721f2c31c94f60f224d2cd5a7a08775c45d531656181b2166626ed",
+      "origin": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-shared/dist-perf-g2/unwind-debug.txt",
+      "bytes": 124763
+    },
+    "g2_register_crosscheck": {
+      "file": "g2_register_crosscheck_v1_20261220T192017NYC_d96fb7998152.txt",
+      "kind": "output",
+      "sha3_256": "d96fb79981521293b33eb3e97101ed29c04fcd8435e471016ba2d03526d06e89",
+      "origin": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-shared/dist-perf-g2/register-crosscheck.txt",
+      "bytes": 337
+    },
+    "g2_live_gdb_stack": {
+      "file": "g2_live_gdb_stack_v1_20261220T192017NYC_cf926a032695.txt",
+      "kind": "output",
+      "sha3_256": "cf926a0326953fb6766c17de297739a739c651ff1f6d3ca9ef4b9988d615279b",
+      "origin": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-shared/dist-perf-g2/live-stack.txt",
+      "bytes": 1606
+    },
+    "g2_live_gdb_commands": {
+      "file": "g2_live_gdb_commands_v1_20261220T192017NYC_63c2b232d5a1.gdb",
+      "kind": "output",
+      "sha3_256": "63c2b232d5a16b820bf05c06e53940371f363f2c08406b10799020bc9f1359f0",
+      "origin": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-shared/dist-perf-g2/live-stack.gdb",
+      "bytes": 256
+    },
+    "g2_ibs_op_audit": {
+      "file": "g2_ibs_op_audit_v1_20261220T192017NYC_d035a473c8cb.json",
+      "kind": "output",
+      "sha3_256": "d035a473c8cb025f1885194c5cab74ef54b244886615d00b40a9c76ce9f95444",
+      "origin": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-shared/dist-perf-g2/shared-ibs-op.audit.json",
+      "bytes": 73649
+    },
+    "g2_ibs_fetch_audit": {
+      "file": "g2_ibs_fetch_audit_v1_20261220T192017NYC_dc816ab3c1ef.json",
+      "kind": "output",
+      "sha3_256": "dc816ab3c1ef3d708fba2a70f522f5fa7febcb3e72bcfb6cd3f9d5b7030b9c1b",
+      "origin": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-shared/dist-perf-g2/shared-ibs-fetch.audit.json",
+      "bytes": 25118
+    },
+    "g2_ibs_op_symbols": {
+      "file": "g2_ibs_op_symbols_v1_20261220T192017NYC_9ecc4ee1956b.json",
+      "kind": "output",
+      "sha3_256": "9ecc4ee1956b389f367fa55f6c6c2892595bba1229dc3a9f61ae7630ca887b0d",
+      "origin": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-shared/dist-perf-g2-render/shared-ibs-op.json",
+      "bytes": 2327482
+    },
+    "g2_ibs_fetch_symbols": {
+      "file": "g2_ibs_fetch_symbols_v1_20261220T192017NYC_50781b8787e0.json",
+      "kind": "output",
+      "sha3_256": "50781b8787e053b6f375c3923a1c4c14460c9065af954c882f56b6bb25bb7014",
+      "origin": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-shared/dist-perf-g2-render/shared-ibs-fetch.json",
+      "bytes": 698384
+    },
+    "g2_shared_data": {
+      "file": "g2_shared_data_v1_20261220T192017NYC_928b7a8b97a8.data",
+      "kind": "output",
+      "sha3_256": "928b7a8b97a8c76401ba327102f89df389654d0fdc825bbfd40b36ce3209706e",
+      "origin": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-shared/dist-perf-g2/shared.data",
+      "bytes": 171292168
+    },
+    "g2_shared_out": {
+      "file": "g2_shared_out_v1_20261220T192017NYC_97a4ec1eefae.out",
+      "kind": "output",
+      "sha3_256": "97a4ec1eefaecf32b6acdbc3f02a3da3e488d1ec7030e3aeb0ed2f3a5534581a",
+      "origin": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-shared/dist-perf-g2/shared.out",
+      "bytes": 442
+    },
+    "g2_shared_err": {
+      "file": "g2_shared_err_v1_20261220T192017NYC_a04e505239f5.err",
+      "kind": "output",
+      "sha3_256": "a04e505239f5a6ac2ed691b56cba64c9af2042cf445c8eb3f06586eaf37066a6",
+      "origin": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-shared/dist-perf-g2/shared.err",
+      "bytes": 1083
+    },
+    "g2_shared_evlist": {
+      "file": "g2_shared_evlist_v1_20261220T192017NYC_273f8fc581a5.evlist",
+      "kind": "output",
+      "sha3_256": "273f8fc581a5323ca303c2c6d22326d0992707fb005740bbdd20d7faf50f88c0",
+      "origin": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-shared/dist-perf-g2/shared.evlist",
+      "bytes": 833
+    },
+    "g2_shared_ibs_op_data": {
+      "file": "g2_shared_ibs_op_data_v1_20261220T192017NYC_e155d3e2144f.data",
+      "kind": "output",
+      "sha3_256": "e155d3e2144f04ec87e469d5488646571f88843305f64c57c3d6ff5e8e119152",
+      "origin": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-shared/dist-perf-g2/shared-ibs-op.data",
+      "bytes": 1636680
+    },
+    "g2_shared_ibs_op_out": {
+      "file": "g2_shared_ibs_op_out_v1_20261220T192017NYC_6462ab7e1a7f.out",
+      "kind": "output",
+      "sha3_256": "6462ab7e1a7ff4b42401364f5b0399df75cdf6534d398ab4149ae5bd34ae2ab8",
+      "origin": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-shared/dist-perf-g2/shared-ibs-op.out",
+      "bytes": 442
+    },
+    "g2_shared_ibs_op_err": {
+      "file": "g2_shared_ibs_op_err_v1_20261220T192017NYC_5791d51529b1.err",
+      "kind": "output",
+      "sha3_256": "5791d51529b1b8861e6464347ca1dc68eecdad36a253ceeb0726c57edc7ff530",
+      "origin": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-shared/dist-perf-g2/shared-ibs-op.err",
+      "bytes": 1090
+    },
+    "g2_shared_ibs_op_evlist": {
+      "file": "g2_shared_ibs_op_evlist_v1_20261220T192017NYC_46a7c2cd8532.evlist",
+      "kind": "output",
+      "sha3_256": "46a7c2cd853275e2703c4650d9a967b79c1975be56d6dba08648d69c5495891a",
+      "origin": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-shared/dist-perf-g2/shared-ibs-op.evlist",
+      "bytes": 678
+    },
+    "g2_shared_ibs_fetch_data": {
+      "file": "g2_shared_ibs_fetch_data_v1_20261220T192017NYC_48f12fd49508.data",
+      "kind": "output",
+      "sha3_256": "48f12fd4950878a29e2f65294994955eeb0131215664af5f5a4aea16349c7968",
+      "origin": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-shared/dist-perf-g2/shared-ibs-fetch.data",
+      "bytes": 4922440
+    },
+    "g2_shared_ibs_fetch_out": {
+      "file": "g2_shared_ibs_fetch_out_v1_20261220T192017NYC_9944af9d9f02.out",
+      "kind": "output",
+      "sha3_256": "9944af9d9f0291ec41b39387a7db14140db15c1c9c4dab664f573135a6d017b1",
+      "origin": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-shared/dist-perf-g2/shared-ibs-fetch.out",
+      "bytes": 442
+    },
+    "g2_shared_ibs_fetch_err": {
+      "file": "g2_shared_ibs_fetch_err_v1_20261220T192017NYC_e1b6ed608469.err",
+      "kind": "output",
+      "sha3_256": "e1b6ed6084693238bb040ee8642d3fa26d9add2531de1e4487c463ef2cdb8861",
+      "origin": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-shared/dist-perf-g2/shared-ibs-fetch.err",
+      "bytes": 1092
+    },
+    "g2_shared_ibs_fetch_evlist": {
+      "file": "g2_shared_ibs_fetch_evlist_v1_20261220T192017NYC_cbdf3d99240b.evlist",
+      "kind": "output",
+      "sha3_256": "cbdf3d99240bb904b036d44d7c21a4b0cd91f26434711628d9533de6c285e60d",
+      "origin": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-shared/dist-perf-g2/shared-ibs-fetch.evlist",
+      "bytes": 692
+    },
+    "g2_loader_binary": {
+      "file": "g2_loader_binary_v1_20261220T192017NYC_24022792ede2",
+      "kind": "output",
+      "sha3_256": "24022792ede2143225c50cd7e80c94baa84ab388e4672060b9b00349c08f9b31",
+      "origin": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-shared/dist-g2-shared/build/x86_64-linux/ghc-9.14.2/stepladder-0.1.0.0/x/ap214-native/opt/build/ap214-native/ap214-native",
+      "bytes": 69684184
+    },
+    "g2_profile_report": {
+      "file": "g2_profile_report_v1_20261220T192017NYC_5426c5a1774a.md",
+      "kind": "output",
+      "sha3_256": "5426c5a1774ab640a53a2f903167bf74489e2ca11cdc8f7d9ee8235b44241973",
+      "origin": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-shared/dist-perf-g2/report.md",
+      "bytes": 19298
+    }
+  }
+}
