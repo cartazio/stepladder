@@ -1,0 +1,6 @@
+# started on Mon Dec 21 15:34:53 2026
+
+8481517975;;L1-dcache-loads:u;2663296035;100.00;;
+183039510;;L1-dcache-load-misses:u;2663296035;100.00;;
+565094576;;cache-references:u;2663296035;100.00;;
+26561017;;cache-misses:u;2663296035;100.00;;

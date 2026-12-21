@@ -1,0 +1,13 @@
+{
+  "commit": "eb5cbba6145d5e6d4d2afec2a905747d34e16728",
+  "source_sha3": "2cf6faaa4f6f6a14923a11943028621a07bee60038e605a377330d316448db5b",
+  "binary_sha3": "d717ad3c77dc8a6148c1d92a61ffe068ab2a4894ad5808a50217e0eb60d90d13",
+  "build_flags": [
+    "--builddir=dist-slab-data-restore",
+    "-O2",
+    "--enable-debug-info=2",
+    "--disable-profiling",
+    "--disable-library-profiling",
+    "--disable-tests"
+  ]
+}

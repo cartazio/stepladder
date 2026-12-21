@@ -1,0 +1,13 @@
+{
+  "commit": "8ad88ca641ad495af7d13b64ac0f92cfb9c1574a",
+  "source_sha3": "9b521d0295afe0f14c46aa0b2a3f515e158be5578c2dd4e5f4c50356481f0546",
+  "binary_sha3": "96993cf1970022aa63c8f4d1bb4d30d9cbd1f8c9609408688e8b63f7b09dcc0a",
+  "build_flags": [
+    "--builddir=dist-slab-packed-arena",
+    "-O2",
+    "--enable-debug-info=2",
+    "--disable-profiling",
+    "--disable-library-profiling",
+    "--disable-tests"
+  ]
+}
