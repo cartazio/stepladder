@@ -179,26 +179,24 @@ The slab's tags are **not GHC GC pointer metadata**. When backing storage contai
 `../Stepladder/Syntax/Slab.hs` implements `loadValue`, `loadRecord`,
 `renderValue`, `renderRecord`, `loadFile`, `encodeFile` and `renderFile`.
 The single-pass token machine converts numeric words once and copies atom spans
-inline into **one growable unpinned byte array**. Completed objects occupy a
-word-aligned low prefix; a unified grammar/argument stack occupies the high
-suffix. The sole arena begins at 4 KiB. Growth doubles capacity until it fits,
-copying only those two live regions. The final `freezeByteArray` copies exactly
-the completed prefix to one immutable array; scratch is discarded. There is no
+inline into **one growable unpinned byte array**. Completed objects occupy its
+word-aligned prefix. The arena begins at 4 KiB and doubles until the requested
+object fits, copying only that completed prefix. Final `freezeByteArray` copies
+exactly the used prefix to one immutable array. There is no packed scratch tail,
 separate string pool, pending array, frame array, sizing pass, or retained plan.
 
-The strict bookkeeping record contains input cursor, entity count, arena,
-object frontier, stack depth and current frame depth. All storage coordinates
-count words. The invariant is `wordFrontier + stackDepth <= capacityWords`.
-Stack coordinates are depths from the high end, not absolute addresses, so
-copying the suffix to the new high end does not require coordinate fixups.
+Open arguments use the strict `Slots` list. The strict `Frames` list saves the
+production, parent's argument count/list, entry entity count, and parent frame.
+Closing a value walks reverse-consed arguments directly into descending payload
+positions; there is no reversal allocation. Constructor names remain positional
+slot zero. Child objects are complete before their references are pushed.
 
-Each grammar frame contains its grammar tag and previous frame depth. Its
-argument count at closure is `stackDepth - frameDepth`. A strict indexed monadic
-fold reads those pending slots in source order and writes the reserved object's
-payload. It then restores the stack depth preceding the frame and pushes the
-completed reference. This is one stack of interleaved frames and slots, not an
-extra return stack. Constructor names remain positional slot zero. Child objects
-are already complete when their references are pushed.
+The strict `Roots` list contains word coordinates of completed top-level objects,
+newest first. A completed assignment is removed from the parser argument stack
+immediately and published there. HEADER and explicit DATA parameters are also
+roots. `Sections` stores only parameters and per-section entity counts, not a
+second entity-reference collection. This retains the existing file writer and
+section boundaries without allocating DATA/exchange objects in the arena.
 
 Runtime atom kinds 2/3/4/7 now have `[header, inline bytes, zero alignment padding]`.
 For these kinds the header's 56-bit count is **bytes**, and their payload extent
@@ -229,11 +227,14 @@ INTEGER values are Int64; REAL values are non-NaN binary64, preserving signed
 zero rather than decimal spelling. External STEP IDs remain positive Word64
 values of their own object kind. Whole-file loading supports HEADER and one or
 more DATA sections, with optional parameters and simple or complex records.
-Kinds 9, 10 and 11 represent the exchange, DATA section and entity assignment:
-`[header aggregate, sections...]`, `[parameters or $, assignments...]` and
-`[external ID, record]`, respectively. These are packed objects, not Haskell maps.
-Unsupported sections are rejected rather than discarded. This constructs syntax,
-not a schema-validated/resolved semantic CAD model.
+Kind 11 retains the existing assignment `[external ID, record]`. Kinds 9 and 10
+are no longer emitted: the exchange and DATA wrappers have been removed.
+`rootSlot` is the HEADER aggregate for a loaded file, or the returned value/record
+for standalone loaders. `rootCoordinates` supplies the distinguished roots;
+`fileSections` supplies the writer's section parameters and counts. Public
+loader/render function signatures remain unchanged. Unsupported sections are
+rejected rather than discarded. This constructs syntax, not a schema-validated
+or resolved semantic CAD model.
 
 Literal contents are assumed valid, as requested by Carter. Quoted/binary spans
 are preserved without UTF-8 decoding or calling the reference parser. The slab

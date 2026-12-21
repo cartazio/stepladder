@@ -1,0 +1,751 @@
+{
+  "sample_count": 3519,
+  "sampled_seconds": 3.529588671,
+  "attribution": "Sampled self time; DWARF source-line grouping. No inclusive STG call-stack claim.",
+  "functions": [
+    {
+      "name": "Slab.byteMember",
+      "seconds": 0.472417239,
+      "samples": 471
+    },
+    {
+      "name": "Slab.tokenEnd",
+      "seconds": 0.322968898,
+      "samples": 322
+    },
+    {
+      "name": "Slab.walk.scalar",
+      "seconds": 0.234704106,
+      "samples": 234
+    },
+    {
+      "name": "Decimal.hs:stepladderzm0zi1zi0zi0zminplacezmsyntaxzmslab_StepladderziInternalziDecimal_zdwdecodeReal_info",
+      "seconds": 0.211634899,
+      "samples": 211
+    },
+    {
+      "name": "Slab.skip",
+      "seconds": 0.168505512,
+      "samples": 168
+    },
+    {
+      "name": "Slab.following",
+      "seconds": 0.164493476,
+      "samples": 164
+    },
+    {
+      "name": "libc.so.6:__memmove_avx_unaligned_erms",
+      "seconds": 0.154463386,
+      "samples": 154
+    },
+    {
+      "name": "step-slab:evacuate1",
+      "seconds": 0.101303909,
+      "samples": 101
+    },
+    {
+      "name": "[kernel.kallsyms]:do_user_addr_fault",
+      "seconds": 0.096288864,
+      "samples": 96
+    },
+    {
+      "name": "Slab.atom",
+      "seconds": 0.095285855,
+      "samples": 95
+    },
+    {
+      "name": "Slab.close",
+      "seconds": 0.084252756,
+      "samples": 84
+    },
+    {
+      "name": "Label.hs:stepladderzm0zi1zi0zi0zminplacezmsyntaxzmslab_StepladderziInternalziLabel_zdwdecimalLabelzh_info",
+      "seconds": 0.082246738,
+      "samples": 82
+    },
+    {
+      "name": "Slab.walk.separator",
+      "seconds": 0.074222666,
+      "samples": 74
+    },
+    {
+      "name": "Slab.walk.value",
+      "seconds": 0.072216648,
+      "samples": 72
+    },
+    {
+      "name": "[kernel.kallsyms]:clear_highpages_kasan_tagged",
+      "seconds": 0.071213639,
+      "samples": 71
+    },
+    {
+      "name": "Slab.problem",
+      "seconds": 0.067201603,
+      "samples": 67
+    },
+    {
+      "name": "Slab.walk.after",
+      "seconds": 0.054162486,
+      "samples": 54
+    },
+    {
+      "name": "step-slab:stg_gc_noregs",
+      "seconds": 0.053159477,
+      "samples": 53
+    },
+    {
+      "name": "Decimal.hs:[unknown]",
+      "seconds": 0.053159477,
+      "samples": 53
+    },
+    {
+      "name": "Slab.punct",
+      "seconds": 0.052156468,
+      "samples": 52
+    },
+    {
+      "name": "step-slab:stg_upd_frame_info",
+      "seconds": 0.045135405,
+      "samples": 45
+    },
+    {
+      "name": "StructuralIndex.hs:stepladderzm0zi1zi0zi0zminplacezmsyntaxzmslab_StructuralIndex_zdwquoted_info",
+      "seconds": 0.044132396,
+      "samples": 44
+    },
+    {
+      "name": "Slab.reserve",
+      "seconds": 0.044132396,
+      "samples": 44
+    },
+    {
+      "name": "Slab.box",
+      "seconds": 0.042126378,
+      "samples": 42
+    },
+    {
+      "name": "Slab.ensure",
+      "seconds": 0.04012036,
+      "samples": 40
+    },
+    {
+      "name": "Slab.walk.namedBody",
+      "seconds": 0.039117351,
+      "samples": 39
+    },
+    {
+      "name": "StructuralIndex.hs:[unknown]",
+      "seconds": 0.035105315,
+      "samples": 35
+    },
+    {
+      "name": "Slab.magnitude",
+      "seconds": 0.031093279,
+      "samples": 31
+    },
+    {
+      "name": "libc.so.6:__memchr_avx2",
+      "seconds": 0.028084252,
+      "samples": 28
+    },
+    {
+      "name": "step-slab:stg_IND_STATIC_info",
+      "seconds": 0.027081243,
+      "samples": 27
+    },
+    {
+      "name": "Slab.identifier",
+      "seconds": 0.024072216,
+      "samples": 24
+    },
+    {
+      "name": "[kernel.kallsyms]:_raw_spin_unlock_irqrestore",
+      "seconds": 0.022066198,
+      "samples": 22
+    },
+    {
+      "name": "Slab.walk.assignments",
+      "seconds": 0.021063189,
+      "samples": 21
+    },
+    {
+      "name": "[kernel.kallsyms]:folio_zero_user",
+      "seconds": 0.019057171,
+      "samples": 19
+    },
+    {
+      "name": "step-slab:scavenge_block1",
+      "seconds": 0.019057171,
+      "samples": 19
+    },
+    {
+      "name": "Slab.walk.named",
+      "seconds": 0.019057171,
+      "samples": 19
+    },
+    {
+      "name": "Slab.walk.arguments",
+      "seconds": 0.018054162,
+      "samples": 18
+    },
+    {
+      "name": "Slab.logical",
+      "seconds": 0.018054162,
+      "samples": 18
+    },
+    {
+      "name": "step-slab:ghczminternal_GHCziInternalziBignumziInteger_integerMul_info",
+      "seconds": 0.018054162,
+      "samples": 18
+    },
+    {
+      "name": "step-slab:primitivezm0zi9zi1zi0zm3c9dfefb4f7d97bf6ae38eb3502475d873cb3ecbbf14bd2ad44a5c613da0b349_DataziPrimitiveziPrimArray_PrimArray_con_info",
+      "seconds": 0.014042126,
+      "samples": 14
+    },
+    {
+      "name": "step-slab:ghczminternal_GHCziInternalziBignumziInteger_integerAdd_info",
+      "seconds": 0.013039117,
+      "samples": 13
+    },
+    {
+      "name": "[kernel.kallsyms]:__rmqueue_pcplist",
+      "seconds": 0.011033099,
+      "samples": 11
+    },
+    {
+      "name": "step-slab:ghczminternal_GHCziInternalziBignumziInteger_integerShiftLzh_info",
+      "seconds": 0.01003009,
+      "samples": 10
+    },
+    {
+      "name": "Slab.walk.record",
+      "seconds": 0.009027081,
+      "samples": 9
+    },
+    {
+      "name": "step-slab:ghczminternal_GHCziInternalziFloat_zdwzdsfromRatzqzq_info",
+      "seconds": 0.009027081,
+      "samples": 9
+    },
+    {
+      "name": "libgmp.so.10.5.0:__gmpn_tdiv_qr",
+      "seconds": 0.009027081,
+      "samples": 9
+    },
+    {
+      "name": "Slab.walk.endGroup",
+      "seconds": 0.007021063,
+      "samples": 7
+    },
+    {
+      "name": "[kernel.kallsyms]:__handle_mm_fault",
+      "seconds": 0.007021063,
+      "samples": 7
+    },
+    {
+      "name": "libgmp.so.10.5.0:__gmpn_lshift_zen",
+      "seconds": 0.007021063,
+      "samples": 7
+    },
+    {
+      "name": "step-slab:integer_gmp_mpn_lshift",
+      "seconds": 0.007021063,
+      "samples": 7
+    },
+    {
+      "name": "[kernel.kallsyms]:__alloc_frozen_pages_noprof",
+      "seconds": 0.006018054,
+      "samples": 6
+    },
+    {
+      "name": "[kernel.kallsyms]:mas_walk",
+      "seconds": 0.006018054,
+      "samples": 6
+    },
+    {
+      "name": "step-slab:ghczminternal_GHCziInternalziBignumziBigNat_bigNatQuotRemzh_info",
+      "seconds": 0.006018054,
+      "samples": 6
+    },
+    {
+      "name": "libc.so.6:__memset_avx2_unaligned_erms",
+      "seconds": 0.005015045,
+      "samples": 5
+    },
+    {
+      "name": "[kernel.kallsyms]:handle_mm_fault",
+      "seconds": 0.005015045,
+      "samples": 5
+    },
+    {
+      "name": "[kernel.kallsyms]:get_page_from_freelist",
+      "seconds": 0.005015045,
+      "samples": 5
+    },
+    {
+      "name": "step-slab:ghczminternal_GHCziInternalziBignumziBigNat_bigNatShiftLzh_info",
+      "seconds": 0.005015045,
+      "samples": 5
+    },
+    {
+      "name": "step-slab:ghczminternal_GHCziInternalziBignumziBigNat_bigNatCompare_info",
+      "seconds": 0.005015045,
+      "samples": 5
+    },
+    {
+      "name": "step-slab:ghczminternal_GHCziInternalziBignumziInteger_integerLezh_info",
+      "seconds": 0.005015045,
+      "samples": 5
+    },
+    {
+      "name": "step-slab:scavenge_loop1",
+      "seconds": 0.004012036,
+      "samples": 4
+    },
+    {
+      "name": "[kernel.kallsyms]:percpu_counter_add_batch",
+      "seconds": 0.004012036,
+      "samples": 4
+    },
+    {
+      "name": "[kernel.kallsyms]:__rcu_read_lock",
+      "seconds": 0.004012036,
+      "samples": 4
+    },
+    {
+      "name": "libgmp.so.10.5.0:__gmpn_invert_limb",
+      "seconds": 0.004012036,
+      "samples": 4
+    },
+    {
+      "name": "step-slab:ghczminternal_GHCziInternalziBignumziInteger_integerNegate_info",
+      "seconds": 0.003009027,
+      "samples": 3
+    },
+    {
+      "name": "[kernel.kallsyms]:lruvec_stat_mod_folio",
+      "seconds": 0.003009027,
+      "samples": 3
+    },
+    {
+      "name": "[kernel.kallsyms]:pte_offset_map_rw_nolock",
+      "seconds": 0.003009027,
+      "samples": 3
+    },
+    {
+      "name": "[kernel.kallsyms]:pte_offset_map_lock",
+      "seconds": 0.003009027,
+      "samples": 3
+    },
+    {
+      "name": "[kernel.kallsyms]:do_anonymous_page",
+      "seconds": 0.003009027,
+      "samples": 3
+    },
+    {
+      "name": "step-slab:GarbageCollect",
+      "seconds": 0.003009027,
+      "samples": 3
+    },
+    {
+      "name": "[kernel.kallsyms]:__mod_memcg_lruvec_state",
+      "seconds": 0.003009027,
+      "samples": 3
+    },
+    {
+      "name": "[kernel.kallsyms]:get_mem_cgroup_from_mm",
+      "seconds": 0.003009027,
+      "samples": 3
+    },
+    {
+      "name": "step-slab:stg_newByteArrayzh",
+      "seconds": 0.003009027,
+      "samples": 3
+    },
+    {
+      "name": "step-slab:popWSDeque",
+      "seconds": 0.003009027,
+      "samples": 3
+    },
+    {
+      "name": "[kernel.kallsyms]:folio_add_lru_vma",
+      "seconds": 0.002006018,
+      "samples": 2
+    },
+    {
+      "name": "[kernel.kallsyms]:_raw_spin_unlock_irq",
+      "seconds": 0.002006018,
+      "samples": 2
+    },
+    {
+      "name": "Slab.publish",
+      "seconds": 0.002006018,
+      "samples": 2
+    },
+    {
+      "name": "[kernel.kallsyms]:get_vma_policy",
+      "seconds": 0.002006018,
+      "samples": 2
+    },
+    {
+      "name": "step-slab:todo_block_full",
+      "seconds": 0.002006018,
+      "samples": 2
+    },
+    {
+      "name": "[kernel.kallsyms]:folio_add_new_anon_rmap",
+      "seconds": 0.002006018,
+      "samples": 2
+    },
+    {
+      "name": "[kernel.kallsyms]:mod_node_page_state",
+      "seconds": 0.002006018,
+      "samples": 2
+    },
+    {
+      "name": "step-slab:ghczminternal_GHCziInternalziBignumziBigNat_bigNatIsPowerOf2zh_info",
+      "seconds": 0.002006018,
+      "samples": 2
+    },
+    {
+      "name": "libgmp.so.10.5.0:__gmpn_lshift",
+      "seconds": 0.002006018,
+      "samples": 2
+    },
+    {
+      "name": "[kernel.kallsyms]:folios_put_refs",
+      "seconds": 0.002006018,
+      "samples": 2
+    },
+    {
+      "name": "libgmp.so.10.5.0:__gmpn_cmp",
+      "seconds": 0.002006018,
+      "samples": 2
+    },
+    {
+      "name": "step-slab:[unknown]",
+      "seconds": 0.002006018,
+      "samples": 2
+    },
+    {
+      "name": "step-slab:ghczminternal_GHCziInternalziBignumziWordArray_withNewWordArray2Trimmedzh_info",
+      "seconds": 0.002006018,
+      "samples": 2
+    },
+    {
+      "name": "step-slab:stg_shrinkMutableByteArrayzh",
+      "seconds": 0.002006018,
+      "samples": 2
+    },
+    {
+      "name": "step-slab:__int_encodeDouble",
+      "seconds": 0.002006018,
+      "samples": 2
+    },
+    {
+      "name": "step-slab:memchr@plt",
+      "seconds": 0.002006018,
+      "samples": 2
+    },
+    {
+      "name": "step-slab:allocateMightFail",
+      "seconds": 0.002006018,
+      "samples": 2
+    },
+    {
+      "name": "step-slab:ghczminternal_GHCziInternalziBignumziInteger_integerQuotRemzh_info",
+      "seconds": 0.002006018,
+      "samples": 2
+    },
+    {
+      "name": "step-slab:ghczminternal_GHCziInternalziBignumziInteger_integerFromBigNatzh_info",
+      "seconds": 0.002006018,
+      "samples": 2
+    },
+    {
+      "name": "step-slab:ghczminternal_GHCziInternalziReal_zdwzdspowImplAcc1_info",
+      "seconds": 0.002006018,
+      "samples": 2
+    },
+    {
+      "name": "step-slab:ghczminternal_GHCziInternalziBignumziInteger_integerCompare_info",
+      "seconds": 0.002006018,
+      "samples": 2
+    },
+    {
+      "name": "[kernel.kallsyms]:_raw_spin_lock",
+      "seconds": 0.002006018,
+      "samples": 2
+    },
+    {
+      "name": "Slab.integer",
+      "seconds": 0.001003009,
+      "samples": 1
+    },
+    {
+      "name": "step-slab:allocGroupOnNode",
+      "seconds": 0.001003009,
+      "samples": 1
+    },
+    {
+      "name": "[kernel.kallsyms]:do_syscall_64",
+      "seconds": 0.001003009,
+      "samples": 1
+    },
+    {
+      "name": "step-slab:evacuate",
+      "seconds": 0.001003009,
+      "samples": 1
+    },
+    {
+      "name": "step-slab:getNumberOfProcessors",
+      "seconds": 0.001003009,
+      "samples": 1
+    },
+    {
+      "name": "step-slab:freeGroup",
+      "seconds": 0.001003009,
+      "samples": 1
+    },
+    {
+      "name": "[kernel.kallsyms]:posix_cpu_clock_get",
+      "seconds": 0.001003009,
+      "samples": 1
+    },
+    {
+      "name": "[kernel.kallsyms]:memcg_state_val_in_pages",
+      "seconds": 0.001003009,
+      "samples": 1
+    },
+    {
+      "name": "[kernel.kallsyms]:_copy_to_user",
+      "seconds": 0.001003009,
+      "samples": 1
+    },
+    {
+      "name": "step-slab:stg_gc_unpt_r1",
+      "seconds": 0.001003009,
+      "samples": 1
+    },
+    {
+      "name": "step-slab:memset@plt",
+      "seconds": 0.001003009,
+      "samples": 1
+    },
+    {
+      "name": "[kernel.kallsyms]:vma_alloc_folio_noprof",
+      "seconds": 0.001003009,
+      "samples": 1
+    },
+    {
+      "name": "[kernel.kallsyms]:lock_vma_under_rcu",
+      "seconds": 0.001003009,
+      "samples": 1
+    },
+    {
+      "name": "step-slab:scavenge_until_all_done",
+      "seconds": 0.001003009,
+      "samples": 1
+    },
+    {
+      "name": "[kernel.kallsyms]:vma_start_read",
+      "seconds": 0.001003009,
+      "samples": 1
+    },
+    {
+      "name": "step-slab:stg_ap_0_fast",
+      "seconds": 0.001003009,
+      "samples": 1
+    },
+    {
+      "name": "step-slab:ghczminternal_GHCziInternalziReal_zdwzdspowImpl1_info",
+      "seconds": 0.001003009,
+      "samples": 1
+    },
+    {
+      "name": "libgmp.so.10.5.0:__gmpn_mul_1",
+      "seconds": 0.001003009,
+      "samples": 1
+    },
+    {
+      "name": "step-slab:ghczminternal_GHCziInternalziBignumziInteger_integerFromWord64zh_info",
+      "seconds": 0.001003009,
+      "samples": 1
+    },
+    {
+      "name": "libgmp.so.10.5.0:__gmpn_divrem_2",
+      "seconds": 0.001003009,
+      "samples": 1
+    },
+    {
+      "name": "step-slab:__stg_gc_fun",
+      "seconds": 0.001003009,
+      "samples": 1
+    },
+    {
+      "name": "step-slab:ghczminternal_GHCziInternalziBignumziInteger_integerEncodeDoublezh_info",
+      "seconds": 0.001003009,
+      "samples": 1
+    },
+    {
+      "name": "step-slab:ghczminternal_GHCziInternalziBignumziBigNat_bigNatMulWordzh_info",
+      "seconds": 0.001003009,
+      "samples": 1
+    },
+    {
+      "name": "step-slab:stg_ap_ppv_fast",
+      "seconds": 0.001003009,
+      "samples": 1
+    },
+    {
+      "name": "step-slab:hs_popcnt64",
+      "seconds": 0.001003009,
+      "samples": 1
+    },
+    {
+      "name": "libgmp.so.10.5.0:__gmpn_copyi_zen",
+      "seconds": 0.001003009,
+      "samples": 1
+    },
+    {
+      "name": "step-slab:ldexp@plt",
+      "seconds": 0.001003009,
+      "samples": 1
+    },
+    {
+      "name": "step-slab:allocateArrBytes",
+      "seconds": 0.001003009,
+      "samples": 1
+    },
+    {
+      "name": "[kernel.kallsyms]:pipe_poll",
+      "seconds": 0.001003009,
+      "samples": 1
+    },
+    {
+      "name": "[kernel.kallsyms]:avc_lookup",
+      "seconds": 0.001003009,
+      "samples": 1
+    },
+    {
+      "name": "libgmp.so.10.5.0:__gmpn_sub_n_x86_64",
+      "seconds": 0.001003009,
+      "samples": 1
+    },
+    {
+      "name": "step-slab:scheduleFinalizers",
+      "seconds": 0.001003009,
+      "samples": 1
+    },
+    {
+      "name": "libc.so.6:__syscall_cancel_arch",
+      "seconds": 0.001003009,
+      "samples": 1
+    },
+    {
+      "name": "[kernel.kallsyms]:folio_add_lru",
+      "seconds": 0.001003009,
+      "samples": 1
+    },
+    {
+      "name": "[kernel.kallsyms]:userfaultfd_wp",
+      "seconds": 0.001003009,
+      "samples": 1
+    },
+    {
+      "name": "[kernel.kallsyms]:_raw_spin_trylock",
+      "seconds": 0.001003009,
+      "samples": 1
+    },
+    {
+      "name": "[kernel.kallsyms]:map_anon_folio_pte_nopf",
+      "seconds": 0.001003009,
+      "samples": 1
+    },
+    {
+      "name": "[kernel.kallsyms]:count_memcg_events",
+      "seconds": 0.001003009,
+      "samples": 1
+    },
+    {
+      "name": "step-slab:alloc_todo_block",
+      "seconds": 0.001003009,
+      "samples": 1
+    },
+    {
+      "name": "step-slab:push_scanned_block",
+      "seconds": 0.001003009,
+      "samples": 1
+    },
+    {
+      "name": "step-slab:freeChain",
+      "seconds": 0.001003009,
+      "samples": 1
+    },
+    {
+      "name": "[kernel.kallsyms]:task_cache_work",
+      "seconds": 0.001003009,
+      "samples": 1
+    },
+    {
+      "name": "[kernel.kallsyms]:__pte_offset_map",
+      "seconds": 0.001003009,
+      "samples": 1
+    },
+    {
+      "name": "[kernel.kallsyms]:policy_nodemask",
+      "seconds": 0.001003009,
+      "samples": 1
+    },
+    {
+      "name": "[kernel.kallsyms]:getrusage",
+      "seconds": 0.001003009,
+      "samples": 1
+    },
+    {
+      "name": "[kernel.kallsyms]:__rcu_read_unlock",
+      "seconds": 0.001003009,
+      "samples": 1
+    },
+    {
+      "name": "[kernel.kallsyms]:_copy_from_user",
+      "seconds": 0.001003009,
+      "samples": 1
+    }
+  ],
+  "modules": [
+    {
+      "name": "Slab.hs",
+      "seconds": 2.178535548
+    },
+    {
+      "name": "step-slab",
+      "seconds": 0.399197582
+    },
+    {
+      "name": "[kernel.kallsyms]",
+      "seconds": 0.308926772
+    },
+    {
+      "name": "Decimal.hs",
+      "seconds": 0.264794376
+    },
+    {
+      "name": "libc.so.6",
+      "seconds": 0.188565692
+    },
+    {
+      "name": "Label.hs",
+      "seconds": 0.082246738
+    },
+    {
+      "name": "StructuralIndex.hs",
+      "seconds": 0.079237711
+    },
+    {
+      "name": "libgmp.so.10.5.0",
+      "seconds": 0.028084252
+    }
+  ]
+}

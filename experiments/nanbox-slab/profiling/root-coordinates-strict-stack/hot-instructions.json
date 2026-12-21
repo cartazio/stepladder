@@ -1,0 +1,152 @@
+[
+  {
+    "ip": "0x41c186",
+    "samples": 88,
+    "source": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order//experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:151"
+  },
+  {
+    "ip": "0x41c1ae",
+    "samples": 87,
+    "source": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order//experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:151"
+  },
+  {
+    "ip": "0x468a13",
+    "samples": 59,
+    "source": "??:?"
+  },
+  {
+    "ip": "0x41c1e2",
+    "samples": 54,
+    "source": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order//experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:151"
+  },
+  {
+    "ip": "0x41c7b4",
+    "samples": 52,
+    "source": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order//experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:77"
+  },
+  {
+    "ip": "0x41c1eb",
+    "samples": 50,
+    "source": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order//experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:151"
+  },
+  {
+    "ip": "0x41c7c0",
+    "samples": 49,
+    "source": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order//experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:77"
+  },
+  {
+    "ip": "0x41c1d6",
+    "samples": 49,
+    "source": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order//experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:151"
+  },
+  {
+    "ip": "0x41c19c",
+    "samples": 49,
+    "source": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order//experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:151"
+  },
+  {
+    "ip": "0x41c1ee",
+    "samples": 49,
+    "source": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order//experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:151"
+  },
+  {
+    "ip": "0x41c1b6",
+    "samples": 48,
+    "source": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order//experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:151"
+  },
+  {
+    "ip": "0x41c1f1",
+    "samples": 47,
+    "source": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order//experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:151"
+  },
+  {
+    "ip": "0x41c1c8",
+    "samples": 47,
+    "source": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order//experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:151"
+  },
+  {
+    "ip": "0x41c7d5",
+    "samples": 46,
+    "source": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order//experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:77"
+  },
+  {
+    "ip": "0xffffffffaeb1e2f3",
+    "samples": 45,
+    "source": "non-executable mapping; see raw perf export"
+  },
+  {
+    "ip": "0x41c1df",
+    "samples": 45,
+    "source": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order//experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:151"
+  },
+  {
+    "ip": "0x41c1fb",
+    "samples": 44,
+    "source": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order//experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:151"
+  },
+  {
+    "ip": "0x41c1f4",
+    "samples": 44,
+    "source": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order//experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:151"
+  },
+  {
+    "ip": "0x41c20b",
+    "samples": 44,
+    "source": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order//experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:151"
+  },
+  {
+    "ip": "0x41c1b2",
+    "samples": 44,
+    "source": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order//experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:151"
+  },
+  {
+    "ip": "0x41c20e",
+    "samples": 43,
+    "source": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order//experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:151"
+  },
+  {
+    "ip": "0x41c1cb",
+    "samples": 43,
+    "source": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order//experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:151"
+  },
+  {
+    "ip": "0x41c1c2",
+    "samples": 43,
+    "source": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order//experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:151"
+  },
+  {
+    "ip": "0x41c7c7",
+    "samples": 42,
+    "source": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order//experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:77"
+  },
+  {
+    "ip": "0x41c1ce",
+    "samples": 42,
+    "source": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order//experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:151"
+  },
+  {
+    "ip": "0x41c1a5",
+    "samples": 41,
+    "source": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order//experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:151"
+  },
+  {
+    "ip": "0x41c1bd",
+    "samples": 41,
+    "source": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order//experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:151"
+  },
+  {
+    "ip": "0x41c7bc",
+    "samples": 41,
+    "source": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order//experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:77"
+  },
+  {
+    "ip": "0x41c182",
+    "samples": 40,
+    "source": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order//experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:151"
+  },
+  {
+    "ip": "0x41c1d2",
+    "samples": 39,
+    "source": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order//experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:151"
+  }
+]

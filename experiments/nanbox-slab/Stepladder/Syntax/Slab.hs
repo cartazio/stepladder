@@ -5,7 +5,7 @@
 -- References count words. Atom headers count inline bytes; other headers count
 -- payload words. Every object starts at a word-aligned position in one arena.
 module Stepladder.Syntax.Slab
-  ( Slab(..), loadValue, renderValue, loadRecord, renderRecord
+  ( Slab(..), Roots(..), Sections(..), loadValue, renderValue, loadRecord, renderRecord
   , loadFile, encodeFile, renderFile ) where
 
 import Control.Monad (unless, when)
@@ -22,7 +22,7 @@ import Data.Int (Int64)
 import Data.Primitive.ByteArray
   ( ByteArray, MutableByteArray, copyPtrToMutableByteArray, indexByteArray
   , newByteArray, sizeofByteArray, getSizeofMutableByteArray, freezeByteArray
-  , copyMutableByteArray, readByteArray, writeByteArray, setByteArray, cloneByteArray )
+  , copyMutableByteArray, writeByteArray, setByteArray, cloneByteArray )
 import Data.Primitive.PrimArray (PrimArray, primArrayFromList, indexPrimArray)
 import Data.Word (Word8, Word64)
 import Foreign.ForeignPtr.Unsafe (unsafeForeignPtrToPtr)
@@ -33,23 +33,37 @@ import Stepladder.Numeric (decodeReal, encodeReal)
 import Stepladder.Syntax.Slot
 import StructuralIndex (comment, quoted)
 
+-- Distinguished coordinates of completed root objects, newest first.
+data Roots = NoRoots | RootCons
+  { rootCoordinate :: !WordOffset, remainingRoots :: !Roots }
+
+-- File-envelope metadata only: no entity-reference collection. The writer
+-- consumes sectionEntityCount coordinates from the shared root list.
+data Sections = NoSections | SectionInfo
+  { sectionParameters :: !SlotWord, sectionEntityCount :: !Int
+  , earlierSections :: !Sections }
+
 data Slab = Slab
-  { objectWords :: !ByteArray, rootSlot :: !SlotWord }
+  { objectWords :: !ByteArray, rootSlot :: !SlotWord
+  , rootCoordinates :: !Roots, fileSections :: !Sections }
 
--- A frame is exactly two Int words: the grammar tag and previous frame depth.
--- Typed and Named share object kind 1; Header and
--- Aggregate share kind 0. A tag is live only while the production is open.
+-- These are grammar states, not allocated DATA/exchange objects.
 data Frame = Aggregate | Typed | Named | Complex | Header | Exchange | Section | Assignment
-  deriving (Enum)
 
--- One arena: completed objects occupy the low prefix; a single stack of
--- frames and pending slots occupies the high suffix. All coordinates count
--- words. Stack depths are measured from the end, so they survive relocation.
--- Invariant: wordFrontier + stackDepth <= arena capacity in words.
+data Slots = NoSlots | SlotCons
+  { pendingSlot :: !SlotWord, remainingSlots :: !Slots }
+
+data Frames = NoFrames | FrameCons
+  { production :: !Frame, parentCount :: !Int, parentSlots :: !Slots
+  , entitiesAtOpen :: !Int, parentFrames :: !Frames }
+
+-- The arena contains only completed objects. Open arguments and enclosing
+-- productions live in ordinary strict data stacks, never in its spare bytes.
 data BuildState s = BuildState
   { cursor :: !Int, entities :: !Int
   , buffer :: !(MutableByteArray s), wordFrontier :: !Int
-  , stackDepth :: !Int, frameDepth :: !Int }
+  , pendingCount :: !Int, pendingSlots :: !Slots, frames :: !Frames
+  , completedRoots :: !Roots, completedSections :: !Sections }
 
 problem :: Int -> String -> String
 problem pos message = "byte " ++ show pos ++ ": " ++ message
@@ -180,8 +194,8 @@ advance !used !count
   | count < 0 || count > 0x1000000000000 - used = throwSTE "slab exceeds 48-bit word offsets"
   | otherwise = pure (used + count)
 
--- Grow the sole arena, preserving its live prefix and suffix. No absolute
--- stack address escapes this operation. The requested extent counts words.
+-- Grow the sole arena, preserving only its completed-object prefix.
+-- The requested extent counts words.
 ensure :: Int -> BuildState s -> STE String s (BuildState s)
 ensure !needed st = do
   capacityBytes <- getSizeofMutableByteArray (buffer st)
@@ -195,75 +209,85 @@ ensure !needed st = do
     size <- grow capacity
     new <- newByteArray (8*size)
     copyMutableByteArray new 0 (buffer st) 0 (8 * wordFrontier st)
-    let !depth = stackDepth st
-    copyMutableByteArray new (8*(size-depth)) (buffer st) (8*(capacity-depth)) (8*depth)
     pure $! st { buffer = new }
 
 push :: SlotWord -> BuildState s -> STE String s (BuildState s)
-push slot st = do
-  let !i = stackDepth st
-  end <- advance i 1
-  next <- ensure (wordFrontier st + end) st
-  size <- getSizeofMutableByteArray (buffer next)
-  writeByteArray (buffer next) (size `quot` 8 - end) (slotBits slot)
-  pure $! next { stackDepth = end }
+push slot st = pure $! st
+  { pendingCount = pendingCount st + 1
+  , pendingSlots = SlotCons slot (pendingSlots st) }
 
 open :: Frame -> BuildState s -> STE String s (BuildState s)
-open tag st = do
-  end <- advance (stackDepth st) 2
-  next <- ensure (wordFrontier st + end) st
-  size <- getSizeofMutableByteArray (buffer next)
-  let !at = size `quot` 8 - end
-  writeByteArray (buffer next) (at+1) (fromEnum tag)
-  writeByteArray (buffer next) at (frameDepth st)
-  pure $! next { stackDepth = end, frameDepth = end }
+open tag st = pure $! st
+  { pendingCount = 0, pendingSlots = NoSlots
+  , frames = FrameCons tag (pendingCount st) (pendingSlots st)
+                       (entities st) (frames st) }
+
+-- Publish a finished assignment, removing its temporary argument-stack entry.
+publish :: BuildState s -> STE String s (BuildState s)
+publish st = case pendingSlots st of
+  SlotCons slot rest | Just coordinate <- asRef slot -> pure $! st
+    { pendingCount = pendingCount st - 1, pendingSlots = rest
+    , completedRoots = RootCons coordinate (completedRoots st) }
+  _ -> throwSTE "expected a completed object coordinate"
 
 reserve :: Word8 -> Int -> BuildState s -> STE String s (BuildState s)
 reserve kind count st = do
   let !base = wordFrontier st
   header <- checked (packHeader kind count)
   end <- advance base (count+1)
-  next <- ensure (end + stackDepth st) st
+  next <- ensure end st
   writeByteArray (buffer next) base header
   pure $! next { wordFrontier = end }
 
--- Fold the pending suffix into the object's positional slots, in source order.
--- Children were pushed toward lower addresses; reading by increasing depth
--- recovers their original order. There is no intermediate list or result tree.
+-- Reverse cons order is consumed directly into descending positional slots.
+-- No intermediate reversal and no packed scratch storage.
 close :: BuildState s -> STE String s (BuildState s)
-close st = do
-  let !depth = frameDepth st
-      !base = wordFrontier st
-  when (depth < 2) (throwSTE "empty grammar stack")
-  oldSize <- getSizeofMutableByteArray (buffer st)
-  let !at = oldSize `quot` 8 - depth
-  tag <- readByteArray (buffer st) (at+1)
-  previous <- readByteArray (buffer st) at
-  let !n = stackDepth st - depth
-  when (n < 0) (throwSTE "invalid pending slot base")
-  kind <- case toEnum tag of
-    Aggregate -> pure 0
-    Typed | n /= 2 -> throwSTE (problem (cursor st) "typed value needs one argument")
-          | otherwise -> pure 1
-    Named -> pure 1
-    Complex -> pure 8
-    Header -> pure 0
-    Exchange | n < 2 -> throwSTE (problem (cursor st) "missing DATA section")
-             | otherwise -> pure 9
-    Section -> pure 10
-    Assignment -> pure 11
-  next <- reserve kind n st
-  size <- getSizeofMutableByteArray (buffer next)
-  let !first = size `quot` 8 - depth - 1
-      fill !i
-        | i == n = pure ()
-        | otherwise = do
-            word <- readByteArray (buffer next) (first-i)
-            writeByteArray (buffer next) (base+1+i) (word :: Word64)
-            fill (i+1)
-  fill 0
-  slot <- checked (refSlot (WordOffset base))
-  push slot next { stackDepth = depth-2, frameDepth = previous }
+close st = case frames st of
+  NoFrames -> throwSTE "empty grammar stack"
+  FrameCons tag oldCount oldSlots mark parents -> do
+    let !base = wordFrontier st
+        !n = pendingCount st
+        restore next = next
+          { pendingCount = oldCount, pendingSlots = oldSlots, frames = parents }
+    case tag of
+      Section -> case pendingSlots st of
+        SlotCons parameters NoSlots -> do
+          let !roots = case asRef parameters of
+                Just coordinate -> RootCons coordinate (completedRoots st)
+                Nothing -> completedRoots st
+          -- Parameters are published after the section's entities; this order
+          -- is reflected by the writer, without reversing the root list.
+          pure $! (restore st)
+            { completedSections = SectionInfo parameters (entities st - mark)
+                                              (completedSections st)
+            , completedRoots = roots }
+        _ -> throwSTE "expected DATA parameters only on section stack"
+      Exchange -> case pendingSlots st of
+        SlotCons header NoSlots -> push header (restore st)
+        _ -> throwSTE "expected completed HEADER"
+      _ -> do
+        kind <- case tag of
+          Aggregate -> pure 0
+          Typed | n /= 2 -> throwSTE (problem (cursor st) "typed value needs one argument")
+                | otherwise -> pure 1
+          Named -> pure 1
+          Complex -> pure 8
+          Header -> pure 0
+          Assignment -> pure 11
+        next <- reserve kind n st
+        let fill !i NoSlots
+              | i == base = pure ()
+              | otherwise = throwSTE "pending slot count mismatch"
+            fill !i (SlotCons slot rest) = do
+              writeByteArray (buffer next) i (slotBits slot)
+              fill (i-1) rest
+        fill (base+n) (pendingSlots st)
+        slot <- checked (refSlot (WordOffset base))
+        let !restored = restore next
+            !rooted = case tag of
+              Header -> restored { completedRoots = RootCons (WordOffset base) (completedRoots st) }
+              _ -> restored
+        push slot rooted
 
 box :: Word8 -> Word64 -> BuildState s -> STE String s (BuildState s)
 box kind payload st = do
@@ -282,7 +306,7 @@ atom src kind start end st = do
       !dst = 8*(base+1)
   header <- checked (packHeader kind len)
   frontier <- advance base (wordsNeeded+1)
-  next <- ensure (frontier + stackDepth st) st
+  next <- ensure frontier st
   writeByteArray (buffer next) base header
   copyPtrToMutableByteArray (buffer next) dst (plusPtr src start :: Ptr Word8) len
   setByteArray (buffer next) (dst+len) (8*wordsNeeded-len) (0 :: Word8)
@@ -290,7 +314,7 @@ atom src kind start end st = do
   push slot next { wordFrontier = frontier }
 
 -- The strict StateT boundary exposes the machine as one named record. Every
--- grammar transition below is a saturated tail call. Only the packed rear
+-- grammar transition below is a saturated tail call. Only the strict data
 -- stack remembers enclosing productions; a child never returns to its parent
 -- via a suspended Haskell parser.
 walk :: Word8 -> B.ByteString -> Ptr Word8 -> StateT (BuildState s) (STE String s) ()
@@ -356,7 +380,7 @@ walk entry src ptr = StateT $ \initial -> do
           body = if B.head bs == 33 then B.tail bs else bs
       unless (identifier body) (throwSTE (problem begin "expected constructor name"))
       frame <- open tag st
-      -- The name occupies slot zero of the pending suffix.
+      -- The name becomes positional slot zero when the strict argument stack closes.
       next <- atom ptr 2 begin end frame
       arguments next
 
@@ -377,32 +401,29 @@ walk entry src ptr = StateT $ \initial -> do
 
     -- A slot just became available. The enclosing grammar tag determines
     -- what token must follow it, not the representation of the slot itself.
-    after st
-      | frameDepth st == 0 = pure ((),st)
-      | otherwise = do
-          size <- getSizeofMutableByteArray (buffer st)
-          tag <- readByteArray (buffer st) (size `quot` 8 - frameDepth st + 1)
-          case toEnum tag of
-            Aggregate -> separator st
-            Typed -> separator st
-            Named -> separator st
-            Complex | peek src st == 41 -> endGroup st
-                    | otherwise -> named Named st
-            Header -> do
-              next <- punct src 59 st
-              headers next
-            Exchange -> sections st
-            Section -> do
-              next <- punct src 59 st
-              assignments next
-            Assignment -> do
-              next <- punct src 59 st
-              row <- close next
-              assignments $! row { entities = entities row + 1 }
+    after st = case frames st of
+      NoFrames -> pure ((),st)
+      FrameCons tag _ _ _ _ -> case tag of
+        Aggregate -> separator st
+        Typed -> separator st
+        Named -> separator st
+        Complex | peek src st == 41 -> endGroup st
+                | otherwise -> named Named st
+        Header -> do
+          next <- punct src 59 st
+          headers next
+        Exchange -> sections st
+        Section -> do
+          next <- punct src 59 st
+          assignments next
+        Assignment -> do
+          next <- punct src 59 st
+          row <- close next
+          rooted <- publish row
+          assignments $! rooted { entities = entities rooted + 1 }
 
-    -- 9 exchange [header aggregate, DATA sections ...]
-    -- 10 DATA [parameters aggregate or $, assignments ...]
-    -- 11 assignment [positive external id box, simple or complex record]
+    -- Assignment kind 11 retains the existing STEP-id/record representation.
+    -- HEADER and section grammar states do not collect entity references.
     keyword expected st = do
       end <- tokenEnd src st
       unless (logical src (cursor st) end == expected)
@@ -460,18 +481,24 @@ walk entry src ptr = StateT $ \initial -> do
 load :: Word8 -> B.ByteString -> Either String (Slab,Int)
 load entry src = handleSTE id $ do
   arena <- newByteArray 4096
-  let initial = BuildState 0 0 arena 0 0 0
+  let initial = BuildState 0 0 arena 0 0 NoSlots NoFrames NoRoots NoSections
       (owner,start,_) = BI.toForeignPtr src
       ptr = plusPtr (unsafeForeignPtrToPtr owner) start
   ((), final) <- runStateT (walk entry src ptr) initial
   touch owner
   unless (cursor final == B.length src) (throwSTE (problem (cursor final) "unexpected token"))
-  unless (frameDepth final == 0 && stackDepth final == 1) (throwSTE "expected one complete root")
-  capacity <- getSizeofMutableByteArray (buffer final)
-  root <- readByteArray (buffer final) (capacity `quot` 8 - 1)
-  -- freezeByteArray copies exactly this prefix into a fresh immutable array.
+  root <- case (frames final, pendingSlots final) of
+    (NoFrames, SlotCons slot NoSlots) -> pure slot
+    _ -> throwSTE "expected completed parse with empty frame stack"
+  -- freezeByteArray copies exactly the completed prefix, with no scratch tail.
   heap <- freezeByteArray (buffer final) 0 (8 * wordFrontier final)
-  let !slab = Slab heap (SlotWord root)
+  let !roots = if entry == 9 then completedRoots final else
+        case asRef root of
+          Just coordinate -> RootCons coordinate NoRoots
+          Nothing -> case asIntBox root of
+            Just coordinate -> RootCons coordinate NoRoots
+            Nothing -> NoRoots
+      !slab = Slab heap root roots (completedSections final)
       !count = entities final
   pure (slab,count)
 
@@ -485,7 +512,7 @@ loadFile = load 9
 -- Follow slots in syntactic order. Objects may be shared or placed anywhere
 -- in the slab. As for the builder, references must form an acyclic graph.
 render :: Word8 -> Slab -> Either String Out.Builder
-render mode (Slab heap root) = do
+render mode (Slab heap root roots fileLayout) = do
   unless (sizeofByteArray heap `rem` 8 == 0) (Left "misaligned slab length")
   case mode of
     9 -> exchange root
@@ -553,39 +580,41 @@ render mode (Slab heap root) = do
               field <- value (slot i)
               let comma = if i == p then mempty else ","
               go (i+1) (prefix <> comma <> field)
-    exchange s = do
-      (kind,n,p) <- object s
-      unless (kind == 9 && n >= 2) (Left "invalid exchange")
-      (hk,hn,hp) <- object (slot p)
+    exchange header = do
+      (hk,hn,hp) <- object header
       unless (hk == 0) (Left "invalid HEADER")
       hs <- headers hp (hp+hn) "ISO-10303-21;\nHEADER;\n"
-      ds <- sections (p+1) (p+n) (hs <> "ENDSEC;\n")
-      pure (ds <> "END-ISO-10303-21;\n")
+      ds <- sections fileLayout roots "END-ISO-10303-21;\n"
+      pure (hs <> "ENDSEC;\n" <> ds)
     headers !i !end !prefix
       | i == end = Right prefix
       | otherwise = do
           header <- record False (slot i)
           headers (i+1) end (prefix <> header <> ";\n")
-    sections !i !end !prefix
-      | i == end = Right prefix
-      | otherwise = do
-          (kind,n,p) <- object (slot i)
-          unless (kind == 10 && n >= 1) (Left "invalid DATA section")
-          params <- if slot p == missingSlot then Right mempty else do
-            (pk,pn,pp) <- object (slot p)
-            unless (pk == 0) (Left "invalid DATA parameters")
-            arguments pp pn
-          rows <- assignments (p+1) (p+n) (prefix <> "DATA" <> params <> ";\n")
-          sections (i+1) end (rows <> "ENDSEC;\n")
-    assignments !i !end !prefix
-      | i == end = Right prefix
-      | otherwise = do
-          (kind,n,p) <- object (slot i)
-          unless (kind == 11 && n == 2) (Left "invalid assignment")
-          (ik,width,idAt) <- object (slot p)
-          unless (ik == 6 && width == 1 && raw idAt /= 0) (Left "invalid entity id")
-          rhs <- record True (slot (p+1))
-          assignments (i+1) end (prefix <> "#" <> Out.word64Dec (raw idAt) <> "=" <> rhs <> ";\n")
+    sections NoSections _ suffix = Right suffix
+    sections (SectionInfo parameters count previous) coordinates suffix = do
+      (params, entityRoots) <- if parameters == missingSlot
+        then Right (mempty,coordinates)
+        else do
+          (pk,pn,pp) <- object parameters
+          unless (pk == 0) (Left "invalid DATA parameters")
+          rendered <- arguments pp pn
+          case coordinates of
+            RootCons coordinate rest | asRef parameters == Just coordinate ->
+              Right (rendered,rest)
+            _ -> Left "missing DATA parameter root"
+      (rows,rest) <- assignments count entityRoots mempty
+      sections previous rest ("DATA" <> params <> ";\n" <> rows <> "ENDSEC;\n" <> suffix)
+    assignments 0 coordinates prefix = Right (prefix,coordinates)
+    assignments !n (RootCons coordinate rest) prefix = do
+      (kind,width,p) <- target coordinate
+      unless (kind == 11 && width == 2) (Left "invalid assignment")
+      (ik,idWidth,idAt) <- object (slot p)
+      unless (ik == 6 && idWidth == 1 && raw idAt /= 0) (Left "invalid entity id")
+      rhs <- record True (slot (p+1))
+      let row = "#" <> Out.word64Dec (raw idAt) <> "=" <> rhs <> ";\n"
+      assignments (n-1) rest (row <> prefix)
+    assignments _ NoRoots _ = Left "missing entity root"
     components !i !end !prefix
       | i == end = Right (prefix <> ")")
       | otherwise = do

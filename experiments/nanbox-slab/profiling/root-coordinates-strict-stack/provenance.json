@@ -1,0 +1,52 @@
+{
+  "parent_commit": "d53ad31",
+  "branch": "experiment/nanbox-root-coordinates-strict-stack",
+  "source_sha3_256": "f4b4190ba9aef8a7d8cb3e8d790879e73b02f95dd9f893eda69d4bc2c5b32f6b",
+  "flags": {
+    "O2": true,
+    "g2": true,
+    "prof": false,
+    "no_tests": true
+  },
+  "raw_artifacts": [
+    {
+      "path": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order/dist-root-stack-profile-work/step-slab",
+      "bytes": 3076920,
+      "sha3_256": "eed3090ebb31af8359626290f33fe24606c1cbb6a07fb3c1f3e61845fb498e53"
+    },
+    {
+      "path": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order/dist-root-stack-profile-work/cpu-time.data",
+      "bytes": 116279496,
+      "sha3_256": "09739e025d7b1ccdbdface180f1b39686588dbee818963cd93ddc1209bc923de"
+    },
+    {
+      "path": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order/dist-root-stack-profile-work/ibs-fetch.data",
+      "bytes": 3037768,
+      "sha3_256": "5563ca378e97581f193d3b9efd12f39e152429d46a9a1d1d15bde321502b14f7"
+    },
+    {
+      "path": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order/dist-root-stack-profile-work/ibs-op.data",
+      "bytes": 1389320,
+      "sha3_256": "1eb3ef78058eff635df30eb106099f6cb27961d05073988e0d0d240b7e89d108"
+    }
+  ],
+  "verification": "Cabal build and GHC Core/STG lint passed; eight full Voron profiling runs exited 0. No tests or writer runs.",
+  "profile_exports": [
+    "perf report --stdio --no-children --call-graph none --sort dso,symbol,srcline --show-total-period -n -i cpu-time.data",
+    "perf script -G -i cpu-time.data -F ip,sym,dso,period",
+    "perf script -i ibs-op.data -F ip,sym,srcline,period"
+  ],
+  "export_note": "perf script does not accept --no-call-graph; corrected to documented -G. No workload rerun was required.",
+  "build_command": [
+    "cabal",
+    "build",
+    "exe:step-slab",
+    "--builddir=dist-slab-root-stack",
+    "-O2",
+    "--enable-debug-info=2",
+    "--disable-profiling",
+    "--disable-library-profiling",
+    "--disable-tests",
+    "-v2"
+  ]
+}
