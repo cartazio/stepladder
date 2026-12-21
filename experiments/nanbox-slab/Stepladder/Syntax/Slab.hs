@@ -1,5 +1,5 @@
-{-# LANGUAGE BangPatterns, MagicHash, OverloadedStrings, StandaloneKindSignatures #-}
-{-# LANGUAGE UnboxedSums, UnliftedDatatypes #-}
+{-# LANGUAGE BangPatterns, MagicHash, OverloadedStrings #-}
+{-# LANGUAGE UnboxedSums #-}
 
 -- | STEP parameters, records and exchange files, independent of schema. Offsets in
 -- references count words; offsets in the two-word atom descriptors count bytes.
@@ -10,8 +10,7 @@ module Stepladder.Syntax.Slab
 import Control.Monad (unless, when)
 import Control.Monad.Primitive (touch)
 import Control.Monad.STE (STE, handleSTE, throwSTE)
-import Control.Monad.Trans.Class (lift)
-import Control.Monad.Trans.State.Strict (StateT, get, put, runStateT)
+import Control.Monad.Trans.State.Strict (StateT(..))
 import qualified Data.ByteString as B
 import qualified Data.ByteString.Builder as Out
 import qualified Data.ByteString.Internal as BI
@@ -20,13 +19,12 @@ import qualified Data.ByteString.Short.Internal as Short
 import Data.Int (Int64)
 import Data.Primitive.ByteArray
   ( ByteArray, MutableByteArray, copyPtrToMutableByteArray, indexByteArray
-  , newByteArray, sizeofByteArray, getSizeofMutableByteArray, unsafeFreezeByteArray
-  , writeByteArray )
+  , newByteArray, sizeofByteArray, getSizeofMutableByteArray, freezeByteArray
+  , copyMutableByteArray, readByteArray, writeByteArray )
 import Data.Word (Word8, Word64)
 import Foreign.ForeignPtr.Unsafe (unsafeForeignPtrToPtr)
 import Foreign.Ptr (Ptr, plusPtr)
-import GHC.Exts (Int(I#), Int#, UnliftedType, Word64#)
-import GHC.Word (Word64(W64#))
+import GHC.Exts (Int(I#))
 import Stepladder.Internal.Label (decimalLabel#)
 import Stepladder.Numeric (decodeReal, encodeReal)
 import Stepladder.Syntax.Slot
@@ -35,24 +33,21 @@ import StructuralIndex (comment, quoted)
 data Slab = Slab
   { objectWords :: !ByteArray, bytePool :: !ByteArray, rootSlot :: !SlotWord }
 
--- A plan is a reversed spine of positional slots. Numeric words are final;
--- only references still need placement. Atom spans borrow no source owner.
-type Children :: UnliftedType
-data Children = Nil
-  | Immediate { bits# :: Word64#, rest :: Children }
-  | Box { kind# :: Int#, payload# :: Word64#, rest :: Children }
-  | Atom { kind# :: Int#, start# :: Int#, width# :: Int#, rest :: Children }
-  | Parent { kind# :: Int#, arity# :: Int#, nested :: Children, rest :: Children }
+-- A frame is exactly two Int words: the grammar tag and the pending-slot
+-- frontier saved on entry. Typed and Named share object kind 1; Header and
+-- Aggregate share kind 0. A tag is live only while the production is open.
+data Frame = Aggregate | Typed | Named | Complex | Header | Exchange | Section | Assignment
+  deriving (Enum)
 
-data Scan = Scan
-  { cursor :: !Int, totalWords :: !Int, totalBytes :: !Int, entities :: !Int
-  , arity :: !Int, children :: Children }
-
+-- Frontiers count 64-bit words except for byteFrontier, which counts bytes.
+-- Only the used prefixes are copied on growth. Frames and pending are scratch
+-- space; neither is reachable from a completed slab.
 data BuildState s = BuildState
-  { buffer :: !(MutableByteArray s), wordFrontier :: !Int
-  , poolBuffer :: !(MutableByteArray s), byteFrontier :: !Int }
-
-type Build s = StateT (BuildState s) (STE String s)
+  { cursor :: !Int, entities :: !Int
+  , buffer :: !(MutableByteArray s), wordFrontier :: !Int
+  , poolBuffer :: !(MutableByteArray s), byteFrontier :: !Int
+  , pending :: !(MutableByteArray s), slotTop :: !Int
+  , frames :: !(MutableByteArray s), frameTop :: !Int }
 
 problem :: Int -> String -> String
 problem pos message = "byte " ++ show pos ++ ": " ++ message
@@ -71,33 +66,44 @@ skip src end = go
     go !i
       | p == end = Right p
       | byte p == 32 = go (p+1)
-      | byte p == 47 && q < end && byte q == 42 =
-          case comment src end p (q+1) of
-            (# err | #) -> Left (show err)
-            (# | j #) -> go (I# j)
-      | byte p == 92 && q < end && (byte q == 78 || byte q == 70)
-        && r < end && byte r == 92 = go (r+1)
+      | byte p == 47 =
+          let !q = next (p+1)
+          in if q < end && byte q == 42 then
+               case comment src end p (q+1) of
+                 (# err | #) -> Left (show err)
+                 (# | j #) -> go (I# j)
+             else Right p
+      | byte p == 92 =
+          let !q = next (p+1)
+          in if q < end && (byte q == 78 || byte q == 70) then
+               let !r = next (q+1)
+               in if r < end && byte r == 92 then go (r+1) else Right p
+             else Right p
       | otherwise = Right p
-      where p = next i; q = next (p+1); r = next (q+1)
+      where !p = next i
 
 -- The cursor always points to the first non-trivia byte, or EOF. Physical
 -- controls may occur inside tokens; no normalized document copy is made.
-peek :: B.ByteString -> Scan -> Word8
+peek :: B.ByteString -> BuildState s -> Word8
 peek src st
   | cursor st == B.length src = 0
   | otherwise = B.index src (cursor st)
 
-following :: B.ByteString -> Scan -> Int -> Either String Scan
+checked :: Either String a -> STE String s a
+checked (Left err) = throwSTE err
+checked (Right x) = pure x
+
+following :: B.ByteString -> BuildState s -> Int -> STE String s (BuildState s)
 following src st end = do
-  i <- skip src (B.length src) end
+  i <- checked (skip src (B.length src) end)
   pure $! st { cursor = i }
 
-punct :: B.ByteString -> Word8 -> Scan -> Either String Scan
+punct :: B.ByteString -> Word8 -> BuildState s -> STE String s (BuildState s)
 punct src c st
   | peek src st == c = following src st (cursor st + 1)
-  | otherwise = Left (problem (cursor st) ("expected " ++ [toEnum (fromIntegral c)]))
+  | otherwise = throwSTE (problem (cursor st) ("expected " ++ [toEnum (fromIntegral c)]))
 
-tokenEnd :: B.ByteString -> Scan -> Either String Int
+tokenEnd :: B.ByteString -> BuildState s -> Either String Int
 tokenEnd src st
   | start == size = Left (problem start "unexpected end of input")
   | c == 39 || c == 34 = case quoted src size c start (start+1) of
@@ -157,250 +163,290 @@ advance !used !count
   | count < 0 || count > 0x1000000000000 - used = Left "slab exceeds 48-bit word offsets"
   | otherwise = Right (used + count)
 
--- A child charges the words for its own object. Its positional slot is
--- charged exactly once, when the containing parent closes. The root has no
--- containing parent: its slot lives in Slab rather than the word array.
-inside :: Scan -> Scan
-inside st = st { arity = 0, children = Nil }
+-- Four 4 KiB arenas, all sized in bytes here. Grow directly to the first
+-- doubling which covers the requested extent, even for a single large token.
+ensure :: MutableByteArray s -> Int -> Int -> STE String s (MutableByteArray s)
+ensure old !used !needed = do
+  capacity <- getSizeofMutableByteArray old
+  if needed <= capacity then pure old else do
+    let grow !n
+          | n >= needed = pure n
+          | n > maxBound `quot` 2 = throwSTE "arena doubling overflow"
+          | otherwise = grow (n*2)
+    size <- grow capacity
+    new <- newByteArray size
+    copyMutableByteArray new 0 old 0 used
+    pure new
 
-parent :: Int -> Scan -> Scan -> Either String Scan
-parent (I# k) outer inner = do
-  let !(I# n) = arity inner
-  total <- advance (totalWords inner) (1 + arity inner)
-  pure $! inner { totalWords = total, arity = arity outer + 1
-                , children = Parent k n (children inner) (children outer) }
+push :: SlotWord -> BuildState s -> STE String s (BuildState s)
+push slot st = do
+  let !i = slotTop st
+  end <- checked (advance i 1)
+  stack <- ensure (pending st) (8*i) (8*end)
+  writeByteArray stack i (slotBits slot)
+  pure $! st { pending = stack, slotTop = end }
 
-immediate :: SlotWord -> Scan -> Scan
-immediate (SlotWord (W64# bits)) st =
-  st { arity = arity st + 1, children = Immediate bits (children st) }
+open :: Frame -> BuildState s -> STE String s (BuildState s)
+open tag st = do
+  let !i = frameTop st
+  when (i > maxBound `quot` 8 - 2) (throwSTE "frame stack overflow")
+  stack <- ensure (frames st) (8*i) (8*(i+2))
+  writeByteArray stack i (fromEnum tag)
+  writeByteArray stack (i+1) (slotTop st)
+  pure $! st { frames = stack, frameTop = i+2 }
 
-box :: Int -> Word64 -> Scan -> Either String Scan
-box (I# k) (W64# bits) st = do
-  total <- advance (totalWords st) 2
-  pure $! st { totalWords = total, arity = arity st + 1
-             , children = Box k bits (children st) }
-
-atom :: Int -> Int -> Scan -> Either String Scan
-atom (I# k) end st = do
-  let !(I# start) = cursor st
-      !width@(I# len) = end - cursor st
-  when (width < 0 || width > maxBound - totalBytes st) (Left "pool offset overflow")
-  total <- advance (totalWords st) 3
-  pure $! st { totalWords = total, totalBytes = totalBytes st + width
-             , arity = arity st + 1, children = Atom k start len (children st) }
-
-scalar :: B.ByteString -> Scan -> Either String Scan
-scalar src st = do
-  end <- tokenEnd src st
-  let start = cursor st
-      bs = logical src start end
-      bad message = Left (problem start message)
-  next <- case B.index src start of
-    36 | B.length bs == 1 -> Right (immediate missingSlot st)
-    42 | B.length bs == 1 -> Right (immediate derivedSlot st)
-    -- Input literals are assumed valid. The lexical scan has already found
-    -- their extent; preserve the bytes without decoding their contents.
-    39 -> atom 3 end st
-    34 -> atom 7 end st
-    46 | B.length bs >= 3 && B.last bs == 46 && identifier (B.init (B.tail bs)) ->
-      atom 4 end st
-    35 -> do
-      n <- magnitude (B.tail bs)
-      if n == 0 then bad "expected positive STEP id" else box 6 n st
-    _ | B.elem 46 bs -> case decodeReal bs of
-          Left err -> bad (show err)
-          Right x -> do
-            slot <- realSlot x
-            pure $! immediate slot st
-      | otherwise -> do
-          i <- integer bs
-          case smallIntSlot i of
-            Just s -> pure $! immediate s st
-            Nothing -> box 5 (fromIntegral i) st
-  following src next end
-
-valueAt :: B.ByteString -> Scan -> Either String Scan
-valueAt src st
-  | c == 40 = argumentsAt src (inside st) >>= parent 0 st
-  | c == 33 || c == 95 || (65 <= c && c <= 90) = do
-      result <- namedAt src st
-      case children result of
-        Parent { arity# = 2# } -> Right result
-        _ -> Left (problem (cursor st) "typed value needs one argument")
-  | otherwise = scalar src st
-  where c = peek src st
-
-argumentsAt :: B.ByteString -> Scan -> Either String Scan
-argumentsAt src st = do
-  first <- punct src 40 st
-  if peek src first == 41 then punct src 41 first else loop first
-  where
-    loop current = do
-      next <- valueAt src current
-      if peek src next == 44 then punct src 44 next >>= loop else punct src 41 next
-
-namedAt :: B.ByteString -> Scan -> Either String Scan
-namedAt src st = do
-  end <- tokenEnd src st
-  let bs = logical src (cursor st) end
-      body = if B.head bs == 33 then B.tail bs else bs
-  unless (identifier body) (Left (problem (cursor st) "expected constructor name"))
-  -- Name is the first pushed slot, hence the final write in the reversed spine.
-  label <- atom 2 end (inside st)
-  open <- following src label end
-  argumentsAt src open >>= parent 1 st
-
-recordAt :: B.ByteString -> Scan -> Either String Scan
-recordAt src st
-  | peek src st == 40 = punct src 40 (inside st) >>= components
-  | otherwise = namedAt src st
-  where
-    components current = do
-      next <- namedAt src current
-      if peek src next == 41
-        then punct src 41 next >>= parent 8 st
-        else components next
-
--- 9 exchange [header aggregate, DATA sections ...]
--- 10 DATA [parameters aggregate or $, assignments ...]
--- 11 assignment [positive external id box, simple or complex record]
-exchangeAt :: B.ByteString -> Scan -> Either String Scan
-exchangeAt src start = do
-  h <- keyword "ISO-10303-21" start >>= semi >>= keyword "HEADER" >>= semi
-  hs <- headers (inside h)
-  doc <- parent 0 h hs
-  sections doc
-  where
-    semi = punct src 59
-    keyword expected st = do
-      end <- tokenEnd src st
-      unless (logical src (cursor st) end == expected)
-        (Left (problem (cursor st) ("expected " ++ show expected)))
-      following src st end
-    headers st = do
-      end <- tokenEnd src st
-      after <- following src st end
-      if logical src (cursor st) end == "ENDSEC" && peek src after == 59
-        then semi after
-        else namedAt src st >>= semi >>= headers
-    sections st = do
-      end <- tokenEnd src st
-      after <- following src st end
-      case logical src (cursor st) end of
-        "DATA" -> do
-          let initial = inside after
-          params <- if peek src initial == 40
-            then argumentsAt src (inside initial) >>= parent 0 initial
-            else pure (immediate missingSlot initial)
-          finished <- semi params >>= assignments
-          parent 10 st finished >>= sections
-        "END-ISO-10303-21" | arity st > 1 -> semi after >>= parent 9 start
-                           | otherwise -> Left (problem (cursor st) "missing DATA section")
-        section -> Left (problem (cursor st) ("unsupported exchange section " ++ show section))
-    assignments st
-      | peek src st == 35 = do
-          label <- scalar src (inside st)
-          body <- punct src 61 label >>= recordAt src >>= semi
-          next <- parent 11 st body
-          assignments $! next { entities = entities next + 1 }
-      | otherwise = keyword "ENDSEC" st >>= semi
-
-failure :: String -> Build s a
-failure = lift . throwSTE
-
-checked :: Either String a -> Build s a
-checked = either failure pure
-
-write :: Int -> Word64 -> Build s ()
-write !i !w = do
-  st <- get
-  unless (i >= 0 && i < wordFrontier st) (failure "write outside reserved slab")
-  lift (writeByteArray (buffer st) i w)
-
-reserve :: Word8 -> Int -> Build s Int
-reserve kind count = do
-  st <- get
+reserve :: Word8 -> Int -> BuildState s -> STE String s (BuildState s)
+reserve kind count st = do
   let !base = wordFrontier st
   header <- checked (packHeader kind count)
-  end <- checked (advance base (1+count))
-  bytes <- lift (getSizeofMutableByteArray (buffer st))
-  when (end > bytes `quot` 8) (failure "slab capacity exceeded")
-  put $! st { wordFrontier = end }
-  write base header
-  pure base
+  end <- checked (advance base (count+1))
+  arena <- ensure (buffer st) (8*base) (8*end)
+  writeByteArray arena base header
+  pure $! st { buffer = arena, wordFrontier = end }
 
-reference :: Int -> Build s SlotWord
-reference = checked . refSlot . WordOffset
+-- Collapse exactly the live suffix belonging to this production. Its children
+-- were pushed in source order, so no fixup, reversal or arity pass is needed.
+close :: BuildState s -> STE String s (BuildState s)
+close st = do
+  let !top = frameTop st - 2
+      !base = wordFrontier st
+  when (top < 0) (throwSTE "empty grammar stack")
+  tag <- readByteArray (frames st) top
+  saved <- readByteArray (frames st) (top+1)
+  let !n = slotTop st - saved
+  when (saved < 0 || n < 0) (throwSTE "invalid pending slot base")
+  kind <- case toEnum tag of
+    Aggregate -> pure 0
+    Typed | n /= 2 -> throwSTE (problem (cursor st) "typed value needs one argument")
+          | otherwise -> pure 1
+    Named -> pure 1
+    Complex -> pure 8
+    Header -> pure 0
+    Exchange | n < 2 -> throwSTE (problem (cursor st) "missing DATA section")
+             | otherwise -> pure 9
+    Section -> pure 10
+    Assignment -> pure 11
+  next <- reserve kind n st
+  copyMutableByteArray (buffer next) (8*(base+1)) (pending st) (8*saved) (8*n)
+  slot <- checked (refSlot (WordOffset base))
+  push slot next { frameTop = top, slotTop = saved }
 
--- Reservation precedes emission of every child, including slot zero. The
--- source owner is held once by build; no plan node or frozen object owns it.
-emit :: Ptr Word8 -> Int -> Children -> Build s SlotWord
-emit _ _ Nil = failure "expected planned slot"
-emit _ _ Immediate { bits# = w } = pure (SlotWord (W64# w))
-emit _ _ Box { kind# = k, payload# = payload } = do
-  let kind = fromIntegral (I# k)
-  base <- reserve kind 1
-  write (base+1) (W64# payload)
-  if kind == 5 then checked (intBoxSlot (WordOffset base)) else reference base
-emit src size Atom { kind# = k, start# = start, width# = width } = do
-  base <- reserve (fromIntegral (I# k)) 2
-  st <- get
-  let !dst = byteFrontier st
-      !begin = I# start
-      !len = I# width
-  capacity <- lift (getSizeofMutableByteArray (poolBuffer st))
-  unless (len >= 0 && begin >= 0 && begin <= size-len && dst <= capacity-len)
-    (failure "copy outside source or pool")
-  lift (copyPtrToMutableByteArray (poolBuffer st) dst (plusPtr src begin :: Ptr Word8) len)
-  put $! st { byteFrontier = dst + len }
-  write (base+1) (fromIntegral dst)
-  write (base+2) (fromIntegral len)
-  reference base
-emit src size Parent { kind# = k, arity# = n, nested = entries } = do
-  base <- reserve (fromIntegral (I# k)) (I# n)
-  let fill !i Nil = unless (i == base) (failure "short child spine")
-      fill !i child = do
-        when (i <= base) (failure "long child spine")
-        slot <- emit src size child
-        write i (slotBits slot)
-        fill (i-1) (rest child)
-  fill (base + I# n) entries
-  reference base
+box :: Word8 -> Word64 -> BuildState s -> STE String s (BuildState s)
+box kind payload st = do
+  let !base = wordFrontier st
+  next <- reserve kind 1 st
+  writeByteArray (buffer next) (base+1) payload
+  slot <- checked (if kind == 5 then intBoxSlot (WordOffset base) else refSlot (WordOffset base))
+  push slot next
 
-build :: B.ByteString -> Scan -> Either String Slab
-build src plan = do
-  unless (cursor plan == B.length src) (Left (problem (cursor plan) "unexpected token"))
-  unless (arity plan == 1) (Left "expected exactly one root")
-  let !capacity = totalWords plan
-      !bytes = totalBytes plan
-      (owner,start,size) = BI.toForeignPtr src
-  handleSTE id $ do
-    -- advance caps capacity at 2^48 words; the byte product fits a 64-bit Int.
-    target <- newByteArray (capacity*8)
-    pool <- newByteArray bytes
-    let initial = BuildState target 0 pool 0
-    (root, final) <- runStateT (emit (plusPtr (unsafeForeignPtrToPtr owner) start)
-                                  size (children plan)) initial
-    touch owner
-    unless (wordFrontier final == capacity && byteFrontier final == bytes)
-      (throwSTE "slab frontier mismatch")
-    frozen <- unsafeFreezeByteArray target
-    copied <- unsafeFreezeByteArray pool
-    pure $! Slab frozen copied root
+atom :: Ptr Word8 -> Word8 -> Int -> Int -> BuildState s -> STE String s (BuildState s)
+atom src kind start end st = do
+  let !base = wordFrontier st
+      !dst = byteFrontier st
+      !len = end-start
+  when (len < 0 || len > maxBound-dst) (throwSTE "pool offset overflow")
+  pool <- ensure (poolBuffer st) dst (dst+len)
+  copyPtrToMutableByteArray pool dst (plusPtr src start :: Ptr Word8) len
+  next <- reserve kind 2 st
+  writeByteArray (buffer next) (base+1) (fromIntegral dst :: Word64)
+  writeByteArray (buffer next) (base+2) (fromIntegral len :: Word64)
+  slot <- checked (refSlot (WordOffset base))
+  push slot next { poolBuffer = pool, byteFrontier = dst+len }
 
-initialScan :: B.ByteString -> Either String Scan
-initialScan src = following src (Scan 0 0 0 0 0 Nil) 0
+-- The strict StateT boundary exposes the machine as one named record. Every
+-- grammar transition below is a saturated tail call. Only the two packed
+-- stacks remember enclosing productions; a child never returns to its parent
+-- via a suspended Haskell parser.
+walk :: Word8 -> B.ByteString -> Ptr Word8 -> StateT (BuildState s) (STE String s) ()
+walk entry src ptr = StateT $ \initial -> do
+  first <- following src initial 0
+  case entry of
+    9 -> exchange first
+    1 -> record first
+    _ -> value first
+  where
+    scalar st = do
+      end <- checked (tokenEnd src st)
+      let !start = cursor st
+          bs = logical src start end
+      next <- following src st end
+      case B.index src start of
+        36 | B.length bs == 1 -> push missingSlot next
+        42 | B.length bs == 1 -> push derivedSlot next
+        -- Input is assumed valid. Preserve raw literal bytes; no decoding.
+        39 -> atom ptr 3 start end next
+        34 -> atom ptr 7 start end next
+        46 | B.length bs >= 3 && B.last bs == 46 && identifier (B.init (B.tail bs)) ->
+          atom ptr 4 start end next
+        35 -> do
+          n <- checked (magnitude (B.tail bs))
+          when (n == 0) (throwSTE (problem start "expected positive STEP id"))
+          box 6 n next
+        _ | B.elem 46 bs -> case decodeReal bs of
+              Left err -> throwSTE (problem start (show err))
+              Right x -> do
+                slot <- checked (realSlot x)
+                push slot next
+          | otherwise -> do
+              i <- checked (integer bs)
+              case smallIntSlot i of
+                Just slot -> push slot next
+                Nothing -> box 5 (fromIntegral i) next
+
+    value st
+      | c == 40 = do
+          next <- open Aggregate st
+          arguments next
+      | c == 33 || c == 95 || (65 <= c && c <= 90) = named Typed st
+      | otherwise = do
+          next <- scalar st
+          after next
+      where c = peek src st
+
+    record st
+      | peek src st == 40 = do
+          next <- punct src 40 st
+          first <- open Complex next
+          named Named first
+      | otherwise = named Named st
+
+    named tag st = do
+      end <- checked (tokenEnd src st)
+      next <- following src st end
+      namedBody tag (cursor st) end next
+
+    namedBody tag begin end st = do
+      let bs = logical src begin end
+          body = if B.head bs == 33 then B.tail bs else bs
+      unless (identifier body) (throwSTE (problem begin "expected constructor name"))
+      frame <- open tag st
+      -- The name occupies slot zero of the pending suffix.
+      next <- atom ptr 2 begin end frame
+      arguments next
+
+    arguments st = do
+      first <- punct src 40 st
+      if peek src first == 41 then endGroup first else value first
+
+    endGroup st = do
+      next <- punct src 41 st
+      result <- close next
+      after result
+
+    separator st
+      | peek src st == 44 = do
+          next <- punct src 44 st
+          value next
+      | otherwise = endGroup st
+
+    -- A slot just became available. The enclosing grammar tag determines
+    -- what token must follow it, not the representation of the slot itself.
+    after st
+      | frameTop st == 0 = pure ((),st)
+      | otherwise = do
+          tag <- readByteArray (frames st) (frameTop st - 2)
+          case toEnum tag of
+            Aggregate -> separator st
+            Typed -> separator st
+            Named -> separator st
+            Complex | peek src st == 41 -> endGroup st
+                    | otherwise -> named Named st
+            Header -> do
+              next <- punct src 59 st
+              headers next
+            Exchange -> sections st
+            Section -> do
+              next <- punct src 59 st
+              assignments next
+            Assignment -> do
+              next <- punct src 59 st
+              row <- close next
+              assignments $! row { entities = entities row + 1 }
+
+    -- 9 exchange [header aggregate, DATA sections ...]
+    -- 10 DATA [parameters aggregate or $, assignments ...]
+    -- 11 assignment [positive external id box, simple or complex record]
+    keyword expected st = do
+      end <- checked (tokenEnd src st)
+      unless (logical src (cursor st) end == expected)
+        (throwSTE (problem (cursor st) ("expected " ++ show expected)))
+      next <- following src st end
+      punct src 59 next
+
+    exchange st = do
+      first <- keyword "ISO-10303-21" st
+      next <- keyword "HEADER" first
+      file <- open Exchange next
+      hs <- open Header file
+      headers hs
+
+    headers st = do
+      end <- checked (tokenEnd src st)
+      next <- following src st end
+      if logical src (cursor st) end == "ENDSEC" && peek src next == 59
+        then do
+          done <- punct src 59 next
+          header <- close done
+          sections header
+        else namedBody Named (cursor st) end next
+
+    sections st = do
+      end <- checked (tokenEnd src st)
+      next <- following src st end
+      case logical src (cursor st) end of
+        "DATA" -> do
+          section <- open Section next
+          if peek src section == 40 then do
+            params <- open Aggregate section
+            arguments params
+          else do
+            omitted <- push missingSlot section
+            first <- punct src 59 omitted
+            assignments first
+        "END-ISO-10303-21" -> do
+          lastToken <- punct src 59 next
+          done <- close lastToken
+          pure ((),done)
+        section -> throwSTE (problem (cursor st) ("unsupported exchange section " ++ show section))
+
+    assignments st
+      | peek src st == 35 = do
+          row <- open Assignment st
+          label <- scalar row
+          body <- punct src 61 label
+          record body
+      | otherwise = do
+          end <- keyword "ENDSEC" st
+          section <- close end
+          sections section
+
+load :: Word8 -> B.ByteString -> Either String (Slab,Int)
+load entry src = handleSTE id $ do
+  wordsArena <- newByteArray 4096
+  bytesArena <- newByteArray 4096
+  slots <- newByteArray 4096
+  stack <- newByteArray 4096
+  let initial = BuildState 0 0 wordsArena 0 bytesArena 0 slots 0 stack 0
+      (owner,start,_) = BI.toForeignPtr src
+      ptr = plusPtr (unsafeForeignPtrToPtr owner) start
+  ((), final) <- runStateT (walk entry src ptr) initial
+  touch owner
+  unless (cursor final == B.length src) (throwSTE (problem (cursor final) "unexpected token"))
+  unless (frameTop final == 0 && slotTop final == 1) (throwSTE "expected one complete root")
+  root <- readByteArray (pending final) 0
+  -- freezeByteArray copies exactly this prefix into a fresh immutable array.
+  heap <- freezeByteArray (buffer final) 0 (8 * wordFrontier final)
+  pool <- freezeByteArray (poolBuffer final) 0 (byteFrontier final)
+  let !slab = Slab heap pool (SlotWord root)
+      !count = entities final
+  pure (slab,count)
 
 loadValue, loadRecord :: B.ByteString -> Either String Slab
-loadValue src = initialScan src >>= valueAt src >>= build src
-loadRecord src = initialScan src >>= recordAt src >>= build src
+loadValue src = fst <$> load 0 src
+loadRecord src = fst <$> load 1 src
 
 loadFile :: B.ByteString -> Either String (Slab, Int)
-loadFile src = do
-  plan <- initialScan src >>= exchangeAt src
-  let !count = entities plan
-  slab <- build src plan
-  pure (slab,count)
+loadFile = load 9
 
 -- Follow slots in syntactic order. Objects may be shared or placed anywhere
 -- in the slab. As for the builder, references must form an acyclic graph.

@@ -1,0 +1,423 @@
+'/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order/dist-streaming-ticky/build/x86_64-linux/ghc-9.14.2/stepladder-0.1.0.0/x/step-slab/opt/build/step-slab/step-slab' '--load-only' '/home/carter/Downloads/stepladder-monsters/Voron_2.4r2_Assembly.step' +RTS '-T' '-s' '-rdist-streaming-profile-work/streaming.ticky' 
+
+STACK USAGE:
+
+ENTERS: 542582679  of which 537719156 (99.1%) direct to the entry code
+		  [the rest indirected via Node's info ptr]
+   29618853 (  5.5%) thunks
+          0 (  0.0%) data values
+    4908542 (  0.9%) normal indirections
+          0 (  0.0%) permanent indirections
+
+FUNCTION ENTRIES: 508055224
+
+TAIL CALLS: 447729863, of which 447729743 (100%) were to known functions
+
+SLOW APPLICATIONS: 0 evaluated, 0 unevaluated
+
+         Too few args   Correct args   Too many args
+   FUN            0              0               0
+   PAP            0              0               0
+
+
+RETURNS: 231737194
+   71701877 ( 30.9%) from entering a new constructor
+		  [the rest from entering an existing constructor]
+
+RET_NEW:            71701877:  11.9% 65.8%  0.0% 22.3%  0.0%  0.0%  0.0%  0.0%  0.0%
+RET_OLD:                   0:   0.0%  0.0%  0.0%  0.0%  0.0%  0.0%  0.0%  0.0%  0.0%
+RET_UNBOXED_TUP:   160035317:   0.0%  0.0%  8.9% 14.6%  0.0%  0.0%  0.0%  0.0% 76.6%
+
+UPDATE FRAMES: 29618817 (0 omitted from thunks)
+CATCH FRAMES:  57
+UPDATES: 30659838
+   30659838 (100.0%) data values
+		  [0 in place, 30659838 allocated new space]
+          0 (  0.0%) partial applications
+		  [0 in place, 0 allocated new space]
+          0 (  0.0%) updates by squeezing
+
+NEW GEN UPDATES:  30659952 (100.0%)
+OLD GEN UPDATES:         0 (  0.0%)
+
+The following table is explained by https://gitlab.haskell.org/ghc/ghc/wikis/debugging/ticky-ticky
+All allocation numbers are in bytes.
+
+**************************************************
+
+    Entries       Alloc     Alloc'd  Non-void Arguments                                              STG Name
+--------------------------------------------------------------------------------
+          1           0           0   0                                                              $j2{v s9G2} (Main) (LNE) in s9wG
+          1           0          24   0                                                              $w$j_sat_s9FX{v} (Main) (thk,se) in s9FY
+          1          24          24   0                                                              $w$j_sat_s9FY{v} (Main) (thk,se) in s9wG
+          1           0          32   0                                                              $w$j_sat_s9F3{v} (Main) (thk,se) in s9F4
+          1          32          32   0                                                              $w$j_sat_s9F4{v} (Main) (thk,se) in s9wG
+          1           0          32   0                                                              $w$j_sat_s9DT{v} (Main) (thk,se) in s9DU
+          1          32          32   0                                                              $w$j_sat_s9DU{v} (Main) (thk,se) in s9wG
+          0           0          16   0                                                              $w$j_sat_s9CI{v} (Main) (con: GHC.Internal.Bignum.Integer.IS{(w) d 54_5O}) in s9CJ
+          1          16          32   0                                                              $w$j_sat_s9CJ{v} (Main) (thk,se) in s9CK
+          1          32          32   0                                                              $w$j_sat_s9CK{v} (Main) (thk,se) in s9wG
+          0           0          16   0                                                              $w$j_sat_s9By{v} (Main) (con: GHC.Internal.Bignum.Integer.IS{(w) d 54_5O}) in s9Bz
+          1          16          32   0                                                              $w$j_sat_s9Bz{v} (Main) (thk,se) in s9BA
+          1          32          32   0                                                              $w$j_sat_s9BA{v} (Main) (thk,se) in s9wG
+          1           0          32   0                                                              $w$j_sat_s9Ap{v} (Main) (thk,se) in s9Aq
+          1          32          32   0                                                              $w$j_sat_s9Aq{v} (Main) (thk,se) in s9wG
+          1           0          32   0                                                              $w$j_sat_s9zg{v} (Main) (thk,se) in s9zh
+          1          32          32   0                                                              $w$j_sat_s9zh{v} (Main) (thk,se) in s9wG
+          1           0          24   0                                                              $w$j_sat_s9y7{v} (Main) (thk,se) in s9y8
+          1          24          24   0                                                              $w$j_sat_s9y8{v} (Main) (thk,se) in s9wG
+          1           0          24   0                                                              $w$j_sat_s9y1{v} (Main) (thk,se) in s9y2
+          1          24          24   0                                                              $w$j_sat_s9y2{v} (Main) (thk,se) in s9wG
+          1           0          24   0                                                              $w$j_sat_s9xV{v} (Main) (thk,se) in s9xW
+          1          24          24   0                                                              $w$j_sat_s9xW{v} (Main) (thk,se) in s9wG
+          1           0          24   0                                                              $w$j_sat_s9xP{v} (Main) (thk,se) in s9xQ
+          1          24          24   0                                                              $w$j_sat_s9xQ{v} (Main) (thk,se) in s9wG
+          1           0          24   0                                                              $w$j_sat_s9xI{v} (Main) (thk,se) in s9xJ
+          1          24          24   0                                                              $w$j_sat_s9xJ{v} (Main) (thk,se) in s9wG
+          0           0          16   0                                                              $w$j_sat_s9xC{v} (Main) (con: GHC.Internal.Types.D#{(w) d 54_9}) in s9xD
+          1          16          32   0                                                              $w$j_sat_s9xD{v} (Main) (thk,se) in s9xE
+          1          32          32   0                                                              $w$j_sat_s9xE{v} (Main) (thk,se) in s9wG
+          1           0          24   0                                                              $w$j_sat_s9xu{v} (Main) (thk,se) in s9xv
+          1          24          24   0                                                              $w$j_sat_s9xv{v} (Main) (thk,se) in s9wG
+          0           0          16   0                                                              $w$j_sat_s9xo{v} (Main) (con: GHC.Internal.Types.D#{(w) d 54_9}) in s9xp
+          1          16          24   0                                                              $w$j_sat_s9xp{v} (Main) (thk,se) in s9xq
+          1          24          24   0                                                              $w$j_sat_s9xq{v} (Main) (thk,se) in s9wG
+          1           0          24   0                                                              $w$j_sat_s9xf{v} (Main) (thk,se) in s9xg
+          1          24          24   0                                                              $w$j_sat_s9xg{v} (Main) (thk,se) in s9wG
+          1           0          24   0                                                              $w$j_sat_s9x9{v} (Main) (thk,se) in s9xa
+          1          24          24   0                                                              $w$j_sat_s9xa{v} (Main) (thk,se) in s9wG
+          1         464           0   2 Si                                                           $w$j1{v s9wG} (Main) (LNE) in s9wo
+          1           0           0   1 T                                                            $j2{v s9GE} (Main) (LNE) in s9wo
+          0           0          16   0                                                              load_sat_s1ho5{v} (Stepladder.Syntax.Slab) (con: GHC.Internal.Data.Either.Right{d 54_1g}) in s1hng
+          0           0          24   0                                                              load_sat_s1ho4{v} (Stepladder.Syntax.Slab) (con: GHC.Internal.Tuple.(,){(w) d 55_6}) in s1hng
+          0           0          32   0                                                              load_sat_s1ho2{v} (Stepladder.Syntax.Slab) (con: Stepladder.Syntax.Slab.Slab{d r1cR6}) in s1hng
+          0           0          16   0                                                              load_sat_s1ho3{v} (Stepladder.Syntax.Slab) (con: GHC.Internal.Types.I#{(w) d 54_i}) in s1hng
+          0           0          24   0                                                              load_sat_s1hnn{v} (Stepladder.Syntax.Slab) (thk) in s1hng
+          1         112           0   1 S                                                            $w$j1{v s1hng} (Stepladder.Syntax.Slab) (LNE) in s1hp6
+          0           0          88   0                                                              $s$wsections_load_sat_s1hlU{v} (Stepladder.Syntax.Slab) (con: Stepladder.Syntax.Slab.BuildState{d r1cQL}) in s1hlp
+          0           0          88   0                                                              $s$wsections_load_sat_s1hlH{v} (Stepladder.Syntax.Slab) (con: Stepladder.Syntax.Slab.BuildState{d r1cQL}) in s1hlp
+          0           0          88   0                                                              $s$wsections_load_sat_s1hlt{v} (Stepladder.Syntax.Slab) (con: Stepladder.Syntax.Slab.BuildState{d r1cQL}) in s1hlp
+          1         264           0   0                                                              $j8{v s1hlp} (Stepladder.Syntax.Slab) (LNE) in s1hlk
+          1           0           0   0                                                              $j7{v s1hlk} (Stepladder.Syntax.Slab) (LNE) in s1hbe
+          0           0          88   0                                                              $s$wassignments_load_sat_s1hjP{v} (Stepladder.Syntax.Slab) (con: Stepladder.Syntax.Slab.BuildState{d r1cQL}) in s1hbd
+          0           0          88   0                                                              $s$wassignments_load_sat_s1hjC{v} (Stepladder.Syntax.Slab) (con: Stepladder.Syntax.Slab.BuildState{d r1cQL}) in s1hbd
+       1439           0           0   0                                                              $j1{v s16Ll} (StructuralIndex) (LNE) in s16Ld
+       2878           0           0   1 i                                                            $wnext1{v s16Ld} (StructuralIndex) (LNE) in s16Lc
+       1439           0           0   0                                                              $j{v s16Lc} (StructuralIndex) (LNE) in g16WV
+          0           0      230648   0                                                              $s$wvalue_load_sat_s1hcV{v} (Stepladder.Syntax.Slab) (con: Stepladder.Syntax.Slab.BuildState{d r1cQL}) in s1hcU
+       2621      230648           0   0                                                              $j7{v s1hcU} (Stepladder.Syntax.Slab) (LNE) in s1hb8
+          2           0           0   1 i                                                            $w$j3{v s1h4s} (Stepladder.Syntax.Slab) (LNE) in s1h3H
+          4           0           0   1 i                                                            $wgrow{v s1h4A} (Stepladder.Syntax.Slab) (LNE) in s1h3H
+          3           0           0   1 i                                                            $w$j2{v s1gYG} (Stepladder.Syntax.Slab) (LNE) in r1gvf
+          6           0           0   1 i                                                            $wgrow{v s1gYO} (Stepladder.Syntax.Slab) (LNE) in r1gvf
+          0           0     8323440   0                                                              $wdecodeReal_sat_s4Md{v} (Stepladder.Internal.Decimal) (con: GHC.Internal.Types.D#{(w) d 54_9}) in s4M9
+     520215           0           0   0                                                              $j2{v s4BX} (Stepladder.Internal.Decimal) (LNE) in s4BW
+     520215           0           0   0                                                              $j1{v s4BW} (Stepladder.Internal.Decimal) (LNE) in s4BS
+          0           0     8323440   0                                                              order_$wscaleExact_sat_s4BU{v} (Stepladder.Internal.Decimal) (con: GHC.Internal.Bignum.Integer.IS{(w) d 54_5O}) in s4BS
+          0           0     8323440   0                                                              order_$wscaleExact_sat_s4BV{v} (Stepladder.Internal.Decimal) (con: GHC.Internal.Bignum.Integer.IS{(w) d 54_5O}) in s4BS
+     520215    16646880           0   0                                                              $j{v s4BS} (Stepladder.Internal.Decimal) (LNE) in r4rr
+     520215           0           0   3 Mii                                                          $wscaleExact{v r4rr} (Stepladder.Internal.Decimal) (fun)
+     520215     8323440           0   0                                                              fail{v s4M9} (Stepladder.Internal.Decimal) (LNE) in s4Ly
+     534226           0           0   1 M                                                            $j2{v s4N2} (Stepladder.Internal.Decimal) (LNE) in r4qu
+          0           0    16856592   0                                                              $wdecodeReal_sat_s4Np{v} (Stepladder.Internal.Decimal) (con: GHC.Internal.Bignum.Integer.IS{(w) d 54_5O}) in s4N5
+    1587763    16856592           0   2 Mi                                                           $sgo{v s4N5} (Stepladder.Internal.Decimal) (LNE) in r4qu
+          0           0    39900080   0                                                              $s$wsignAt_$wdecodeReal_sat_s4Kh{v} (Stepladder.Internal.Decimal) (con: GHC.Internal.Types.I#{(w) d 54_i}) in g4NT
+          0           0     8547616   0                                                              $wdecodeReal_sat_s4MT{v} (Stepladder.Internal.Decimal) (con: GHC.Internal.Bignum.Integer.IS{(w) d 54_5O}) in r4qu
+          0           0    26440744   0                                                              $s$wscalar_load_sat_s1h9H{v} (Stepladder.Syntax.Slab) (con: Stepladder.Syntax.Slab.BuildState{d r1cQL}) in s1h9m
+     300463    26440744           0   3 PMi                                                          $j7{v s1h9m} (Stepladder.Syntax.Slab) (LNE) in s1h8P
+          0           0      555896   0                                                              $s$wafter_load_sat_s1hh8{v} (Stepladder.Syntax.Slab) (con: Stepladder.Syntax.Slab.BuildState{d r1cQL}) in s1hbb
+          0           0      555896   0                                                              $s$wafter_load_sat_s1hgU{v} (Stepladder.Syntax.Slab) (con: Stepladder.Syntax.Slab.BuildState{d r1cQL}) in s1hbb
+          0           0     1013936   0                                                              $s$warguments_load_sat_s1heb{v} (Stepladder.Syntax.Slab) (con: Stepladder.Syntax.Slab.BuildState{d r1cQL}) in s1hb9
+          0           0     1013936   0                                                              $s$warguments_load_sat_s1hdX{v} (Stepladder.Syntax.Slab) (con: Stepladder.Syntax.Slab.BuildState{d r1cQL}) in s1hb9
+          0           0     2407768   0                                                              $s$wafter_load_sat_s1hgT{v} (Stepladder.Syntax.Slab) (con: Stepladder.Syntax.Slab.BuildState{d r1cQL}) in s1hbb
+          0           0      555896   0                                                              $s$wrecord_load_sat_s1hjk{v} (Stepladder.Syntax.Slab) (con: Stepladder.Syntax.Slab.BuildState{d r1cQL}) in s1hbc
+          0           0      555896   0                                                              $s$wrecord_load_sat_s1hj7{v} (Stepladder.Syntax.Slab) (con: Stepladder.Syntax.Slab.BuildState{d r1cQL}) in s1hbc
+          0           0      555896   0                                                              $s$wrecord_load_sat_s1hiT{v} (Stepladder.Syntax.Slab) (con: Stepladder.Syntax.Slab.BuildState{d r1cQL}) in s1hbc
+          0           0     1198824   0                                                              $s$wscalar_load_sat_s1hb3{v} (Stepladder.Syntax.Slab) (con: Stepladder.Syntax.Slab.BuildState{d r1cQL}) in s1h7Z
+         15           0           0   1 i                                                            $w$j2{v s1h4J} (Stepladder.Syntax.Slab) (LNE) in r1gvz
+         30           0           0   1 i                                                            $wgrow{v s1h4Q} (Stepladder.Syntax.Slab) (LNE) in r1gvz
+          0           0    17033200   0                                                              $wdecodeReal_sat_s4Mo{v} (Stepladder.Internal.Decimal) (con: GHC.Internal.Types.D#{(w) d 54_9}) in s4Mg
+          0           0   473758296   0                                                              $s$wscalar_load_sat_s1h9f{v} (Stepladder.Syntax.Slab) (con: Stepladder.Syntax.Slab.BuildState{d r1cQL}) in s1h8P
+    5383617    31352464   215344680   0                                                              $wdecodeReal_sat_s4L3{v} (Stepladder.Internal.Decimal) (thk) in s4KW
+    5383617   301482552           0   2 dD                                                           $j1{v s4KW} (Stepladder.Internal.Decimal) (LNE) in s4KU
+          0           0    60781232   0                                                              $wdecodeReal_sat_s4Mw{v} (Stepladder.Internal.Decimal) (con: GHC.Internal.Types.D#{(w) d 54_9}) in s4Mg
+          1          16           0   1 i                                                            exit{v s4Cy} (Stepladder.Internal.Decimal) (LNE)
+         23           0           0   2 Li                                                           go1{v s4CH} (Stepladder.Internal.Decimal) (LNE)
+          1           0           0   3 idL                                                          $sgo1{v s4CG} (Stepladder.Internal.Decimal) (LNE)
+    4863402    77814432           0   0                                                              $j2{v s4Mg} (Stepladder.Internal.Decimal) (LNE) in s4Ly
+   72169167           0           0   6 iwiiii                                                       $wsmall{v s4Ly} (Stepladder.Internal.Decimal) (LNE) in s4KU
+    5383617           0           0   1 i                                                            $w$j{v s4KU} (Stepladder.Internal.Decimal) (LNE) in r4qu
+   72169167           0           0   4 MPii                                                         $l$wdigitsEnd_g4NU{v} (Stepladder.Internal.Decimal) (fun)
+          0           0    54785408   0                                                              $s$wsignAt_$wdecodeReal_sat_s4K2{v} (Stepladder.Internal.Decimal) (con: GHC.Internal.Types.I#{(w) d 54_i}) in s4JR
+    3424088    54785408           0   0                                                              $j{v s4JR} (Stepladder.Internal.Decimal) (LNE) in g4NT
+    5917843    39900080           0   4 MPii                                                         $l$s$wsignAt_g4NT{v} (Stepladder.Internal.Decimal) (fun)
+    5383617     8547616           0   3 PMi                                                          Stepladder.Internal.Decimal.$wdecodeReal{v r4qu} (fun)
+          0           0   109300136   0                                                              $s$wscalar_load_sat_s1haM{v} (Stepladder.Syntax.Slab) (con: Stepladder.Syntax.Slab.BuildState{d r1cQL}) in s1h8M
+          0           0    94539808   0                                                              $s$wscalar_load_sat_s1haW{v} (Stepladder.Syntax.Slab) (con: Stepladder.Syntax.Slab.BuildState{d r1cQL}) in s1h8K
+          0           0   320775224   0                                                              $s$wafter_load_sat_s1him{v} (Stepladder.Syntax.Slab) (con: Stepladder.Syntax.Slab.BuildState{d r1cQL}) in s1hbb
+          0           0   320775224   0                                                              $s$wafter_load_sat_s1hi8{v} (Stepladder.Syntax.Slab) (con: Stepladder.Syntax.Slab.BuildState{d r1cQL}) in s1hbb
+          0           0    64096512   0                                                              $wtokenEnd_sat_s1gEZ{v} (Stepladder.Syntax.Slab) (con: GHC.Internal.Types.I#{(w) d 54_i}) in s1gEG
+          8           0           0   1 i                                                            $w$j2{v s1h2r} (Stepladder.Syntax.Slab) (LNE) in r1gvv
+         16           0           0   1 i                                                            $wgrow{v s1h2z} (Stepladder.Syntax.Slab) (LNE) in r1gvv
+         18           0           0   1 i                                                            $w$j2{v s1gZF} (Stepladder.Syntax.Slab) (LNE) in r1gvg
+         36           0           0   1 i                                                            $wgrow{v s1gZN} (Stepladder.Syntax.Slab) (LNE) in r1gvg
+          0           0   133171136   0                                                              $wtokenEnd_sat_s1gF0{v} (Stepladder.Syntax.Slab) (con: GHC.Internal.Types.I#{(w) d 54_i}) in s1gEG
+          0           0   323413640   0                                                              $wnamed_load_sat_s1hcD{v} (Stepladder.Syntax.Slab) (con: Stepladder.Syntax.Slab.BuildState{d r1cQL}) in s1hb7
+          0           0   320219328   0                                                              $s$wrecord_load_sat_s1hiS{v} (Stepladder.Syntax.Slab) (con: Stepladder.Syntax.Slab.BuildState{d r1cQL}) in s1hbc
+          0           0   320775224   0                                                              $s$wassignments_load_sat_s1hku{v} (Stepladder.Syntax.Slab) (con: Stepladder.Syntax.Slab.BuildState{d r1cQL}) in s1hbd
+    7960335           0           0   1 P                                                            $w$j1{v s1h2m} (Stepladder.Syntax.Slab) (LNE) in r1gvv
+    7960335           0           0   3 wwS                                                          $wbox{v r1gvv} (Stepladder.Syntax.Slab) (fun)
+          0           0   700509480   0                                                              $s$wscalar_load_sat_s1hao{v} (Stepladder.Syntax.Slab) (con: Stepladder.Syntax.Slab.BuildState{d r1cQL}) in s1h8P
+    8260798   132172768   198259152   0                                                              $wmagnitude_sat_s1gBr{v} (Stepladder.Syntax.Slab) (thk) in s1gBd
+          0           0   132172768   0                                                              $wdecimalLabel#_sat_scAT{v} (Stepladder.Internal.Label) (con: GHC.Internal.Int.I64#{d raq}) in scAB
+   61577752   132172768           0   2 ii                                                           $s$wshort{v scAB} (Stepladder.Internal.Label) (LNE) in rcyd
+    8260798           0           0   3 PMi                                                          Stepladder.Internal.Label.$wdecimalLabel#{v rcyd} (fun)
+    8260798   330431920           0   3 PMi                                                          $w$j1{v s1gBd} (Stepladder.Syntax.Slab) (LNE) in r1gth
+    8260798           0           0   1 i                                                            exit{v s1gBJ} (Stepladder.Syntax.Slab) (LNE) in r1gth
+    8260798           0           0   1 i                                                            $wgo{v s1gBQ} (Stepladder.Syntax.Slab) (LNE) in r1gth
+    8260798           0           0   3 PMi                                                          $wmagnitude{v r1gth} (Stepladder.Syntax.Slab) (fun)
+   13644415  1174267776           0   0                                                              fail2{v s1h8P} (Stepladder.Syntax.Slab) (LNE) in s1h8M
+          0           0    58322768   0                                                              $wtokenEnd_sat_s1gF3{v} (Stepladder.Syntax.Slab) (con: GHC.Internal.Types.I#{(w) d 54_i}) in s1gEG
+          0           0   320775224   0                                                              $s$wassignments_load_sat_s1hk2{v} (Stepladder.Syntax.Slab) (con: Stepladder.Syntax.Slab.BuildState{d r1cQL}) in s1hbd
+          0           0          88   0                                                              $s$wsections_load_sat_s1hmF{v} (Stepladder.Syntax.Slab) (con: Stepladder.Syntax.Slab.BuildState{d r1cQL}) in s1hm9
+    6772020           0           0   1 P                                                            $w$j1{v s1gYB} (Stepladder.Syntax.Slab) (LNE) in r1gvf
+    6772020           0           0   2 wS                                                           $wpush{v r1gvf} (Stepladder.Syntax.Slab) (fun)
+          0           0          88   0                                                              $s$wsections_load_sat_s1hmp{v} (Stepladder.Syntax.Slab) (con: Stepladder.Syntax.Slab.BuildState{d r1cQL}) in s1hm9
+          0           0          88   0                                                              $s$wsections_load_sat_s1hma{v} (Stepladder.Syntax.Slab) (con: Stepladder.Syntax.Slab.BuildState{d r1cQL}) in s1hm9
+          1         264           0   0                                                              $j8{v s1hm9} (Stepladder.Syntax.Slab) (LNE) in s1hbe
+          0           0         176   0                                                              $s$wsections_load_sat_s1hkZ{v} (Stepladder.Syntax.Slab) (con: Stepladder.Syntax.Slab.BuildState{d r1cQL}) in s1hbe
+          0           0          88   0                                                              $s$wheaders_load_sat_s1hfk{v} (Stepladder.Syntax.Slab) (con: Stepladder.Syntax.Slab.BuildState{d r1cQL}) in s1hf3
+          0           0          88   0                                                              $s$wheaders_load_sat_s1hf6{v} (Stepladder.Syntax.Slab) (con: Stepladder.Syntax.Slab.BuildState{d r1cQL}) in s1hf3
+          1         176           0   0                                                              $j8{v s1hf3} (Stepladder.Syntax.Slab) (LNE) in s1hba
+      38657           0           0   1 i                                                            $wgo{v s1gIp} (Stepladder.Syntax.Slab) (LNE) in r1gu3
+          0           0          16   0                                                              $wtokenEnd_sat_s1gEX{v} (Stepladder.Syntax.Slab) (con: GHC.Internal.Types.I#{(w) d 54_i}) in s1gEG
+          0           0         264   0                                                              $s$wafter_load_sat_s1hhs{v} (Stepladder.Syntax.Slab) (con: Stepladder.Syntax.Slab.BuildState{d r1cQL}) in s1hbb
+    1172397           0           0   0                                                              $j2{v s16M3} (StructuralIndex) (LNE) in s16LT
+    9838474           0           0   0                                                              $j1{v s16LT} (StructuralIndex) (LNE) in s16LP
+    9838474           0           0   1 i                                                            $wloop{v s16LP} (StructuralIndex) (LNE) in s16LC
+          0           0  1083825072   0                                                              $s$wafter_load_sat_s1hgz{v} (Stepladder.Syntax.Slab) (con: Stepladder.Syntax.Slab.BuildState{d r1cQL}) in s1hbb
+    9424461           0           0   1 P                                                            $w$j2{v s1h17} (Stepladder.Syntax.Slab) (LNE) in s1h0z
+    9424461           0           0   1 w                                                            $w$j1{v s1h0z} (Stepladder.Syntax.Slab) (LNE) in r1gvu
+    9424461           0           0   1 S                                                            $wclose{v r1gvu} (Stepladder.Syntax.Slab) (fun)
+          0           0   507007248   0                                                              $s$wafter_load_sat_s1hgm{v} (Stepladder.Syntax.Slab) (con: Stepladder.Syntax.Slab.BuildState{d r1cQL}) in s1hbb
+          0           0   507007248   0                                                              $s$wafter_load_sat_s1hg8{v} (Stepladder.Syntax.Slab) (con: Stepladder.Syntax.Slab.BuildState{d r1cQL}) in s1hbb
+          0           0   321022328   0                                                              $s$wscalar_load_sat_s1haP{v} (Stepladder.Syntax.Slab) (con: Stepladder.Syntax.Slab.BuildState{d r1cQL}) in s1h8M
+   18534443   430322464           0   0                                                              fail1{v s1h8M} (Stepladder.Syntax.Slab) (LNE) in s1h8K
+   19608759    94539808           0   0                                                              fail{v s1h8K} (Stepladder.Syntax.Slab) (LNE) in s1h7Z
+   15974401   511180832  1098853392   0                                                              bs{v s1h8F} (Stepladder.Syntax.Slab) (thk) in s1h7Z
+          0           0  1726769616   0                                                              $s$wscalar_load_sat_s1h8h{v} (Stepladder.Syntax.Slab) (con: Stepladder.Syntax.Slab.BuildState{d r1cQL}) in s1h7Z
+          0           0    58367696   0                                                              $wtokenEnd_sat_s1gEt{v} (Stepladder.Syntax.Slab) (con: GHC.Internal.Types.I#{(w) d 54_i}) in s1gEn
+    2475584           0           0   0                                                              $j1{v s16Nz} (StructuralIndex) (LNE) in s16LC
+    3647981           0           0   0                                                              $j{v s16LC} (StructuralIndex) (LNE) in r16CJ
+   17134436           0           0   3 iSi                                                          $l$wnext_g16WV{v} (StructuralIndex) (fun)
+          0           0    87551544   0                                                              lvl31{v s16KZ} (StructuralIndex) (thk) in r16CJ
+    3647981    87551544           0   5 Siwii                                                        StructuralIndex.$wquoted{v r16CJ} (fun)
+    3647981   116735392           0   0                                                              $j7{v s1gEn} (Stepladder.Syntax.Slab) (LNE) in r1gtU
+   15977209           0           0   0                                                              $j8{v s1hcX} (Stepladder.Syntax.Slab) (LNE) in s1hb8
+          0           0   184607280   0                                                              $s$wvalue_load_sat_s1hdc{v} (Stepladder.Syntax.Slab) (con: Stepladder.Syntax.Slab.BuildState{d r1cQL}) in s1hb8
+          0           0   508021184   0                                                              $s$warguments_load_sat_s1hdH{v} (Stepladder.Syntax.Slab) (con: Stepladder.Syntax.Slab.BuildState{d r1cQL}) in s1hb9
+    8565186           0           0   1 P                                                            $w$j2{v s1h4k} (Stepladder.Syntax.Slab) (LNE) in s1h3H
+   25949982           0           0   1 P                                                            $w$j1{v s1gZs} (Stepladder.Syntax.Slab) (LNE) in r1gvg
+   25949982           0           0   3 wiS                                                          $wreserve{v r1gvg} (Stepladder.Syntax.Slab) (fun)
+    8565186           0           0   1 P                                                            $w$j1{v s1h3H} (Stepladder.Syntax.Slab) (LNE) in r1gvz
+    8565186           0           0   5 PwiiS                                                        $watom{v r1gvz} (Stepladder.Syntax.Slab) (fun)
+          0           0   323413904   0                                                              $s$wnamedBody_load_sat_s1hbQ{v} (Stepladder.Syntax.Slab) (con: Stepladder.Syntax.Slab.BuildState{d r1cQL}) in s1hbx
+   43416373           0           0   0                                                              $j8{v s1gAl} (Stepladder.Syntax.Slab) (LNE) in s1gAc
+   47198279           0           0   2 PM                                                           $wgo{v s1gAc} (Stepladder.Syntax.Slab) (LNE) in s1gA7
+    4917205           0           0   0                                                              $j7{v s1gA7} (Stepladder.Syntax.Slab) (LNE) in r1gt5
+    4917205           0           0   3 PMi                                                          $widentifier{v r1gt5} (Stepladder.Syntax.Slab) (fun)
+    3675158   323413904           0   3 PMi                                                          $j7{v s1hbx} (Stepladder.Syntax.Slab) (LNE) in s1hb6
+          0           0         264   0                                                              $s$wheaders_load_sat_s1hf1{v} (Stepladder.Syntax.Slab) (con: Stepladder.Syntax.Slab.BuildState{d r1cQL}) in s1hf0
+          3         264           0   0                                                              $j7{v s1hf0} (Stepladder.Syntax.Slab) (LNE) in s1hba
+          0           0         352   0                                                              $s$wheaders_load_sat_s1heF{v} (Stepladder.Syntax.Slab) (con: Stepladder.Syntax.Slab.BuildState{d r1cQL}) in s1hba
+          0           0    58802512   0                                                              $wtokenEnd_sat_s1gEY{v} (Stepladder.Syntax.Slab) (con: GHC.Internal.Types.I#{(w) d 54_i}) in s1gEG
+          0           0          88   0                                                              load_sat_s1hoQ{v} (Stepladder.Syntax.Slab) (con: Stepladder.Syntax.Slab.BuildState{d r1cQL}) in s1hp6
+    9424461           0           0   1 P                                                            $w$j1{v s1gGJ} (Stepladder.Syntax.Slab) (LNE) in r1gtY
+    9424461           0           0   2 ES                                                           $wopen{v r1gtY} (Stepladder.Syntax.Slab) (fun)
+          0           0          88   0                                                              load_sat_s1hoD{v} (Stepladder.Syntax.Slab) (con: Stepladder.Syntax.Slab.BuildState{d r1cQL}) in s1hp6
+         19           0           0   1 i                                                            $wgo{v s1gJF} (Stepladder.Syntax.Slab) (LNE) in r1gu3
+          2           0           0   0                                                              $j1{v s16JR} (StructuralIndex) (LNE) in s16JJ
+          4           0           0   1 i                                                            $wnext1{v s16JJ} (StructuralIndex) (LNE) in s16JI
+          2           0           0   0                                                              $j{v s16JI} (StructuralIndex) (LNE) in g16WU
+        214           0           0   0                                                              $j1{v s16Kj} (StructuralIndex) (LNE) in s16Ka
+        224           0           0   1 i                                                            $wloop{v s16Ka} (StructuralIndex) (LNE) in s16K9
+         10           0           0   0                                                              $j{v s16K9} (StructuralIndex) (LNE) in r16Cr
+        245           0           0   3 iSi                                                          $l$wnext_g16WU{v} (StructuralIndex) (fun)
+          0           0         240   0                                                              lvl30{v s16Jv} (StructuralIndex) (thk) in r16Cr
+         10         240           0   4 Siii                                                         StructuralIndex.$wcomment{v r16Cr} (fun)
+          0           0          88   0                                                              load_sat_s1hoq{v} (Stepladder.Syntax.Slab) (con: Stepladder.Syntax.Slab.BuildState{d r1cQL}) in s1hp6
+    4565418           0           0   0                                                              $j8{v s1gHK} (Stepladder.Syntax.Slab) (LNE) in s1gHA
+    9130828           0           0   1 i                                                            $wnext1{v s1gHA} (Stepladder.Syntax.Slab) (LNE) in s1gHz
+    4565410           0           0   0                                                              $j7{v s1gHz} (Stepladder.Syntax.Slab) (LNE) in g1hqG
+          0           0         264   0                                                              $wkeyword_load_sat_s1h7V{v} (Stepladder.Syntax.Slab) (con: Stepladder.Syntax.Slab.BuildState{d r1cQL}) in s1h7D
+   62315597           0           0   4 PMii                                                         $wpeek{v r1gtH} (Stepladder.Syntax.Slab) (fun)
+          3         264           0   0                                                              $j8{v s1h7D} (Stepladder.Syntax.Slab) (LNE) in g1hqK
+   19649568           0           0   0                                                              $s$j{v s1gC8} (Stepladder.Syntax.Slab) (LNE) in r1gtm
+  203699622           0           0   2 PM                                                           $wgo{v s1gCW} (Stepladder.Syntax.Slab) (LNE) in r1gtm
+   19649568           0           0   6 PMiPMi                                                       $w$j{v r1gtm} (Stepladder.Syntax.Slab) (fun,se)
+   19649568           0           0   5 PMiii                                                        $wlogical{v r1gtn} (Stepladder.Syntax.Slab) (fun)
+   19649565   314393040           0   2 iI                                                           $j8{v s1gEv} (Stepladder.Syntax.Slab) (LNE) in r1gtU
+          0           0          96   0                                                              $wtokenEnd_sat_s1gF2{v} (Stepladder.Syntax.Slab) (con: GHC.Internal.Types.I#{(w) d 54_i}) in s1gEG
+  203699583   314393040           0   2 ii                                                           $s$wplain{v s1gEG} (Stepladder.Syntax.Slab) (LNE) in r1gtU
+   23297546           0           0   2 Si                                                           $wtokenEnd{v r1gtU} (Stepladder.Syntax.Slab) (fun)
+          3           0           0   3 SSS                                                          $l$wkeyword_g1hqK{v} (Stepladder.Syntax.Slab) (fun,se)
+          0           0          88   0                                                              load_sat_s1hod{v} (Stepladder.Syntax.Slab) (con: Stepladder.Syntax.Slab.BuildState{d r1cQL}) in s1hp6
+    3645174   641550624          40  10 iiPiPiPiPi                                                   $s$wassignments{v s1hbd} (Stepladder.Syntax.Slab) (fun) in s1hp6
+    3645173   321887016          24  10 iiPiPiPiPi                                                   $s$wrecord{v s1hbc} (Stepladder.Syntax.Slab) (fun) in s1hp6
+   21756494  2742909840          56  10 iiPiPiPiPi                                                   $s$wafter{v s1hbb} (Stepladder.Syntax.Slab) (fun) in s1hp6
+          4         352          32  10 iiPiPiPiPi                                                   $s$wheaders{v s1hba} (Stepladder.Syntax.Slab) (fun) in s1hp6
+          2         176          32  10 iiPiPiPiPi                                                   $s$wsections{v s1hbe} (Stepladder.Syntax.Slab) (fun) in s1hp6
+   18077640   184607280          48  10 iiPiPiPiPi                                                   $s$wvalue{v s1hb8} (Stepladder.Syntax.Slab) (fun) in s1hp6
+    3675155   323413640          24   2 ES                                                           $wnamed{v s1hb7} (Stepladder.Syntax.Slab) (fun) in s1hp6
+    3675158           0          24   4 iEiS                                                         $s$wnamedBody{v s1hb6} (Stepladder.Syntax.Slab) (fun) in s1hp6
+    5772968   510049056          32  10 iiPiPiPiPi                                                   $s$warguments{v s1hb9} (Stepladder.Syntax.Slab) (fun) in s1hp6
+   19622382  2826821832          16  10 iiPiPiPiPi                                                   $s$wscalar{v s1h7Z} (Stepladder.Syntax.Slab) (fun) in s1hp6
+   54462666           0           0   1 i                                                            $w$j1{v s1gHV} (Stepladder.Syntax.Slab) (LNE) in r1gu3
+   54501352           0           0   2 Si                                                           $l$wnext_g1hqG{v} (Stepladder.Syntax.Slab) (fun)
+   54462666           0           0   3 SSi                                                          $wfollowing{v r1gu3} (Stepladder.Syntax.Slab) (fun)
+          0           0          88   0                                                              load_sat_s1h6O{v} (Stepladder.Syntax.Slab) (con: Stepladder.Syntax.Slab.BuildState{d r1cQL}) in s1hp6
+          1         768          24   0                                                              load_sat_s1hp6{v} (Stepladder.Syntax.Slab) (fun) in s1hp7
+          1          24          32   0                                                              load_sat_s1hp7{v} (Stepladder.Syntax.Slab) (thk,se) in r1cRv
+          1          32           0   2 WS                                                           Stepladder.Syntax.Slab.load{v r1cRv} (fun)
+          1          32          32   0                                                              io_readFile1_sat_s2TA{v} (MappedFile) (thk) in s2SN
+          0           0          24   0                                                              io_readFile1_sat_s2T7{v} (MappedFile) (con: GHC.Internal.ForeignPtr.ForeignPtr{d r7I}) in s2T8
+          1           0          24   0                                                              io_readFile1_sat_s2T5{v} (MappedFile) (fun) in s2T8
+          0           0          16   0                                                              ipv11{v s2T0} (MappedFile) (con: GHC.Internal.ForeignPtr.PlainForeignPtr{d r1eD}) in s2T8
+          1          64          24   0                                                              io_readFile1_sat_s2T8{v} (MappedFile) (fun) in s2SN
+          0           0          24   1 S                                                            io_readFile1_sat_s2Tr{v} (MappedFile) (fun,se) in s2SN
+          1          80           0   0                                                              $j{v s2SN} (MappedFile) (LNE) in s2TM
+          1           0          32   1 S                                                            io_readFile1_sat_s2TM{v} (MappedFile) (fun,se) in s2TN
+          1          32          24   1 S                                                            io_readFile1_sat_s2TN{v} (MappedFile) (fun,se) in s2TO
+          1          24          16   1 S                                                            io_readFile1_sat_s2TO{v} (MappedFile) (fun) in s2So
+          1          16          16   0                                                              io{v s2So} (MappedFile) (fun) in r2Sf
+          1          16           0   1 L                                                            MappedFile.readFile1{v r2Sf} (fun)
+          1           0           0   0                                                              $j1{v s9wo} (Main) (LNE) in s9wj
+          1           0           0   0                                                              $j{v s9wj} (Main) (LNE) in r9vt
+          1           0           0   2 LM                                                           Main.$w$j{v r9vt} (fun)
+          1           0           0   0                                                              Main.$wmain{v r9vd} (fun)
+          1           0           0   0                                                              Main.main1{v r9vc} (fun)
+          1           0           0   0                                                              Main.main25{v r9vC} (fun)
+          1           0           0   0                                                              :Main.main{v 48_1D} (fun)
+
+**************************************************
+  550635196 ALLOC_HEAP_ctr
+12095204448 ALLOC_HEAP_tot
+  553623469 HEAP_CHK_ctr
+  471261547 STK_CHK_ctr
+        180 ALLOC_RTS_ctr
+       4840 ALLOC_RTS_tot
+         18 ALLOC_FUN_ctr
+        512 ALLOC_FUN_gds
+          0 ALLOC_PAP_ctr
+          0 ALLOC_PAP_adm
+          0 ALLOC_PAP_gds
+   36914790 ALLOC_UP_THK_ctr
+         35 ALLOC_SE_THK_ctr
+ 1600010024 ALLOC_THK_gds
+  205233828 ALLOC_CON_ctr
+10495189072 ALLOC_CON_gds
+          0 ALLOC_PRIM_ctr
+          0 ALLOC_PRIM_gds
+          0 ALLOC_PRIM_slp
+          0 ALLOC_TSO_ctr
+          0 ALLOC_TSO_tot
+          0 ALLOC_STACK_ctr
+          0 ALLOC_STACK_tot
+    4863523 ENT_VIA_NODE_ctr
+          0 ENT_STATIC_CON_ctr
+          0 ENT_DYN_CON_ctr
+  428185067 ENT_STATIC_FUN_DIRECT_ctr
+   79870157 ENT_DYN_FUN_DIRECT_ctr
+  985236522 ENT_LNE_ctr
+    4863463 ENT_STATIC_IND_ctr
+      45079 ENT_DYN_IND_ctr
+          0 ENT_PERM_IND_ctr requires +RTS -Z
+          0 ENT_AP_ctr
+         60 ENT_PAP_ctr
+          0 ENT_AP_STACK_ctr
+          0 ENT_CONTINUATION_ctr
+          0 ENT_BH_ctr
+          0 ENT_STATIC_THK_SINGLE_ctr
+          1 ENT_STATIC_THK_MANY_ctr
+         35 ENT_DYN_THK_SINGLE_ctr
+   29618817 ENT_DYN_THK_MANY_ctr
+          0 UPD_CAF_BH_UPDATABLE_ctr
+          1 UPD_CAF_BH_SINGLE_ENTRY_ctr
+          0 SLOW_CALL_fast_v16_ctr
+        120 SLOW_CALL_fast_v_ctr
+          0 SLOW_CALL_fast_f_ctr
+          0 SLOW_CALL_fast_d_ctr
+          0 SLOW_CALL_fast_l_ctr
+          0 SLOW_CALL_fast_n_ctr
+          2 SLOW_CALL_fast_p_ctr
+          0 SLOW_CALL_fast_pv_ctr
+          0 SLOW_CALL_fast_pp_ctr
+          0 SLOW_CALL_fast_ppv_ctr
+          0 SLOW_CALL_fast_ppp_ctr
+          0 SLOW_CALL_fast_pppv_ctr
+          0 SLOW_CALL_fast_pppp_ctr
+          0 SLOW_CALL_fast_ppppp_ctr
+          0 SLOW_CALL_fast_pppppp_ctr
+          0 VERY_SLOW_CALL_ctr
+        120 UNKNOWN_CALL_ctr
+  447729741 KNOWN_CALL_ctr
+          0 KNOWN_CALL_TOO_FEW_ARGS_ctr
+          2 KNOWN_CALL_EXTRA_ARGS_ctr
+          0 MULTI_CHUNK_SLOW_CALL_ctr
+          0 MULTI_CHUNK_SLOW_CALL_CHUNKS_ctr
+          0 SLOW_CALL_ctr
+          0 SLOW_CALL_FUN_TOO_FEW_ctr
+          0 SLOW_CALL_FUN_CORRECT_ctr
+          0 SLOW_CALL_FUN_TOO_MANY_ctr
+          0 SLOW_CALL_PAP_TOO_FEW_ctr
+          0 SLOW_CALL_PAP_CORRECT_ctr
+          0 SLOW_CALL_PAP_TOO_MANY_ctr
+          0 SLOW_CALL_UNEVALD_ctr
+   71701877 RET_NEW_ctr
+          0 RET_OLD_ctr
+  160035317 RET_UNBOXED_TUP_ctr
+    8565186 RET_NEW_hst_0
+   47162289 RET_NEW_hst_1
+          0 RET_NEW_hst_2
+   15974402 RET_NEW_hst_3
+          0 RET_NEW_hst_4
+          0 RET_NEW_hst_5
+          0 RET_NEW_hst_6
+          0 RET_NEW_hst_7
+          0 RET_NEW_hst_8
+          0 RET_OLD_hst_0
+          0 RET_OLD_hst_1
+          0 RET_OLD_hst_2
+          0 RET_OLD_hst_3
+          0 RET_OLD_hst_4
+          0 RET_OLD_hst_5
+          0 RET_OLD_hst_6
+          0 RET_OLD_hst_7
+          0 RET_OLD_hst_8
+          0 RET_UNBOXED_TUP_hst_0
+          6 RET_UNBOXED_TUP_hst_1
+   14178641 RET_UNBOXED_TUP_hst_2
+   23297559 RET_UNBOXED_TUP_hst_3
+          0 RET_UNBOXED_TUP_hst_4
+          0 RET_UNBOXED_TUP_hst_5
+          0 RET_UNBOXED_TUP_hst_6
+          0 RET_UNBOXED_TUP_hst_7
+  122559111 RET_UNBOXED_TUP_hst_8
+          0 UPDF_OMITTED_ctr
+   29618817 UPDF_PUSHED_ctr
+         57 CATCHF_PUSHED_ctr
+          0 UPDF_RCC_PUSHED_ctr
+          0 UPDF_RCC_OMITTED_ctr
+          0 UPD_SQUEEZED_ctr
+   30659838 UPD_CON_IN_NEW_ctr
+          0 UPD_CON_IN_PLACE_ctr
+          0 UPD_PAP_IN_NEW_ctr
+          0 UPD_PAP_IN_PLACE_ctr
+   30659952 UPD_NEW_IND_ctr
+          0 UPD_NEW_PERM_IND_ctr requires +RTS -Z
+          0 UPD_OLD_IND_ctr
+          0 UPD_OLD_PERM_IND_ctr requires +RTS -Z
+          0 GC_SEL_ABANDONED_ctr
+          0 GC_SEL_MINOR_ctr
+          0 GC_SEL_MAJOR_ctr
+          0 GC_FAILED_PROMOTION_ctr

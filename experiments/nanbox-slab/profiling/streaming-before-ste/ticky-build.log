@@ -1,0 +1,26 @@
+Cloning into '/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order/dist-streaming-ticky/src/ralist-1a44f1a3c685bff8a4e68e6092ffee2a44692283e4aaa70fde41189743e97a06'...
+From https://github.com/cartazio/ralist
+ * branch            a674d1b0e5eef5c1b948229a188a6411083e795e -> FETCH_HEAD
+HEAD is now at a674d1b Add strict structural monadic left fold
+Resolving dependencies...
+Build profile: -w ghc-9.14.2 -O2
+In order, the following will be built (use -v for more details):
+ - stepladder-0.1.0.0 (lib:syntax-slab) (first run)
+ - stepladder-0.1.0.0 (exe:step-slab) (first run)
+Configuring library 'syntax-slab' for stepladder-0.1.0.0...
+Preprocessing library 'syntax-slab' for stepladder-0.1.0.0...
+Building library 'syntax-slab' for stepladder-0.1.0.0...
+[1 of 8] Compiling Stepladder.Internal.Decimal ( src/Stepladder/Internal/Decimal.hs, dist-streaming-ticky/build/x86_64-linux/ghc-9.14.2/stepladder-0.1.0.0/l/syntax-slab/opt/build/syntax-slab/Stepladder/Internal/Decimal.o, dist-streaming-ticky/build/x86_64-linux/ghc-9.14.2/stepladder-0.1.0.0/l/syntax-slab/opt/build/syntax-slab/Stepladder/Internal/Decimal.dyn_o )
+[2 of 8] Compiling Stepladder.Internal.Label ( src/Stepladder/Internal/Label.hs, dist-streaming-ticky/build/x86_64-linux/ghc-9.14.2/stepladder-0.1.0.0/l/syntax-slab/opt/build/syntax-slab/Stepladder/Internal/Label.o, dist-streaming-ticky/build/x86_64-linux/ghc-9.14.2/stepladder-0.1.0.0/l/syntax-slab/opt/build/syntax-slab/Stepladder/Internal/Label.dyn_o )
+[3 of 8] Compiling Stepladder.Internal.Ryu.Arithmetic ( src/Stepladder/Internal/Ryu/Arithmetic.hs, dist-streaming-ticky/build/x86_64-linux/ghc-9.14.2/stepladder-0.1.0.0/l/syntax-slab/opt/build/syntax-slab/Stepladder/Internal/Ryu/Arithmetic.o, dist-streaming-ticky/build/x86_64-linux/ghc-9.14.2/stepladder-0.1.0.0/l/syntax-slab/opt/build/syntax-slab/Stepladder/Internal/Ryu/Arithmetic.dyn_o )
+[4 of 8] Compiling Stepladder.Internal.Ryu.Double ( src/Stepladder/Internal/Ryu/Double.hs, dist-streaming-ticky/build/x86_64-linux/ghc-9.14.2/stepladder-0.1.0.0/l/syntax-slab/opt/build/syntax-slab/Stepladder/Internal/Ryu/Double.o, dist-streaming-ticky/build/x86_64-linux/ghc-9.14.2/stepladder-0.1.0.0/l/syntax-slab/opt/build/syntax-slab/Stepladder/Internal/Ryu/Double.dyn_o )
+[5 of 8] Compiling Stepladder.Numeric ( src/Stepladder/Numeric.hs, dist-streaming-ticky/build/x86_64-linux/ghc-9.14.2/stepladder-0.1.0.0/l/syntax-slab/opt/build/syntax-slab/Stepladder/Numeric.o, dist-streaming-ticky/build/x86_64-linux/ghc-9.14.2/stepladder-0.1.0.0/l/syntax-slab/opt/build/syntax-slab/Stepladder/Numeric.dyn_o )
+[6 of 8] Compiling Stepladder.Syntax.Slot ( experiments/nanbox-slab/Stepladder/Syntax/Slot.hs, dist-streaming-ticky/build/x86_64-linux/ghc-9.14.2/stepladder-0.1.0.0/l/syntax-slab/opt/build/syntax-slab/Stepladder/Syntax/Slot.o, dist-streaming-ticky/build/x86_64-linux/ghc-9.14.2/stepladder-0.1.0.0/l/syntax-slab/opt/build/syntax-slab/Stepladder/Syntax/Slot.dyn_o )
+[7 of 8] Compiling StructuralIndex  ( experiments/mixed-layout/direct/structure/StructuralIndex.hs, dist-streaming-ticky/build/x86_64-linux/ghc-9.14.2/stepladder-0.1.0.0/l/syntax-slab/opt/build/syntax-slab/StructuralIndex.o, dist-streaming-ticky/build/x86_64-linux/ghc-9.14.2/stepladder-0.1.0.0/l/syntax-slab/opt/build/syntax-slab/StructuralIndex.dyn_o )
+[8 of 8] Compiling Stepladder.Syntax.Slab ( experiments/nanbox-slab/Stepladder/Syntax/Slab.hs, dist-streaming-ticky/build/x86_64-linux/ghc-9.14.2/stepladder-0.1.0.0/l/syntax-slab/opt/build/syntax-slab/Stepladder/Syntax/Slab.o, dist-streaming-ticky/build/x86_64-linux/ghc-9.14.2/stepladder-0.1.0.0/l/syntax-slab/opt/build/syntax-slab/Stepladder/Syntax/Slab.dyn_o )
+Configuring executable 'step-slab' for stepladder-0.1.0.0...
+Preprocessing executable 'step-slab' for stepladder-0.1.0.0...
+Building executable 'step-slab' for stepladder-0.1.0.0...
+[1 of 2] Compiling MappedFile       ( experiments/mixed-layout/direct/MappedFile.hs, dist-streaming-ticky/build/x86_64-linux/ghc-9.14.2/stepladder-0.1.0.0/x/step-slab/opt/build/step-slab/step-slab-tmp/MappedFile.o )
+[2 of 2] Compiling Main             ( experiments/nanbox-slab/app/Main.hs, dist-streaming-ticky/build/x86_64-linux/ghc-9.14.2/stepladder-0.1.0.0/x/step-slab/opt/build/step-slab/step-slab-tmp/Main.o )
+[3 of 3] Linking dist-streaming-ticky/build/x86_64-linux/ghc-9.14.2/stepladder-0.1.0.0/x/step-slab/opt/build/step-slab/step-slab

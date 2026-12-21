@@ -1,0 +1,733 @@
+{
+  "author": "Carter Schonwald",
+  "runs": [
+    {
+      "block": 1,
+      "arm": "current",
+      "output": {
+        "representation": "packed-NaN-boxed-syntax-slab; input=mmap; schema-validation=none",
+        "load_start_ns": "697091762397532",
+        "load_stop_ns": "697095850238359",
+        "load_seconds": "4.087840827",
+        "input_bytes": "241522213",
+        "input_MB_per_second": "59.08307667088135",
+        "entities": "3645173",
+        "slab_words": "83762690",
+        "slab_bytes": "670101520",
+        "pool_bytes": "67954986",
+        "root_slot_bits": "9221401712017801216",
+        "load_allocated_bytes": "15855559424",
+        "load_copied_bytes": "5111942744",
+        "load_gc_elapsed_ns": "1720942960",
+        "load_gc_cpu_ns": "1717773318",
+        "load_collections": "3625",
+        "load_major_collections": "11",
+        "load_live_bytes_after_gc": "738130072"
+      },
+      "counters": {
+        "cycles:u": {
+          "value": 17693699598.0,
+          "unit": "",
+          "running_percent": "100.00"
+        },
+        "instructions:u": {
+          "value": 57340133330.0,
+          "unit": "",
+          "running_percent": "100.00"
+        },
+        "branches:u": {
+          "value": 13723196289.0,
+          "unit": "",
+          "running_percent": "100.00"
+        },
+        "branch-misses:u": {
+          "value": 29584162.0,
+          "unit": "",
+          "running_percent": "100.00"
+        },
+        "minor-faults": {
+          "value": 586333.0,
+          "unit": "",
+          "running_percent": "100.00"
+        },
+        "major-faults": {
+          "value": 0.0,
+          "unit": "",
+          "running_percent": "100.00"
+        },
+        "task-clock": {
+          "value": 4086.81,
+          "unit": "msec",
+          "running_percent": "100.00"
+        },
+        "context-switches": {
+          "value": 883.0,
+          "unit": "",
+          "running_percent": "100.00"
+        },
+        "cpu-migrations": {
+          "value": 0.0,
+          "unit": "",
+          "running_percent": "100.00"
+        }
+      }
+    },
+    {
+      "block": 1,
+      "arm": "streaming",
+      "output": {
+        "representation": "packed-NaN-boxed-syntax-slab; input=mmap; schema-validation=none",
+        "load_start_ns": "697088608332573",
+        "load_stop_ns": "697091686871435",
+        "load_seconds": "3.078538862",
+        "input_bytes": "241522213",
+        "input_MB_per_second": "78.45352091579346",
+        "entities": "3645173",
+        "slab_words": "83762690",
+        "slab_bytes": "670101520",
+        "pool_bytes": "67954986",
+        "root_slot_bits": "9221401712101563903",
+        "load_allocated_bytes": "15652884904",
+        "load_copied_bytes": "1136512",
+        "load_gc_elapsed_ns": "7580843",
+        "load_gc_cpu_ns": "7282493",
+        "load_collections": "2997",
+        "load_major_collections": "11",
+        "load_live_bytes_after_gc": "738098184"
+      },
+      "counters": {
+        "cycles:u": {
+          "value": 13480081732.0,
+          "unit": "",
+          "running_percent": "100.00"
+        },
+        "instructions:u": {
+          "value": 40852879459.0,
+          "unit": "",
+          "running_percent": "100.00"
+        },
+        "branches:u": {
+          "value": 9084741782.0,
+          "unit": "",
+          "running_percent": "100.00"
+        },
+        "branch-misses:u": {
+          "value": 14516579.0,
+          "unit": "",
+          "running_percent": "100.00"
+        },
+        "minor-faults": {
+          "value": 312773.0,
+          "unit": "",
+          "running_percent": "100.00"
+        },
+        "major-faults": {
+          "value": 0.0,
+          "unit": "",
+          "running_percent": "100.00"
+        },
+        "task-clock": {
+          "value": 3077.31,
+          "unit": "msec",
+          "running_percent": "100.00"
+        },
+        "context-switches": {
+          "value": 641.0,
+          "unit": "",
+          "running_percent": "100.00"
+        },
+        "cpu-migrations": {
+          "value": 0.0,
+          "unit": "",
+          "running_percent": "100.00"
+        }
+      }
+    },
+    {
+      "block": 2,
+      "arm": "current",
+      "output": {
+        "representation": "packed-NaN-boxed-syntax-slab; input=mmap; schema-validation=none",
+        "load_start_ns": "697099123414601",
+        "load_stop_ns": "697103250030726",
+        "load_seconds": "4.126616125",
+        "input_bytes": "241522213",
+        "input_MB_per_second": "58.527908989838494",
+        "entities": "3645173",
+        "slab_words": "83762690",
+        "slab_bytes": "670101520",
+        "pool_bytes": "67954986",
+        "root_slot_bits": "9221401712017801216",
+        "load_allocated_bytes": "15855559424",
+        "load_copied_bytes": "5111942744",
+        "load_gc_elapsed_ns": "1757233028",
+        "load_gc_cpu_ns": "1754048298",
+        "load_collections": "3625",
+        "load_major_collections": "11",
+        "load_live_bytes_after_gc": "738130072"
+      },
+      "counters": {
+        "cycles:u": {
+          "value": 17857277749.0,
+          "unit": "",
+          "running_percent": "100.00"
+        },
+        "instructions:u": {
+          "value": 57340135200.0,
+          "unit": "",
+          "running_percent": "100.00"
+        },
+        "branches:u": {
+          "value": 13723196758.0,
+          "unit": "",
+          "running_percent": "100.00"
+        },
+        "branch-misses:u": {
+          "value": 30131995.0,
+          "unit": "",
+          "running_percent": "100.00"
+        },
+        "minor-faults": {
+          "value": 586333.0,
+          "unit": "",
+          "running_percent": "100.00"
+        },
+        "major-faults": {
+          "value": 0.0,
+          "unit": "",
+          "running_percent": "100.00"
+        },
+        "task-clock": {
+          "value": 4125.61,
+          "unit": "msec",
+          "running_percent": "100.00"
+        },
+        "context-switches": {
+          "value": 892.0,
+          "unit": "",
+          "running_percent": "100.00"
+        },
+        "cpu-migrations": {
+          "value": 0.0,
+          "unit": "",
+          "running_percent": "100.00"
+        }
+      }
+    },
+    {
+      "block": 2,
+      "arm": "streaming",
+      "output": {
+        "representation": "packed-NaN-boxed-syntax-slab; input=mmap; schema-validation=none",
+        "load_start_ns": "697095972894331",
+        "load_stop_ns": "697099051608745",
+        "load_seconds": "3.078714414",
+        "input_bytes": "241522213",
+        "input_MB_per_second": "78.44904740164056",
+        "entities": "3645173",
+        "slab_words": "83762690",
+        "slab_bytes": "670101520",
+        "pool_bytes": "67954986",
+        "root_slot_bits": "9221401712101563903",
+        "load_allocated_bytes": "15652884904",
+        "load_copied_bytes": "1136512",
+        "load_gc_elapsed_ns": "7363310",
+        "load_gc_cpu_ns": "7012318",
+        "load_collections": "2997",
+        "load_major_collections": "11",
+        "load_live_bytes_after_gc": "738098184"
+      },
+      "counters": {
+        "cycles:u": {
+          "value": 13471205842.0,
+          "unit": "",
+          "running_percent": "100.00"
+        },
+        "instructions:u": {
+          "value": 40852891737.0,
+          "unit": "",
+          "running_percent": "100.00"
+        },
+        "branches:u": {
+          "value": 9084753702.0,
+          "unit": "",
+          "running_percent": "100.00"
+        },
+        "branch-misses:u": {
+          "value": 14501131.0,
+          "unit": "",
+          "running_percent": "100.00"
+        },
+        "minor-faults": {
+          "value": 324546.0,
+          "unit": "",
+          "running_percent": "100.00"
+        },
+        "major-faults": {
+          "value": 0.0,
+          "unit": "",
+          "running_percent": "100.00"
+        },
+        "task-clock": {
+          "value": 3077.88,
+          "unit": "msec",
+          "running_percent": "100.00"
+        },
+        "context-switches": {
+          "value": 651.0,
+          "unit": "",
+          "running_percent": "100.00"
+        },
+        "cpu-migrations": {
+          "value": 0.0,
+          "unit": "",
+          "running_percent": "100.00"
+        }
+      }
+    },
+    {
+      "block": 3,
+      "arm": "current",
+      "output": {
+        "representation": "packed-NaN-boxed-syntax-slab; input=mmap; schema-validation=none",
+        "load_start_ns": "697103372670819",
+        "load_stop_ns": "697107541796260",
+        "load_seconds": "4.169125441",
+        "input_bytes": "241522213",
+        "input_MB_per_second": "57.93114561265608",
+        "entities": "3645173",
+        "slab_words": "83762690",
+        "slab_bytes": "670101520",
+        "pool_bytes": "67954986",
+        "root_slot_bits": "9221401712017801216",
+        "load_allocated_bytes": "15855559424",
+        "load_copied_bytes": "5111942744",
+        "load_gc_elapsed_ns": "1782594758",
+        "load_gc_cpu_ns": "1778982428",
+        "load_collections": "3625",
+        "load_major_collections": "11",
+        "load_live_bytes_after_gc": "738130072"
+      },
+      "counters": {
+        "cycles:u": {
+          "value": 17944252760.0,
+          "unit": "",
+          "running_percent": "100.00"
+        },
+        "instructions:u": {
+          "value": 57340134914.0,
+          "unit": "",
+          "running_percent": "100.00"
+        },
+        "branches:u": {
+          "value": 13723196658.0,
+          "unit": "",
+          "running_percent": "100.00"
+        },
+        "branch-misses:u": {
+          "value": 29600349.0,
+          "unit": "",
+          "running_percent": "100.00"
+        },
+        "minor-faults": {
+          "value": 586332.0,
+          "unit": "",
+          "running_percent": "100.00"
+        },
+        "major-faults": {
+          "value": 0.0,
+          "unit": "",
+          "running_percent": "100.00"
+        },
+        "task-clock": {
+          "value": 4168.12,
+          "unit": "msec",
+          "running_percent": "100.00"
+        },
+        "context-switches": {
+          "value": 895.0,
+          "unit": "",
+          "running_percent": "100.00"
+        },
+        "cpu-migrations": {
+          "value": 0.0,
+          "unit": "",
+          "running_percent": "100.00"
+        }
+      }
+    },
+    {
+      "block": 3,
+      "arm": "streaming",
+      "output": {
+        "representation": "packed-NaN-boxed-syntax-slab; input=mmap; schema-validation=none",
+        "load_start_ns": "697107681772000",
+        "load_stop_ns": "697110739517870",
+        "load_seconds": "3.05774587",
+        "input_bytes": "241522213",
+        "input_MB_per_second": "78.98701307051394",
+        "entities": "3645173",
+        "slab_words": "83762690",
+        "slab_bytes": "670101520",
+        "pool_bytes": "67954986",
+        "root_slot_bits": "9221401712101563903",
+        "load_allocated_bytes": "15652884904",
+        "load_copied_bytes": "1136512",
+        "load_gc_elapsed_ns": "7461278",
+        "load_gc_cpu_ns": "7171384",
+        "load_collections": "2997",
+        "load_major_collections": "11",
+        "load_live_bytes_after_gc": "738098184"
+      },
+      "counters": {
+        "cycles:u": {
+          "value": 13403276283.0,
+          "unit": "",
+          "running_percent": "100.00"
+        },
+        "instructions:u": {
+          "value": 40852872391.0,
+          "unit": "",
+          "running_percent": "100.00"
+        },
+        "branches:u": {
+          "value": 9084733875.0,
+          "unit": "",
+          "running_percent": "100.00"
+        },
+        "branch-misses:u": {
+          "value": 14433255.0,
+          "unit": "",
+          "running_percent": "100.00"
+        },
+        "minor-faults": {
+          "value": 304618.0,
+          "unit": "",
+          "running_percent": "100.00"
+        },
+        "major-faults": {
+          "value": 0.0,
+          "unit": "",
+          "running_percent": "100.00"
+        },
+        "task-clock": {
+          "value": 3056.86,
+          "unit": "msec",
+          "running_percent": "100.00"
+        },
+        "context-switches": {
+          "value": 645.0,
+          "unit": "",
+          "running_percent": "100.00"
+        },
+        "cpu-migrations": {
+          "value": 0.0,
+          "unit": "",
+          "running_percent": "100.00"
+        }
+      }
+    },
+    {
+      "block": 4,
+      "arm": "current",
+      "output": {
+        "representation": "packed-NaN-boxed-syntax-slab; input=mmap; schema-validation=none",
+        "load_start_ns": "697110811655272",
+        "load_stop_ns": "697114931820904",
+        "load_seconds": "4.120165632",
+        "input_bytes": "241522213",
+        "input_MB_per_second": "58.619539739901406",
+        "entities": "3645173",
+        "slab_words": "83762690",
+        "slab_bytes": "670101520",
+        "pool_bytes": "67954986",
+        "root_slot_bits": "9221401712017801216",
+        "load_allocated_bytes": "15855559424",
+        "load_copied_bytes": "5111942744",
+        "load_gc_elapsed_ns": "1741883509",
+        "load_gc_cpu_ns": "1738950022",
+        "load_collections": "3625",
+        "load_major_collections": "11",
+        "load_live_bytes_after_gc": "738130072"
+      },
+      "counters": {
+        "cycles:u": {
+          "value": 17825896905.0,
+          "unit": "",
+          "running_percent": "100.00"
+        },
+        "instructions:u": {
+          "value": 57340133258.0,
+          "unit": "",
+          "running_percent": "100.00"
+        },
+        "branches:u": {
+          "value": 13723196225.0,
+          "unit": "",
+          "running_percent": "100.00"
+        },
+        "branch-misses:u": {
+          "value": 30036546.0,
+          "unit": "",
+          "running_percent": "100.00"
+        },
+        "minor-faults": {
+          "value": 586333.0,
+          "unit": "",
+          "running_percent": "100.00"
+        },
+        "major-faults": {
+          "value": 0.0,
+          "unit": "",
+          "running_percent": "100.00"
+        },
+        "task-clock": {
+          "value": 4119.27,
+          "unit": "msec",
+          "running_percent": "100.00"
+        },
+        "context-switches": {
+          "value": 880.0,
+          "unit": "",
+          "running_percent": "100.00"
+        },
+        "cpu-migrations": {
+          "value": 0.0,
+          "unit": "",
+          "running_percent": "100.00"
+        }
+      }
+    },
+    {
+      "block": 4,
+      "arm": "streaming",
+      "output": {
+        "representation": "packed-NaN-boxed-syntax-slab; input=mmap; schema-validation=none",
+        "load_start_ns": "697115066432910",
+        "load_stop_ns": "697118140502438",
+        "load_seconds": "3.074069528",
+        "input_bytes": "241522213",
+        "input_MB_per_second": "78.56758306866766",
+        "entities": "3645173",
+        "slab_words": "83762690",
+        "slab_bytes": "670101520",
+        "pool_bytes": "67954986",
+        "root_slot_bits": "9221401712101563903",
+        "load_allocated_bytes": "15652884904",
+        "load_copied_bytes": "1136512",
+        "load_gc_elapsed_ns": "7836392",
+        "load_gc_cpu_ns": "7512434",
+        "load_collections": "2997",
+        "load_major_collections": "11",
+        "load_live_bytes_after_gc": "738098184"
+      },
+      "counters": {
+        "cycles:u": {
+          "value": 13486544557.0,
+          "unit": "",
+          "running_percent": "100.00"
+        },
+        "instructions:u": {
+          "value": 40852875729.0,
+          "unit": "",
+          "running_percent": "100.00"
+        },
+        "branches:u": {
+          "value": 9084736949.0,
+          "unit": "",
+          "running_percent": "100.00"
+        },
+        "branch-misses:u": {
+          "value": 15432374.0,
+          "unit": "",
+          "running_percent": "100.00"
+        },
+        "minor-faults": {
+          "value": 307683.0,
+          "unit": "",
+          "running_percent": "100.00"
+        },
+        "major-faults": {
+          "value": 0.0,
+          "unit": "",
+          "running_percent": "100.00"
+        },
+        "task-clock": {
+          "value": 3073.36,
+          "unit": "msec",
+          "running_percent": "100.00"
+        },
+        "context-switches": {
+          "value": 648.0,
+          "unit": "",
+          "running_percent": "100.00"
+        },
+        "cpu-migrations": {
+          "value": 0.0,
+          "unit": "",
+          "running_percent": "100.00"
+        }
+      }
+    }
+  ],
+  "summary": {
+    "current": {
+      "load_seconds": {
+        "min": 4.087840827,
+        "median": 4.1233908785,
+        "max": 4.169125441
+      },
+      "load_allocated_bytes": {
+        "min": 15855559424.0,
+        "median": 15855559424.0,
+        "max": 15855559424.0
+      },
+      "load_copied_bytes": {
+        "min": 5111942744.0,
+        "median": 5111942744.0,
+        "max": 5111942744.0
+      },
+      "load_gc_elapsed_ns": {
+        "min": 1720942960.0,
+        "median": 1749558268.5,
+        "max": 1782594758.0
+      },
+      "load_live_bytes_after_gc": {
+        "min": 738130072.0,
+        "median": 738130072.0,
+        "max": 738130072.0
+      },
+      "entities": {
+        "min": 3645173.0,
+        "median": 3645173.0,
+        "max": 3645173.0
+      },
+      "slab_bytes": {
+        "min": 670101520.0,
+        "median": 670101520.0,
+        "max": 670101520.0
+      },
+      "pool_bytes": {
+        "min": 67954986.0,
+        "median": 67954986.0,
+        "max": 67954986.0
+      },
+      "cycles:u": {
+        "min": 17693699598.0,
+        "median": 17841587327.0,
+        "max": 17944252760.0
+      },
+      "instructions:u": {
+        "min": 57340133258.0,
+        "median": 57340134122.0,
+        "max": 57340135200.0
+      },
+      "branches:u": {
+        "min": 13723196225.0,
+        "median": 13723196473.5,
+        "max": 13723196758.0
+      },
+      "branch-misses:u": {
+        "min": 29584162.0,
+        "median": 29818447.5,
+        "max": 30131995.0
+      },
+      "minor-faults": {
+        "min": 586332.0,
+        "median": 586333.0,
+        "max": 586333.0
+      },
+      "major-faults": {
+        "min": 0.0,
+        "median": 0.0,
+        "max": 0.0
+      },
+      "task-clock": {
+        "min": 4086.81,
+        "median": 4122.4400000000005,
+        "max": 4168.12
+      },
+      "branch_miss_percent": 0.21728500084184105
+    },
+    "streaming": {
+      "load_seconds": {
+        "min": 3.05774587,
+        "median": 3.0763041949999996,
+        "max": 3.078714414
+      },
+      "load_allocated_bytes": {
+        "min": 15652884904.0,
+        "median": 15652884904.0,
+        "max": 15652884904.0
+      },
+      "load_copied_bytes": {
+        "min": 1136512.0,
+        "median": 1136512.0,
+        "max": 1136512.0
+      },
+      "load_gc_elapsed_ns": {
+        "min": 7363310.0,
+        "median": 7521060.5,
+        "max": 7836392.0
+      },
+      "load_live_bytes_after_gc": {
+        "min": 738098184.0,
+        "median": 738098184.0,
+        "max": 738098184.0
+      },
+      "entities": {
+        "min": 3645173.0,
+        "median": 3645173.0,
+        "max": 3645173.0
+      },
+      "slab_bytes": {
+        "min": 670101520.0,
+        "median": 670101520.0,
+        "max": 670101520.0
+      },
+      "pool_bytes": {
+        "min": 67954986.0,
+        "median": 67954986.0,
+        "max": 67954986.0
+      },
+      "cycles:u": {
+        "min": 13403276283.0,
+        "median": 13475643787.0,
+        "max": 13486544557.0
+      },
+      "instructions:u": {
+        "min": 40852872391.0,
+        "median": 40852877594.0,
+        "max": 40852891737.0
+      },
+      "branches:u": {
+        "min": 9084733875.0,
+        "median": 9084739365.5,
+        "max": 9084753702.0
+      },
+      "branch-misses:u": {
+        "min": 14433255.0,
+        "median": 14508855.0,
+        "max": 15432374.0
+      },
+      "minor-faults": {
+        "min": 304618.0,
+        "median": 310228.0,
+        "max": 324546.0
+      },
+      "major-faults": {
+        "min": 0.0,
+        "median": 0.0,
+        "max": 0.0
+      },
+      "task-clock": {
+        "min": 3056.86,
+        "median": 3075.335,
+        "max": 3077.88
+      },
+      "branch_miss_percent": 0.15970564529818657
+    }
+  },
+  "median_time_ratio": 1.3403716333390758,
+  "scope": "same full Voron input; no content-equality tests; counts and packed sizes are runtime diagnostics, not a semantic equality proof"
+}

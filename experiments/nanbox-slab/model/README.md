@@ -2,7 +2,7 @@
 
 Author: Carter Schonwald
 
-This directory contains a **representation and occupancy proof**, not a proved STEP parser. The checked sources are [NanBoxModel.agda](NanBoxModel.agda) and [Bits.agda](Bits.agda); results and full commands are in [evidence/proof-results.json](evidence/proof-results.json). A separately tested backward value/record builder now lives in [Slab.hs](../Stepladder/Syntax/Slab.hs); its scope is described below.
+This directory contains a **representation and occupancy proof**, not a proved STEP parser. The checked sources are [NanBoxModel.agda](NanBoxModel.agda) and [Bits.agda](Bits.agda); results and full commands are in [evidence/proof-results.json](evidence/proof-results.json). The current single-pass growable builder lives in [Slab.hs](../Stepladder/Syntax/Slab.hs); its scope is described below.
 
 ## Actual encoding
 
@@ -178,14 +178,31 @@ The slab's tags are **not GHC GC pointer metadata**. When backing storage contai
 `../Stepladder/Syntax/Slot.hs` implements the bit-level encoding.
 `../Stepladder/Syntax/Slab.hs` implements `loadValue`, `loadRecord`,
 `renderValue`, `renderRecord`, `loadFile`, `encodeFile` and `renderFile`.
-The fused syntax scan constructs an unlifted reversed child spine, retaining
-converted numeric words and source spans while tallying exact object words and
-pool bytes. There is no separate sizing traversal or second integer conversion.
-Both arrays are allocated once. The builder reserves parents first and fills
-positional slots backwards, with constructor names in slot zero. Strict StateT
-carries the two mutable arrays and their frontiers; atom spans are copied directly
-into the final pool. The completed slab does not retain the input or temporary
-plan. The renderer follows forward positional slots and stored offsets.
+The single-pass token machine converts numeric words once and copies atom spans
+directly into a growable byte pool. It has four initially 4-KiB unpinned mutable
+arrays: object words, atom bytes, pending slots and grammar frames. All four grow
+by doubling, copying only the used prefix; there is no sizing pass or retained
+syntax plan. At completion, `freezeByteArray` copies the exact used object and
+byte prefixes into the two final immutable arrays.
+
+Each grammar frame is two machine words: a grammar tag and saved pending-slot
+base. A variable-arity parent closes with `arity = slotTop - savedBase`; its
+header and pending slot suffix are appended contiguously to the object arena,
+the pending stack is reset to the saved base, and its reference is pushed into
+the enclosing production. Constructor names remain positional slot zero.
+References are offsets, so buffer relocation does not require reference fixups.
+
+Strict StateT exposes the named machine record at the boundary; saturated
+tail-recursive STE workers drive transitions. Enclosing productions live in
+the packed frame stack, not suspended recursive-descent calls. The completed
+slab retains neither scratch stack nor input. The renderer is unchanged and
+follows forward positional slots and stored offsets. The earlier Agda
+reservation proofs concern the previous abstract reservation model, not this
+growable implementation.
+
+The branch also scopes `skip`'s lookahead computations to slash/backslash
+branches, rather than allocating the previously profiled lazy lookahead thunk
+for ordinary token boundaries. This change is included in the measured variant.
 
 INTEGER values are Int64; REAL values are non-NaN binary64, preserving signed
 zero rather than decimal spelling. External STEP IDs remain positive Word64
