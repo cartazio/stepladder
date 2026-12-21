@@ -1,0 +1,13 @@
+strategy=file-read/evented-typed-AP214/source-ID-map; save=Builder/file-close
+measurement=full-typed-load-only; no save or verification reload
+load_start_ns=642196328395140
+load_stop_ns=642202196151879
+load_seconds=5.867756739
+load_gc_elapsed_ns=1360156796
+load_gc_cpu_ns=1348783173
+load_collections=3283
+load_major_collections=3
+load_copied_bytes=2426439440
+load_allocated_bytes=14289342896
+load_live_bytes_after_gc=720901288
+entities=3645173

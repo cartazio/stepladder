@@ -1,0 +1,157 @@
+# To display the perf.data header info, please use --header/--header-only options.
+#
+#
+# Total Lost Samples: 0
+#
+# Samples: 50K of event 'ibs_fetch/rand_en=1/'
+# Event count (approx.): 13318225920
+#
+# Overhead  Symbol                                                                                                                                                    IPC   [IPC Coverage]
+# ........  ........................................................................................................................................................  ....................
+#
+    10.93%  [.] stg_ap_0_fast                                                                                                                                         -      -            
+    10.22%  [.] stepladderzm0zi1zi0zi0zminplacezmap214zmnativezmcore_StepladderziInternalziIncremental_zdwzdsdrive_info                                               -      -            
+     5.88%  [.] stepladderzm0zi1zi0zi0zminplacezmap214zmnativezmcore_StepladderziInternalziDocumentStream_zdwrecognizze_info                                          -      -            
+     3.16%  [.] stepladderzm0zi1zi0zi0zminplacezmap214zmnativezmcore_StepladderziInternalziStructure_zdwtransition_info                                               -      -            
+     3.13%  [.] stepladderzm0zi1zi0zi0zminplacezmap214zmnativezmcore_StepladderziInternalziLabel_zdwdecimalLabelzh_info                                               -      -            
+     2.73%  [.] stepladderzm0zi1zi0zi0zminplacezmap214zmnativezmcore_StepladderziInternalziDecimal_zdwdecodeReal_info                                                 -      -            
+     2.49%  [.] stepladderzm0zi1zi0zi0zminplacezmap214zmnativezmcore_StepladderziInternalziEventDecoder_resume1_info                                                  -      -            
+     2.16%  [.] stg_upd_frame_info+0xffffffffffc00010                                                                                                                 -      -            
+     2.00%  [.] stg_ap_pv_fast                                                                                                                                        -      -            
+     1.99%  [.] stepladderzm0zi1zi0zi0zminplacezmap214zmnativezmcore_StepladderziInternalziEventDecoder_atom2_info                                                    -      -            
+     1.96%  [.] bytestringzm0zi12zi2zi0zm8be7_DataziByteStringziInternalziType_zdwcompareBytes_info                                                                   -      -            
+     1.50%  [.] 0x0000000000fbc456                                                                                                                                    -      -            
+     1.34%  [.] ghczminternal_GHCziInternalziBignumziInteger_integerMul_info                                                                                          -      -            
+     1.14%  [.] stg_ap_ppv_fast                                                                                                                                       -      -            
+     1.08%  [.] stepladderzm0zi1zi0zi0zminplacezmap214zmnativezmcore_StepladderziInternalziArena_zdwappend_info                                                       -      -            
+     1.08%  [.] memcmp@plt                                                                                                                                            -      -            
+     1.06%  [.] stg_ap_pppv_fast                                                                                                                                      -      -            
+     1.03%  [.] stepladderzm0zi1zi0zi0zminplacezmap214zmnativezmcore_StepladderziAP214ziDispatch_zdwgo12_info                                                         -      -            
+     1.01%  [.] stepladderzm0zi1zi0zi0zminplacezmap214zmnativezmcore_StepladderziInternalziScalarziDecode_decodeStringWith_info                                       -      -            
+     0.98%  [.] 0x000000000004ec00                                                                                                                                    -      -            
+     0.92%  [.] stg_ap_p_fast                                                                                                                                         -      -            
+     0.89%  [.] stepladderzm0zi1zi0zi0zminplacezmap214zmnativezmcore_StepladderziAP214ziDispatch_eventDecoder1_info                                                   -      -            
+     0.76%  [.] textzm2zi1zi5zm9c489d059f3682152f92ebed7b49a67f6842f6116e30ce36976eb97c36218bf4_DataziTextziEncoding_zdwdecodeLatin1_info                             -      -            
+     0.73%  [.] stg_newByteArrayzh                                                                                                                                    -      -            
+     0.71%  [.] stepladderzm0zi1zi0zi0zminplacezmap214zmnativezmcore_StepladderziAP214ziModel_readChunks2_info                                                        -      -            
+     0.70%  [.] allocatePinned                                                                                                                                        -      -            
+     0.69%  [.] evacuate                                                                                                                                              -      -            
+     0.65%  [.] 0x000000000004ebe8                                                                                                                                    -      -            
+     0.65%  [.] stepladderzm0zi1zi0zi0zminplacezmap214zmnativezmcore_StepladderziAP214ziEvents_decodeAction4_info                                                     -      -            
+     0.64%  [.] ghczminternal_GHCziInternalziStorable_writeDoubleOffPtr1_info                                                                                         -      -            
+     0.59%  [.] 0x0000000000fa9900                                                                                                                                    -      -            
+     0.58%  [.] 0x0000000000fb3fd3                                                                                                                                    -      -            
+     0.53%  [.] ghczminternal_GHCziInternalziForeignziStorable_pokeElemOff_info                                                                                       -      -            
+     0.50%  [.] 0x000000000004dcf0                                                                                                                                    -      -            
+     0.50%  [.] allocateArrBytes                                                                                                                                      -      -            
+     0.50%  [.] allocateMightFail                                                                                                                                     -      -            
+     0.49%  [.] 0x0000000000fb3fec                                                                                                                                    -      -            
+     0.46%  [.] 0x000000000004e020                                                                                                                                    -      -            
+     0.46%  [.] stepladderzm0zi1zi0zi0zminplacezmap214zmnativezmcore_StepladderziInternalziEventDecoder_zdwreal_info                                                  -      -            
+     0.44%  [.] 0x0000000000020b62                                                                                                                                    -      -            
+     0.42%  [k] do_user_addr_fault                                                                                                                                    -      -            
+     0.42%  [.] ghczminternal_GHCziInternalziBignumziInteger_integerAdd_info                                                                                          -      -            
+     0.40%  [.] 0x0000000000fb3f27                                                                                                                                    -      -            
+     0.40%  [.] 0x000000000004dc24                                                                                                                                    -      -            
+     0.39%  [.] memcpy@plt                                                                                                                                            -      -            
+     0.39%  [.] 0x000000000004dc40                                                                                                                                    -      -            
+     0.39%  [.] 0x0000000000fa9917                                                                                                                                    -      -            
+     0.39%  [.] 0x000000000004db40                                                                                                                                    -      -            
+     0.39%  [.] 0x000000000004dd05                                                                                                                                    -      -            
+     0.38%  [.] ghczminternal_GHCziInternalziList_reverse1_info                                                                                                       -      -            
+     0.38%  [.] scavenge_block                                                                                                                                        -      -            
+     0.38%  [.] 0x0000000000fb3fff                                                                                                                                    -      -            
+     0.37%  [.] 0x000000000004d507                                                                                                                                    -      -            
+     0.37%  [.] stepladderzm0zi1zi0zi0zminplacezmap214zmnativezmcore_StepladderziInternalziArena_zdwsnapshotPrim_info                                                 -      -            
+     0.36%  [.] 0x000000000004e740                                                                                                                                    -      -            
+     0.36%  [.] 0x000000000004d4c0                                                                                                                                    -      -            
+     0.36%  [.] stepladderzm0zi1zi0zi0zminplacezmap214zmnativezmcore_StepladderziInternalziEventDecoder_packedArray1_info                                             -      -            
+     0.35%  [.] __memcmp_avx2_movbe                                                                                                                                   -      -            
+     0.34%  [k] do_anonymous_page                                                                                                                                     -      -            
+     0.33%  [.] 0x000000000004dc05                                                                                                                                    -      -            
+     0.33%  [.] 0x000000000004e73c                                                                                                                                    -      -            
+     0.32%  [.] ghczminternal_GHCziInternalziBignumziInteger_integerShiftLzh_info                                                                                     -      -            
+     0.32%  [.] 0x0000000000fb3fc8                                                                                                                                    -      -            
+     0.31%  [.] stepladderzm0zi1zi0zi0zminplacezmap214zmnativezmcore_StepladderziInternalziEventDecoder_boolean13_info                                                -      -            
+     0.31%  [.] stg_shrinkMutableByteArrayzh                                                                                                                          -      -            
+     0.30%  [.] stepladderzm0zi1zi0zi0zminplacezmap214zmnativezmcore_StepladderziInternalziStructure_zdfEqEventzuzdczeze1_info                                        -      -            
+     0.29%  [.] stepladderzm0zi1zi0zi0zminplacezmap214zmnativezmcore_StepladderziModelziTypes_zdWSuppliedText_info                                                    -      -            
+     0.28%  [.] stepladderzm0zi1zi0zi0zminplacezmap214zmnativezmcore_StepladderziInternalziArena_zdwnew_info                                                          -      -            
+     0.28%  [.] 0x0000000000fb4000                                                                                                                                    -      -            
+     0.28%  [.] stg_ap_pppp_fast                                                                                                                                      -      -            
+     0.28%  [.] 0x000000000004d340                                                                                                                                    -      -            
+     0.27%  [.] 0x000000000004d4b8                                                                                                                                    -      -            
+     0.26%  [.] 0x000000000004daf8                                                                                                                                    -      -            
+     0.26%  [.] 0x0000000000020bf0                                                                                                                                    -      -            
+     0.25%  [.] memset@plt                                                                                                                                            -      -            
+     0.25%  [.] ghczminternal_GHCziInternalziForeignziStorable_sizzeOf_info                                                                                           -      -            
+     0.24%  [.] stg_resizzeMutableByteArrayzh                                                                                                                         -      -            
+     0.23%  [.] 0x000000000004dcbb                                                                                                                                    -      -            
+     0.23%  [k] handle_mm_fault                                                                                                                                       -      -            
+     0.21%  [k] __alloc_frozen_pages_noprof                                                                                                                           -      -            
+     0.21%  [.] 0x000000000004dfc0                                                                                                                                    -      -            
+     0.20%  [.] ghczminternal_GHCziInternalziClasses_compareIntzh_info                                                                                                -      -            
+     0.20%  [.] 0x000000000004db98                                                                                                                                    -      -            
+     0.20%  [.] 0x0000000000020c00                                                                                                                                    -      -            
+     0.20%  [.] _hs_text_is_ascii                                                                                                                                     -      -            
+     0.19%  [.] ghczminternal_GHCziInternalziBignumziBigNat_bigNatShiftLzh_info                                                                                       -      -            
+     0.19%  [.] 0x0000000000026100                                                                                                                                    -      -            
+     0.19%  [.] 0x000000000004dc60                                                                                                                                    -      -            
+     0.19%  [k] __get_obj_cgroup_from_memcg                                                                                                                           -      -            
+     0.18%  [k] get_page_from_freelist                                                                                                                                -      -            
+     0.18%  [.] stg_ap_p_info+0xffffffffffc000e0                                                                                                                      -      -            
+     0.18%  [k] mas_walk                                                                                                                                              -      -            
+     0.18%  [.] stepladderzm0zi1zi0zi0zminplacezmap214zmnativezmcore_StepladderziAP214ziEvents_decodeCartesianPoint2_info                                             -      -            
+     0.17%  [.] 0x000000000004dc80                                                                                                                                    -      -            
+     0.16%  [.] stepladderzm0zi1zi0zi0zminplacezmap214zmnativezmcore_StepladderziAP214ziDispatch_withEntitySTE1_info                                                  -      -            
+     0.16%  [.] 0x000000000004dc98                                                                                                                                    -      -            
+     0.16%  [k] __rcu_read_unlock                                                                                                                                     -      -            
+     0.16%  [.] 0x000000000004d320                                                                                                                                    -      -            
+     0.15%  [.] hs_popcnt64                                                                                                                                           -      -            
+     0.15%  [.] 0x0000000000026158                                                                                                                                    -      -            
+     0.15%  [.] 0x000000000004e500                                                                                                                                    -      -            
+     0.15%  [.] 0x0000000000fb3ec8                                                                                                                                    -      -            
+     0.15%  [.] ghczminternal_GHCziInternalziBignumziBigNat_bigNatCompare_info                                                                                        -      -            
+     0.15%  [.] 0x000000000004dff0                                                                                                                                    -      -            
+     0.15%  [.] 0x0000000000fa9780                                                                                                                                    -      -            
+     0.14%  [.] 0x000000000004dcc0                                                                                                                                    -      -            
+     0.14%  [.] 0x000000000004dfb8                                                                                                                                    -      -            
+     0.14%  [.] 0x000000000004e4fe                                                                                                                                    -      -            
+     0.14%  [.] stg_IND_STATIC_info+0xffffffffffc00000                                                                                                                -      -            
+     0.14%  [.] 0x0000000000020b00                                                                                                                                    -      -            
+     0.14%  [.] stg_newMutVarzh                                                                                                                                       -      -            
+     0.13%  [.] stg_keepAlive_frame_info+0xffffffffffc00000                                                                                                           -      -            
+     0.13%  [.] 0x0000000000fa973f                                                                                                                                    -      -            
+     0.13%  [.] stg_ap_v_fast                                                                                                                                         -      -            
+     0.13%  [.] ghczminternal_GHCziInternalziBignumziInteger_integerEncodeDoublezh_info                                                                               -      -            
+     0.13%  [.] 0x0000000000f9ea40                                                                                                                                    -      -            
+     0.13%  [.] ghczminternal_GHCziInternalziBignumziInteger_integerCompare_info                                                                                      -      -            
+     0.13%  [.] 0x0000000000fa9920                                                                                                                                    -      -            
+     0.12%  [.] __gmpn_tdiv_qr                                                                                                                                        -      -            
+     0.12%  [.] 0x0000000000020bc0                                                                                                                                    -      -            
+     0.12%  [.] 0x0000000000026118                                                                                                                                    -      -            
+     0.12%  [.] 0x000000000004db00                                                                                                                                    -      -            
+     0.12%  [.] 0x0000000000fa9691                                                                                                                                    -      -            
+     0.12%  [.] 0x0000000000fb3e80                                                                                                                                    -      -            
+     0.12%  [.] allocateArrBytesPinned                                                                                                                                -      -            
+     0.12%  [.] 0x0000000000026190                                                                                                                                    -      -            
+     0.12%  [.] 0x000000000004d6ce                                                                                                                                    -      -            
+     0.12%  [.] 0x0000000000f9ea3c                                                                                                                                    -      -            
+     0.11%  [.] 0x0000000000020bbd                                                                                                                                    -      -            
+     0.11%  [.] 0x000000000004d618                                                                                                                                    -      -            
+     0.11%  [.] 0x000000000004e060                                                                                                                                    -      -            
+     0.11%  [.] 0x000000000004e240                                                                                                                                    -      -            
+     0.11%  [.] 0x000000000004e540                                                                                                                                    -      -            
+     0.11%  [.] 0x0000000000e4e9c8                                                                                                                                    -      -            
+     0.11%  [.] 0x000000000001d0e0                                                                                                                                    -      -            
+     0.11%  [.] 0x0000000000e99f00                                                                                                                                    -      -            
+     0.10%  [.] 0x0000000000f9ea10                                                                                                                                    -      -            
+     0.10%  [.] 0x0000000000fb400c                                                                                                                                    -      -            
+     0.10%  [.] ghczminternal_GHCziInternalziBignumziInteger_integerQuotRemzh_info                                                                                    -      -            
+     0.10%  [.] 0x0000000000023980                                                                                                                                    -      -            
+     0.10%  [.] 0x000000000004e30f                                                                                                                                    -      -            
+
+
+#
+# (Cannot load tips.txt file, please install perf!)
+#

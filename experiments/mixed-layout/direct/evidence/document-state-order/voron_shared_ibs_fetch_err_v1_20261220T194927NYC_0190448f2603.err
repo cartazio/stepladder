@@ -1,0 +1,5 @@
+Events disabled
+Events enabled
+Events disabled
+[ perf record: Woken up 5 times to write data ]
+[ perf record: Captured and wrote 4.660 MB shared-ibs-fetch.data (50660 samples) ]

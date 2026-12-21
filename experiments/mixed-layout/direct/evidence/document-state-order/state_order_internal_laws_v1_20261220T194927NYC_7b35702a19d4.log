@@ -1,0 +1,109 @@
+Build profile: -w ghc-9.14.2 -O2
+In order, the following will be built (use -v for more details):
+ - stepladder-0.1.0.0 (test:internal-laws) (first run)
+Configuring test suite 'internal-laws' for stepladder-0.1.0.0...
+Preprocessing test suite 'internal-laws' for stepladder-0.1.0.0...
+Building test suite 'internal-laws' for stepladder-0.1.0.0...
+[ 1 of 26] Compiling Stepladder.Internal.Arena ( src/Stepladder/Internal/Arena.hs, dist-g2-shared/build/x86_64-linux/ghc-9.14.2/stepladder-0.1.0.0/t/internal-laws/opt/build/internal-laws/internal-laws-tmp/Stepladder/Internal/Arena.o )
+[ 2 of 26] Compiling Stepladder.Internal.CPSState ( src/Stepladder/Internal/CPSState.hs, dist-g2-shared/build/x86_64-linux/ghc-9.14.2/stepladder-0.1.0.0/t/internal-laws/opt/build/internal-laws/internal-laws-tmp/Stepladder/Internal/CPSState.o )
+[ 3 of 26] Compiling Stepladder.Internal.CodePage ( src/Stepladder/Internal/CodePage.hs, dist-g2-shared/build/x86_64-linux/ghc-9.14.2/stepladder-0.1.0.0/t/internal-laws/opt/build/internal-laws/internal-laws-tmp/Stepladder/Internal/CodePage.o )
+[ 4 of 26] Compiling Stepladder.Internal.Decimal ( src/Stepladder/Internal/Decimal.hs, dist-g2-shared/build/x86_64-linux/ghc-9.14.2/stepladder-0.1.0.0/t/internal-laws/opt/build/internal-laws/internal-laws-tmp/Stepladder/Internal/Decimal.o )
+[ 5 of 26] Compiling Stepladder.Internal.Label ( src/Stepladder/Internal/Label.hs, dist-g2-shared/build/x86_64-linux/ghc-9.14.2/stepladder-0.1.0.0/t/internal-laws/opt/build/internal-laws/internal-laws-tmp/Stepladder/Internal/Label.o )
+[ 6 of 26] Compiling Stepladder.Internal.ReadIO ( src/Stepladder/Internal/ReadIO.hs, dist-g2-shared/build/x86_64-linux/ghc-9.14.2/stepladder-0.1.0.0/t/internal-laws/opt/build/internal-laws/internal-laws-tmp/Stepladder/Internal/ReadIO.o )
+[ 7 of 26] Compiling Stepladder.Internal.Scanner ( src/Stepladder/Internal/Scanner.hs, dist-g2-shared/build/x86_64-linux/ghc-9.14.2/stepladder-0.1.0.0/t/internal-laws/opt/build/internal-laws/internal-laws-tmp/Stepladder/Internal/Scanner.o )
+[ 8 of 26] Compiling Stepladder.Internal.NumericAggregate ( src/Stepladder/Internal/NumericAggregate.hs, dist-g2-shared/build/x86_64-linux/ghc-9.14.2/stepladder-0.1.0.0/t/internal-laws/opt/build/internal-laws/internal-laws-tmp/Stepladder/Internal/NumericAggregate.o )
+[ 9 of 26] Compiling Stepladder.Internal.Incremental ( src/Stepladder/Internal/Incremental.hs, dist-g2-shared/build/x86_64-linux/ghc-9.14.2/stepladder-0.1.0.0/t/internal-laws/opt/build/internal-laws/internal-laws-tmp/Stepladder/Internal/Incremental.o )
+[10 of 26] Compiling IncrementalLaws  ( test-internal/IncrementalLaws.hs, dist-g2-shared/build/x86_64-linux/ghc-9.14.2/stepladder-0.1.0.0/t/internal-laws/opt/build/internal-laws/internal-laws-tmp/IncrementalLaws.o )
+[11 of 26] Compiling Stepladder.Internal.Structure ( src/Stepladder/Internal/Structure.hs, dist-g2-shared/build/x86_64-linux/ghc-9.14.2/stepladder-0.1.0.0/t/internal-laws/opt/build/internal-laws/internal-laws-tmp/Stepladder/Internal/Structure.o )
+[12 of 26] Compiling Stepladder.Internal.DocumentStream ( src/Stepladder/Internal/DocumentStream.hs, dist-g2-shared/build/x86_64-linux/ghc-9.14.2/stepladder-0.1.0.0/t/internal-laws/opt/build/internal-laws/internal-laws-tmp/Stepladder/Internal/DocumentStream.o )
+[13 of 26] Compiling Stepladder.Internal.Table ( src/Stepladder/Internal/Table.hs, dist-g2-shared/build/x86_64-linux/ghc-9.14.2/stepladder-0.1.0.0/t/internal-laws/opt/build/internal-laws/internal-laws-tmp/Stepladder/Internal/Table.o )
+[14 of 26] Compiling Stepladder.Model.Types ( src/Stepladder/Model/Types.hs, dist-g2-shared/build/x86_64-linux/ghc-9.14.2/stepladder-0.1.0.0/t/internal-laws/opt/build/internal-laws/internal-laws-tmp/Stepladder/Model/Types.o )
+[15 of 26] Compiling Stepladder.Internal.Binary ( src/Stepladder/Internal/Binary.hs, dist-g2-shared/build/x86_64-linux/ghc-9.14.2/stepladder-0.1.0.0/t/internal-laws/opt/build/internal-laws/internal-laws-tmp/Stepladder/Internal/Binary.o )
+[16 of 26] Compiling Stepladder.Types ( src/Stepladder/Types.hs, dist-g2-shared/build/x86_64-linux/ghc-9.14.2/stepladder-0.1.0.0/t/internal-laws/opt/build/internal-laws/internal-laws-tmp/Stepladder/Types.o )
+[17 of 26] Compiling Stepladder.Internal.Scalar ( src/Stepladder/Internal/Scalar.hs, dist-g2-shared/build/x86_64-linux/ghc-9.14.2/stepladder-0.1.0.0/t/internal-laws/opt/build/internal-laws/internal-laws-tmp/Stepladder/Internal/Scalar.o )
+[18 of 26] Compiling Stepladder.Codec ( src/Stepladder/Codec.hs, dist-g2-shared/build/x86_64-linux/ghc-9.14.2/stepladder-0.1.0.0/t/internal-laws/opt/build/internal-laws/internal-laws-tmp/Stepladder/Codec.o )
+[19 of 26] Compiling Stepladder.Internal.Scalar.Decode ( src/Stepladder/Internal/Scalar/Decode.hs, dist-g2-shared/build/x86_64-linux/ghc-9.14.2/stepladder-0.1.0.0/t/internal-laws/opt/build/internal-laws/internal-laws-tmp/Stepladder/Internal/Scalar/Decode.o )
+[20 of 26] Compiling Stepladder.Internal.TypedDecoder ( src/Stepladder/Internal/TypedDecoder.hs, dist-g2-shared/build/x86_64-linux/ghc-9.14.2/stepladder-0.1.0.0/t/internal-laws/opt/build/internal-laws/internal-laws-tmp/Stepladder/Internal/TypedDecoder.o )
+src/Stepladder/Internal/TypedDecoder.hs:115:7: warning: [GHC-63397] [-Wname-shadowing]
+    This binding for ‘failure’ shadows the existing binding
+      defined at src/Stepladder/Internal/TypedDecoder.hs:69:1
+    |
+115 |   let failure = throwSTE (Expected index expected)
+    |       ^^^^^^^
+
+src/Stepladder/Internal/TypedDecoder.hs:122:8: warning: [GHC-63397] [-Wname-shadowing]
+    This binding for ‘failure’ shadows the existing binding
+      defined at src/Stepladder/Internal/TypedDecoder.hs:69:1
+    |
+122 | reject failure = ScalarCases (const failure) (const failure) (const failure)
+    |        ^^^^^^^
+
+src/Stepladder/Internal/TypedDecoder.hs:144:46: warning: [GHC-63397] [-Wname-shadowing]
+    This binding for ‘failure’ shadows the existing binding
+      defined at src/Stepladder/Internal/TypedDecoder.hs:69:1
+    |
+144 | integer64 = scalar "INTEGER within Int64" $ \failure success ->
+    |                                              ^^^^^^^
+
+src/Stepladder/Internal/TypedDecoder.hs:166:7: warning: [GHC-63397] [-Wname-shadowing]
+    This binding for ‘failure’ shadows the existing binding
+      defined at src/Stepladder/Internal/TypedDecoder.hs:69:1
+    |
+166 |   let failure = throwSTE (Expected index "REAL or INTEGER")
+    |       ^^^^^^^
+
+src/Stepladder/Internal/TypedDecoder.hs:178:10: warning: [GHC-63397] [-Wname-shadowing]
+    This binding for ‘failure’ shadows the existing binding
+      defined at src/Stepladder/Internal/TypedDecoder.hs:69:1
+    |
+178 |     Left failure -> throwSTE (NumericAggregate failure)
+    |          ^^^^^^^
+
+src/Stepladder/Internal/TypedDecoder.hs:188:10: warning: [GHC-63397] [-Wname-shadowing]
+    This binding for ‘failure’ shadows the existing binding
+      defined at src/Stepladder/Internal/TypedDecoder.hs:69:1
+    |
+188 |     Left failure -> throwSTE failure
+    |          ^^^^^^^
+
+src/Stepladder/Internal/TypedDecoder.hs:259:7: warning: [GHC-63397] [-Wname-shadowing]
+    This binding for ‘failure’ shadows the existing binding
+      defined at src/Stepladder/Internal/TypedDecoder.hs:69:1
+    |
+259 |   let failure = throwSTE (Expected index expected)
+    |       ^^^^^^^
+
+src/Stepladder/Internal/TypedDecoder.hs:272:7: warning: [GHC-63397] [-Wname-shadowing]
+    This binding for ‘failure’ shadows the existing binding
+      defined at src/Stepladder/Internal/TypedDecoder.hs:69:1
+    |
+272 |   let failure = throwSTE (Expected index expected)
+    |       ^^^^^^^
+
+src/Stepladder/Internal/TypedDecoder.hs:299:29: warning: [GHC-63397] [-Wname-shadowing]
+    This binding for ‘failure’ shadows the existing binding
+      defined at src/Stepladder/Internal/TypedDecoder.hs:69:1
+    |
+299 | binary = scalar "BINARY" $ \failure success -> (reject failure)
+    |                             ^^^^^^^
+
+[21 of 26] Compiling Stepladder.Internal.EventDecoder ( src/Stepladder/Internal/EventDecoder.hs, dist-g2-shared/build/x86_64-linux/ghc-9.14.2/stepladder-0.1.0.0/t/internal-laws/opt/build/internal-laws/internal-laws-tmp/Stepladder/Internal/EventDecoder.o )
+[22 of 26] Compiling ReadIOLaws       ( test-internal/ReadIOLaws.hs, dist-g2-shared/build/x86_64-linux/ghc-9.14.2/stepladder-0.1.0.0/t/internal-laws/opt/build/internal-laws/internal-laws-tmp/ReadIOLaws.o )
+[23 of 26] Compiling ScalarLaws       ( test-internal/ScalarLaws.hs, dist-g2-shared/build/x86_64-linux/ghc-9.14.2/stepladder-0.1.0.0/t/internal-laws/opt/build/internal-laws/internal-laws-tmp/ScalarLaws.o )
+[24 of 26] Compiling DocumentLaws     ( test-internal/DocumentLaws.hs, dist-g2-shared/build/x86_64-linux/ghc-9.14.2/stepladder-0.1.0.0/t/internal-laws/opt/build/internal-laws/internal-laws-tmp/DocumentLaws.o )
+[25 of 26] Compiling StructureLaws    ( test-internal/StructureLaws.hs, dist-g2-shared/build/x86_64-linux/ghc-9.14.2/stepladder-0.1.0.0/t/internal-laws/opt/build/internal-laws/internal-laws-tmp/StructureLaws.o )
+[26 of 26] Compiling Main             ( test-internal/Main.hs, dist-g2-shared/build/x86_64-linux/ghc-9.14.2/stepladder-0.1.0.0/t/internal-laws/opt/build/internal-laws/internal-laws-tmp/Main.o )
+[27 of 27] Linking dist-g2-shared/build/x86_64-linux/ghc-9.14.2/stepladder-0.1.0.0/t/internal-laws/opt/build/internal-laws/internal-laws
+Running 1 test suites...
+Test suite internal-laws: RUNNING...
+reader IO: sequencing, terminal abort, and exception separation passed
+1044 scalar meanings and composite/malformed rejection checks passed
+incremental lexer: partition invariance, numeric suspension, long token and 65,793 short inputs passed
+structural stream: shared paths, nested and empty aggregates, typed arity, separators and completion passed
+document stream: headers, multiple DATA sections, identity, complex components and chunk partitions passed
+65,793 exhaustive short byte inputs passed physical error-offset and token-preservation checks
+internal laws passed: interning/exhaustion, growth, snapshot isolation, bounds, token boundaries, error locations
+Test suite internal-laws: PASS
+Test suite logged to:
+/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order/./dist-g2-shared/build/x86_64-linux/ghc-9.14.2/stepladder-0.1.0.0/t/internal-laws/opt/test/stepladder-0.1.0.0-internal-laws.log
+1 of 1 test suites (1 of 1 test cases) passed.

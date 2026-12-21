@@ -1,0 +1,444 @@
+{
+  "author": "Carter Schonwald",
+  "before": {
+    "binary": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-shared/dist-g2-shared/build/x86_64-linux/ghc-9.14.2/stepladder-0.1.0.0/x/ap214-native/opt/build/ap214-native/ap214-native",
+    "binary_sha3_256": "24022792ede2143225c50cd7e80c94baa84ab388e4672060b9b00349c08f9b31",
+    "constructors": [
+      {
+        "name": "Magic",
+        "fields": "",
+        "ordinal": 0,
+        "info_address": "0x13b22c0",
+        "info_table_tag": 0,
+        "returned_pointer_tag": 1,
+        "direct_tag": true,
+        "entry_disassembly": "\n/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-shared/dist-g2-shared/build/x86_64-linux/ghc-9.14.2/stepladder-0.1.0.0/x/ap214-native/opt/build/ap214-native/ap214-native:     file format elf64-x86-64\n\n\nDisassembly of section .text:\n\n00000000013b22c0 <stepladderzm0zi1zi0zi0zminplacezmap214zmnativezmcore_StepladderziInternalziDocumentStream_Magic_con_info>:\n 13b22c0:\tinc    %rbx\n 13b22c3:\tjmp    *0x0(%rbp)\n 13b22c6:\txchg   %ax,%ax\n 13b22c8:\tadd    $0x36,%al\n"
+      },
+      {
+        "name": "Header",
+        "fields": "",
+        "ordinal": 1,
+        "info_address": "0x13b22e0",
+        "info_table_tag": 1,
+        "returned_pointer_tag": 2,
+        "direct_tag": true,
+        "entry_disassembly": "\n/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-shared/dist-g2-shared/build/x86_64-linux/ghc-9.14.2/stepladder-0.1.0.0/x/ap214-native/opt/build/ap214-native/ap214-native:     file format elf64-x86-64\n\n\nDisassembly of section .text:\n\n00000000013b22e0 <stepladderzm0zi1zi0zi0zminplacezmap214zmnativezmcore_StepladderziInternalziDocumentStream_Header_con_info>:\n 13b22e0:\tadd    $0x2,%rbx\n 13b22e4:\tjmp    *0x0(%rbp)\n 13b22e7:\tnop\n 13b22e8:\tcmp    (%rsi),%esi\n"
+      },
+      {
+        "name": "Headers",
+        "fields": "",
+        "ordinal": 2,
+        "info_address": "0x13b2300",
+        "info_table_tag": 2,
+        "returned_pointer_tag": 3,
+        "direct_tag": true,
+        "entry_disassembly": "\n/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-shared/dist-g2-shared/build/x86_64-linux/ghc-9.14.2/stepladder-0.1.0.0/x/ap214-native/opt/build/ap214-native/ap214-native:     file format elf64-x86-64\n\n\nDisassembly of section .text:\n\n00000000013b2300 <stepladderzm0zi1zi0zi0zminplacezmap214zmnativezmcore_StepladderziInternalziDocumentStream_Headers_con_info>:\n 13b2300:\tadd    $0x3,%rbx\n 13b2304:\tjmp    *0x0(%rbp)\n 13b2307:\tnop\n 13b2308:\tjae    13b2340 <stepladderzm0zi1zi0zi0zminplacezmap214zmnativezmcore_StepladderziInternalziDocumentStream_DataSuffix_con_info>\n"
+      },
+      {
+        "name": "FirstData",
+        "fields": "",
+        "ordinal": 3,
+        "info_address": "0x13b2320",
+        "info_table_tag": 3,
+        "returned_pointer_tag": 4,
+        "direct_tag": true,
+        "entry_disassembly": "\n/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-shared/dist-g2-shared/build/x86_64-linux/ghc-9.14.2/stepladder-0.1.0.0/x/ap214-native/opt/build/ap214-native/ap214-native:     file format elf64-x86-64\n\n\nDisassembly of section .text:\n\n00000000013b2320 <stepladderzm0zi1zi0zi0zminplacezmap214zmnativezmcore_StepladderziInternalziDocumentStream_FirstData_con_info>:\n 13b2320:\tadd    $0x4,%rbx\n 13b2324:\tjmp    *0x0(%rbp)\n 13b2327:\tnop\n 13b2328:\tlods   (%rsi),%eax\n"
+      },
+      {
+        "name": "DataSuffix",
+        "fields": "",
+        "ordinal": 4,
+        "info_address": "0x13b2340",
+        "info_table_tag": 4,
+        "returned_pointer_tag": 5,
+        "direct_tag": true,
+        "entry_disassembly": "\n/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-shared/dist-g2-shared/build/x86_64-linux/ghc-9.14.2/stepladder-0.1.0.0/x/ap214-native/opt/build/ap214-native/ap214-native:     file format elf64-x86-64\n\n\nDisassembly of section .text:\n\n00000000013b2340 <stepladderzm0zi1zi0zi0zminplacezmap214zmnativezmcore_StepladderziInternalziDocumentStream_DataSuffix_con_info>:\n 13b2340:\tadd    $0x5,%rbx\n 13b2344:\tjmp    *0x0(%rbp)\n 13b2347:\tnop\n 13b2348:\tcall   13b8f83 <stepladderzm0zi1zi0zi0zminplacezmap214zmnativezmcore_StepladderziInternalziIncremental_zdwdrive_slow+0x1383>\n"
+      },
+      {
+        "name": "Entities",
+        "fields": "",
+        "ordinal": 5,
+        "info_address": "0x13b2360",
+        "info_table_tag": 5,
+        "returned_pointer_tag": 6,
+        "direct_tag": true,
+        "entry_disassembly": "\n/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-shared/dist-g2-shared/build/x86_64-linux/ghc-9.14.2/stepladder-0.1.0.0/x/ap214-native/opt/build/ap214-native/ap214-native:     file format elf64-x86-64\n\n\nDisassembly of section .text:\n\n00000000013b2360 <stepladderzm0zi1zi0zi0zminplacezmap214zmnativezmcore_StepladderziInternalziDocumentStream_Entities_con_info>:\n 13b2360:\tadd    $0x6,%rbx\n 13b2364:\tjmp    *0x0(%rbp)\n 13b2367:\tnop\n 13b2368:\tand    %esi,(%rdi)\n"
+      },
+      {
+        "name": "AfterData",
+        "fields": "",
+        "ordinal": 6,
+        "info_address": "0x13b2380",
+        "info_table_tag": 6,
+        "returned_pointer_tag": 7,
+        "direct_tag": false,
+        "entry_disassembly": "\n/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-shared/dist-g2-shared/build/x86_64-linux/ghc-9.14.2/stepladder-0.1.0.0/x/ap214-native/opt/build/ap214-native/ap214-native:     file format elf64-x86-64\n\n\nDisassembly of section .text:\n\n00000000013b2380 <stepladderzm0zi1zi0zi0zminplacezmap214zmnativezmcore_StepladderziInternalziDocumentStream_AfterData_con_info>:\n 13b2380:\tadd    $0x7,%rbx\n 13b2384:\tjmp    *0x0(%rbp)\n 13b2387:\tnop\n 13b2388:\tpop    %rbx\n"
+      },
+      {
+        "name": "SpecialSemi",
+        "fields": "!Int !Document",
+        "ordinal": 7,
+        "info_address": "0x13b23a0",
+        "info_table_tag": 7,
+        "returned_pointer_tag": 7,
+        "direct_tag": false,
+        "entry_disassembly": "\n/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-shared/dist-g2-shared/build/x86_64-linux/ghc-9.14.2/stepladder-0.1.0.0/x/ap214-native/opt/build/ap214-native/ap214-native:     file format elf64-x86-64\n\n\nDisassembly of section .text:\n\n00000000013b23a0 <stepladderzm0zi1zi0zi0zminplacezmap214zmnativezmcore_StepladderziInternalziDocumentStream_SpecialSemi_con_info>:\n 13b23a0:\tadd    $0x7,%rbx\n 13b23a4:\tjmp    *0x0(%rbp)\n 13b23a7:\tnop\n 13b23a8:\txchg   %eax,%edi\n"
+      },
+      {
+        "name": "EntityEquals",
+        "fields": "",
+        "ordinal": 8,
+        "info_address": "0x13b23c0",
+        "info_table_tag": 8,
+        "returned_pointer_tag": 7,
+        "direct_tag": false,
+        "entry_disassembly": "\n/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-shared/dist-g2-shared/build/x86_64-linux/ghc-9.14.2/stepladder-0.1.0.0/x/ap214-native/opt/build/ap214-native/ap214-native:     file format elf64-x86-64\n\n\nDisassembly of section .text:\n\n00000000013b23c0 <stepladderzm0zi1zi0zi0zminplacezmap214zmnativezmcore_StepladderziInternalziDocumentStream_EntityEquals_con_info>:\n 13b23c0:\tadd    $0x7,%rbx\n 13b23c4:\tjmp    *0x0(%rbp)\n 13b23c7:\tnop\n 13b23c8:\t(bad)\n"
+      },
+      {
+        "name": "EntityBody",
+        "fields": "",
+        "ordinal": 9,
+        "info_address": "0x13b23e0",
+        "info_table_tag": 9,
+        "returned_pointer_tag": 7,
+        "direct_tag": false,
+        "entry_disassembly": "\n/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-shared/dist-g2-shared/build/x86_64-linux/ghc-9.14.2/stepladder-0.1.0.0/x/ap214-native/opt/build/ap214-native/ap214-native:     file format elf64-x86-64\n\n\nDisassembly of section .text:\n\n00000000013b23e0 <stepladderzm0zi1zi0zi0zminplacezmap214zmnativezmcore_StepladderziInternalziDocumentStream_EntityBody_con_info>:\n 13b23e0:\tadd    $0x7,%rbx\n 13b23e4:\tjmp    *0x0(%rbp)\n 13b23e7:\tnop\n 13b23e8:\t(bad)\n"
+      },
+      {
+        "name": "ComplexFirst",
+        "fields": "",
+        "ordinal": 10,
+        "info_address": "0x13b2400",
+        "info_table_tag": 10,
+        "returned_pointer_tag": 7,
+        "direct_tag": false,
+        "entry_disassembly": "\n/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-shared/dist-g2-shared/build/x86_64-linux/ghc-9.14.2/stepladder-0.1.0.0/x/ap214-native/opt/build/ap214-native/ap214-native:     file format elf64-x86-64\n\n\nDisassembly of section .text:\n\n00000000013b2400 <stepladderzm0zi1zi0zi0zminplacezmap214zmnativezmcore_StepladderziInternalziDocumentStream_ComplexFirst_con_info>:\n 13b2400:\tadd    $0x7,%rbx\n 13b2404:\tjmp    *0x0(%rbp)\n 13b2407:\tnop\n 13b2408:\trex.WR cmp %r13b,0x0(%rax,%rax,1)\n"
+      },
+      {
+        "name": "ComplexMore",
+        "fields": "",
+        "ordinal": 11,
+        "info_address": "0x13b2420",
+        "info_table_tag": 11,
+        "returned_pointer_tag": 7,
+        "direct_tag": false,
+        "entry_disassembly": "\n/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-shared/dist-g2-shared/build/x86_64-linux/ghc-9.14.2/stepladder-0.1.0.0/x/ap214-native/opt/build/ap214-native/ap214-native:     file format elf64-x86-64\n\n\nDisassembly of section .text:\n\n00000000013b2420 <stepladderzm0zi1zi0zi0zminplacezmap214zmnativezmcore_StepladderziInternalziDocumentStream_ComplexMore_con_info>:\n 13b2420:\tadd    $0x7,%rbx\n 13b2424:\tjmp    *0x0(%rbp)\n 13b2427:\tnop\n 13b2428:\tmov    %bh,(%rax)\n"
+      },
+      {
+        "name": "EntitySemi",
+        "fields": "",
+        "ordinal": 12,
+        "info_address": "0x13b2440",
+        "info_table_tag": 12,
+        "returned_pointer_tag": 7,
+        "direct_tag": false,
+        "entry_disassembly": "\n/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-shared/dist-g2-shared/build/x86_64-linux/ghc-9.14.2/stepladder-0.1.0.0/x/ap214-native/opt/build/ap214-native/ap214-native:     file format elf64-x86-64\n\n\nDisassembly of section .text:\n\n00000000013b2440 <stepladderzm0zi1zi0zi0zminplacezmap214zmnativezmcore_StepladderziInternalziDocumentStream_EntitySemi_con_info>:\n 13b2440:\tadd    $0x7,%rbx\n 13b2444:\tjmp    *0x0(%rbp)\n 13b2447:\tnop\n 13b2448:\tret\n"
+      },
+      {
+        "name": "RecordOpen",
+        "fields": "!RecordKind",
+        "ordinal": 13,
+        "info_address": "0x13b2460",
+        "info_table_tag": 13,
+        "returned_pointer_tag": 7,
+        "direct_tag": false,
+        "entry_disassembly": "\n/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-shared/dist-g2-shared/build/x86_64-linux/ghc-9.14.2/stepladder-0.1.0.0/x/ap214-native/opt/build/ap214-native/ap214-native:     file format elf64-x86-64\n\n\nDisassembly of section .text:\n\n00000000013b2460 <stepladderzm0zi1zi0zi0zminplacezmap214zmnativezmcore_StepladderziInternalziDocumentStream_RecordOpen_con_info>:\n 13b2460:\tadd    $0x7,%rbx\n 13b2464:\tjmp    *0x0(%rbp)\n 13b2467:\tnop\n 13b2468:\t(bad)\n"
+      },
+      {
+        "name": "HeaderParameters",
+        "fields": "!S.Structure",
+        "ordinal": 14,
+        "info_address": "0x13b2480",
+        "info_table_tag": 14,
+        "returned_pointer_tag": 7,
+        "direct_tag": false,
+        "entry_disassembly": "\n/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-shared/dist-g2-shared/build/x86_64-linux/ghc-9.14.2/stepladder-0.1.0.0/x/ap214-native/opt/build/ap214-native/ap214-native:     file format elf64-x86-64\n\n\nDisassembly of section .text:\n\n00000000013b2480 <stepladderzm0zi1zi0zi0zminplacezmap214zmnativezmcore_StepladderziInternalziDocumentStream_HeaderParameters_con_info>:\n 13b2480:\tadd    $0x7,%rbx\n 13b2484:\tjmp    *0x0(%rbp)\n 13b2487:\tnop\n 13b2488:\t(bad)\n"
+      },
+      {
+        "name": "SimpleParameters",
+        "fields": "!S.Structure",
+        "ordinal": 15,
+        "info_address": "0x13b24a0",
+        "info_table_tag": 15,
+        "returned_pointer_tag": 7,
+        "direct_tag": false,
+        "entry_disassembly": "\n/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-shared/dist-g2-shared/build/x86_64-linux/ghc-9.14.2/stepladder-0.1.0.0/x/ap214-native/opt/build/ap214-native/ap214-native:     file format elf64-x86-64\n\n\nDisassembly of section .text:\n\n00000000013b24a0 <stepladderzm0zi1zi0zi0zminplacezmap214zmnativezmcore_StepladderziInternalziDocumentStream_SimpleParameters_con_info>:\n 13b24a0:\tadd    $0x7,%rbx\n 13b24a4:\tjmp    *0x0(%rbp)\n 13b24a7:\tnop\n 13b24a8:\tcmpb   $0x6c,(%rcx)\n"
+      },
+      {
+        "name": "ComplexParameters",
+        "fields": "!S.Structure",
+        "ordinal": 16,
+        "info_address": "0x13b24c0",
+        "info_table_tag": 16,
+        "returned_pointer_tag": 7,
+        "direct_tag": false,
+        "entry_disassembly": "\n/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-shared/dist-g2-shared/build/x86_64-linux/ghc-9.14.2/stepladder-0.1.0.0/x/ap214-native/opt/build/ap214-native/ap214-native:     file format elf64-x86-64\n\n\nDisassembly of section .text:\n\n00000000013b24c0 <stepladderzm0zi1zi0zi0zminplacezmap214zmnativezmcore_StepladderziInternalziDocumentStream_ComplexParameters_con_info>:\n 13b24c0:\tadd    $0x7,%rbx\n 13b24c4:\tjmp    *0x0(%rbp)\n 13b24c7:\tnop\n 13b24c8:\tret    $0x6c39\n"
+      },
+      {
+        "name": "RecordSemi",
+        "fields": "!RecordKind",
+        "ordinal": 17,
+        "info_address": "0x13b24e0",
+        "info_table_tag": 17,
+        "returned_pointer_tag": 7,
+        "direct_tag": false,
+        "entry_disassembly": "\n/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-shared/dist-g2-shared/build/x86_64-linux/ghc-9.14.2/stepladder-0.1.0.0/x/ap214-native/opt/build/ap214-native/ap214-native:     file format elf64-x86-64\n\n\nDisassembly of section .text:\n\n00000000013b24e0 <stepladderzm0zi1zi0zi0zminplacezmap214zmnativezmcore_StepladderziInternalziDocumentStream_RecordSemi_con_info>:\n 13b24e0:\tadd    $0x7,%rbx\n 13b24e4:\tjmp    *0x0(%rbp)\n 13b24e7:\tnop\n 13b24e8:\tstd\n"
+      },
+      {
+        "name": "DataParameters",
+        "fields": "!S.Structure",
+        "ordinal": 18,
+        "info_address": "0x13b2500",
+        "info_table_tag": 18,
+        "returned_pointer_tag": 7,
+        "direct_tag": false,
+        "entry_disassembly": "\n/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-shared/dist-g2-shared/build/x86_64-linux/ghc-9.14.2/stepladder-0.1.0.0/x/ap214-native/opt/build/ap214-native/ap214-native:     file format elf64-x86-64\n\n\nDisassembly of section .text:\n\n00000000013b2500 <stepladderzm0zi1zi0zi0zminplacezmap214zmnativezmcore_StepladderziInternalziDocumentStream_DataParameters_con_info>:\n 13b2500:\tadd    $0x7,%rbx\n 13b2504:\tjmp    *0x0(%rbp)\n 13b2507:\tnop\n 13b2508:\tcmp    $0x3a,%al\n"
+      },
+      {
+        "name": "DataSemi",
+        "fields": "",
+        "ordinal": 19,
+        "info_address": "0x13b2520",
+        "info_table_tag": 19,
+        "returned_pointer_tag": 7,
+        "direct_tag": false,
+        "entry_disassembly": "\n/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-shared/dist-g2-shared/build/x86_64-linux/ghc-9.14.2/stepladder-0.1.0.0/x/ap214-native/opt/build/ap214-native/ap214-native:     file format elf64-x86-64\n\n\nDisassembly of section .text:\n\n00000000013b2520 <stepladderzm0zi1zi0zi0zminplacezmap214zmnativezmcore_StepladderziInternalziDocumentStream_DataSemi_con_info>:\n 13b2520:\tadd    $0x7,%rbx\n 13b2524:\tjmp    *0x0(%rbp)\n 13b2527:\tnop\n 13b2528:\tjne    13b2564 <stepladderzm0zi1zi0zi0zminplacezmap214zmnativezmcore_StepladderziInternalziDocumentStream_BeginData_con_info+0x4>\n"
+      },
+      {
+        "name": "Done",
+        "fields": "",
+        "ordinal": 20,
+        "info_address": "0x13b2540",
+        "info_table_tag": 20,
+        "returned_pointer_tag": 7,
+        "direct_tag": false,
+        "entry_disassembly": "\n/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-shared/dist-g2-shared/build/x86_64-linux/ghc-9.14.2/stepladder-0.1.0.0/x/ap214-native/opt/build/ap214-native/ap214-native:     file format elf64-x86-64\n\n\nDisassembly of section .text:\n\n00000000013b2540 <stepladderzm0zi1zi0zi0zminplacezmap214zmnativezmcore_StepladderziInternalziDocumentStream_Done_con_info>:\n 13b2540:\tadd    $0x7,%rbx\n 13b2544:\tjmp    *0x0(%rbp)\n 13b2547:\tnop\n 13b2548:\tstos   %al,(%rdi)\n"
+      }
+    ]
+  },
+  "after": {
+    "binary": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order/dist-g2-shared/build/x86_64-linux/ghc-9.14.2/stepladder-0.1.0.0/x/ap214-native/opt/build/ap214-native/ap214-native",
+    "binary_sha3_256": "73878b533c61d22fef6508ee1157a1f66952ad7d29e8d5c8c1d8a0d8ef6bd658",
+    "constructors": [
+      {
+        "name": "SimpleParameters",
+        "fields": "!S.Structure",
+        "ordinal": 0,
+        "info_address": "0x13b22c0",
+        "info_table_tag": 0,
+        "returned_pointer_tag": 1,
+        "direct_tag": true,
+        "entry_disassembly": "\n/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order/dist-g2-shared/build/x86_64-linux/ghc-9.14.2/stepladder-0.1.0.0/x/ap214-native/opt/build/ap214-native/ap214-native:     file format elf64-x86-64\n\n\nDisassembly of section .text:\n\n00000000013b22c0 <stepladderzm0zi1zi0zi0zminplacezmap214zmnativezmcore_StepladderziInternalziDocumentStream_SimpleParameters_con_info>:\n 13b22c0:\tinc    %rbx\n 13b22c3:\tjmp    *0x0(%rbp)\n 13b22c6:\txchg   %ax,%ax\n 13b22c8:\t(bad)\n"
+      },
+      {
+        "name": "ComplexParameters",
+        "fields": "!S.Structure",
+        "ordinal": 1,
+        "info_address": "0x13b22e0",
+        "info_table_tag": 1,
+        "returned_pointer_tag": 2,
+        "direct_tag": true,
+        "entry_disassembly": "\n/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order/dist-g2-shared/build/x86_64-linux/ghc-9.14.2/stepladder-0.1.0.0/x/ap214-native/opt/build/ap214-native/ap214-native:     file format elf64-x86-64\n\n\nDisassembly of section .text:\n\n00000000013b22e0 <stepladderzm0zi1zi0zi0zminplacezmap214zmnativezmcore_StepladderziInternalziDocumentStream_ComplexParameters_con_info>:\n 13b22e0:\tadd    $0x2,%rbx\n 13b22e4:\tjmp    *0x0(%rbp)\n 13b22e7:\tnop\n 13b22e8:\tpush   %rcx\n"
+      },
+      {
+        "name": "RecordOpen",
+        "fields": "!RecordKind",
+        "ordinal": 2,
+        "info_address": "0x13b2300",
+        "info_table_tag": 2,
+        "returned_pointer_tag": 3,
+        "direct_tag": true,
+        "entry_disassembly": "\n/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order/dist-g2-shared/build/x86_64-linux/ghc-9.14.2/stepladder-0.1.0.0/x/ap214-native/opt/build/ap214-native/ap214-native:     file format elf64-x86-64\n\n\nDisassembly of section .text:\n\n00000000013b2300 <stepladderzm0zi1zi0zi0zminplacezmap214zmnativezmcore_StepladderziInternalziDocumentStream_RecordOpen_con_info>:\n 13b2300:\tadd    $0x3,%rbx\n 13b2304:\tjmp    *0x0(%rbp)\n 13b2307:\tnop\n 13b2308:\tmov    %?,(%rsi)\n"
+      },
+      {
+        "name": "Entities",
+        "fields": "",
+        "ordinal": 3,
+        "info_address": "0x13b2320",
+        "info_table_tag": 3,
+        "returned_pointer_tag": 4,
+        "direct_tag": true,
+        "entry_disassembly": "\n/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order/dist-g2-shared/build/x86_64-linux/ghc-9.14.2/stepladder-0.1.0.0/x/ap214-native/opt/build/ap214-native/ap214-native:     file format elf64-x86-64\n\n\nDisassembly of section .text:\n\n00000000013b2320 <stepladderzm0zi1zi0zi0zminplacezmap214zmnativezmcore_StepladderziInternalziDocumentStream_Entities_con_info>:\n 13b2320:\tadd    $0x4,%rbx\n 13b2324:\tjmp    *0x0(%rbp)\n 13b2327:\tnop\n 13b2328:\t(bad)\n"
+      },
+      {
+        "name": "EntityEquals",
+        "fields": "",
+        "ordinal": 4,
+        "info_address": "0x13b2340",
+        "info_table_tag": 4,
+        "returned_pointer_tag": 5,
+        "direct_tag": true,
+        "entry_disassembly": "\n/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order/dist-g2-shared/build/x86_64-linux/ghc-9.14.2/stepladder-0.1.0.0/x/ap214-native/opt/build/ap214-native/ap214-native:     file format elf64-x86-64\n\n\nDisassembly of section .text:\n\n00000000013b2340 <stepladderzm0zi1zi0zi0zminplacezmap214zmnativezmcore_StepladderziInternalziDocumentStream_EntityEquals_con_info>:\n 13b2340:\tadd    $0x5,%rbx\n 13b2344:\tjmp    *0x0(%rbp)\n 13b2347:\tnop\n 13b2348:\tadd    (%rdi),%dh\n"
+      },
+      {
+        "name": "EntityBody",
+        "fields": "",
+        "ordinal": 5,
+        "info_address": "0x13b2360",
+        "info_table_tag": 5,
+        "returned_pointer_tag": 6,
+        "direct_tag": true,
+        "entry_disassembly": "\n/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order/dist-g2-shared/build/x86_64-linux/ghc-9.14.2/stepladder-0.1.0.0/x/ap214-native/opt/build/ap214-native/ap214-native:     file format elf64-x86-64\n\n\nDisassembly of section .text:\n\n00000000013b2360 <stepladderzm0zi1zi0zi0zminplacezmap214zmnativezmcore_StepladderziInternalziDocumentStream_EntityBody_con_info>:\n 13b2360:\tadd    $0x6,%rbx\n 13b2364:\tjmp    *0x0(%rbp)\n 13b2367:\tnop\n 13b2368:\tcmp    $0x6c37,%eax\n"
+      },
+      {
+        "name": "RecordSemi",
+        "fields": "!RecordKind",
+        "ordinal": 6,
+        "info_address": "0x13b2380",
+        "info_table_tag": 6,
+        "returned_pointer_tag": 7,
+        "direct_tag": false,
+        "entry_disassembly": "\n/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order/dist-g2-shared/build/x86_64-linux/ghc-9.14.2/stepladder-0.1.0.0/x/ap214-native/opt/build/ap214-native/ap214-native:     file format elf64-x86-64\n\n\nDisassembly of section .text:\n\n00000000013b2380 <stepladderzm0zi1zi0zi0zminplacezmap214zmnativezmcore_StepladderziInternalziDocumentStream_RecordSemi_con_info>:\n 13b2380:\tadd    $0x7,%rbx\n 13b2384:\tjmp    *0x0(%rbp)\n 13b2387:\tnop\n 13b2388:\tjs     13b23c1 <stepladderzm0zi1zi0zi0zminplacezmap214zmnativezmcore_StepladderziInternalziDocumentStream_EntitySemi_con_info+0x1>\n"
+      },
+      {
+        "name": "ComplexMore",
+        "fields": "",
+        "ordinal": 7,
+        "info_address": "0x13b23a0",
+        "info_table_tag": 7,
+        "returned_pointer_tag": 7,
+        "direct_tag": false,
+        "entry_disassembly": "\n/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order/dist-g2-shared/build/x86_64-linux/ghc-9.14.2/stepladder-0.1.0.0/x/ap214-native/opt/build/ap214-native/ap214-native:     file format elf64-x86-64\n\n\nDisassembly of section .text:\n\n00000000013b23a0 <stepladderzm0zi1zi0zi0zminplacezmap214zmnativezmcore_StepladderziInternalziDocumentStream_ComplexMore_con_info>:\n 13b23a0:\tadd    $0x7,%rbx\n 13b23a4:\tjmp    *0x0(%rbp)\n 13b23a7:\tnop\n 13b23a8:\tmov    $0x37,%ah\n"
+      },
+      {
+        "name": "EntitySemi",
+        "fields": "",
+        "ordinal": 8,
+        "info_address": "0x13b23c0",
+        "info_table_tag": 8,
+        "returned_pointer_tag": 7,
+        "direct_tag": false,
+        "entry_disassembly": "\n/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order/dist-g2-shared/build/x86_64-linux/ghc-9.14.2/stepladder-0.1.0.0/x/ap214-native/opt/build/ap214-native/ap214-native:     file format elf64-x86-64\n\n\nDisassembly of section .text:\n\n00000000013b23c0 <stepladderzm0zi1zi0zi0zminplacezmap214zmnativezmcore_StepladderziInternalziDocumentStream_EntitySemi_con_info>:\n 13b23c0:\tadd    $0x7,%rbx\n 13b23c4:\tjmp    *0x0(%rbp)\n 13b23c7:\tnop\n 13b23c8:\tout    %eax,(%dx)\n"
+      },
+      {
+        "name": "ComplexFirst",
+        "fields": "",
+        "ordinal": 9,
+        "info_address": "0x13b23e0",
+        "info_table_tag": 9,
+        "returned_pointer_tag": 7,
+        "direct_tag": false,
+        "entry_disassembly": "\n/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order/dist-g2-shared/build/x86_64-linux/ghc-9.14.2/stepladder-0.1.0.0/x/ap214-native/opt/build/ap214-native/ap214-native:     file format elf64-x86-64\n\n\nDisassembly of section .text:\n\n00000000013b23e0 <stepladderzm0zi1zi0zi0zminplacezmap214zmnativezmcore_StepladderziInternalziDocumentStream_ComplexFirst_con_info>:\n 13b23e0:\tadd    $0x7,%rbx\n 13b23e4:\tjmp    *0x0(%rbp)\n 13b23e7:\tnop\n 13b23e8:\tsub    $0x38,%al\n"
+      },
+      {
+        "name": "HeaderParameters",
+        "fields": "!S.Structure",
+        "ordinal": 10,
+        "info_address": "0x13b2400",
+        "info_table_tag": 10,
+        "returned_pointer_tag": 7,
+        "direct_tag": false,
+        "entry_disassembly": "\n/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order/dist-g2-shared/build/x86_64-linux/ghc-9.14.2/stepladder-0.1.0.0/x/ap214-native/opt/build/ap214-native/ap214-native:     file format elf64-x86-64\n\n\nDisassembly of section .text:\n\n00000000013b2400 <stepladderzm0zi1zi0zi0zminplacezmap214zmnativezmcore_StepladderziInternalziDocumentStream_HeaderParameters_con_info>:\n 13b2400:\tadd    $0x7,%rbx\n 13b2404:\tjmp    *0x0(%rbp)\n 13b2407:\tnop\n 13b2408:\tinsl   (%dx),(%rdi)\n"
+      },
+      {
+        "name": "Headers",
+        "fields": "",
+        "ordinal": 11,
+        "info_address": "0x13b2420",
+        "info_table_tag": 11,
+        "returned_pointer_tag": 7,
+        "direct_tag": false,
+        "entry_disassembly": "\n/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order/dist-g2-shared/build/x86_64-linux/ghc-9.14.2/stepladder-0.1.0.0/x/ap214-native/opt/build/ap214-native/ap214-native:     file format elf64-x86-64\n\n\nDisassembly of section .text:\n\n00000000013b2420 <stepladderzm0zi1zi0zi0zminplacezmap214zmnativezmcore_StepladderziInternalziDocumentStream_Headers_con_info>:\n 13b2420:\tadd    $0x7,%rbx\n 13b2424:\tjmp    *0x0(%rbp)\n 13b2427:\tnop\n 13b2428:\tmovsl  (%rsi),(%rdi)\n"
+      },
+      {
+        "name": "DataParameters",
+        "fields": "!S.Structure",
+        "ordinal": 12,
+        "info_address": "0x13b2440",
+        "info_table_tag": 12,
+        "returned_pointer_tag": 7,
+        "direct_tag": false,
+        "entry_disassembly": "\n/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order/dist-g2-shared/build/x86_64-linux/ghc-9.14.2/stepladder-0.1.0.0/x/ap214-native/opt/build/ap214-native/ap214-native:     file format elf64-x86-64\n\n\nDisassembly of section .text:\n\n00000000013b2440 <stepladderzm0zi1zi0zi0zminplacezmap214zmnativezmcore_StepladderziInternalziDocumentStream_DataParameters_con_info>:\n 13b2440:\tadd    $0x7,%rbx\n 13b2444:\tjmp    *0x0(%rbp)\n 13b2447:\tnop\n 13b2448:\tin     $0x38,%al\n"
+      },
+      {
+        "name": "DataSuffix",
+        "fields": "",
+        "ordinal": 13,
+        "info_address": "0x13b2460",
+        "info_table_tag": 13,
+        "returned_pointer_tag": 7,
+        "direct_tag": false,
+        "entry_disassembly": "\n/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order/dist-g2-shared/build/x86_64-linux/ghc-9.14.2/stepladder-0.1.0.0/x/ap214-native/opt/build/ap214-native/ap214-native:     file format elf64-x86-64\n\n\nDisassembly of section .text:\n\n00000000013b2460 <stepladderzm0zi1zi0zi0zminplacezmap214zmnativezmcore_StepladderziInternalziDocumentStream_DataSuffix_con_info>:\n 13b2460:\tadd    $0x7,%rbx\n 13b2464:\tjmp    *0x0(%rbp)\n 13b2467:\tnop\n 13b2468:\t(bad)\n"
+      },
+      {
+        "name": "DataSemi",
+        "fields": "",
+        "ordinal": 14,
+        "info_address": "0x13b2480",
+        "info_table_tag": 14,
+        "returned_pointer_tag": 7,
+        "direct_tag": false,
+        "entry_disassembly": "\n/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order/dist-g2-shared/build/x86_64-linux/ghc-9.14.2/stepladder-0.1.0.0/x/ap214-native/opt/build/ap214-native/ap214-native:     file format elf64-x86-64\n\n\nDisassembly of section .text:\n\n00000000013b2480 <stepladderzm0zi1zi0zi0zminplacezmap214zmnativezmcore_StepladderziInternalziDocumentStream_DataSemi_con_info>:\n 13b2480:\tadd    $0x7,%rbx\n 13b2484:\tjmp    *0x0(%rbp)\n 13b2487:\tnop\n 13b2488:\tpop    %rax\n"
+      },
+      {
+        "name": "AfterData",
+        "fields": "",
+        "ordinal": 15,
+        "info_address": "0x13b24a0",
+        "info_table_tag": 15,
+        "returned_pointer_tag": 7,
+        "direct_tag": false,
+        "entry_disassembly": "\n/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order/dist-g2-shared/build/x86_64-linux/ghc-9.14.2/stepladder-0.1.0.0/x/ap214-native/opt/build/ap214-native/ap214-native:     file format elf64-x86-64\n\n\nDisassembly of section .text:\n\n00000000013b24a0 <stepladderzm0zi1zi0zi0zminplacezmap214zmnativezmcore_StepladderziInternalziDocumentStream_AfterData_con_info>:\n 13b24a0:\tadd    $0x7,%rbx\n 13b24a4:\tjmp    *0x0(%rbp)\n 13b24a7:\tnop\n 13b24a8:\txchg   %eax,%edx\n"
+      },
+      {
+        "name": "SpecialSemi",
+        "fields": "!Int !Document",
+        "ordinal": 16,
+        "info_address": "0x13b24c0",
+        "info_table_tag": 16,
+        "returned_pointer_tag": 7,
+        "direct_tag": false,
+        "entry_disassembly": "\n/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order/dist-g2-shared/build/x86_64-linux/ghc-9.14.2/stepladder-0.1.0.0/x/ap214-native/opt/build/ap214-native/ap214-native:     file format elf64-x86-64\n\n\nDisassembly of section .text:\n\n00000000013b24c0 <stepladderzm0zi1zi0zi0zminplacezmap214zmnativezmcore_StepladderziInternalziDocumentStream_SpecialSemi_con_info>:\n 13b24c0:\tadd    $0x7,%rbx\n 13b24c4:\tjmp    *0x0(%rbp)\n 13b24c7:\tnop\n 13b24c8:\t(bad)\n"
+      },
+      {
+        "name": "FirstData",
+        "fields": "",
+        "ordinal": 17,
+        "info_address": "0x13b24e0",
+        "info_table_tag": 17,
+        "returned_pointer_tag": 7,
+        "direct_tag": false,
+        "entry_disassembly": "\n/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order/dist-g2-shared/build/x86_64-linux/ghc-9.14.2/stepladder-0.1.0.0/x/ap214-native/opt/build/ap214-native/ap214-native:     file format elf64-x86-64\n\n\nDisassembly of section .text:\n\n00000000013b24e0 <stepladderzm0zi1zi0zi0zminplacezmap214zmnativezmcore_StepladderziInternalziDocumentStream_FirstData_con_info>:\n 13b24e0:\tadd    $0x7,%rbx\n 13b24e4:\tjmp    *0x0(%rbp)\n 13b24e7:\tnop\n 13b24e8:\tor     %bh,(%rdx)\n"
+      },
+      {
+        "name": "Header",
+        "fields": "",
+        "ordinal": 18,
+        "info_address": "0x13b2500",
+        "info_table_tag": 18,
+        "returned_pointer_tag": 7,
+        "direct_tag": false,
+        "entry_disassembly": "\n/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order/dist-g2-shared/build/x86_64-linux/ghc-9.14.2/stepladder-0.1.0.0/x/ap214-native/opt/build/ap214-native/ap214-native:     file format elf64-x86-64\n\n\nDisassembly of section .text:\n\n00000000013b2500 <stepladderzm0zi1zi0zi0zminplacezmap214zmnativezmcore_StepladderziInternalziDocumentStream_Header_con_info>:\n 13b2500:\tadd    $0x7,%rbx\n 13b2504:\tjmp    *0x0(%rbp)\n 13b2507:\tnop\n 13b2508:\t(bad)\n"
+      },
+      {
+        "name": "Magic",
+        "fields": "",
+        "ordinal": 19,
+        "info_address": "0x13b2520",
+        "info_table_tag": 19,
+        "returned_pointer_tag": 7,
+        "direct_tag": false,
+        "entry_disassembly": "\n/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order/dist-g2-shared/build/x86_64-linux/ghc-9.14.2/stepladder-0.1.0.0/x/ap214-native/opt/build/ap214-native/ap214-native:     file format elf64-x86-64\n\n\nDisassembly of section .text:\n\n00000000013b2520 <stepladderzm0zi1zi0zi0zminplacezmap214zmnativezmcore_StepladderziInternalziDocumentStream_Magic_con_info>:\n 13b2520:\tadd    $0x7,%rbx\n 13b2524:\tjmp    *0x0(%rbp)\n 13b2527:\tnop\n 13b2528:\tjne    13b2564 <stepladderzm0zi1zi0zi0zminplacezmap214zmnativezmcore_StepladderziInternalziDocumentStream_BeginData_con_info+0x4>\n"
+      },
+      {
+        "name": "Done",
+        "fields": "",
+        "ordinal": 20,
+        "info_address": "0x13b2540",
+        "info_table_tag": 20,
+        "returned_pointer_tag": 7,
+        "direct_tag": false,
+        "entry_disassembly": "\n/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order/dist-g2-shared/build/x86_64-linux/ghc-9.14.2/stepladder-0.1.0.0/x/ap214-native/opt/build/ap214-native/ap214-native:     file format elf64-x86-64\n\n\nDisassembly of section .text:\n\n00000000013b2540 <stepladderzm0zi1zi0zi0zminplacezmap214zmnativezmcore_StepladderziInternalziDocumentStream_Done_con_info>:\n 13b2540:\tadd    $0x7,%rbx\n 13b2544:\tjmp    *0x0(%rbp)\n 13b2547:\tnop\n 13b2548:\tstos   %al,(%rdi)\n"
+      }
+    ]
+  },
+  "constructor_shapes_unchanged": true,
+  "expected_direct_tags": [
+    "SimpleParameters",
+    "ComplexParameters",
+    "RecordOpen",
+    "Entities",
+    "EntityEquals",
+    "EntityBody"
+  ]
+}

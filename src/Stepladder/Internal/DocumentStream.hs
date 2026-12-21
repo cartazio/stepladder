@@ -38,13 +38,17 @@ pattern BeginEntity n <- BeginEntityLabel (labelInteger -> n) where
 
 -- Record mode stays in the constructor tag throughout parameter parsing, rather
 -- than occupying a field in every state and transition continuation.
+-- Prioritize steady-state parameter/record/entity dispatch in the direct pointer
+-- tags. This is an importance ordering, not a measured census of every state.
+-- The shared-handoff generator copies this declaration without changing it.
 data Document
-  = Magic | Header | Headers | FirstData | DataSuffix | Entities | AfterData
-  | SpecialSemi !Int !Document | EntityEquals | EntityBody
-  | ComplexFirst | ComplexMore | EntitySemi
+  = SimpleParameters !S.Structure | ComplexParameters !S.Structure
   | RecordOpen !RecordKind
-  | HeaderParameters !S.Structure | SimpleParameters !S.Structure | ComplexParameters !S.Structure
-  | RecordSemi !RecordKind | DataParameters !S.Structure | DataSemi | Done
+  | Entities | EntityEquals | EntityBody
+  | RecordSemi !RecordKind | ComplexMore | EntitySemi | ComplexFirst
+  | HeaderParameters !S.Structure | Headers
+  | DataParameters !S.Structure | DataSuffix | DataSemi | AfterData
+  | SpecialSemi !Int !Document | FirstData | Header | Magic | Done
 
 data Error = FramingError !Int !String | ParameterError !S.StructureError
   deriving (Eq, Show)

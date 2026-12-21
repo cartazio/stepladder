@@ -1,0 +1,23 @@
+strategy=file-read/evented-typed-AP214/source-ID-map; save=Builder/file-close
+load_start_ns=642080842086530
+load_stop_ns=642086044433547
+load_seconds=5.202347017
+load_gc_elapsed_ns=786004901
+load_gc_cpu_ns=784300905
+load_collections=3073
+load_major_collections=2
+load_copied_bytes=1591178472
+load_allocated_bytes=13410024464
+load_live_bytes_after_gc=662826800
+entities=3645173
+save_start_ns=642086842333832
+save_stop_ns=642088495655780
+save_seconds=1.653321948
+save_gc_elapsed_ns=448715546
+save_gc_cpu_ns=448030129
+save_collections=1071
+save_major_collections=2
+save_copied_bytes=731446248
+save_allocated_bytes=4455083664
+save_live_bytes_after_gc=213800
+verification=canonical-reread-write-equal
