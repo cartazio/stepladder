@@ -57,29 +57,29 @@ physical c = c < 32 || c == 127
 
 -- Physical controls disappear even inside a token. Comments and print
 -- controls are trivia only at token boundaries (or inside quoted literals).
-skip :: B.ByteString -> Int -> Int -> Either String Int
+skip :: B.ByteString -> Int -> Int -> STE String s Int
 skip src end = go
   where
     byte = B.index src
     next !i | i < end && physical (byte i) = next (i + 1)
             | otherwise = i
     go !i
-      | p == end = Right p
+      | p == end = pure p
       | byte p == 32 = go (p+1)
       | byte p == 47 =
           let !q = next (p+1)
           in if q < end && byte q == 42 then
                case comment src end p (q+1) of
-                 (# err | #) -> Left (show err)
+                 (# err | #) -> throwSTE (show err)
                  (# | j #) -> go (I# j)
-             else Right p
+             else pure p
       | byte p == 92 =
           let !q = next (p+1)
           in if q < end && (byte q == 78 || byte q == 70) then
                let !r = next (q+1)
-               in if r < end && byte r == 92 then go (r+1) else Right p
-             else Right p
-      | otherwise = Right p
+               in if r < end && byte r == 92 then go (r+1) else pure p
+             else pure p
+      | otherwise = pure p
       where !p = next i
 
 -- The cursor always points to the first non-trivia byte, or EOF. Physical
@@ -95,7 +95,7 @@ checked (Right x) = pure x
 
 following :: B.ByteString -> BuildState s -> Int -> STE String s (BuildState s)
 following src st end = do
-  i <- checked (skip src (B.length src) end)
+  i <- skip src (B.length src) end
   pure $! st { cursor = i }
 
 punct :: B.ByteString -> Word8 -> BuildState s -> STE String s (BuildState s)
@@ -103,14 +103,14 @@ punct src c st
   | peek src st == c = following src st (cursor st + 1)
   | otherwise = throwSTE (problem (cursor st) ("expected " ++ [toEnum (fromIntegral c)]))
 
-tokenEnd :: B.ByteString -> BuildState s -> Either String Int
+tokenEnd :: B.ByteString -> BuildState s -> STE String s Int
 tokenEnd src st
-  | start == size = Left (problem start "unexpected end of input")
+  | start == size = throwSTE (problem start "unexpected end of input")
   | c == 39 || c == 34 = case quoted src size c start (start+1) of
-      (# err | #) -> Left (show err)
-      (# | j #) -> Right (I# j)
-  | stop == start = Left (problem start "expected token")
-  | otherwise = Right stop
+      (# err | #) -> throwSTE (show err)
+      (# | j #) -> pure (I# j)
+  | stop == start = throwSTE (problem start "expected token")
+  | otherwise = pure stop
   where
     start = cursor st
     size = B.length src
@@ -137,31 +137,31 @@ identifier bs = case B.uncons bs of
 
 -- The label helper may promote to Integer. Bound significant digits first;
 -- long zero padding is legal and never forces bignum accumulation.
-magnitude :: B.ByteString -> Either String Word64
+magnitude :: B.ByteString -> STE String s Word64
 magnitude digits
-  | B.null digits = Left "missing decimal digits"
-  | B.null significant = Right 0
-  | B.length significant > 20 = Left "decimal magnitude exceeds Word64"
+  | B.null digits = throwSTE "missing decimal digits"
+  | B.null significant = pure 0
+  | B.length significant > 20 = throwSTE "decimal magnitude exceeds Word64"
   | otherwise = case decimalLabel# significant of
-      (# (# #) | | #) -> Left "expected decimal digits"
-      (# | i | #) -> Right (fromIntegral i)
-      (# | | i #) | i <= toInteger (maxBound :: Word64) -> Right (fromInteger i)
-                   | otherwise -> Left "decimal magnitude exceeds Word64"
+      (# (# #) | | #) -> throwSTE "expected decimal digits"
+      (# | i | #) -> pure (fromIntegral i)
+      (# | | i #) | i <= toInteger (maxBound :: Word64) -> pure (fromInteger i)
+                   | otherwise -> throwSTE "decimal magnitude exceeds Word64"
   where significant = B.dropWhile (== 48) digits
 
-integer :: B.ByteString -> Either String Int64
+integer :: B.ByteString -> STE String s Int64
 integer bs = do
   let negative = B.head bs == 45
   n <- magnitude (if negative || B.head bs == 43 then B.tail bs else bs)
   let limit = if negative then 0x8000000000000000 else 0x7fffffffffffffff
-  when (n > limit) (Left "INTEGER outside Int64")
+  when (n > limit) (throwSTE "INTEGER outside Int64")
   pure (if negative then fromIntegral (negate n) else fromIntegral n)
 
 -- The total can equal 2^48: the final addressed word then has offset 2^48-1.
-advance :: Int -> Int -> Either String Int
+advance :: Int -> Int -> STE String s Int
 advance !used !count
-  | count < 0 || count > 0x1000000000000 - used = Left "slab exceeds 48-bit word offsets"
-  | otherwise = Right (used + count)
+  | count < 0 || count > 0x1000000000000 - used = throwSTE "slab exceeds 48-bit word offsets"
+  | otherwise = pure (used + count)
 
 -- Four 4 KiB arenas, all sized in bytes here. Grow directly to the first
 -- doubling which covers the requested extent, even for a single large token.
@@ -181,7 +181,7 @@ ensure old !used !needed = do
 push :: SlotWord -> BuildState s -> STE String s (BuildState s)
 push slot st = do
   let !i = slotTop st
-  end <- checked (advance i 1)
+  end <- advance i 1
   stack <- ensure (pending st) (8*i) (8*end)
   writeByteArray stack i (slotBits slot)
   pure $! st { pending = stack, slotTop = end }
@@ -199,7 +199,7 @@ reserve :: Word8 -> Int -> BuildState s -> STE String s (BuildState s)
 reserve kind count st = do
   let !base = wordFrontier st
   header <- checked (packHeader kind count)
-  end <- checked (advance base (count+1))
+  end <- advance base (count+1)
   arena <- ensure (buffer st) (8*base) (8*end)
   writeByteArray arena base header
   pure $! st { buffer = arena, wordFrontier = end }
@@ -266,7 +266,7 @@ walk entry src ptr = StateT $ \initial -> do
     _ -> value first
   where
     scalar st = do
-      end <- checked (tokenEnd src st)
+      end <- tokenEnd src st
       let !start = cursor st
           bs = logical src start end
       next <- following src st end
@@ -279,7 +279,7 @@ walk entry src ptr = StateT $ \initial -> do
         46 | B.length bs >= 3 && B.last bs == 46 && identifier (B.init (B.tail bs)) ->
           atom ptr 4 start end next
         35 -> do
-          n <- checked (magnitude (B.tail bs))
+          n <- magnitude (B.tail bs)
           when (n == 0) (throwSTE (problem start "expected positive STEP id"))
           box 6 n next
         _ | B.elem 46 bs -> case decodeReal bs of
@@ -288,7 +288,7 @@ walk entry src ptr = StateT $ \initial -> do
                 slot <- checked (realSlot x)
                 push slot next
           | otherwise -> do
-              i <- checked (integer bs)
+              i <- integer bs
               case smallIntSlot i of
                 Just slot -> push slot next
                 Nothing -> box 5 (fromIntegral i) next
@@ -311,7 +311,7 @@ walk entry src ptr = StateT $ \initial -> do
       | otherwise = named Named st
 
     named tag st = do
-      end <- checked (tokenEnd src st)
+      end <- tokenEnd src st
       next <- following src st end
       namedBody tag (cursor st) end next
 
@@ -367,7 +367,7 @@ walk entry src ptr = StateT $ \initial -> do
     -- 10 DATA [parameters aggregate or $, assignments ...]
     -- 11 assignment [positive external id box, simple or complex record]
     keyword expected st = do
-      end <- checked (tokenEnd src st)
+      end <- tokenEnd src st
       unless (logical src (cursor st) end == expected)
         (throwSTE (problem (cursor st) ("expected " ++ show expected)))
       next <- following src st end
@@ -381,7 +381,7 @@ walk entry src ptr = StateT $ \initial -> do
       headers hs
 
     headers st = do
-      end <- checked (tokenEnd src st)
+      end <- tokenEnd src st
       next <- following src st end
       if logical src (cursor st) end == "ENDSEC" && peek src next == 59
         then do
@@ -391,7 +391,7 @@ walk entry src ptr = StateT $ \initial -> do
         else namedBody Named (cursor st) end next
 
     sections st = do
-      end <- checked (tokenEnd src st)
+      end <- tokenEnd src st
       next <- following src st end
       case logical src (cursor st) end of
         "DATA" -> do
