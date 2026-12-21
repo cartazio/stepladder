@@ -45,15 +45,16 @@ checkExamples = do
   checkPrintControls
   checkUtf8
   checkPhysicalLayout
-  forM_ (zip ['A'..'F'] [10..15]) $ \(digit, codepoint) ->
+  -- Exporter compatibility: both cases decode identically; encoding is uppercase.
+  forM_ (zip ['A'..'F'] [10..15] ++ zip ['a'..'f'] [10..15]) $ \(digit, codepoint) ->
     forM_ [("\\X\\0", ""), ("\\X2\\000", "\\X0\\"), ("\\X4\\0000000", "\\X0\\")] $ \(prefix, suffix) -> do
       let literal = "'" <> prefix <> ASCII.singleton digit <> suffix <> "'"
           expectedValue = StringValue (Unicode.singleton (chr codepoint))
           expected = StepFile [] (DataSection Nothing
             [Entity (EntityId 1) (Record "A" [expectedValue] :| [])] :| [])
-      unless (parseStepValue "uppercase hex" (Text.decodeUtf8 literal) == Right expectedValue
+      unless (parseStepValue "hex case" (Text.decodeUtf8 literal) == Right expectedValue
            && readStepBytes (wrap ("#1=A(" <> literal <> ");")) == Right expected)
-        (fail "uppercase hexadecimal escape changed meaning")
+        (fail "hexadecimal escape case changed meaning")
   let namedDocument = StepFile [] (DataSection Nothing
         [Entity (EntityId 1) (Record "_A" [Enumeration "_", Enumeration "A1", Typed "!_B" (IntegerValue 1)] :| [])] :| [])
       namedSource = wrap "#1=_A(._.,.A1.,!_B(1));"
@@ -97,9 +98,6 @@ checkExamples = do
         ,"'\\X4\\00110000\\X0\\'", "'\\X4\\0000D800\\X0\\'"
         ,"'\\X2\\D800\\X0\\'", "'\\X2\\D8000041\\X0\\'", "'\\X2\\DC00\\X0\\'"
         ,"'\\X\\GG'", "'\\Q\\'", "'\\X2\\0041'", "'\\X4\\0000000G\\X0\\'"]
-        ++ ["'" <> prefix <> ASCII.singleton digit <> suffix <> "'"
-           | digit <- ['a'..'f']
-           , (prefix, suffix) <- [("\\X\\0", ""), ("\\X2\\000", "\\X0\\"), ("\\X4\\0000000", "\\X0\\")]]
       completeDocument = "ISO-10303-21;HEADER;H('test');ENDSEC;DATA('section');/* comment */#1=(A('it''s',\"0ABC\") B((1.,#1),LENGTH_MEASURE(2.)));ENDSEC;END-ISO-10303-21;"
       incompletePrefixes = [Bytes.take count completeDocument | count <- [0 .. Bytes.length completeDocument - 1]]
       malformedDocuments = map wrap (malformedBodies ++ map (\literal -> "#1=A(" <> literal <> ");") invalidStrings
