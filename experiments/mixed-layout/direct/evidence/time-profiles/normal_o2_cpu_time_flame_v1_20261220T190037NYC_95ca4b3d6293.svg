@@ -1,0 +1,894 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="756" viewBox="0 0 1600 756">
+<rect width="100%" height="100%" fill="#fafafa"/>
+<g font-family="sans-serif"><text x="16" y="28" font-size="21" font-weight="bold">shared — normal -O2 -g1 CPU-time flame graph</text>
+<text x="16" y="50" font-size="13">Width = sampled CPU time. Observed DWARF stack segments; not a complete logical Haskell call tree.</text>
+<text x="16" y="70" font-size="13">Hover for full names. Bottom = outermost recovered frame; top = sampled instruction. Aggregated, not chronological.</text>
+<g><title>_start — 14.679% / 0.749248 sampled CPU seconds</title><rect x="16.000" y="714" width="230.162" height="21" fill="#f4a871" stroke="white" stroke-width=".5"/>
+<text x="19.000" y="729" font-size="11">_start</text>
+</g>
+<g><title>__libc_start_main@@GLIBC_2.34 — 14.679% / 0.749248 sampled CPU seconds</title><rect x="16.000" y="692" width="230.162" height="21" fill="#f49671" stroke="white" stroke-width=".5"/>
+<text x="19.000" y="707" font-size="11">__libc_start_main@@GLIBC_2.34</text>
+</g>
+<g><title>__libc_start_call_main — 14.679% / 0.749248 sampled CPU seconds</title><rect x="16.000" y="670" width="230.162" height="21" fill="#f49471" stroke="white" stroke-width=".5"/>
+<text x="19.000" y="685" font-size="11">__libc_start_call_main</text>
+</g>
+<g><title>main — 14.679% / 0.749248 sampled CPU seconds</title><rect x="16.000" y="648" width="230.162" height="21" fill="#f49671" stroke="white" stroke-width=".5"/>
+<text x="19.000" y="663" font-size="11">main</text>
+</g>
+<g><title>hs_main — 14.679% / 0.749248 sampled CPU seconds</title><rect x="16.000" y="626" width="230.162" height="21" fill="#f4c871" stroke="white" stroke-width=".5"/>
+<text x="19.000" y="641" font-size="11">hs_main</text>
+</g>
+<g><title>scheduleWaitThread — 14.679% / 0.749248 sampled CPU seconds</title><rect x="16.000" y="604" width="230.162" height="21" fill="#f48571" stroke="white" stroke-width=".5"/>
+<text x="19.000" y="619" font-size="11">scheduleWaitThread</text>
+</g>
+<g><title>scheduleDoGC.constprop.17 — 14.679% / 0.749248 sampled CPU seconds</title><rect x="16.000" y="582" width="230.162" height="21" fill="#f4e471" stroke="white" stroke-width=".5"/>
+<text x="19.000" y="597" font-size="11">scheduleDoGC.constprop.17</text>
+</g>
+<g><title>GarbageCollect — 14.679% / 0.749248 sampled CPU seconds</title><rect x="16.000" y="560" width="230.162" height="21" fill="#f4dc71" stroke="white" stroke-width=".5"/>
+<text x="19.000" y="575" font-size="11">GarbageCollect</text>
+</g>
+<g><title>scavenge_until_all_done — 14.148% / 0.722166 sampled CPU seconds</title><rect x="16.000" y="538" width="221.843" height="21" fill="#f4ca71" stroke="white" stroke-width=".5"/>
+<text x="19.000" y="553" font-size="11">scavenge_until_all_done</text>
+</g>
+<g><title>scavenge_loop — 14.050% / 0.717151 sampled CPU seconds</title><rect x="16.000" y="516" width="220.303" height="21" fill="#f48771" stroke="white" stroke-width=".5"/>
+<text x="19.000" y="531" font-size="11">scavenge_loop</text>
+</g>
+<g><title>scavenge_block — 13.991% / 0.714142 sampled CPU seconds</title><rect x="16.000" y="494" width="219.378" height="21" fill="#f49071" stroke="white" stroke-width=".5"/>
+<text x="19.000" y="509" font-size="11">scavenge_block</text>
+</g>
+<g><title>evacuate — 10.886% / 0.555667 sampled CPU seconds</title><rect x="16.000" y="472" width="170.696" height="21" fill="#f4cf71" stroke="white" stroke-width=".5"/>
+<text x="19.000" y="487" font-size="11">evacuate</text>
+</g>
+<g><title>asm_exc_page_fault — 1.081% / 0.055165 sampled CPU seconds</title><rect x="16.000" y="450" width="16.946" height="21" fill="#f4e471" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>exc_page_fault — 1.081% / 0.055165 sampled CPU seconds</title><rect x="16.000" y="428" width="16.946" height="21" fill="#f49d71" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>do_user_addr_fault — 1.081% / 0.055165 sampled CPU seconds</title><rect x="16.000" y="406" width="16.946" height="21" fill="#f47671" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>handle_mm_fault — 0.806% / 0.041123 sampled CPU seconds</title><rect x="16.000" y="384" width="12.633" height="21" fill="#f4a171" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>__handle_mm_fault — 0.806% / 0.041123 sampled CPU seconds</title><rect x="16.000" y="362" width="12.633" height="21" fill="#f4a371" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>do_anonymous_page — 0.766% / 0.039117 sampled CPU seconds</title><rect x="16.000" y="340" width="12.017" height="21" fill="#f49d71" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>vma_alloc_folio_noprof — 0.570% / 0.029087 sampled CPU seconds</title><rect x="16.000" y="318" width="8.935" height="21" fill="#f49d71" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>alloc_pages_mpol — 0.570% / 0.029087 sampled CPU seconds</title><rect x="16.000" y="296" width="8.935" height="21" fill="#f4d171" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>__alloc_fro=n_pages_noprof — 0.570% / 0.029087 sampled CPU seconds</title><rect x="16.000" y="274" width="8.935" height="21" fill="#f48571" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>get_page_from_freelist — 0.570% / 0.029087 sampled CPU seconds</title><rect x="16.000" y="252" width="8.935" height="21" fill="#f4bb71" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>prep_new_page — 0.472% / 0.024072 sampled CPU seconds</title><rect x="16.000" y="230" width="7.395" height="21" fill="#f4d571" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>post_alloc_hook — 0.472% / 0.024072 sampled CPU seconds</title><rect x="16.000" y="208" width="7.395" height="21" fill="#f4cf71" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>clear_highpages_kasan_tagged — 0.472% / 0.024072 sampled CPU seconds</title><rect x="16.000" y="186" width="7.395" height="21" fill="#f4b271" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>__rmqueue_pcplist — 0.098% / 0.005015 sampled CPU seconds</title><rect x="23.395" y="230" width="1.541" height="21" fill="#f4b271" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>_raw_spin_unlock_irqrestore — 0.059% / 0.003009 sampled CPU seconds</title><rect x="23.395" y="208" width="0.924" height="21" fill="#f4a371" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>map_anon_folio_pte_nopf — 0.118% / 0.006018 sampled CPU seconds</title><rect x="24.935" y="318" width="1.849" height="21" fill="#f4cd71" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>folio_add_new_anon_rmap — 0.079% / 0.004012 sampled CPU seconds</title><rect x="24.935" y="296" width="1.232" height="21" fill="#f47171" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>__folio_mod_stat — 0.079% / 0.004012 sampled CPU seconds</title><rect x="24.935" y="274" width="1.232" height="21" fill="#f4d771" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>lruvec_stat_mod_folio — 0.079% / 0.004012 sampled CPU seconds</title><rect x="24.935" y="252" width="1.232" height="21" fill="#f4c871" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>__mod_memcg_lruvec_state — 0.020% / 0.001003 sampled CPU seconds</title><rect x="24.935" y="230" width="0.308" height="21" fill="#f4e271" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>mod_node_page_state — 0.020% / 0.001003 sampled CPU seconds</title><rect x="25.243" y="230" width="0.308" height="21" fill="#f4ae71" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>folio_add_lru — 0.039% / 0.002006 sampled CPU seconds</title><rect x="26.168" y="296" width="0.616" height="21" fill="#f4e271" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>folio_batch_move_lru — 0.039% / 0.002006 sampled CPU seconds</title><rect x="26.168" y="274" width="0.616" height="21" fill="#f47671" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>_raw_spin_unlock_irqrestore — 0.039% / 0.002006 sampled CPU seconds</title><rect x="26.168" y="252" width="0.616" height="21" fill="#f4a371" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>__mem_cgroup_charge — 0.039% / 0.002006 sampled CPU seconds</title><rect x="26.784" y="318" width="0.616" height="21" fill="#f48771" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>get_mem_cgroup_from_mm — 0.039% / 0.002006 sampled CPU seconds</title><rect x="26.784" y="296" width="0.616" height="21" fill="#f4da71" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>__rcu_read_lock — 0.020% / 0.001003 sampled CPU seconds</title><rect x="26.784" y="274" width="0.308" height="21" fill="#f48b71" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>pte_offset_map_lock — 0.020% / 0.001003 sampled CPU seconds</title><rect x="27.400" y="318" width="0.308" height="21" fill="#f4e471" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>lock_vma_under_rcu — 0.059% / 0.003009 sampled CPU seconds</title><rect x="28.633" y="384" width="0.924" height="21" fill="#f4e471" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>mas_walk — 0.039% / 0.002006 sampled CPU seconds</title><rect x="28.633" y="362" width="0.616" height="21" fill="#f4a171" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>__rcu_read_unlock — 0.020% / 0.001003 sampled CPU seconds</title><rect x="29.249" y="362" width="0.308" height="21" fill="#f4bb71" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>todo_block_full — 0.550% / 0.028084 sampled CPU seconds</title><rect x="32.946" y="450" width="8.627" height="21" fill="#f4aa71" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>alloc_todo_block — 0.157% / 0.008024 sampled CPU seconds</title><rect x="32.946" y="428" width="2.465" height="21" fill="#f4c471" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>allocGroupOnNode — 0.118% / 0.006018 sampled CPU seconds</title><rect x="32.946" y="406" width="1.849" height="21" fill="#f4e771" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>alloc_mega_group — 0.059% / 0.003009 sampled CPU seconds</title><rect x="32.946" y="384" width="0.924" height="21" fill="#f4e771" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>getMBlocks — 0.039% / 0.002006 sampled CPU seconds</title><rect x="32.946" y="362" width="0.616" height="21" fill="#f47471" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>getCommittedMBlocks — 0.039% / 0.002006 sampled CPU seconds</title><rect x="32.946" y="340" width="0.616" height="21" fill="#f49271" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>osCommitMemory — 0.039% / 0.002006 sampled CPU seconds</title><rect x="32.946" y="318" width="0.616" height="21" fill="#f49071" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>my_mmap — 0.039% / 0.002006 sampled CPU seconds</title><rect x="32.946" y="296" width="0.616" height="21" fill="#f4c071" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>__madvise — 0.020% / 0.001003 sampled CPU seconds</title><rect x="32.946" y="274" width="0.308" height="21" fill="#f4d171" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>entry_SYSCALL_64_after_hwframe — 0.020% / 0.001003 sampled CPU seconds</title><rect x="32.946" y="252" width="0.308" height="21" fill="#f4b271" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>do_syscall_64 — 0.020% / 0.001003 sampled CPU seconds</title><rect x="32.946" y="230" width="0.308" height="21" fill="#f4b071" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>__x64_sys_madvise — 0.020% / 0.001003 sampled CPU seconds</title><rect x="32.946" y="208" width="0.308" height="21" fill="#f4cd71" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>do_madvise — 0.020% / 0.001003 sampled CPU seconds</title><rect x="32.946" y="186" width="0.308" height="21" fill="#f4b071" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>madvise_do_behavior.part.0 — 0.020% / 0.001003 sampled CPU seconds</title><rect x="32.946" y="164" width="0.308" height="21" fill="#f49d71" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>blk_start_plug — 0.020% / 0.001003 sampled CPU seconds</title><rect x="32.946" y="142" width="0.308" height="21" fill="#f4e271" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>mmap — 0.020% / 0.001003 sampled CPU seconds</title><rect x="33.254" y="274" width="0.308" height="21" fill="#f49871" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>entry_SYSCALL_64_after_hwframe — 0.020% / 0.001003 sampled CPU seconds</title><rect x="33.254" y="252" width="0.308" height="21" fill="#f4b271" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>do_syscall_64 — 0.020% / 0.001003 sampled CPU seconds</title><rect x="33.254" y="230" width="0.308" height="21" fill="#f4b071" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>vm_mmap_pgoff — 0.020% / 0.001003 sampled CPU seconds</title><rect x="33.254" y="208" width="0.308" height="21" fill="#f48971" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>do_mmap — 0.020% / 0.001003 sampled CPU seconds</title><rect x="33.254" y="186" width="0.308" height="21" fill="#f4b571" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>__mmap_region — 0.020% / 0.001003 sampled CPU seconds</title><rect x="33.254" y="164" width="0.308" height="21" fill="#f4ac71" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>perf_event_mmap — 0.020% / 0.001003 sampled CPU seconds</title><rect x="33.254" y="142" width="0.308" height="21" fill="#f47a71" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>perf_iterate_sb — 0.020% / 0.001003 sampled CPU seconds</title><rect x="33.254" y="120" width="0.308" height="21" fill="#f4b271" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>perf_iterate_ctx — 0.020% / 0.001003 sampled CPU seconds</title><rect x="33.254" y="98" width="0.308" height="21" fill="#f4b971" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>asm_exc_page_fault — 0.020% / 0.001003 sampled CPU seconds</title><rect x="33.563" y="362" width="0.308" height="21" fill="#f4e471" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>exc_page_fault — 0.020% / 0.001003 sampled CPU seconds</title><rect x="33.563" y="340" width="0.308" height="21" fill="#f49d71" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>do_user_addr_fault — 0.020% / 0.001003 sampled CPU seconds</title><rect x="33.563" y="318" width="0.308" height="21" fill="#f47671" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>handle_mm_fault — 0.020% / 0.001003 sampled CPU seconds</title><rect x="33.563" y="296" width="0.308" height="21" fill="#f4a171" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>__handle_mm_fault — 0.020% / 0.001003 sampled CPU seconds</title><rect x="33.563" y="274" width="0.308" height="21" fill="#f4a371" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>do_anonymous_page — 0.020% / 0.001003 sampled CPU seconds</title><rect x="33.563" y="252" width="0.308" height="21" fill="#f49d71" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>map_anon_folio_pte_nopf — 0.020% / 0.001003 sampled CPU seconds</title><rect x="33.563" y="230" width="0.308" height="21" fill="#f4cd71" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>folio_add_new_anon_rmap — 0.020% / 0.001003 sampled CPU seconds</title><rect x="33.563" y="208" width="0.308" height="21" fill="#f47171" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>allocLargeChunkOnNode — 0.020% / 0.001003 sampled CPU seconds</title><rect x="34.795" y="406" width="0.308" height="21" fill="#f49f71" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>push_scanned_block — 0.059% / 0.003009 sampled CPU seconds</title><rect x="186.696" y="472" width="0.924" height="21" fill="#f4c471" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>evacuate — 0.020% / 0.001003 sampled CPU seconds</title><rect x="235.378" y="494" width="0.308" height="21" fill="#f4cf71" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>popWSDeque — 0.020% / 0.001003 sampled CPU seconds</title><rect x="235.686" y="494" width="0.308" height="21" fill="#f4c671" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>scavenge_capability_mut_lists — 0.098% / 0.005015 sampled CPU seconds</title><rect x="237.843" y="538" width="1.541" height="21" fill="#f48e71" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>scavenge_mutable_list — 0.098% / 0.005015 sampled CPU seconds</title><rect x="237.843" y="516" width="1.541" height="21" fill="#f48771" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>scavenge_one — 0.079% / 0.004012 sampled CPU seconds</title><rect x="237.843" y="494" width="1.232" height="21" fill="#f49871" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>scavenge_stack — 0.079% / 0.004012 sampled CPU seconds</title><rect x="237.843" y="472" width="1.232" height="21" fill="#f48171" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>evacuate — 0.059% / 0.003009 sampled CPU seconds</title><rect x="237.843" y="450" width="0.924" height="21" fill="#f4cf71" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>freeChain — 0.079% / 0.004012 sampled CPU seconds</title><rect x="239.384" y="538" width="1.232" height="21" fill="#f4d171" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>freeGroup — 0.079% / 0.004012 sampled CPU seconds</title><rect x="239.384" y="516" width="1.232" height="21" fill="#f4b271" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>stat_startGC — 0.079% / 0.004012 sampled CPU seconds</title><rect x="240.616" y="538" width="1.232" height="21" fill="#f47671" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>getCurrentThreadCPUTime — 0.059% / 0.003009 sampled CPU seconds</title><rect x="240.616" y="516" width="0.924" height="21" fill="#f4da71" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>getClockTime — 0.059% / 0.003009 sampled CPU seconds</title><rect x="240.616" y="494" width="0.924" height="21" fill="#f4c271" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>clock_gettime@@GLIBC_2.17 — 0.059% / 0.003009 sampled CPU seconds</title><rect x="240.616" y="472" width="0.924" height="21" fill="#f4b971" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>__vdso_clock_gettime — 0.039% / 0.002006 sampled CPU seconds</title><rect x="240.616" y="450" width="0.616" height="21" fill="#f49271" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>entry_SYSCALL_64_after_hwframe — 0.039% / 0.002006 sampled CPU seconds</title><rect x="240.616" y="428" width="0.616" height="21" fill="#f4b271" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>do_syscall_64 — 0.039% / 0.002006 sampled CPU seconds</title><rect x="240.616" y="406" width="0.616" height="21" fill="#f4b071" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>__x64_sys_clock_gettime — 0.039% / 0.002006 sampled CPU seconds</title><rect x="240.616" y="384" width="0.616" height="21" fill="#f49471" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>posix_cpu_clock_get — 0.039% / 0.002006 sampled CPU seconds</title><rect x="240.616" y="362" width="0.616" height="21" fill="#f4e471" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>task_sched_runtime — 0.039% / 0.002006 sampled CPU seconds</title><rect x="240.616" y="340" width="0.616" height="21" fill="#f48b71" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>_raw_spin_unlock_irqrestore — 0.039% / 0.002006 sampled CPU seconds</title><rect x="240.616" y="318" width="0.616" height="21" fill="#f4a371" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>getPageFaults — 0.020% / 0.001003 sampled CPU seconds</title><rect x="241.541" y="516" width="0.308" height="21" fill="#f4b571" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>__getrusage — 0.020% / 0.001003 sampled CPU seconds</title><rect x="241.541" y="494" width="0.308" height="21" fill="#f4cf71" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>entry_SYSCALL_64_after_hwframe — 0.020% / 0.001003 sampled CPU seconds</title><rect x="241.541" y="472" width="0.308" height="21" fill="#f4b271" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>do_syscall_64 — 0.020% / 0.001003 sampled CPU seconds</title><rect x="241.541" y="450" width="0.308" height="21" fill="#f4b071" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>__do_sys_getrusage — 0.020% / 0.001003 sampled CPU seconds</title><rect x="241.541" y="428" width="0.308" height="21" fill="#f4d771" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>getrusage — 0.020% / 0.001003 sampled CPU seconds</title><rect x="241.541" y="406" width="0.308" height="21" fill="#f4ca71" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>markStablePtrTable — 0.039% / 0.002006 sampled CPU seconds</title><rect x="241.849" y="538" width="0.616" height="21" fill="#f47871" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>stat_endGCWorker — 0.039% / 0.002006 sampled CPU seconds</title><rect x="242.465" y="538" width="0.616" height="21" fill="#f4aa71" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>getCurrentThreadCPUTime — 0.039% / 0.002006 sampled CPU seconds</title><rect x="242.465" y="516" width="0.616" height="21" fill="#f4da71" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>getClockTime — 0.039% / 0.002006 sampled CPU seconds</title><rect x="242.465" y="494" width="0.616" height="21" fill="#f4c271" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>clock_gettime@@GLIBC_2.17 — 0.039% / 0.002006 sampled CPU seconds</title><rect x="242.465" y="472" width="0.616" height="21" fill="#f4b971" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>__vdso_clock_gettime — 0.039% / 0.002006 sampled CPU seconds</title><rect x="242.465" y="450" width="0.616" height="21" fill="#f49271" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>entry_SYSCALL_64_after_hwframe — 0.039% / 0.002006 sampled CPU seconds</title><rect x="242.465" y="428" width="0.616" height="21" fill="#f4b271" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>do_syscall_64 — 0.039% / 0.002006 sampled CPU seconds</title><rect x="242.465" y="406" width="0.616" height="21" fill="#f4b071" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>__x64_sys_clock_gettime — 0.039% / 0.002006 sampled CPU seconds</title><rect x="242.465" y="384" width="0.616" height="21" fill="#f49471" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>posix_cpu_clock_get — 0.039% / 0.002006 sampled CPU seconds</title><rect x="242.465" y="362" width="0.616" height="21" fill="#f4e471" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>pid_for_clock — 0.020% / 0.001003 sampled CPU seconds</title><rect x="242.465" y="340" width="0.308" height="21" fill="#f4c471" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>task_sched_runtime — 0.020% / 0.001003 sampled CPU seconds</title><rect x="242.773" y="340" width="0.308" height="21" fill="#f48b71" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>_raw_spin_unlock_irqrestore — 0.020% / 0.001003 sampled CPU seconds</title><rect x="242.773" y="318" width="0.308" height="21" fill="#f4a371" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>__GI___sigprocmask — 0.020% / 0.001003 sampled CPU seconds</title><rect x="243.081" y="538" width="0.308" height="21" fill="#f4ca71" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>pthread_sigmask@GLIBC_2.2.5 — 0.020% / 0.001003 sampled CPU seconds</title><rect x="243.081" y="516" width="0.308" height="21" fill="#f4c071" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>entry_SYSCALL_64_after_hwframe — 0.020% / 0.001003 sampled CPU seconds</title><rect x="243.081" y="494" width="0.308" height="21" fill="#f4b271" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>do_syscall_64 — 0.020% / 0.001003 sampled CPU seconds</title><rect x="243.081" y="472" width="0.308" height="21" fill="#f4b071" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>x64_sys_call — 0.020% / 0.001003 sampled CPU seconds</title><rect x="243.081" y="450" width="0.308" height="21" fill="#f4ca71" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>stash_mut_list — 0.020% / 0.001003 sampled CPU seconds</title><rect x="243.389" y="538" width="0.308" height="21" fill="#f48771" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>allocGroupOnNode — 0.020% / 0.001003 sampled CPU seconds</title><rect x="243.389" y="516" width="0.308" height="21" fill="#f4e771" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>stat_endGC — 0.020% / 0.001003 sampled CPU seconds</title><rect x="243.697" y="538" width="0.308" height="21" fill="#f4b071" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>Stepladder.Internal.DocumentStream_$wrecognize_info — 12.380% / 0.631896 sampled CPU seconds</title><rect x="246.162" y="714" width="194.113" height="21" fill="#f4de71" stroke="white" stroke-width=".5"/>
+<text x="249.162" y="729" font-size="11">Internal.DocumentStream_$w…</text>
+</g>
+<g><title>__memcmp_avx2_movbe — 0.472% / 0.024072 sampled CPU seconds</title><rect x="246.162" y="692" width="7.395" height="21" fill="#f48971" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>?? 0x404270 @ ap214-native — 0.079% / 0.004012 sampled CPU seconds</title><rect x="253.557" y="692" width="1.232" height="21" fill="#f4c471" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>__memmove_avx_unaligned_erms — 0.079% / 0.004012 sampled CPU seconds</title><rect x="254.790" y="692" width="1.232" height="21" fill="#f4cd71" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>Stepladder.Internal.Incremental_$w$sdrive_info — 9.589% / 0.489468 sampled CPU seconds</title><rect x="440.275" y="714" width="150.360" height="21" fill="#f49d71" stroke="white" stroke-width=".5"/>
+<text x="443.275" y="729" font-size="11">Internal.Incremental…</text>
+</g>
+<g><title>Stepladder.Model.Stream_foldExchangeWithRecords_slow — 9.412% / 0.480441 sampled CPU seconds</title><rect x="590.635" y="714" width="147.587" height="21" fill="#f4c471" stroke="white" stroke-width=".5"/>
+<text x="593.635" y="729" font-size="11">Model.Stream_foldEx…</text>
+</g>
+<g><title>bytestring-0.12.2.0-8be7_Data.ByteString.Internal.Type_$wcompareBytes_info — 4.028% / 0.205617 sampled CPU seconds</title><rect x="738.223" y="714" width="63.164" height="21" fill="#f47871" stroke="white" stroke-width=".5"/>
+<text x="741.223" y="729" font-size="11">bytestr…</text>
+</g>
+<g><title>__memcmp_avx2_movbe — 2.653% / 0.135406 sampled CPU seconds</title><rect x="738.223" y="692" width="41.596" height="21" fill="#f48971" stroke="white" stroke-width=".5"/>
+<text x="741.223" y="707" font-size="11">__me…</text>
+</g>
+<g><title>?? 0x404270 @ ap214-native — 0.138% / 0.007021 sampled CPU seconds</title><rect x="779.818" y="692" width="2.157" height="21" fill="#f4c471" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>Stepladder.Internal.Decimal_$wdecodeReal_info — 3.675% / 0.187563 sampled CPU seconds</title><rect x="801.387" y="714" width="57.618" height="21" fill="#f4bb71" stroke="white" stroke-width=".5"/>
+<text x="804.387" y="729" font-size="11">Intern…</text>
+</g>
+<g><title>hs_word2float64 — 0.039% / 0.002006 sampled CPU seconds</title><rect x="801.387" y="692" width="0.616" height="21" fill="#f4e271" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>Stepladder.Internal.Incremental_$fEqToken_$c/=_info — 3.635% / 0.185557 sampled CPU seconds</title><rect x="859.004" y="714" width="57.001" height="21" fill="#f4e271" stroke="white" stroke-width=".5"/>
+<text x="862.004" y="729" font-size="11">Intern…</text>
+</g>
+<g><title>Stepladder.Internal.Structure_$wtransition_info — 3.498% / 0.178536 sampled CPU seconds</title><rect x="916.006" y="714" width="54.845" height="21" fill="#f4cf71" stroke="white" stroke-width=".5"/>
+<text x="919.006" y="729" font-size="11">Intern…</text>
+</g>
+<g><title>Stepladder.Internal.EventDecoder_resume1_info — 3.144% / 0.160481 sampled CPU seconds</title><rect x="970.850" y="714" width="49.298" height="21" fill="#f4cd71" stroke="white" stroke-width=".5"/>
+<text x="973.850" y="729" font-size="11">Inter…</text>
+</g>
+<g><title>Stepladder.Internal.Incremental_finishM_info — 2.594% / 0.132397 sampled CPU seconds</title><rect x="1020.149" y="714" width="40.671" height="21" fill="#f4dc71" stroke="white" stroke-width=".5"/>
+<text x="1023.149" y="729" font-size="11">Inte…</text>
+</g>
+<g><title>asm_exc_page_fault — 0.236% / 0.012036 sampled CPU seconds</title><rect x="1020.149" y="692" width="3.697" height="21" fill="#f4e471" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>exc_page_fault — 0.236% / 0.012036 sampled CPU seconds</title><rect x="1020.149" y="670" width="3.697" height="21" fill="#f49d71" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>do_user_addr_fault — 0.236% / 0.012036 sampled CPU seconds</title><rect x="1020.149" y="648" width="3.697" height="21" fill="#f47671" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>handle_mm_fault — 0.236% / 0.012036 sampled CPU seconds</title><rect x="1020.149" y="626" width="3.697" height="21" fill="#f4a171" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>__handle_mm_fault — 0.236% / 0.012036 sampled CPU seconds</title><rect x="1020.149" y="604" width="3.697" height="21" fill="#f4a371" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>do_huge_pmd_anonymous_page — 0.236% / 0.012036 sampled CPU seconds</title><rect x="1020.149" y="582" width="3.697" height="21" fill="#f4a571" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>vma_alloc_anon_folio_pmd — 0.236% / 0.012036 sampled CPU seconds</title><rect x="1020.149" y="560" width="3.697" height="21" fill="#f49071" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>folio_=ro_user — 0.216% / 0.011033 sampled CPU seconds</title><rect x="1020.149" y="538" width="3.389" height="21" fill="#f47671" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>vma_alloc_folio_noprof — 0.020% / 0.001003 sampled CPU seconds</title><rect x="1023.538" y="538" width="0.308" height="21" fill="#f49d71" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>alloc_pages_mpol — 0.020% / 0.001003 sampled CPU seconds</title><rect x="1023.538" y="516" width="0.308" height="21" fill="#f4d171" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>__alloc_fro=n_pages_noprof — 0.020% / 0.001003 sampled CPU seconds</title><rect x="1023.538" y="494" width="0.308" height="21" fill="#f48571" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>get_page_from_freelist — 0.020% / 0.001003 sampled CPU seconds</title><rect x="1023.538" y="472" width="0.308" height="21" fill="#f4bb71" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>prep_new_page — 0.020% / 0.001003 sampled CPU seconds</title><rect x="1023.538" y="450" width="0.308" height="21" fill="#f4d571" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>Stepladder.Internal.EventDecoder_atom2_info — 1.651% / 0.084253 sampled CPU seconds</title><rect x="1060.820" y="714" width="25.882" height="21" fill="#f4cf71" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>ghc-internal_GHC.Internal.IO.FD_$wreadRawBufferPtr_slow — 1.493% / 0.076229 sampled CPU seconds</title><rect x="1086.702" y="714" width="23.417" height="21" fill="#f4b771" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>read — 1.493% / 0.076229 sampled CPU seconds</title><rect x="1086.702" y="692" width="23.417" height="21" fill="#f4a171" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>__syscall_cancel — 1.493% / 0.076229 sampled CPU seconds</title><rect x="1086.702" y="670" width="23.417" height="21" fill="#f4a571" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>__internal_syscall_cancel — 1.493% / 0.076229 sampled CPU seconds</title><rect x="1086.702" y="648" width="23.417" height="21" fill="#f49f71" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>__syscall_cancel_arch — 1.493% / 0.076229 sampled CPU seconds</title><rect x="1086.702" y="626" width="23.417" height="21" fill="#f4dc71" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>entry_SYSCALL_64_after_hwframe — 1.493% / 0.076229 sampled CPU seconds</title><rect x="1086.702" y="604" width="23.417" height="21" fill="#f4b271" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>do_syscall_64 — 1.493% / 0.076229 sampled CPU seconds</title><rect x="1086.702" y="582" width="23.417" height="21" fill="#f4b071" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>ksys_read — 1.493% / 0.076229 sampled CPU seconds</title><rect x="1086.702" y="560" width="23.417" height="21" fill="#f47a71" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>vfs_read — 1.493% / 0.076229 sampled CPU seconds</title><rect x="1086.702" y="538" width="23.417" height="21" fill="#f47e71" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>filemap_read — 1.493% / 0.076229 sampled CPU seconds</title><rect x="1086.702" y="516" width="23.417" height="21" fill="#f4c871" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>copy_page_to_iter — 1.493% / 0.076229 sampled CPU seconds</title><rect x="1086.702" y="494" width="23.417" height="21" fill="#f47a71" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>_copy_to_iter — 1.493% / 0.076229 sampled CPU seconds</title><rect x="1086.702" y="472" width="23.417" height="21" fill="#f4a571" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>asm_exc_page_fault — 0.334% / 0.017051 sampled CPU seconds</title><rect x="1086.702" y="450" width="5.238" height="21" fill="#f4e471" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>exc_page_fault — 0.334% / 0.017051 sampled CPU seconds</title><rect x="1086.702" y="428" width="5.238" height="21" fill="#f49d71" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>do_user_addr_fault — 0.334% / 0.017051 sampled CPU seconds</title><rect x="1086.702" y="406" width="5.238" height="21" fill="#f47671" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>handle_mm_fault — 0.314% / 0.016048 sampled CPU seconds</title><rect x="1086.702" y="384" width="4.930" height="21" fill="#f4a171" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>__handle_mm_fault — 0.314% / 0.016048 sampled CPU seconds</title><rect x="1086.702" y="362" width="4.930" height="21" fill="#f4a371" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>do_huge_pmd_anonymous_page — 0.314% / 0.016048 sampled CPU seconds</title><rect x="1086.702" y="340" width="4.930" height="21" fill="#f4a571" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>vma_alloc_anon_folio_pmd — 0.314% / 0.016048 sampled CPU seconds</title><rect x="1086.702" y="318" width="4.930" height="21" fill="#f49071" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>folio_=ro_user — 0.314% / 0.016048 sampled CPU seconds</title><rect x="1086.702" y="296" width="4.930" height="21" fill="#f47671" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>Stepladder.AP214.Dispatch_$wgo12_info — 1.356% / 0.069208 sampled CPU seconds</title><rect x="1110.118" y="714" width="21.260" height="21" fill="#f4b771" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>stg_upd_frame_info — 1.336% / 0.068205 sampled CPU seconds</title><rect x="1131.378" y="714" width="20.952" height="21" fill="#f4b971" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>stg_gc_noregs — 1.317% / 0.067202 sampled CPU seconds</title><rect x="1152.330" y="714" width="20.644" height="21" fill="#f48371" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>Stepladder.Internal.Label_$wdecimalLabel#_info — 1.277% / 0.065196 sampled CPU seconds</title><rect x="1172.974" y="714" width="20.028" height="21" fill="#f4aa71" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>stg_newAlignedPinnedByteArray# — 1.022% / 0.052156 sampled CPU seconds</title><rect x="1193.001" y="714" width="16.022" height="21" fill="#f4ca71" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>allocateArrBytesPinned — 0.825% / 0.042126 sampled CPU seconds</title><rect x="1193.001" y="692" width="12.941" height="21" fill="#f4ca71" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>allocatePinned — 0.413% / 0.021063 sampled CPU seconds</title><rect x="1193.001" y="670" width="6.470" height="21" fill="#f47a71" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>start_new_pinned_block — 0.157% / 0.008024 sampled CPU seconds</title><rect x="1193.001" y="648" width="2.465" height="21" fill="#f49d71" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>allocNursery — 0.059% / 0.003009 sampled CPU seconds</title><rect x="1193.001" y="626" width="0.924" height="21" fill="#f4a371" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>allocGroupOnNode — 0.039% / 0.002006 sampled CPU seconds</title><rect x="1193.001" y="604" width="0.616" height="21" fill="#f4e771" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>alloc_mega_group — 0.039% / 0.002006 sampled CPU seconds</title><rect x="1193.001" y="582" width="0.616" height="21" fill="#f4e771" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>getMBlocks — 0.039% / 0.002006 sampled CPU seconds</title><rect x="1193.001" y="560" width="0.616" height="21" fill="#f47471" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>getCommittedMBlocks — 0.039% / 0.002006 sampled CPU seconds</title><rect x="1193.001" y="538" width="0.616" height="21" fill="#f49271" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>osCommitMemory — 0.039% / 0.002006 sampled CPU seconds</title><rect x="1193.001" y="516" width="0.616" height="21" fill="#f49071" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>my_mmap — 0.039% / 0.002006 sampled CPU seconds</title><rect x="1193.001" y="494" width="0.616" height="21" fill="#f4c071" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>mmap — 0.039% / 0.002006 sampled CPU seconds</title><rect x="1193.001" y="472" width="0.616" height="21" fill="#f49871" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>entry_SYSCALL_64_after_hwframe — 0.039% / 0.002006 sampled CPU seconds</title><rect x="1193.001" y="450" width="0.616" height="21" fill="#f4b271" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>do_syscall_64 — 0.039% / 0.002006 sampled CPU seconds</title><rect x="1193.001" y="428" width="0.616" height="21" fill="#f4b071" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>vm_mmap_pgoff — 0.039% / 0.002006 sampled CPU seconds</title><rect x="1193.001" y="406" width="0.616" height="21" fill="#f48971" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>do_mmap — 0.039% / 0.002006 sampled CPU seconds</title><rect x="1193.001" y="384" width="0.616" height="21" fill="#f4b571" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>__mmap_region — 0.039% / 0.002006 sampled CPU seconds</title><rect x="1193.001" y="362" width="0.616" height="21" fill="#f4ac71" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>perf_event_mmap — 0.039% / 0.002006 sampled CPU seconds</title><rect x="1193.001" y="340" width="0.616" height="21" fill="#f47a71" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>perf_iterate_sb — 0.039% / 0.002006 sampled CPU seconds</title><rect x="1193.001" y="318" width="0.616" height="21" fill="#f4b271" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>perf_iterate_ctx — 0.039% / 0.002006 sampled CPU seconds</title><rect x="1193.001" y="296" width="0.616" height="21" fill="#f4b971" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>__memset_avx2_unaligned_erms — 0.039% / 0.002006 sampled CPU seconds</title><rect x="1195.466" y="648" width="0.616" height="21" fill="#f4c271" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>asm_exc_page_fault — 0.354% / 0.018054 sampled CPU seconds</title><rect x="1199.472" y="670" width="5.546" height="21" fill="#f4e471" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>exc_page_fault — 0.354% / 0.018054 sampled CPU seconds</title><rect x="1199.472" y="648" width="5.546" height="21" fill="#f49d71" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>do_user_addr_fault — 0.354% / 0.018054 sampled CPU seconds</title><rect x="1199.472" y="626" width="5.546" height="21" fill="#f47671" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>handle_mm_fault — 0.295% / 0.015045 sampled CPU seconds</title><rect x="1199.472" y="604" width="4.622" height="21" fill="#f4a171" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>__handle_mm_fault — 0.295% / 0.015045 sampled CPU seconds</title><rect x="1199.472" y="582" width="4.622" height="21" fill="#f4a371" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>do_anonymous_page — 0.295% / 0.015045 sampled CPU seconds</title><rect x="1199.472" y="560" width="4.622" height="21" fill="#f49d71" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>vma_alloc_folio_noprof — 0.216% / 0.011033 sampled CPU seconds</title><rect x="1199.472" y="538" width="3.389" height="21" fill="#f49d71" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>alloc_pages_mpol — 0.216% / 0.011033 sampled CPU seconds</title><rect x="1199.472" y="516" width="3.389" height="21" fill="#f4d171" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>__alloc_fro=n_pages_noprof — 0.197% / 0.010030 sampled CPU seconds</title><rect x="1199.472" y="494" width="3.081" height="21" fill="#f48571" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>get_page_from_freelist — 0.197% / 0.010030 sampled CPU seconds</title><rect x="1199.472" y="472" width="3.081" height="21" fill="#f4bb71" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>__rmqueue_pcplist — 0.098% / 0.005015 sampled CPU seconds</title><rect x="1199.472" y="450" width="1.541" height="21" fill="#f4b271" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>_raw_spin_unlock_irqrestore — 0.039% / 0.002006 sampled CPU seconds</title><rect x="1199.472" y="428" width="0.616" height="21" fill="#f4a371" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>prep_new_page — 0.079% / 0.004012 sampled CPU seconds</title><rect x="1201.012" y="450" width="1.232" height="21" fill="#f4d571" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>post_alloc_hook — 0.079% / 0.004012 sampled CPU seconds</title><rect x="1201.012" y="428" width="1.232" height="21" fill="#f4cf71" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>clear_highpages_kasan_tagged — 0.079% / 0.004012 sampled CPU seconds</title><rect x="1201.012" y="406" width="1.232" height="21" fill="#f4b271" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>policy_nodemask — 0.020% / 0.001003 sampled CPU seconds</title><rect x="1202.553" y="494" width="0.308" height="21" fill="#f48571" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>map_anon_folio_pte_nopf — 0.039% / 0.002006 sampled CPU seconds</title><rect x="1202.861" y="538" width="0.616" height="21" fill="#f4cd71" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>folio_add_lru — 0.020% / 0.001003 sampled CPU seconds</title><rect x="1202.861" y="516" width="0.308" height="21" fill="#f4e271" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>folio_batch_move_lru — 0.020% / 0.001003 sampled CPU seconds</title><rect x="1202.861" y="494" width="0.308" height="21" fill="#f47671" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>_raw_spin_unlock_irqrestore — 0.020% / 0.001003 sampled CPU seconds</title><rect x="1202.861" y="472" width="0.308" height="21" fill="#f4a371" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>folio_add_new_anon_rmap — 0.020% / 0.001003 sampled CPU seconds</title><rect x="1203.169" y="516" width="0.308" height="21" fill="#f47171" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>__folio_mod_stat — 0.020% / 0.001003 sampled CPU seconds</title><rect x="1203.169" y="494" width="0.308" height="21" fill="#f4d771" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>lruvec_stat_mod_folio — 0.020% / 0.001003 sampled CPU seconds</title><rect x="1203.169" y="472" width="0.308" height="21" fill="#f4c871" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>__mod_memcg_lruvec_state — 0.020% / 0.001003 sampled CPU seconds</title><rect x="1203.169" y="450" width="0.308" height="21" fill="#f4e271" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>__mem_cgroup_charge — 0.020% / 0.001003 sampled CPU seconds</title><rect x="1203.477" y="538" width="0.308" height="21" fill="#f48771" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>charge_memcg — 0.020% / 0.001003 sampled CPU seconds</title><rect x="1203.477" y="516" width="0.308" height="21" fill="#f4bd71" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>__rcu_read_unlock — 0.020% / 0.001003 sampled CPU seconds</title><rect x="1203.477" y="494" width="0.308" height="21" fill="#f4bb71" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>lock_vma_under_rcu — 0.020% / 0.001003 sampled CPU seconds</title><rect x="1204.094" y="604" width="0.308" height="21" fill="#f4e471" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>vma_start_read — 0.020% / 0.001003 sampled CPU seconds</title><rect x="1204.094" y="582" width="0.308" height="21" fill="#f47c71" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>Stepladder.Internal.Decimal_decodeRealText_info — 0.983% / 0.050150 sampled CPU seconds</title><rect x="1209.023" y="714" width="15.406" height="21" fill="#f47e71" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>Stepladder.Internal.EventDecoder_atom3_info — 0.806% / 0.041123 sampled CPU seconds</title><rect x="1224.429" y="714" width="12.633" height="21" fill="#f4b571" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>stg_newPinnedByteArray# — 0.806% / 0.041123 sampled CPU seconds</title><rect x="1237.062" y="714" width="12.633" height="21" fill="#f4c871" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>allocateArrBytesPinned — 0.727% / 0.037111 sampled CPU seconds</title><rect x="1237.062" y="692" width="11.400" height="21" fill="#f4ca71" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>allocatePinned — 0.668% / 0.034102 sampled CPU seconds</title><rect x="1237.062" y="670" width="10.476" height="21" fill="#f47a71" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>__memset_avx2_unaligned_erms — 0.098% / 0.005015 sampled CPU seconds</title><rect x="1237.062" y="648" width="1.541" height="21" fill="#f4c271" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>asm_exc_page_fault — 0.020% / 0.001003 sampled CPU seconds</title><rect x="1237.062" y="626" width="0.308" height="21" fill="#f4e471" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>exc_page_fault — 0.020% / 0.001003 sampled CPU seconds</title><rect x="1237.062" y="604" width="0.308" height="21" fill="#f49d71" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>do_user_addr_fault — 0.020% / 0.001003 sampled CPU seconds</title><rect x="1237.062" y="582" width="0.308" height="21" fill="#f47671" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>handle_mm_fault — 0.020% / 0.001003 sampled CPU seconds</title><rect x="1237.062" y="560" width="0.308" height="21" fill="#f4a171" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>__handle_mm_fault — 0.020% / 0.001003 sampled CPU seconds</title><rect x="1237.062" y="538" width="0.308" height="21" fill="#f4a371" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>do_huge_pmd_anonymous_page — 0.020% / 0.001003 sampled CPU seconds</title><rect x="1237.062" y="516" width="0.308" height="21" fill="#f4a571" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>vma_alloc_anon_folio_pmd — 0.020% / 0.001003 sampled CPU seconds</title><rect x="1237.062" y="494" width="0.308" height="21" fill="#f49071" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>vma_alloc_folio_noprof — 0.020% / 0.001003 sampled CPU seconds</title><rect x="1237.062" y="472" width="0.308" height="21" fill="#f49d71" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>alloc_pages_mpol — 0.020% / 0.001003 sampled CPU seconds</title><rect x="1237.062" y="450" width="0.308" height="21" fill="#f4d171" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>__alloc_fro=n_pages_noprof — 0.020% / 0.001003 sampled CPU seconds</title><rect x="1237.062" y="428" width="0.308" height="21" fill="#f48571" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>get_page_from_freelist — 0.020% / 0.001003 sampled CPU seconds</title><rect x="1237.062" y="406" width="0.308" height="21" fill="#f4bb71" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>prep_new_page — 0.020% / 0.001003 sampled CPU seconds</title><rect x="1237.062" y="384" width="0.308" height="21" fill="#f4d571" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>Stepladder.Internal.EventDecoder_resume2_info — 0.688% / 0.035105 sampled CPU seconds</title><rect x="1249.695" y="714" width="10.784" height="21" fill="#f48b71" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>stg_ap_0_fast — 0.668% / 0.034102 sampled CPU seconds</title><rect x="1260.479" y="714" width="10.476" height="21" fill="#f4e471" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>stg_newByteArray# — 0.668% / 0.034102 sampled CPU seconds</title><rect x="1270.955" y="714" width="10.476" height="21" fill="#f47871" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>allocateArrBytes — 0.472% / 0.024072 sampled CPU seconds</title><rect x="1270.955" y="692" width="7.395" height="21" fill="#f47a71" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>allocateMightFail — 0.197% / 0.010030 sampled CPU seconds</title><rect x="1270.955" y="670" width="3.081" height="21" fill="#f48771" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>Stepladder.Internal.EventDecoder_$wreal_info — 0.648% / 0.033099 sampled CPU seconds</title><rect x="1281.431" y="714" width="10.168" height="21" fill="#f48371" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>__memchr_avx2 — 0.373% / 0.019057 sampled CPU seconds</title><rect x="1281.431" y="692" width="5.854" height="21" fill="#f4c671" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>ghc-internal_GHC.Internal.Storable_writeDoubleOffPtr1_info — 0.609% / 0.031093 sampled CPU seconds</title><rect x="1291.598" y="714" width="9.552" height="21" fill="#f4e771" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>Stepladder.Internal.Arena_$wsnapshotPrim_info — 0.590% / 0.030090 sampled CPU seconds</title><rect x="1301.150" y="714" width="9.243" height="21" fill="#f4e271" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>ghc-internal_GHC.Internal.Bignum.Integer_integerMul_info — 0.590% / 0.030090 sampled CPU seconds</title><rect x="1310.393" y="714" width="9.243" height="21" fill="#f4e471" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>ghc-internal_GHC.Internal.List_reverse1_info — 0.550% / 0.028084 sampled CPU seconds</title><rect x="1319.637" y="714" width="8.627" height="21" fill="#f4b971" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>Stepladder.AP214.Model_merge_info — 0.491% / 0.025075 sampled CPU seconds</title><rect x="1328.264" y="714" width="7.703" height="21" fill="#f4b071" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>Stepladder.Internal.Arena_$wappend_info — 0.491% / 0.025075 sampled CPU seconds</title><rect x="1335.967" y="714" width="7.703" height="21" fill="#f4aa71" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>Stepladder.AP214.Dispatch_eventDecoder1_info — 0.452% / 0.023069 sampled CPU seconds</title><rect x="1343.670" y="714" width="7.087" height="21" fill="#f4e271" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>Stepladder.AP214.Model_readChunks2_info — 0.452% / 0.023069 sampled CPU seconds</title><rect x="1350.757" y="714" width="7.087" height="21" fill="#f48e71" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>text-2.1.5-9c489d059f3682152f92ebed7b49a67f6842f6116e30ce36976eb97c36218bf4_Data.Text.Encoding_$wdecodeLatin1_info — 0.452% / 0.023069 sampled CPU seconds</title><rect x="1357.843" y="714" width="7.087" height="21" fill="#f47871" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>_hs_text_is_ascii — 0.079% / 0.004012 sampled CPU seconds</title><rect x="1357.843" y="692" width="1.232" height="21" fill="#f4d771" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>__memmove_avx_unaligned_erms — 0.059% / 0.003009 sampled CPU seconds</title><rect x="1359.076" y="692" width="0.924" height="21" fill="#f4cd71" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>Stepladder.AP214.Dispatch_withEntitySTE1_info — 0.432% / 0.022066 sampled CPU seconds</title><rect x="1364.930" y="714" width="6.779" height="21" fill="#f4ac71" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>Stepladder.Internal.EventDecoder_packedArray2_info — 0.413% / 0.021063 sampled CPU seconds</title><rect x="1371.708" y="714" width="6.470" height="21" fill="#f4ae71" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>stg_ap_ppv_fast — 0.413% / 0.021063 sampled CPU seconds</title><rect x="1378.179" y="714" width="6.470" height="21" fill="#f4a371" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>Stepladder.Internal.Structure_$fEqEvent_$c==1_info — 0.393% / 0.020060 sampled CPU seconds</title><rect x="1384.649" y="714" width="6.162" height="21" fill="#f4b971" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>stg_ap_pppv_fast — 0.393% / 0.020060 sampled CPU seconds</title><rect x="1390.812" y="714" width="6.162" height="21" fill="#f4b071" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>Stepladder.Internal.Arena_$wnew_info — 0.373% / 0.019057 sampled CPU seconds</title><rect x="1396.974" y="714" width="5.854" height="21" fill="#f47871" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>Stepladder.Internal.Scalar.Decode_decodeStringWith_info — 0.373% / 0.019057 sampled CPU seconds</title><rect x="1402.828" y="714" width="5.854" height="21" fill="#f48b71" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>asm_sysvec_apic_timer_interrupt — 0.020% / 0.001003 sampled CPU seconds</title><rect x="1402.828" y="692" width="0.308" height="21" fill="#f4d771" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>irqentry_exit — 0.020% / 0.001003 sampled CPU seconds</title><rect x="1402.828" y="670" width="0.308" height="21" fill="#f48371" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>task_work_run — 0.020% / 0.001003 sampled CPU seconds</title><rect x="1402.828" y="648" width="0.308" height="21" fill="#f4e471" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>task_cache_work — 0.020% / 0.001003 sampled CPU seconds</title><rect x="1402.828" y="626" width="0.308" height="21" fill="#f4a371" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>Stepladder.Internal.EventDecoder_$wreference_info — 0.295% / 0.015045 sampled CPU seconds</title><rect x="1408.682" y="714" width="4.622" height="21" fill="#f4a871" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>containers-0.8.1-1e07_Data.Map.Internal_$wlinkL__info — 0.295% / 0.015045 sampled CPU seconds</title><rect x="1413.304" y="714" width="4.622" height="21" fill="#f4ca71" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>asm_sysvec_apic_timer_interrupt — 0.020% / 0.001003 sampled CPU seconds</title><rect x="1413.304" y="692" width="0.308" height="21" fill="#f4d771" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>irqentry_exit — 0.020% / 0.001003 sampled CPU seconds</title><rect x="1413.304" y="670" width="0.308" height="21" fill="#f48371" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>task_work_run — 0.020% / 0.001003 sampled CPU seconds</title><rect x="1413.304" y="648" width="0.308" height="21" fill="#f4e471" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>task_cache_work — 0.020% / 0.001003 sampled CPU seconds</title><rect x="1413.304" y="626" width="0.308" height="21" fill="#f4a371" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>_raw_spin_unlock_irqrestore — 0.020% / 0.001003 sampled CPU seconds</title><rect x="1413.304" y="604" width="0.308" height="21" fill="#f4a371" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>ghc-internal_GHC.Internal.Bignum.BigNat_bigNatShiftL#_info — 0.295% / 0.015045 sampled CPU seconds</title><rect x="1417.926" y="714" width="4.622" height="21" fill="#f4b771" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>integer_gmp_mpn_lshift — 0.177% / 0.009027 sampled CPU seconds</title><rect x="1417.926" y="692" width="2.773" height="21" fill="#f4c071" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>?? 0x4040d0 @ ap214-native — 0.059% / 0.003009 sampled CPU seconds</title><rect x="1417.926" y="670" width="0.924" height="21" fill="#f4b271" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>_blk_cbCQ — 0.275% / 0.014042 sampled CPU seconds</title><rect x="1422.547" y="714" width="4.314" height="21" fill="#f4c071" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>stg_ap_p_fast — 0.275% / 0.014042 sampled CPU seconds</title><rect x="1426.861" y="714" width="4.314" height="21" fill="#f49471" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>ghc-internal_GHC.Internal.Bignum.Integer_integerAdd_info — 0.255% / 0.013039 sampled CPU seconds</title><rect x="1431.175" y="714" width="4.006" height="21" fill="#f47471" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>ghc-internal_GHC.Internal.Bignum.Integer_integerEncodeDouble#_info — 0.255% / 0.013039 sampled CPU seconds</title><rect x="1435.180" y="714" width="4.006" height="21" fill="#f49271" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>__wrap_scalbn — 0.157% / 0.008024 sampled CPU seconds</title><rect x="1435.180" y="692" width="2.465" height="21" fill="#f49f71" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>__ldexp — 0.059% / 0.003009 sampled CPU seconds</title><rect x="1435.180" y="670" width="0.924" height="21" fill="#f49271" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>__int_encodeDouble — 0.059% / 0.003009 sampled CPU seconds</title><rect x="1437.645" y="692" width="0.924" height="21" fill="#f4c871" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>Stepladder.AP214.Events_decodeRackAndPinionPairValue_info — 0.236% / 0.012036 sampled CPU seconds</title><rect x="1439.186" y="714" width="3.697" height="21" fill="#f4cf71" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>asm_sysvec_apic_timer_interrupt — 0.020% / 0.001003 sampled CPU seconds</title><rect x="1439.186" y="692" width="0.308" height="21" fill="#f4d771" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>irqentry_exit — 0.020% / 0.001003 sampled CPU seconds</title><rect x="1439.186" y="670" width="0.308" height="21" fill="#f48371" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>task_work_run — 0.020% / 0.001003 sampled CPU seconds</title><rect x="1439.186" y="648" width="0.308" height="21" fill="#f4e471" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>task_cache_work — 0.020% / 0.001003 sampled CPU seconds</title><rect x="1439.186" y="626" width="0.308" height="21" fill="#f4a371" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>_raw_spin_unlock_irqrestore — 0.020% / 0.001003 sampled CPU seconds</title><rect x="1439.186" y="604" width="0.308" height="21" fill="#f4a371" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>Stepladder.AP214.Model_$s$wsplit_$s$wpoly_go12_info — 0.236% / 0.012036 sampled CPU seconds</title><rect x="1442.883" y="714" width="3.697" height="21" fill="#f4cd71" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>stg_ap_p_info — 0.236% / 0.012036 sampled CPU seconds</title><rect x="1446.580" y="714" width="3.697" height="21" fill="#f47471" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>stg_ap_pppv_info — 0.236% / 0.012036 sampled CPU seconds</title><rect x="1450.278" y="714" width="3.697" height="21" fill="#f49d71" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>Stepladder.AP214.Events_decodeLayeredItem_info — 0.216% / 0.011033 sampled CPU seconds</title><rect x="1453.975" y="714" width="3.389" height="21" fill="#f4e071" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>ghc-internal_GHC.Internal.Bignum.BigNat_bigNatRem_info — 0.216% / 0.011033 sampled CPU seconds</title><rect x="1457.365" y="714" width="3.389" height="21" fill="#f4e071" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>__gmpn_lshift_=n — 0.059% / 0.003009 sampled CPU seconds</title><rect x="1457.365" y="692" width="0.924" height="21" fill="#f4b771" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>__gmpn_tdiv_qr — 0.059% / 0.003009 sampled CPU seconds</title><rect x="1458.289" y="692" width="0.924" height="21" fill="#f47671" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>__gmpn_sub_n_x86_64 — 0.039% / 0.002006 sampled CPU seconds</title><rect x="1459.213" y="692" width="0.616" height="21" fill="#f4b571" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>__gmpn_copyi_=n — 0.020% / 0.001003 sampled CPU seconds</title><rect x="1459.829" y="692" width="0.308" height="21" fill="#f4cf71" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>__gmpn_divrem_2 — 0.020% / 0.001003 sampled CPU seconds</title><rect x="1460.138" y="692" width="0.308" height="21" fill="#f49d71" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>__gmpn_sub_n — 0.020% / 0.001003 sampled CPU seconds</title><rect x="1460.446" y="692" width="0.308" height="21" fill="#f4a871" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>stg_ap_pv_fast — 0.216% / 0.011033 sampled CPU seconds</title><rect x="1460.754" y="714" width="3.389" height="21" fill="#f4e071" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>stg_shrinkMutableByteArray# — 0.216% / 0.011033 sampled CPU seconds</title><rect x="1464.143" y="714" width="3.389" height="21" fill="#f49871" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>Stepladder.AP214.Events_decodeOrientedClosedShell_info — 0.197% / 0.010030 sampled CPU seconds</title><rect x="1467.532" y="714" width="3.081" height="21" fill="#f49b71" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>Stepladder.AP214.Dispatch_decoder_info — 0.177% / 0.009027 sampled CPU seconds</title><rect x="1470.613" y="714" width="2.773" height="21" fill="#f4bd71" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>Stepladder.AP214.Events_decodeAction4_info — 0.177% / 0.009027 sampled CPU seconds</title><rect x="1473.387" y="714" width="2.773" height="21" fill="#f4b571" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>Stepladder.AP214.Events_decodeEdgeBasedWireframeShapeRepresentation_info — 0.177% / 0.009027 sampled CPU seconds</title><rect x="1476.160" y="714" width="2.773" height="21" fill="#f4d571" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>Stepladder.Internal.EventDecoder_$wpoly_go12_info — 0.177% / 0.009027 sampled CPU seconds</title><rect x="1478.933" y="714" width="2.773" height="21" fill="#f47871" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>Stepladder.Internal.Scalar.Decode_decodeScalarWith_info — 0.177% / 0.009027 sampled CPU seconds</title><rect x="1481.706" y="714" width="2.773" height="21" fill="#f4a171" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>__memchr_avx2 — 0.020% / 0.001003 sampled CPU seconds</title><rect x="1481.706" y="692" width="0.308" height="21" fill="#f4c671" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>ghc-internal_GHC.Internal.Bignum.Integer_integerCompare_info — 0.177% / 0.009027 sampled CPU seconds</title><rect x="1484.479" y="714" width="2.773" height="21" fill="#f4c471" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>ghc-internal_GHC.Internal.Bignum.Integer_integerLe#_info — 0.177% / 0.009027 sampled CPU seconds</title><rect x="1487.252" y="714" width="2.773" height="21" fill="#f4b571" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>ghc-internal_GHC.Internal.Bignum.Integer_integerShiftL#_info — 0.177% / 0.009027 sampled CPU seconds</title><rect x="1490.025" y="714" width="2.773" height="21" fill="#f47671" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>Stepladder.Internal.EventDecoder_boolean14_info — 0.157% / 0.008024 sampled CPU seconds</title><rect x="1492.798" y="714" width="2.465" height="21" fill="#f4c471" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>stg_IND_STATIC_info — 0.157% / 0.008024 sampled CPU seconds</title><rect x="1495.263" y="714" width="2.465" height="21" fill="#f4bd71" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>Stepladder.AP214.Events_decodeKnotType_info — 0.138% / 0.007021 sampled CPU seconds</title><rect x="1497.728" y="714" width="2.157" height="21" fill="#f4b071" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>Stepladder.Internal.EventDecoder_real1To3_info — 0.138% / 0.007021 sampled CPU seconds</title><rect x="1499.884" y="714" width="2.157" height="21" fill="#f4aa71" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>__gmpn_lshift_=n — 0.138% / 0.007021 sampled CPU seconds</title><rect x="1502.041" y="714" width="2.157" height="21" fill="#f4b771" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>stg_resizeMutableByteArray# — 0.138% / 0.007021 sampled CPU seconds</title><rect x="1504.198" y="714" width="2.157" height="21" fill="#f47c71" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>Stepladder.AP214.Events_decodeAmountOfSubstanceMeasureWithUnit67_info — 0.118% / 0.006018 sampled CPU seconds</title><rect x="1506.355" y="714" width="1.849" height="21" fill="#f48e71" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>Stepladder.Internal.EventDecoder_number3_info — 0.118% / 0.006018 sampled CPU seconds</title><rect x="1508.204" y="714" width="1.849" height="21" fill="#f4c871" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>_blk_c4tF — 0.118% / 0.006018 sampled CPU seconds</title><rect x="1510.052" y="714" width="1.849" height="21" fill="#f47471" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>__memmove_avx_unaligned_erms — 0.118% / 0.006018 sampled CPU seconds</title><rect x="1510.052" y="692" width="1.849" height="21" fill="#f4cd71" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>containers-0.8.1-1e07_Data.Map.Internal_$wascLinkTop_info — 0.118% / 0.006018 sampled CPU seconds</title><rect x="1511.901" y="714" width="1.849" height="21" fill="#f4aa71" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>ghc-internal_GHC.Internal.Float_$w$sfromRatzqzq_info — 0.118% / 0.006018 sampled CPU seconds</title><rect x="1513.750" y="714" width="1.849" height="21" fill="#f4d571" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>ghc-internal_GHC.Internal.Float_integerToFloat#_info — 0.118% / 0.006018 sampled CPU seconds</title><rect x="1515.598" y="714" width="1.849" height="21" fill="#f4cd71" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>ghc-internal_GHC.Internal.Real_$w$spowImplAcc1_info — 0.118% / 0.006018 sampled CPU seconds</title><rect x="1517.447" y="714" width="1.849" height="21" fill="#f4b071" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>stg_ap_pppp_fast — 0.118% / 0.006018 sampled CPU seconds</title><rect x="1519.296" y="714" width="1.849" height="21" fill="#f4d571" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>Stepladder.AP214.Events_decodeDimensionalSizeWithPath_info — 0.098% / 0.005015 sampled CPU seconds</title><rect x="1521.144" y="714" width="1.541" height="21" fill="#f4b271" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>Stepladder.Internal.EventDecoder_packedArray1_info — 0.098% / 0.005015 sampled CPU seconds</title><rect x="1522.685" y="714" width="1.541" height="21" fill="#f4dc71" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>Stepladder.Internal.EventDecoder_real1_info — 0.098% / 0.005015 sampled CPU seconds</title><rect x="1524.226" y="714" width="1.541" height="21" fill="#f4d571" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>Stepladder.Internal.EventDecoder_textValue4_info — 0.098% / 0.005015 sampled CPU seconds</title><rect x="1525.766" y="714" width="1.541" height="21" fill="#f4c071" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>Stepladder.Model.Types_$WSuppliedText_info — 0.098% / 0.005015 sampled CPU seconds</title><rect x="1527.307" y="714" width="1.541" height="21" fill="#f4ca71" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>_blk_cktl — 0.098% / 0.005015 sampled CPU seconds</title><rect x="1528.847" y="714" width="1.541" height="21" fill="#f48e71" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>_blk_ckvE — 0.098% / 0.005015 sampled CPU seconds</title><rect x="1530.388" y="714" width="1.541" height="21" fill="#f4a371" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>ghc-internal_GHC.Internal.Bignum.BigNat_bigNatCompare_info — 0.098% / 0.005015 sampled CPU seconds</title><rect x="1531.928" y="714" width="1.541" height="21" fill="#f48971" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>__gmpn_cmp — 0.039% / 0.002006 sampled CPU seconds</title><rect x="1531.928" y="692" width="0.616" height="21" fill="#f48971" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>ghc-internal_GHC.Internal.Bignum.Integer_integerQuotRem#_info — 0.098% / 0.005015 sampled CPU seconds</title><rect x="1533.469" y="714" width="1.541" height="21" fill="#f4b571" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>primitive-0.9.1.0-3c9dfefb4f7d97bf6ae38eb3502475d873cb3ecbbf14bd2ad44a5c613da0b349_Data.Primitive.Types_$fPrimCDouble_$csizeOfType#_info — 0.098% / 0.005015 sampled CPU seconds</title><rect x="1535.010" y="714" width="1.541" height="21" fill="#f4c271" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>primitive-0.9.1.0-3c9dfefb4f7d97bf6ae38eb3502475d873cb3ecbbf14bd2ad44a5c613da0b349_Data.Primitive.Types_sizeOfType#_info — 0.098% / 0.005015 sampled CPU seconds</title><rect x="1536.550" y="714" width="1.541" height="21" fill="#f4c071" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>stg_newMutVar# — 0.098% / 0.005015 sampled CPU seconds</title><rect x="1538.091" y="714" width="1.541" height="21" fill="#f4cd71" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>Stepladder.Internal.EventDecoder_derivedOr_info — 0.079% / 0.004012 sampled CPU seconds</title><rect x="1539.631" y="714" width="1.232" height="21" fill="#f4d371" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>Stepladder.Internal.EventDecoder_reference1_info — 0.079% / 0.004012 sampled CPU seconds</title><rect x="1540.864" y="714" width="1.232" height="21" fill="#f4e271" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>Stepladder.Internal.Scalar.Decode_literalWith_info — 0.079% / 0.004012 sampled CPU seconds</title><rect x="1542.096" y="714" width="1.232" height="21" fill="#f49f71" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>containers-0.8.1-1e07_Data.Map.Internal_Bin_con_info — 0.079% / 0.004012 sampled CPU seconds</title><rect x="1543.329" y="714" width="1.232" height="21" fill="#f4ac71" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>ghc-internal_GHC.Internal.Bignum.Integer_integerFromBigNat#_info — 0.079% / 0.004012 sampled CPU seconds</title><rect x="1544.561" y="714" width="1.232" height="21" fill="#f48971" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>ghc-internal_GHC.Internal.Bignum.Integer_integerNegate_info — 0.079% / 0.004012 sampled CPU seconds</title><rect x="1545.794" y="714" width="1.232" height="21" fill="#f4ac71" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>ghc-internal_GHC.Internal.Foreign.Storable_pokeElemOff_info — 0.079% / 0.004012 sampled CPU seconds</title><rect x="1547.026" y="714" width="1.232" height="21" fill="#f4a171" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>ghc-internal_GHC.Internal.Storable_writeInt64OffPtr1_info — 0.079% / 0.004012 sampled CPU seconds</title><rect x="1548.259" y="714" width="1.232" height="21" fill="#f4ae71" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>stg_PAP_apply — 0.079% / 0.004012 sampled CPU seconds</title><rect x="1549.491" y="714" width="1.232" height="21" fill="#f48571" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>stg_keepAlive# — 0.079% / 0.004012 sampled CPU seconds</title><rect x="1550.724" y="714" width="1.232" height="21" fill="#f48571" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>Stepladder.AP214.Events_decodeEdgeCurve2_info — 0.059% / 0.003009 sampled CPU seconds</title><rect x="1551.956" y="714" width="0.924" height="21" fill="#f48171" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>Stepladder.AP214.Events_decodeLightSourcePositional_info — 0.059% / 0.003009 sampled CPU seconds</title><rect x="1552.880" y="714" width="0.924" height="21" fill="#f4c071" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>Stepladder.Internal.EventDecoder_boolean13_info — 0.059% / 0.003009 sampled CPU seconds</title><rect x="1553.805" y="714" width="0.924" height="21" fill="#f47871" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>Stepladder.Internal.EventDecoder_optional2_info — 0.059% / 0.003009 sampled CPU seconds</title><rect x="1554.729" y="714" width="0.924" height="21" fill="#f47a71" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>Stepladder.Internal.EventDecoder_reference2_info — 0.059% / 0.003009 sampled CPU seconds</title><rect x="1555.653" y="714" width="0.924" height="21" fill="#f48571" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>__gmpn_divrem_2 — 0.059% / 0.003009 sampled CPU seconds</title><rect x="1556.578" y="714" width="0.924" height="21" fill="#f49d71" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>__gmpn_invert_limb — 0.059% / 0.003009 sampled CPU seconds</title><rect x="1557.502" y="714" width="0.924" height="21" fill="#f4b071" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>ghc-internal_GHC.Internal.Bignum.BigNat_bigNatQuotRem#_info — 0.059% / 0.003009 sampled CPU seconds</title><rect x="1558.426" y="714" width="0.924" height="21" fill="#f47c71" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>ghc-internal_GHC.Internal.Float_$wrationalToDouble_info — 0.059% / 0.003009 sampled CPU seconds</title><rect x="1559.351" y="714" width="0.924" height="21" fill="#f49071" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>Stepladder.AP214.Events_decodeAxis2Placement2D_info — 0.039% / 0.002006 sampled CPU seconds</title><rect x="1560.275" y="714" width="0.616" height="21" fill="#f4d571" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>Stepladder.AP214.Events_decodeCartesianPoint2_info — 0.039% / 0.002006 sampled CPU seconds</title><rect x="1560.891" y="714" width="0.616" height="21" fill="#f4cf71" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>Stepladder.AP214.Events_decodeEdgeCurve_info — 0.039% / 0.002006 sampled CPU seconds</title><rect x="1561.508" y="714" width="0.616" height="21" fill="#f48771" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>Stepladder.AP214.Events_decodeRectangularTrimmedSurface_info — 0.039% / 0.002006 sampled CPU seconds</title><rect x="1562.124" y="714" width="0.616" height="21" fill="#f4cd71" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>Stepladder.AP214.Events_decodeRightAngularWedge_info — 0.039% / 0.002006 sampled CPU seconds</title><rect x="1562.740" y="714" width="0.616" height="21" fill="#f4ca71" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>Stepladder.AP214.Events_decodeToleranceDeviationSelect_info — 0.039% / 0.002006 sampled CPU seconds</title><rect x="1563.356" y="714" width="0.616" height="21" fill="#f47c71" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>Stepladder.Internal.EventDecoder_integer1_info — 0.039% / 0.002006 sampled CPU seconds</title><rect x="1563.972" y="714" width="0.616" height="21" fill="#f4bd71" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>Stepladder.Internal.EventDecoder_optional1_info — 0.039% / 0.002006 sampled CPU seconds</title><rect x="1564.589" y="714" width="0.616" height="21" fill="#f4ac71" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>Stepladder.Internal.Scalar.Decode_$wdecodeIntegerWith_info — 0.039% / 0.002006 sampled CPU seconds</title><rect x="1565.205" y="714" width="0.616" height="21" fill="#f49471" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>__GI___clone3 — 0.039% / 0.002006 sampled CPU seconds</title><rect x="1565.821" y="714" width="0.616" height="21" fill="#f4e271" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>start_thread — 0.039% / 0.002006 sampled CPU seconds</title><rect x="1565.821" y="692" width="0.616" height="21" fill="#f4dc71" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>itimer_thread_func — 0.039% / 0.002006 sampled CPU seconds</title><rect x="1565.821" y="670" width="0.616" height="21" fill="#f48371" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>__poll — 0.020% / 0.001003 sampled CPU seconds</title><rect x="1565.821" y="648" width="0.308" height="21" fill="#f48e71" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>__syscall_cancel — 0.020% / 0.001003 sampled CPU seconds</title><rect x="1565.821" y="626" width="0.308" height="21" fill="#f4a571" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>__internal_syscall_cancel — 0.020% / 0.001003 sampled CPU seconds</title><rect x="1565.821" y="604" width="0.308" height="21" fill="#f49f71" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>__syscall_cancel_arch — 0.020% / 0.001003 sampled CPU seconds</title><rect x="1565.821" y="582" width="0.308" height="21" fill="#f4dc71" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>entry_SYSCALL_64_after_hwframe — 0.020% / 0.001003 sampled CPU seconds</title><rect x="1565.821" y="560" width="0.308" height="21" fill="#f4b271" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>do_syscall_64 — 0.020% / 0.001003 sampled CPU seconds</title><rect x="1565.821" y="538" width="0.308" height="21" fill="#f4b071" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>__x64_sys_poll — 0.020% / 0.001003 sampled CPU seconds</title><rect x="1565.821" y="516" width="0.308" height="21" fill="#f4d771" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>do_sys_poll — 0.020% / 0.001003 sampled CPU seconds</title><rect x="1565.821" y="494" width="0.308" height="21" fill="#f4a571" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>read — 0.020% / 0.001003 sampled CPU seconds</title><rect x="1566.129" y="648" width="0.308" height="21" fill="#f4a171" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>__syscall_cancel — 0.020% / 0.001003 sampled CPU seconds</title><rect x="1566.129" y="626" width="0.308" height="21" fill="#f4a571" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>__internal_syscall_cancel — 0.020% / 0.001003 sampled CPU seconds</title><rect x="1566.129" y="604" width="0.308" height="21" fill="#f49f71" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>__stg_gc_fun — 0.039% / 0.002006 sampled CPU seconds</title><rect x="1566.437" y="714" width="0.616" height="21" fill="#f47171" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>_blk_c4hhZ — 0.039% / 0.002006 sampled CPU seconds</title><rect x="1567.054" y="714" width="0.616" height="21" fill="#f4da71" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>_blk_c4iDs — 0.039% / 0.002006 sampled CPU seconds</title><rect x="1567.670" y="714" width="0.616" height="21" fill="#f4ae71" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>_blk_cc4E — 0.039% / 0.002006 sampled CPU seconds</title><rect x="1568.286" y="714" width="0.616" height="21" fill="#f4d371" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>_blk_ckt3 — 0.039% / 0.002006 sampled CPU seconds</title><rect x="1568.902" y="714" width="0.616" height="21" fill="#f4cf71" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>_blk_cnkY — 0.039% / 0.002006 sampled CPU seconds</title><rect x="1569.519" y="714" width="0.616" height="21" fill="#f47c71" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>ghc-internal_GHC.Internal.Bignum.BigNat_bigNatIsPowerOf2#_info — 0.039% / 0.002006 sampled CPU seconds</title><rect x="1570.135" y="714" width="0.616" height="21" fill="#f49b71" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>ghc-internal_GHC.Internal.Bignum.WordArray_withNewWordArray2Trimmed#_info — 0.039% / 0.002006 sampled CPU seconds</title><rect x="1570.751" y="714" width="0.616" height="21" fill="#f47871" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>ghc-internal_GHC.Internal.Classes_compareInt#_info — 0.039% / 0.002006 sampled CPU seconds</title><rect x="1571.367" y="714" width="0.616" height="21" fill="#f4da71" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>ghc-internal_GHC.Internal.Foreign.Storable_$fStorableDouble_$calignment_info — 0.039% / 0.002006 sampled CPU seconds</title><rect x="1571.983" y="714" width="0.616" height="21" fill="#f4ae71" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>ghc-internal_GHC.Internal.Foreign.Storable_alignment_info — 0.039% / 0.002006 sampled CPU seconds</title><rect x="1572.600" y="714" width="0.616" height="21" fill="#f4da71" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>ghc-internal_GHC.Internal.Foreign.Storable_sizeOf_info — 0.039% / 0.002006 sampled CPU seconds</title><rect x="1573.216" y="714" width="0.616" height="21" fill="#f47171" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>ghc-internal_GHC.Internal.Real_$w$spowImpl1_info — 0.039% / 0.002006 sampled CPU seconds</title><rect x="1573.832" y="714" width="0.616" height="21" fill="#f4b571" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>stg_ap_v_fast — 0.039% / 0.002006 sampled CPU seconds</title><rect x="1574.448" y="714" width="0.616" height="21" fill="#f4b771" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>stg_ap_v_info — 0.039% / 0.002006 sampled CPU seconds</title><rect x="1575.065" y="714" width="0.616" height="21" fill="#f49871" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>Stepladder.AP214.Components_$wgo12_info — 0.020% / 0.001003 sampled CPU seconds</title><rect x="1575.681" y="714" width="0.308" height="21" fill="#f4b271" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>Stepladder.AP214.Components_decode1_info — 0.020% / 0.001003 sampled CPU seconds</title><rect x="1575.989" y="714" width="0.308" height="21" fill="#f48b71" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>Stepladder.AP214.Events_decodeAnnotationText5_info — 0.020% / 0.001003 sampled CPU seconds</title><rect x="1576.297" y="714" width="0.308" height="21" fill="#f4ac71" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>Stepladder.AP214.Events_decodeAttributeLanguageItem_info — 0.020% / 0.001003 sampled CPU seconds</title><rect x="1576.605" y="714" width="0.308" height="21" fill="#f49d71" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>Stepladder.AP214.Events_decodeLoop_info — 0.020% / 0.001003 sampled CPU seconds</title><rect x="1576.913" y="714" width="0.308" height="21" fill="#f4a571" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>Stepladder.AP214.Model_$sunion_info — 0.020% / 0.001003 sampled CPU seconds</title><rect x="1577.221" y="714" width="0.308" height="21" fill="#f4ac71" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>Stepladder.AP214.Model_$w$sgo12_info — 0.020% / 0.001003 sampled CPU seconds</title><rect x="1577.530" y="714" width="0.308" height="21" fill="#f4d771" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>Stepladder.Internal.Arena_appendPair_info — 0.020% / 0.001003 sampled CPU seconds</title><rect x="1577.838" y="714" width="0.308" height="21" fill="#f47a71" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>__memmove_avx_unaligned_erms — 0.020% / 0.001003 sampled CPU seconds</title><rect x="1577.838" y="692" width="0.308" height="21" fill="#f4cd71" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>Stepladder.Internal.Decimal_decodeIntegralReal_info — 0.020% / 0.001003 sampled CPU seconds</title><rect x="1578.146" y="714" width="0.308" height="21" fill="#f4cd71" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>Stepladder.Internal.EventDecoder_integer2_info — 0.020% / 0.001003 sampled CPU seconds</title><rect x="1578.454" y="714" width="0.308" height="21" fill="#f4d371" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>Stepladder.Internal.EventDecoder_select_info — 0.020% / 0.001003 sampled CPU seconds</title><rect x="1578.762" y="714" width="0.308" height="21" fill="#f4b271" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>Stepladder.Internal.EventDecoder_textValue2_info — 0.020% / 0.001003 sampled CPU seconds</title><rect x="1579.070" y="714" width="0.308" height="21" fill="#f47e71" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>Stepladder.Internal.EventDecoder_textValue5_info — 0.020% / 0.001003 sampled CPU seconds</title><rect x="1579.378" y="714" width="0.308" height="21" fill="#f47471" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>Stepladder.Internal.RecordDecoder_decodeComplexChunks_info — 0.020% / 0.001003 sampled CPU seconds</title><rect x="1579.686" y="714" width="0.308" height="21" fill="#f4d171" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>__gmpn_lshift — 0.020% / 0.001003 sampled CPU seconds</title><rect x="1579.994" y="714" width="0.308" height="21" fill="#f49f71" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>_blk_c4PE — 0.020% / 0.001003 sampled CPU seconds</title><rect x="1580.303" y="714" width="0.308" height="21" fill="#f4aa71" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>_blk_c4f78 — 0.020% / 0.001003 sampled CPU seconds</title><rect x="1580.611" y="714" width="0.308" height="21" fill="#f49b71" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>_blk_c4gT2 — 0.020% / 0.001003 sampled CPU seconds</title><rect x="1580.919" y="714" width="0.308" height="21" fill="#f4dc71" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>_blk_c4hid — 0.020% / 0.001003 sampled CPU seconds</title><rect x="1581.227" y="714" width="0.308" height="21" fill="#f47c71" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>_blk_c4mKM — 0.020% / 0.001003 sampled CPU seconds</title><rect x="1581.535" y="714" width="0.308" height="21" fill="#f4a871" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>_blk_ccsx — 0.020% / 0.001003 sampled CPU seconds</title><rect x="1581.843" y="714" width="0.308" height="21" fill="#f49f71" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>_blk_ckBJ — 0.020% / 0.001003 sampled CPU seconds</title><rect x="1582.151" y="714" width="0.308" height="21" fill="#f4cd71" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>_blk_cktR — 0.020% / 0.001003 sampled CPU seconds</title><rect x="1582.459" y="714" width="0.308" height="21" fill="#f49b71" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>containers-0.8.1-1e07_Data.Map.Internal_insertMax_info — 0.020% / 0.001003 sampled CPU seconds</title><rect x="1582.768" y="714" width="0.308" height="21" fill="#f49871" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>ghc-internal_GHC.Internal.Bignum.Integer_integerToInt#_info — 0.020% / 0.001003 sampled CPU seconds</title><rect x="1583.076" y="714" width="0.308" height="21" fill="#f4c871" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>stg_ap_ppp_fast — 0.020% / 0.001003 sampled CPU seconds</title><rect x="1583.384" y="714" width="0.308" height="21" fill="#f4b971" stroke="white" stroke-width=".5"/>
+</g>
+<g><title>stg_stk_save_p — 0.020% / 0.001003 sampled CPU seconds</title><rect x="1583.692" y="714" width="0.308" height="21" fill="#f4a371" stroke="white" stroke-width=".5"/>
+</g>
+</g></svg>
