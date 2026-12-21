@@ -10,7 +10,7 @@ import Data.Primitive.ByteArray (sizeofByteArray)
 import GHC.Clock (getMonotonicTimeNSec)
 import GHC.Stats
 import qualified MappedFile
-import Stepladder.Syntax.Slab (Slab(..), loadFile, encodeFile)
+import Stepladder.Syntax.Slab (Slab(..), SlabSizing(..), sizeFile, loadFileSized, encodeFile)
 import Stepladder.Syntax.Slot (slotBits)
 import System.Directory (doesPathExist)
 import System.Environment (getArgs)
@@ -18,13 +18,6 @@ import System.IO (IOMode(WriteMode), hFlush, stdout, withBinaryFile)
 import System.Mem (performGC)
 
 foreign import ccall unsafe "gate" gate :: Int -> IO ()
-
-load :: FilePath -> IO (Slab, Int, Int)
-load input = do
-  bytes <- MappedFile.readFile input
-  (!slab, !entities) <- either fail pure (loadFile bytes)
-  _ <- evaluate (sizeofByteArray (objectWords slab))
-  pure (slab, entities, B.length bytes)
 
 main :: IO ()
 main = do
@@ -44,7 +37,13 @@ main = do
   before <- getRTSStats
   gate 1
   start <- getMonotonicTimeNSec
-  (!slab, !entities, !inputBytes) <- load input
+  bytes <- MappedFile.readFile input
+  let !inputBytes = B.length bytes
+  mapped <- getMonotonicTimeNSec
+  !sizing <- either fail pure (sizeFile bytes)
+  scanned <- getMonotonicTimeNSec
+  (!slab, !entities) <- either fail pure (loadFileSized sizing bytes)
+  _ <- evaluate (sizeofByteArray (objectWords slab))
   stop <- getMonotonicTimeNSec
   gate 0
   completed <- getRTSStats
@@ -54,6 +53,12 @@ main = do
   putStrLn ("load_start_ns=" ++ show start)
   putStrLn ("load_stop_ns=" ++ show stop)
   putStrLn ("load_seconds=" ++ show seconds)
+  putStrLn ("mmap_seconds=" ++ show (fromIntegral (mapped-start) / 1e9 :: Double))
+  putStrLn ("scan_seconds=" ++ show (fromIntegral (scanned-mapped) / 1e9 :: Double))
+  putStrLn ("build_seconds=" ++ show (fromIntegral (stop-scanned) / 1e9 :: Double))
+  putStrLn ("scan_MB_per_second=" ++ show (fromIntegral inputBytes / (fromIntegral (scanned-mapped) / 1e9 :: Double) / 1e6))
+  putStrLn ("sized_slab_words=" ++ show (finalSlabWords sizing))
+  putStrLn ("sized_peak_arena_words=" ++ show (peakArenaWords sizing))
   putStrLn ("input_bytes=" ++ show inputBytes)
   putStrLn ("input_MB_per_second=" ++ show (fromIntegral inputBytes / seconds / 1e6))
   putStrLn ("entities=" ++ show entities)

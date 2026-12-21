@@ -6,7 +6,7 @@
 -- payload words. Every object starts at a word-aligned position in one arena.
 module Stepladder.Syntax.Slab
   ( Slab(..), loadValue, renderValue, loadRecord, renderRecord
-  , loadFile, encodeFile, renderFile ) where
+  , loadFile, SlabSizing(..), sizeFile, loadFileSized, encodeFile, renderFile ) where
 
 import Control.Monad (unless, when)
 import Control.Monad.Primitive (touch)
@@ -50,6 +50,15 @@ data BuildState s = BuildState
   { cursor :: !Int, entities :: !Int
   , buffer :: !(MutableByteArray s), wordFrontier :: !Int
   , stackDepth :: !Int, frameDepth :: !Int }
+
+data SlabSizing = SlabSizing
+  { finalSlabWords :: !Int, peakArenaWords :: !Int }
+
+data SizingFrames
+  = SizingRoot
+  | SizingFrame
+      { sizingTag :: !Frame, sizingDepth :: !Int
+      , sizingParent :: !SizingFrames }
 
 problem :: Int -> String -> String
 problem pos message = "byte " ++ show pos ++ ": " ++ message
@@ -121,7 +130,10 @@ punct src c st
   | otherwise = throwSTE (problem (cursor st) ("expected " ++ [toEnum (fromIntegral c)]))
 
 tokenEnd :: B.ByteString -> BuildState s -> STE String s Int
-tokenEnd src st
+tokenEnd src st = tokenEndAt src (cursor st)
+
+tokenEndAt :: B.ByteString -> Int -> STE String s Int
+tokenEndAt src start
   | start == size = throwSTE (problem start "unexpected end of input")
   | c == 39 || c == 34 = case quoted src size c start (start+1) of
       (# err | #) -> throwSTE (show err)
@@ -129,7 +141,6 @@ tokenEnd src st
   | stop == start = throwSTE (problem start "expected token")
   | otherwise = pure stop
   where
-    start = cursor st
     size = B.length src
     c = B.index src start
     stop = plain start start
@@ -456,14 +467,212 @@ walk entry src ptr = StateT $ \initial -> do
           section <- close end
           sections section
 
+-- Find the numeric token end and its storage class together. No numeric value
+-- is accumulated. Signed 48-bit integers fit iff their significant decimal
+-- digits are shorter than, or lexically within, the corresponding bound.
+-- A decimal point makes this a real slot regardless of its magnitude.
+sizingNumberEnd :: B.ByteString -> Int -> STE String s (Int, Bool)
+sizingNumberEnd src start
+  | start == size = throwSTE (problem start "unexpected end of input")
+  | otherwise = pure (go first first 0 EQ False)
+  where
+    !size = B.length src
+    c = B.index src start
+    first = if c == 43 || c == 45 then start + 1 else start
+    bound = if c == 45 then "140737488355328" else "140737488355327"
+    finish !end !digits !order !real =
+      (end, not real && (digits > 15 || (digits == 15 && order == GT)))
+    go !i !end !digits !order !real
+      | i == size = finish end digits order real
+      | isLineBreak b = go (i+1) end digits order real
+      | isTokenDelimiter b = finish end digits order real
+      | b == 46 = go (i+1) (i+1) digits order True
+      | not real && 48 <= b && b <= 57 && (digits /= 0 || b /= 48) =
+          let !nextDigits = min 16 (digits + 1)
+              !nextOrder = if digits < 15 && order == EQ
+                           then compare b (B.index bound digits) else order
+          in go (i+1) (i+1) nextDigits nextOrder real
+      | otherwise = go (i+1) (i+1) digits order real
+      where b = B.index src i
+
+-- Count the same allocation events as walk without constructing slab values.
+-- f = object prefix, d = packed suffix, h = maximum simultaneous f+d.
+-- The strict frame stack contains only grammar tags and saved suffix depths.
+scanSizing :: Word8 -> B.ByteString -> Either String SlabSizing
+scanSizing entry src = handleSTE id (scanSizingSTE entry src)
+
+scanSizingSTE :: Word8 -> B.ByteString -> STE String s SlabSizing
+scanSizingSTE entry src = do
+  p <- next 0
+  case entry of
+    9 -> do
+      q <- keyword "ISO-10303-21" p
+      r <- keyword "HEADER" q
+      headers r 0 4 4 (SizingFrame Header 4 (SizingFrame Exchange 2 SizingRoot))
+    1 -> record p 0 0 0 SizingRoot
+    _ -> value p 0 0 0 SizingRoot
+  where
+    !size = B.length src
+    next = skip src size
+    byte !p = if p == size then 0 else B.index src p
+    punctAt c !p
+      | byte p == c = next (p+1)
+      | otherwise = throwSTE (problem p ("expected " ++ [toEnum (fromIntegral c)]))
+    keyword expected !p = do
+      end <- tokenEndAt src p
+      unless (rawTokenSlice src p end == expected)
+        (throwSTE (problem p ("expected " ++ show expected)))
+      q <- next end
+      punctAt 59 q
+    finish !p !f !d !h = do
+      unless (p == size && d == 1) (throwSTE (problem p "incomplete sizing scan"))
+      pure $! SlabSizing f h
+
+    scalar !p !f !d !h !frames = do
+      let !c = byte p
+      (end, wordsNeeded) <- case c of
+        36 -> do e <- tokenEndAt src p; pure (e, 0)
+        42 -> do e <- tokenEndAt src p; pure (e, 0)
+        35 -> do e <- tokenEndAt src p; pure (e, 2)
+        46 -> do
+          e <- tokenEndAt src p
+          -- A leading-dot real is inline; a delimited enumeration is an atom.
+          pure (e, if e-p >= 3 && B.index src (e-1) == 46
+                   then 1 + (e-p+7) `quot` 8 else 0)
+        _ | c == 39 || c == 34 -> do
+              e <- tokenEndAt src p
+              pure (e, 1 + (e-p+7) `quot` 8)
+          | otherwise -> do
+              (e, boxed) <- sizingNumberEnd src p
+              pure (e, if boxed then 2 else 0)
+      q <- next end
+      f' <- advance f wordsNeeded
+      d' <- advance d 1
+      after q f' d' (max h (f'+d')) frames
+
+    value !p !f !d !h !frames
+      | c == 40 = do
+          d' <- advance d 2
+          q <- punctAt 40 p
+          arguments q f d' (max h (f+d')) (SizingFrame Aggregate d' frames)
+      | c == 33 || c == 95 || (65 <= c && c <= 90) = named Typed p f d h frames
+      | otherwise = scalar p f d h frames
+      where !c = byte p
+
+    record !p !f !d !h !frames
+      | byte p == 40 = do
+          q <- punctAt 40 p
+          d' <- advance d 2
+          named Named q f d' (max h (f+d')) (SizingFrame Complex d' frames)
+      | otherwise = named Named p f d h frames
+
+    named tag !p !f !d !h !frames = do
+      end <- tokenEndAt src p
+      q <- next end
+      namedBody tag p end q f d h frames
+
+    namedBody tag !begin !end !p !f !d !h !frames = do
+      -- Two frame words, then the constructor-name atom and its slot zero.
+      depth <- advance d 2
+      d' <- advance depth 1
+      f' <- advance f (1 + (end-begin+7) `quot` 8)
+      q <- punctAt 40 p
+      arguments q f' d' (max h (f'+d')) (SizingFrame tag depth frames)
+
+    arguments !p !f !d !h !frames
+      | byte p == 41 = endGroup p f d h frames
+      | otherwise = value p f d h frames
+
+    endGroup !p !f !d !h !frames = do
+      q <- punctAt 41 p
+      closeFrame q f d h frames
+
+    closeFrame !p !f !d !h !frames = case frames of
+      SizingRoot -> throwSTE (problem p "empty sizing stack")
+      SizingFrame { sizingTag = tag, sizingDepth = depth, sizingParent = parent } -> do
+        let !n = d-depth
+        when (n < 0) (throwSTE "invalid sizing depth")
+        case tag of
+          Typed | n /= 2 -> throwSTE (problem p "typed value needs one argument")
+          Exchange | n < 2 -> throwSTE (problem p "missing DATA section")
+          _ -> pure ()
+        f' <- advance f (1+n)
+        -- reserve happens while all child slots and both frame words are live.
+        let !h' = max h (f'+d)
+            !d' = depth-1
+        case tag of
+          Assignment -> assignments p f' d' h' parent
+          Exchange -> finish p f' d' h'
+          _ -> after p f' d' h' parent
+
+    after !p !f !d !h !frames = case frames of
+      SizingRoot -> finish p f d h
+      SizingFrame { sizingTag = tag } -> case tag of
+        Aggregate -> separator p f d h frames
+        Typed -> separator p f d h frames
+        Named -> separator p f d h frames
+        Complex | byte p == 41 -> endGroup p f d h frames
+                | otherwise -> named Named p f d h frames
+        Header -> do q <- punctAt 59 p; headers q f d h frames
+        Exchange -> sections p f d h frames
+        Section -> do q <- punctAt 59 p; assignments q f d h frames
+        Assignment -> do q <- punctAt 59 p; closeFrame q f d h frames
+
+    separator !p !f !d !h !frames
+      | byte p == 44 = do q <- punctAt 44 p; value q f d h frames
+      | otherwise = endGroup p f d h frames
+
+    headers !p !f !d !h !frames = do
+      end <- tokenEndAt src p
+      q <- next end
+      if rawTokenSlice src p end == "ENDSEC" && byte q == 59
+        then do r <- punctAt 59 q; closeFrame r f d h frames
+        else namedBody Named p end q f d h frames
+
+    sections !p !f !d !h !frames = do
+      end <- tokenEndAt src p
+      q <- next end
+      case rawTokenSlice src p end of
+        "DATA" -> do
+          depth <- advance d 2
+          let !section = SizingFrame Section depth frames
+          if byte q == 40 then do
+            depth' <- advance depth 2
+            r <- punctAt 40 q
+            arguments r f depth' (max h (f+depth')) (SizingFrame Aggregate depth' section)
+          else do
+            d' <- advance depth 1
+            r <- punctAt 59 q
+            assignments r f d' (max h (f+d')) section
+        "END-ISO-10303-21" -> do r <- punctAt 59 q; closeFrame r f d h frames
+        section -> throwSTE (problem p ("unsupported exchange section " ++ show section))
+
+    assignments !p !f !d !h !frames
+      | byte p == 35 = do
+          -- The assignment ID always occupies a two-word box: no decoding.
+          end <- tokenEndAt src p
+          q <- next end
+          r <- punctAt 61 q
+          depth <- advance d 2
+          d' <- advance depth 1
+          f' <- advance f 2
+          record r f' d' (max h (f'+d')) (SizingFrame Assignment depth frames)
+      | otherwise = do q <- keyword "ENDSEC" p; closeFrame q f d h frames
+
+sizeFile :: B.ByteString -> Either String SlabSizing
+sizeFile = scanSizing 9
+
 load :: Word8 -> B.ByteString -> Either String (Slab,Int)
-load entry src = handleSTE id $ do
-  -- Reserve 3x input bytes, rounded to words, with the small-input floor.
-  let !inputBytes = B.length src
-  when (inputBytes > (maxBound - 7) `quot` 3)
-    (throwSTE "initial arena byte count exceeds Int range")
-  let !initialArenaBytes = ((inputBytes * 3 + 7) `quot` 8) * 8
-  arena <- newByteArray (max 4096 initialArenaBytes)
+load entry src = do
+  sizing <- scanSizing entry src
+  loadSized entry sizing src
+
+loadSized :: Word8 -> SlabSizing -> B.ByteString -> Either String (Slab,Int)
+loadSized entry sizing src = handleSTE id $ do
+  let !capacityWords = peakArenaWords sizing
+  when (capacityWords <= 0 || capacityWords > maxBound `quot` 8)
+    (throwSTE "sized arena byte count exceeds Int range")
+  arena <- newByteArray (8 * capacityWords)
   let initial = BuildState 0 0 arena 0 0 0
       (owner,start,_) = BI.toForeignPtr src
       ptr = plusPtr (unsafeForeignPtrToPtr owner) start
@@ -472,6 +681,8 @@ load entry src = handleSTE id $ do
   unless (cursor final == B.length src) (throwSTE (problem (cursor final) "unexpected token"))
   unless (frameDepth final == 0 && stackDepth final == 1) (throwSTE "expected one complete root")
   capacity <- getSizeofMutableByteArray (buffer final)
+  unless (wordFrontier final == finalSlabWords sizing && capacity == 8 * capacityWords)
+    (throwSTE "sizing scan disagrees with builder")
   root <- readByteArray (buffer final) (capacity `quot` 8 - 1)
   -- freezeByteArray copies exactly this prefix into a fresh immutable array.
   heap <- freezeByteArray (buffer final) 0 (8 * wordFrontier final)
@@ -485,6 +696,9 @@ loadRecord src = fst <$> load 1 src
 
 loadFile :: B.ByteString -> Either String (Slab, Int)
 loadFile = load 9
+
+loadFileSized :: SlabSizing -> B.ByteString -> Either String (Slab, Int)
+loadFileSized = loadSized 9
 
 -- Follow slots in syntactic order. Objects may be shared or placed anywhere
 -- in the slab. As for the builder, references must form an acyclic graph.
