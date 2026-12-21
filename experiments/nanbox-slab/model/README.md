@@ -2,7 +2,7 @@
 
 Author: Carter Schonwald
 
-This directory contains a **representation and occupancy proof**, not a proved STEP parser or an implemented loader. The checked sources are [NanBoxModel.agda](NanBoxModel.agda) and [Bits.agda](Bits.agda); results and full commands are in [evidence/proof-results.json](evidence/proof-results.json).
+This directory contains a **representation and occupancy proof**, not a proved STEP parser. The checked sources are [NanBoxModel.agda](NanBoxModel.agda) and [Bits.agda](Bits.agda); results and full commands are in [evidence/proof-results.json](evidence/proof-results.json). A separately tested backward value/record builder now lives in [Slab.hs](../Stepladder/Syntax/Slab.hs); its scope is described below.
 
 ## Actual encoding
 
@@ -173,14 +173,22 @@ Per-value tags, object-header kinds and GC layout metadata are separate mechanis
 
 The slab's tags are **not GHC GC pointer metadata**. When backing storage contains only relative slab references, native GHC does not traverse them as ordinary Haskell pointers. This is a representative source-backed comparison, not an exhaustive survey of runtimes.
 
-## Implemented Haskell codec, separate from the loader
+## Current Haskell implementation
 
-`../Stepladder/Syntax/Slot.hs` implements the bit-level encoding and `../tests/SlotLaws.hs` exercises 327,680 raw words (all 65,536 high-halfword patterns times five payload patterns), integer limits, markers, offsets and header limits. The tests compare numeric classification with IEEE `isNaN`, preserve non-NaN bits, and check exact integer-box headers.
+`../Stepladder/Syntax/Slot.hs` implements the bit-level encoding.
+`../Stepladder/Syntax/Slab.hs` implements `loadValue`, `loadRecord`,
+`renderValue` and `renderRecord`. The builder reserves parents first and fills
+positional slots backwards, with constructor names in slot zero. Strict StateT
+carries the word and virtual-byte frontiers and an unlifted copy-span stack.
+Materialization produces an independently owned byte pool without reversing
+that stack. The renderer follows forward positional slots and stored offsets.
 
-From the repository root:
+INTEGER values are Int64; REAL values are non-NaN binary64, preserving signed
+zero rather than decimal spelling. External STEP IDs remain positive Word64
+values of their own object kind. The API currently loads one parameter or one
+record body, not a complete exchange file or semantic CAD model.
 
-```sh
-cabal test test:syntax-slab-laws --builddir=dist-nanbox-work/build -O2 --enable-debug-info=2 --disable-profiling --disable-library-profiling --test-show-details=direct
-```
-
-This Cabal target passed. No Haskell-to-Agda refinement theorem is claimed. The reverse recursive slab loader, exact scan tally integration, semantic loader comparison, and full Voron performance run are still implementation work, not completed by this codec commit.
+The experiment test directories and their Cabal targets were removed at
+Carter's request. Earlier checked results in `evidence/` are historical, not
+commands for currently available test suites. No Haskell-to-Agda refinement
+is claimed. Whole-file integration and full Voron performance remain unfinished.
