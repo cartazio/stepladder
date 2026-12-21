@@ -177,18 +177,41 @@ The slab's tags are **not GHC GC pointer metadata**. When backing storage contai
 
 `../Stepladder/Syntax/Slot.hs` implements the bit-level encoding.
 `../Stepladder/Syntax/Slab.hs` implements `loadValue`, `loadRecord`,
-`renderValue` and `renderRecord`. The builder reserves parents first and fills
+`renderValue`, `renderRecord`, `loadFile`, `encodeFile` and `renderFile`.
+The fused syntax scan constructs an unlifted reversed child spine, retaining
+converted numeric words and source spans while tallying exact object words and
+pool bytes. There is no separate sizing traversal or second integer conversion.
+Both arrays are allocated once. The builder reserves parents first and fills
 positional slots backwards, with constructor names in slot zero. Strict StateT
-carries the word and virtual-byte frontiers and an unlifted copy-span stack.
-Materialization produces an independently owned byte pool without reversing
-that stack. The renderer follows forward positional slots and stored offsets.
+carries the two mutable arrays and their frontiers; atom spans are copied directly
+into the final pool. The completed slab does not retain the input or temporary
+plan. The renderer follows forward positional slots and stored offsets.
 
 INTEGER values are Int64; REAL values are non-NaN binary64, preserving signed
 zero rather than decimal spelling. External STEP IDs remain positive Word64
-values of their own object kind. The API currently loads one parameter or one
-record body, not a complete exchange file or semantic CAD model.
+values of their own object kind. Whole-file loading supports HEADER and one or
+more DATA sections, with optional parameters and simple or complex records.
+Kinds 9, 10 and 11 represent the exchange, DATA section and entity assignment:
+`[header aggregate, sections...]`, `[parameters or $, assignments...]` and
+`[external ID, record]`, respectively. These are packed objects, not Haskell maps.
+Unsupported sections are rejected rather than discarded. This constructs syntax,
+not a schema-validated/resolved semantic CAD model.
+
+Literal contents are assumed valid, as requested by Carter. Quoted/binary spans
+are preserved without UTF-8 decoding or calling the reference parser. The slab
+target has no Parsec dependency. Structural quote/escape handling is still
+required to find boundaries. Valid UTF-8 is the edition-3 encoding; arbitrary
+8-bit extended-ASCII text is not interchangeable with UTF-8. Earlier editions'
+ASCII-plus-escape representation can also be retained as source spans.
+
+`exe:step-slab --load-only INPUT +RTS -T -s` loads the actual file through mmap
+and reports the packed sizes, entity count, elapsed time and RTS allocation/GC
+counters. The existing perf FIFO gate brackets the load, excluding the final
+accounting GC. `INPUT NEW_OUTPUT` also saves syntax; the writer currently retains
+its checked Builder graph rather than streaming. Use `-O2 -g2` without `-prof`.
 
 The experiment test directories and their Cabal targets were removed at
 Carter's request. Earlier checked results in `evidence/` are historical, not
 commands for currently available test suites. No Haskell-to-Agda refinement
-is claimed. Whole-file integration and full Voron performance remain unfinished.
+is claimed. Full Voron profiling is recorded separately from the historical
+model evidence; the earlier test results do not establish this new implementation.

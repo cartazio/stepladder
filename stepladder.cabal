@@ -594,13 +594,24 @@ library syntax-slab
                   experiments/mixed-layout/direct/structure,
                   src
   exposed-modules: Stepladder.Syntax.Slot, Stepladder.Syntax.Slab
-  other-modules: StructuralTree, StructuralIndex,
-                 Stepladder.Codec, Stepladder.Types, Stepladder.Numeric,
-                 Stepladder.Internal.CodePage, Stepladder.Internal.Decimal,
+  other-modules: StructuralIndex, Stepladder.Numeric,
+                 Stepladder.Internal.Decimal,
                  Stepladder.Internal.Label,
                  Stepladder.Internal.Ryu.Arithmetic, Stepladder.Internal.Ryu.Double
   build-depends: base >=4.22 && <4.23, bytestring >=0.12 && <0.13,
                  primitive >=0.9 && <0.10, text >=2.1 && <2.2,
                  containers >=0.8 && <0.9, transformers >=0.6 && <0.7,
-                 monad-ste ==0.1.0.0, parsec >=3.1 && <3.2
+                 monad-ste ==0.1.0.0
   ghc-options: -Wall -O2 -g2
+
+executable step-slab
+  default-language: GHC2024
+  hs-source-dirs: experiments/nanbox-slab/app, experiments/mixed-layout/direct
+  main-is: Main.hs
+  other-modules: MappedFile
+  build-depends: base >=4.22 && <4.23, stepladder:syntax-slab,
+                 bytestring >=0.12 && <0.13, primitive >=0.9 && <0.10,
+                 directory >=1.3 && <1.4
+  c-sources: experiments/mixed-layout/direct/gate.c,
+             experiments/mixed-layout/direct/mapped-file.c
+  ghc-options: -Wall -O2 -g2 -threaded -rtsopts
