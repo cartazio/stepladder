@@ -24,7 +24,8 @@ newtype WordOffset = WordOffset { wordOffset :: Int }
 newtype SlotWord = SlotWord { slotBits :: Word64 }
   deriving (Eq, Show)
 
--- A header counts payload words only. Its low octet is the kind.
+-- The low octet is the kind; the upper 56 bits are a kind-interpreted count.
+-- Slab nodes count payload words; inline atom kinds count payload bytes.
 packHeader :: Word8 -> Int -> Either String Word64
 packHeader kind count
   | count < 0 || count > 0x00ffffffffffffff = Left "payload count outside unsigned 56 bits"

@@ -1,8 +1,9 @@
 {-# LANGUAGE BangPatterns, MagicHash, OverloadedStrings #-}
 {-# LANGUAGE UnboxedSums #-}
 
--- | STEP parameters, records and exchange files, independent of schema. Offsets in
--- references count words; offsets in the two-word atom descriptors count bytes.
+-- | STEP parameters, records and exchange files, independent of schema.
+-- References count words. Atom headers count inline bytes; other headers count
+-- payload words. Every object starts at a word-aligned position in one arena.
 module Stepladder.Syntax.Slab
   ( Slab(..), loadValue, renderValue, loadRecord, renderRecord
   , loadFile, encodeFile, renderFile ) where
@@ -20,7 +21,7 @@ import Data.Int (Int64)
 import Data.Primitive.ByteArray
   ( ByteArray, MutableByteArray, copyPtrToMutableByteArray, indexByteArray
   , newByteArray, sizeofByteArray, getSizeofMutableByteArray, freezeByteArray
-  , copyMutableByteArray, readByteArray, writeByteArray )
+  , copyMutableByteArray, readByteArray, writeByteArray, setByteArray, cloneByteArray )
 import Data.Word (Word8, Word64)
 import Foreign.ForeignPtr.Unsafe (unsafeForeignPtrToPtr)
 import Foreign.Ptr (Ptr, plusPtr)
@@ -31,23 +32,22 @@ import Stepladder.Syntax.Slot
 import StructuralIndex (comment, quoted)
 
 data Slab = Slab
-  { objectWords :: !ByteArray, bytePool :: !ByteArray, rootSlot :: !SlotWord }
+  { objectWords :: !ByteArray, rootSlot :: !SlotWord }
 
--- A frame is exactly two Int words: the grammar tag and the pending-slot
--- frontier saved on entry. Typed and Named share object kind 1; Header and
+-- A frame is exactly two Int words: the grammar tag and previous frame depth.
+-- Typed and Named share object kind 1; Header and
 -- Aggregate share kind 0. A tag is live only while the production is open.
 data Frame = Aggregate | Typed | Named | Complex | Header | Exchange | Section | Assignment
   deriving (Enum)
 
--- Frontiers count 64-bit words except for byteFrontier, which counts bytes.
--- Only the used prefixes are copied on growth. Frames and pending are scratch
--- space; neither is reachable from a completed slab.
+-- One arena: completed objects occupy the low prefix; a single stack of
+-- frames and pending slots occupies the high suffix. All coordinates count
+-- words. Stack depths are measured from the end, so they survive relocation.
+-- Invariant: wordFrontier + stackDepth <= arena capacity in words.
 data BuildState s = BuildState
   { cursor :: !Int, entities :: !Int
   , buffer :: !(MutableByteArray s), wordFrontier :: !Int
-  , poolBuffer :: !(MutableByteArray s), byteFrontier :: !Int
-  , pending :: !(MutableByteArray s), slotTop :: !Int
-  , frames :: !(MutableByteArray s), frameTop :: !Int }
+  , stackDepth :: !Int, frameDepth :: !Int }
 
 problem :: Int -> String -> String
 problem pos message = "byte " ++ show pos ++ ": " ++ message
@@ -163,58 +163,67 @@ advance !used !count
   | count < 0 || count > 0x1000000000000 - used = throwSTE "slab exceeds 48-bit word offsets"
   | otherwise = pure (used + count)
 
--- Four 4 KiB arenas, all sized in bytes here. Grow directly to the first
--- doubling which covers the requested extent, even for a single large token.
-ensure :: MutableByteArray s -> Int -> Int -> STE String s (MutableByteArray s)
-ensure old !used !needed = do
-  capacity <- getSizeofMutableByteArray old
-  if needed <= capacity then pure old else do
+-- Grow the sole arena, preserving its live prefix and suffix. No absolute
+-- stack address escapes this operation. The requested extent counts words.
+ensure :: Int -> BuildState s -> STE String s (BuildState s)
+ensure !needed st = do
+  capacityBytes <- getSizeofMutableByteArray (buffer st)
+  let !capacity = capacityBytes `quot` 8
+  when (needed < 0 || needed > maxBound `quot` 8) (throwSTE "arena size overflow")
+  if needed <= capacity then pure st else do
     let grow !n
           | n >= needed = pure n
-          | n > maxBound `quot` 2 = throwSTE "arena doubling overflow"
+          | n > maxBound `quot` 16 = throwSTE "arena doubling overflow"
           | otherwise = grow (n*2)
     size <- grow capacity
-    new <- newByteArray size
-    copyMutableByteArray new 0 old 0 used
-    pure new
+    new <- newByteArray (8*size)
+    copyMutableByteArray new 0 (buffer st) 0 (8 * wordFrontier st)
+    let !depth = stackDepth st
+    copyMutableByteArray new (8*(size-depth)) (buffer st) (8*(capacity-depth)) (8*depth)
+    pure $! st { buffer = new }
 
 push :: SlotWord -> BuildState s -> STE String s (BuildState s)
 push slot st = do
-  let !i = slotTop st
+  let !i = stackDepth st
   end <- advance i 1
-  stack <- ensure (pending st) (8*i) (8*end)
-  writeByteArray stack i (slotBits slot)
-  pure $! st { pending = stack, slotTop = end }
+  next <- ensure (wordFrontier st + end) st
+  size <- getSizeofMutableByteArray (buffer next)
+  writeByteArray (buffer next) (size `quot` 8 - end) (slotBits slot)
+  pure $! next { stackDepth = end }
 
 open :: Frame -> BuildState s -> STE String s (BuildState s)
 open tag st = do
-  let !i = frameTop st
-  when (i > maxBound `quot` 8 - 2) (throwSTE "frame stack overflow")
-  stack <- ensure (frames st) (8*i) (8*(i+2))
-  writeByteArray stack i (fromEnum tag)
-  writeByteArray stack (i+1) (slotTop st)
-  pure $! st { frames = stack, frameTop = i+2 }
+  end <- advance (stackDepth st) 2
+  next <- ensure (wordFrontier st + end) st
+  size <- getSizeofMutableByteArray (buffer next)
+  let !at = size `quot` 8 - end
+  writeByteArray (buffer next) (at+1) (fromEnum tag)
+  writeByteArray (buffer next) at (frameDepth st)
+  pure $! next { stackDepth = end, frameDepth = end }
 
 reserve :: Word8 -> Int -> BuildState s -> STE String s (BuildState s)
 reserve kind count st = do
   let !base = wordFrontier st
   header <- checked (packHeader kind count)
   end <- advance base (count+1)
-  arena <- ensure (buffer st) (8*base) (8*end)
-  writeByteArray arena base header
-  pure $! st { buffer = arena, wordFrontier = end }
+  next <- ensure (end + stackDepth st) st
+  writeByteArray (buffer next) base header
+  pure $! next { wordFrontier = end }
 
--- Collapse exactly the live suffix belonging to this production. Its children
--- were pushed in source order, so no fixup, reversal or arity pass is needed.
+-- Fold the pending suffix into the object's positional slots, in source order.
+-- Children were pushed toward lower addresses; reading by increasing depth
+-- recovers their original order. There is no intermediate list or result tree.
 close :: BuildState s -> STE String s (BuildState s)
 close st = do
-  let !top = frameTop st - 2
+  let !depth = frameDepth st
       !base = wordFrontier st
-  when (top < 0) (throwSTE "empty grammar stack")
-  tag <- readByteArray (frames st) top
-  saved <- readByteArray (frames st) (top+1)
-  let !n = slotTop st - saved
-  when (saved < 0 || n < 0) (throwSTE "invalid pending slot base")
+  when (depth < 2) (throwSTE "empty grammar stack")
+  oldSize <- getSizeofMutableByteArray (buffer st)
+  let !at = oldSize `quot` 8 - depth
+  tag <- readByteArray (buffer st) (at+1)
+  previous <- readByteArray (buffer st) at
+  let !n = stackDepth st - depth
+  when (n < 0) (throwSTE "invalid pending slot base")
   kind <- case toEnum tag of
     Aggregate -> pure 0
     Typed | n /= 2 -> throwSTE (problem (cursor st) "typed value needs one argument")
@@ -227,9 +236,17 @@ close st = do
     Section -> pure 10
     Assignment -> pure 11
   next <- reserve kind n st
-  copyMutableByteArray (buffer next) (8*(base+1)) (pending st) (8*saved) (8*n)
+  size <- getSizeofMutableByteArray (buffer next)
+  let !first = size `quot` 8 - depth - 1
+      fill !i
+        | i == n = pure ()
+        | otherwise = do
+            word <- readByteArray (buffer next) (first-i)
+            writeByteArray (buffer next) (base+1+i) (word :: Word64)
+            fill (i+1)
+  fill 0
   slot <- checked (refSlot (WordOffset base))
-  push slot next { frameTop = top, slotTop = saved }
+  push slot next { stackDepth = depth-2, frameDepth = previous }
 
 box :: Word8 -> Word64 -> BuildState s -> STE String s (BuildState s)
 box kind payload st = do
@@ -242,20 +259,22 @@ box kind payload st = do
 atom :: Ptr Word8 -> Word8 -> Int -> Int -> BuildState s -> STE String s (BuildState s)
 atom src kind start end st = do
   let !base = wordFrontier st
-      !dst = byteFrontier st
       !len = end-start
-  when (len < 0 || len > maxBound-dst) (throwSTE "pool offset overflow")
-  pool <- ensure (poolBuffer st) dst (dst+len)
-  copyPtrToMutableByteArray pool dst (plusPtr src start :: Ptr Word8) len
-  next <- reserve kind 2 st
-  writeByteArray (buffer next) (base+1) (fromIntegral dst :: Word64)
-  writeByteArray (buffer next) (base+2) (fromIntegral len :: Word64)
+  when (len < 0 || len > maxBound-7) (throwSTE "atom size overflow")
+  let !wordsNeeded = (len+7) `quot` 8
+      !dst = 8*(base+1)
+  header <- checked (packHeader kind len)
+  frontier <- advance base (wordsNeeded+1)
+  next <- ensure (frontier + stackDepth st) st
+  writeByteArray (buffer next) base header
+  copyPtrToMutableByteArray (buffer next) dst (plusPtr src start :: Ptr Word8) len
+  setByteArray (buffer next) (dst+len) (8*wordsNeeded-len) (0 :: Word8)
   slot <- checked (refSlot (WordOffset base))
-  push slot next { poolBuffer = pool, byteFrontier = dst+len }
+  push slot next { wordFrontier = frontier }
 
 -- The strict StateT boundary exposes the machine as one named record. Every
--- grammar transition below is a saturated tail call. Only the two packed
--- stacks remember enclosing productions; a child never returns to its parent
+-- grammar transition below is a saturated tail call. Only the packed rear
+-- stack remembers enclosing productions; a child never returns to its parent
 -- via a suspended Haskell parser.
 walk :: Word8 -> B.ByteString -> Ptr Word8 -> StateT (BuildState s) (STE String s) ()
 walk entry src ptr = StateT $ \initial -> do
@@ -342,9 +361,10 @@ walk entry src ptr = StateT $ \initial -> do
     -- A slot just became available. The enclosing grammar tag determines
     -- what token must follow it, not the representation of the slot itself.
     after st
-      | frameTop st == 0 = pure ((),st)
+      | frameDepth st == 0 = pure ((),st)
       | otherwise = do
-          tag <- readByteArray (frames st) (frameTop st - 2)
+          size <- getSizeofMutableByteArray (buffer st)
+          tag <- readByteArray (buffer st) (size `quot` 8 - frameDepth st + 1)
           case toEnum tag of
             Aggregate -> separator st
             Typed -> separator st
@@ -422,22 +442,19 @@ walk entry src ptr = StateT $ \initial -> do
 
 load :: Word8 -> B.ByteString -> Either String (Slab,Int)
 load entry src = handleSTE id $ do
-  wordsArena <- newByteArray 4096
-  bytesArena <- newByteArray 4096
-  slots <- newByteArray 4096
-  stack <- newByteArray 4096
-  let initial = BuildState 0 0 wordsArena 0 bytesArena 0 slots 0 stack 0
+  arena <- newByteArray 4096
+  let initial = BuildState 0 0 arena 0 0 0
       (owner,start,_) = BI.toForeignPtr src
       ptr = plusPtr (unsafeForeignPtrToPtr owner) start
   ((), final) <- runStateT (walk entry src ptr) initial
   touch owner
   unless (cursor final == B.length src) (throwSTE (problem (cursor final) "unexpected token"))
-  unless (frameTop final == 0 && slotTop final == 1) (throwSTE "expected one complete root")
-  root <- readByteArray (pending final) 0
+  unless (frameDepth final == 0 && stackDepth final == 1) (throwSTE "expected one complete root")
+  capacity <- getSizeofMutableByteArray (buffer final)
+  root <- readByteArray (buffer final) (capacity `quot` 8 - 1)
   -- freezeByteArray copies exactly this prefix into a fresh immutable array.
   heap <- freezeByteArray (buffer final) 0 (8 * wordFrontier final)
-  pool <- freezeByteArray (poolBuffer final) 0 (byteFrontier final)
-  let !slab = Slab heap pool (SlotWord root)
+  let !slab = Slab heap (SlotWord root)
       !count = entities final
   pure (slab,count)
 
@@ -451,7 +468,7 @@ loadFile = load 9
 -- Follow slots in syntactic order. Objects may be shared or placed anywhere
 -- in the slab. As for the builder, references must form an acyclic graph.
 render :: Word8 -> Slab -> Either String Out.Builder
-render mode (Slab heap bytes root) = do
+render mode (Slab heap root) = do
   unless (sizeofByteArray heap `rem` 8 == 0) (Left "misaligned slab length")
   case mode of
     9 -> exchange root
@@ -459,25 +476,24 @@ render mode (Slab heap bytes root) = do
     _ -> value root
   where
     size = sizeofByteArray heap `quot` 8
-    pool = Short.fromShort (Short.ShortByteString bytes)
     raw :: Int -> Word64
     raw = indexByteArray heap
     slot = SlotWord . raw
     target (WordOffset i) = do
       unless (i >= 0 && i < size) (Left "invalid slab reference")
       let (!kind,!n) = unpackHeader (raw i)
-      when (n > size-i-1) (Left "truncated slab object")
+          !extent = if kind == 2 || kind == 3 || kind == 4 || kind == 7
+                      then (n+7) `quot` 8 else n
+      when (extent > size-i-1) (Left "truncated slab object")
       pure (kind,n,i+1)
     object s = case asRef s of
       Just ref -> target ref
       Nothing -> Left "expected object reference"
     text !payload n = do
-      unless (n == 2) (Left "invalid atom descriptor")
-      let !start = raw payload
-          !width = raw (payload+1)
-          !limit = fromIntegral (B.length pool)
-      unless (start <= limit && width <= limit-start) (Left "atom outside byte pool")
-      pure (Out.byteString (B.take (fromIntegral width) (B.drop (fromIntegral start) pool)))
+      let !start = 8*payload
+      unless (n >= 0 && start <= sizeofByteArray heap && n <= sizeofByteArray heap-start)
+        (Left "atom outside slab")
+      pure (Out.shortByteString (Short.ShortByteString (cloneByteArray heap start n)))
     value s
       | s == missingSlot = Right "$"
       | s == derivedSlot = Right "*"

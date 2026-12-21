@@ -24,7 +24,6 @@ load input = do
   bytes <- MappedFile.readFile input
   (!slab, !entities) <- either fail pure (loadFile bytes)
   _ <- evaluate (sizeofByteArray (objectWords slab))
-  _ <- evaluate (sizeofByteArray (bytePool slab))
   pure (slab, entities, B.length bytes)
 
 main :: IO ()
@@ -39,7 +38,7 @@ main = do
     _ -> fail "usage: step-slab --load-only INPUT | INPUT NEW_OUTPUT; add +RTS -T"
   enabled <- getRTSStatsEnabled
   unless enabled (fail "enable RTS counters with +RTS -T")
-  putStrLn "representation=packed-NaN-boxed-syntax-slab; input=mmap; schema-validation=none"
+  putStrLn "representation=single-arena-NaN-boxed-syntax-slab; input=mmap; schema-validation=none"
   hFlush stdout
   performGC
   before <- getRTSStats
@@ -60,7 +59,6 @@ main = do
   putStrLn ("entities=" ++ show entities)
   putStrLn ("slab_words=" ++ show (sizeofByteArray (objectWords slab) `quot` 8))
   putStrLn ("slab_bytes=" ++ show (sizeofByteArray (objectWords slab)))
-  putStrLn ("pool_bytes=" ++ show (sizeofByteArray (bytePool slab)))
   putStrLn ("root_slot_bits=" ++ show (slotBits (rootSlot slab)))
   putStrLn ("load_allocated_bytes=" ++ show (allocated_bytes after - allocated_bytes before))
   putStrLn ("load_copied_bytes=" ++ show (copied_bytes completed - copied_bytes before))

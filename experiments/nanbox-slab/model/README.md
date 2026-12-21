@@ -179,30 +179,51 @@ The slab's tags are **not GHC GC pointer metadata**. When backing storage contai
 `../Stepladder/Syntax/Slab.hs` implements `loadValue`, `loadRecord`,
 `renderValue`, `renderRecord`, `loadFile`, `encodeFile` and `renderFile`.
 The single-pass token machine converts numeric words once and copies atom spans
-directly into a growable byte pool. It has four initially 4-KiB unpinned mutable
-arrays: object words, atom bytes, pending slots and grammar frames. All four grow
-by doubling, copying only the used prefix; there is no sizing pass or retained
-syntax plan. At completion, `freezeByteArray` copies the exact used object and
-byte prefixes into the two final immutable arrays.
+inline into **one growable unpinned byte array**. Completed objects occupy a
+word-aligned low prefix; a unified grammar/argument stack occupies the high
+suffix. The sole arena begins at 4 KiB. Growth doubles capacity until it fits,
+copying only those two live regions. The final `freezeByteArray` copies exactly
+the completed prefix to one immutable array; scratch is discarded. There is no
+separate string pool, pending array, frame array, sizing pass, or retained plan.
 
-Each grammar frame is two machine words: a grammar tag and saved pending-slot
-base. A variable-arity parent closes with `arity = slotTop - savedBase`; its
-header and pending slot suffix are appended contiguously to the object arena,
-the pending stack is reset to the saved base, and its reference is pushed into
-the enclosing production. Constructor names remain positional slot zero.
-References are offsets, so buffer relocation does not require reference fixups.
+The strict bookkeeping record contains input cursor, entity count, arena,
+object frontier, stack depth and current frame depth. All storage coordinates
+count words. The invariant is `wordFrontier + stackDepth <= capacityWords`.
+Stack coordinates are depths from the high end, not absolute addresses, so
+copying the suffix to the new high end does not require coordinate fixups.
+
+Each grammar frame contains its grammar tag and previous frame depth. Its
+argument count at closure is `stackDepth - frameDepth`. A strict indexed monadic
+fold reads those pending slots in source order and writes the reserved object's
+payload. It then restores the stack depth preceding the frame and pushes the
+completed reference. This is one stack of interleaved frames and slots, not an
+extra return stack. Constructor names remain positional slot zero. Child objects
+are already complete when their references are pushed.
+
+Runtime atom kinds 2/3/4/7 now have `[header, inline bytes, zero alignment padding]`.
+For these kinds the header's 56-bit count is **bytes**, and their payload extent
+is `(count + 7) quot 8` words. Other kinds still count payload words. This changes
+the runtime placement/occupancy model from the earlier two-word descriptors:
+the archived Agda occupancy proof above is not a proof of this new builder.
+Header bit packing and numeric slot encodings are unchanged. No compatibility
+with persisted experimental slabs is promised.
 
 Strict StateT exposes the named machine record at the boundary; saturated
-tail-recursive STE workers drive transitions. Enclosing productions live in
-the packed frame stack, not suspended recursive-descent calls. The completed
-slab retains neither scratch stack nor input. The renderer is unchanged and
-follows forward positional slots and stored offsets. The earlier Agda
-reservation proofs concern the previous abstract reservation model, not this
-growable implementation.
+STE workers drive transitions. Lexer/integer helpers `skip`, `tokenEnd`,
+`magnitude`, `integer` and `advance` return directly in STE rather than building
+an internal Either result for immediate elimination. Existing numeric/slot-codec
+APIs are still handled at their call boundaries; the public loader uses
+`handleSTE`. The machine's effects have not been reordered.
 
-The branch also scopes `skip`'s lookahead computations to slash/backslash
-branches, rather than allocating the previously profiled lazy lookahead thunk
-for ordinary token boundaries. This change is included in the measured variant.
+The renderer follows forward positional slots and stored offsets. Inline atoms
+are copied by exact byte range for Builder output, never by copying a slab
+suffix per atom. The writer has been compiled but not run in this profiling
+experiment; no serialization performance claim is made.
+
+Historical streaming profiling is tracked in
+[streaming-before-ste](../profiling/streaming-before-ste/render/CURRENT-PROFILE.md).
+That is the four-array control, not this single-arena representation. The
+subsequent comparison and STG evidence are tracked in `../profiling/single-arena/`.
 
 INTEGER values are Int64; REAL values are non-NaN binary64, preserving signed
 zero rather than decimal spelling. External STEP IDs remain positive Word64
