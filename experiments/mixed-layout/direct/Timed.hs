@@ -6,6 +6,9 @@
 module Main (main) where
 
 import Control.Exception (evaluate)
+#ifdef MMAP_INPUT
+import qualified MappedFile
+#endif
 import Control.Monad (unless)
 #if !defined(CHUNKED_INPUT) || defined(TRACE_INPUT) || defined(BATCHED_INPUT)
 import qualified Data.ByteString as B
@@ -75,7 +78,11 @@ load path = withBinaryFile path ReadMode $ \handle -> do
 #endif
 #else
 load path = do
+#ifdef MMAP_INPUT
+  bytes <- MappedFile.readFile path
+#else
   bytes <- B.readFile path
+#endif
 #ifdef DIRECT_READER
   model <- either (fail . show) pure (Model.readBytesDirect bytes)
 #elif defined(SLICED_INPUT)

@@ -28,6 +28,15 @@ with tempfile.TemporaryDirectory() as tmp:
     ]:
         assert driver.count(marker) == (2 if "getMonotonic" in marker else 1), marker
         driver = driver.replace(marker, replacement)
+    driver = driver.replace('import Control.Exception (evaluate)', '''import Control.Exception (evaluate)
+#ifdef MMAP_INPUT
+import qualified MappedFile
+#endif''')
+    driver = driver.replace('  bytes <- B.readFile path', '''#ifdef MMAP_INPUT
+  bytes <- MappedFile.readFile path
+#else
+  bytes <- B.readFile path
+#endif''')
     (out / "Timed.hs").write_text(driver)
     (out / "tests").mkdir()
     for name, inputs in [("Laws", [root / "test-ap203/Main.hs"]), ("Stress", [])]:

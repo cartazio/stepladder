@@ -43,7 +43,7 @@ def main():
     source = args.input.resolve(strict=True)
     assert sha(source) == INPUT and not os.getenv("GHCRTS")
     arms = dict(a.split("=", 1) for a in args.arm)
-    assert len(arms) == len(args.arm) and {"original", "shared"} <= arms.keys()
+    assert len(arms) == len(args.arm) and "original" in arms and len(arms) >= 2
     if args.lexical:
         assert "lexical" not in arms
         arms["lexical"] = str(args.lexical)

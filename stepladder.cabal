@@ -46,6 +46,11 @@ flag share-empty-strings
   default: False
   manual: True
 
+flag mapped-input
+  description: Whole-file mmap and lexical control skipping, no whole-input normalization copy
+  default: False
+  manual: True
+
 flag native-stock
   description: Original stock ADT representation and pinned pre-control shared sources
   default: False
@@ -439,6 +444,7 @@ library ap214-native-core
                    Stepladder.Internal.EventDecoder,
                    Stepladder.Internal.StringPool,
                    Stepladder.Internal.Incremental,
+                   Stepladder.Internal.WholeLexer,
                    Stepladder.Internal.Interpret,
                    Stepladder.Internal.Label,
                    Stepladder.Internal.NumericAggregate,
@@ -467,6 +473,8 @@ library ap214-native-core
     cpp-options: -DPOOLED_STRINGS
   if flag(share-empty-strings)
     cpp-options: -DSHARE_EMPTY_STRINGS
+  if flag(mapped-input)
+    cpp-options: -DNO_INPUT_COPY
   ghc-options: -O2 -g1 -fmax-inline-alloc-size=184
   cpp-options: -DUSE_AP214
   build-depends: parsec, primitive, transformers, bytestring, monad-ste ==0.1.0.0,
@@ -479,6 +487,10 @@ executable ap214-native
   cpp-options: -DUSE_AP214
   ghc-options: -O2 -g1 -rtsopts
   c-sources: experiments/mixed-layout/direct/gate.c
+  if flag(mapped-input)
+    cpp-options: -DMMAP_INPUT
+    other-modules: MappedFile
+    c-sources: experiments/mixed-layout/direct/mapped-file.c
   build-depends: stepladder:ap214-native-core, bytestring, directory
 
 test-suite ap214-native-laws
@@ -553,3 +565,16 @@ test-suite token-count-laws
   import: settings, lexical-count-settings
   type: exitcode-stdio-1.0
   main-is: Laws.hs
+
+test-suite mapped-input-laws
+  import: settings
+  type: exitcode-stdio-1.0
+  hs-source-dirs: experiments/mixed-layout/direct/tests,
+                  experiments/mixed-layout/direct, src
+  main-is: MappedInput.hs
+  other-modules: MappedFile, Stepladder.Internal.WholeLexer,
+                 Stepladder.Internal.Incremental, Stepladder.Internal.Scanner,
+                 Stepladder.Internal.Arena
+  c-sources: experiments/mixed-layout/direct/mapped-file.c
+  build-depends: bytestring, primitive, monad-ste ==0.1.0.0, vector, directory
+  ghc-options: -O2 -g2 -rtsopts

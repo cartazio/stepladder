@@ -20,6 +20,9 @@ import GHC.Exts (Int(I#), Int#)
 import qualified Stepladder.Internal.DocumentStream as D
 import qualified Stepladder.Internal.EventDecoder as E
 import qualified Stepladder.Internal.Incremental as I
+#ifdef NO_INPUT_COPY
+import qualified Stepladder.Internal.WholeLexer as Whole
+#endif
 import qualified Stepladder.Internal.RecordDecoder as R
 import qualified Stepladder.Internal.Structure as S
 import Stepladder.Internal.Label (Label(..))
@@ -130,8 +133,15 @@ foldExchangeWithRecords lookupEntity decode records consume consumeComplex initi
 #else
   let live = Build constructionRoot headerRoot resultRoot
 #endif
+#ifdef NO_INPUT_COPY
+  -- The measured entry has exactly one mmap-backed input. Joining chunks is
+  -- only the adapter for existing chunk-partition correctness tests/callers.
+  let bytes = case chunks of [single] -> single; _ -> B.concat chunks
+  document <- Whole.scanSpansM# token live D.initial bytes >>= checked
+#else
   (lexer, state) <- foldM (chunk live) (I.initial, D.initial) chunks
   document <- I.finishSpansM# token live state lexer >>= checked
+#endif
   checked (D.finish 0 document)
   construction <- readMutVar constructionRoot
   header <- readMutVar headerRoot
