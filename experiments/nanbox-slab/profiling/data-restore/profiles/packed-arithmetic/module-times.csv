@@ -1,0 +1,16 @@
+module,sampled_cpu_seconds
+Stepladder.Syntax.Slab,1.742226633
+Native/unclassified in [kernel.kallsyms],0.259779331
+Stepladder.Internal.Decimal,0.239719151
+Native/unclassified in libc.so.6,0.167502503
+Native/unclassified in step-slab,0.137412233
+Stepladder.Internal.Label,0.072216648
+StructuralIndex,0.072216648
+GHC.Internal.Bignum.Integer,0.043129387
+Native/unclassified in libgmp.so.10.5.0,0.023069207
+GHC.Internal.Bignum.BigNat,0.016048144
+GHC.Internal.Float,0.007021063
+Native/unclassified in inlined,0.002006018
+GHC.Internal.Bignum.WordArray,0.002006018
+GHC.Internal.Real,0.002006018
+Native/unclassified in libm.so.6,0.001003009

@@ -1,0 +1,30 @@
+{
+  "original": {
+    "sampled_cpu_ns": 2927783271,
+    "source_and_module_sums_match": true
+  },
+  "packed-table-rescan": {
+    "sampled_cpu_ns": 3462387068,
+    "source_and_module_sums_match": true
+  },
+  "strict-rescan": {
+    "sampled_cpu_ns": 3212637827,
+    "source_and_module_sums_match": true
+  },
+  "strict-table": {
+    "sampled_cpu_ns": 2989969829,
+    "source_and_module_sums_match": true
+  },
+  "strict-arithmetic": {
+    "sampled_cpu_ns": 2902708046,
+    "source_and_module_sums_match": true
+  },
+  "strict-unboxed": {
+    "sampled_cpu_ns": 3012036027,
+    "source_and_module_sums_match": true
+  },
+  "packed-arithmetic": {
+    "sampled_cpu_ns": 2787362011,
+    "source_and_module_sums_match": true
+  }
+}

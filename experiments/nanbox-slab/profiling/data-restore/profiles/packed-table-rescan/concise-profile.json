@@ -1,0 +1,1732 @@
+{
+  "author": "Carter Schonwald",
+  "arm": "packed-table-rescan",
+  "binary": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order/dist-data-restore-work/packed-table-rescan/step-slab",
+  "binary_sha3_256": "6971d3d775ff1b2fd4b8bc7b7e968172234b13281ce951b96acea146f2b802b1",
+  "source_sha3_256": "8d0ed91e87fcd16435a9708f5934a21d3d71287684a504b0eda34d30e0a11566",
+  "phase": {
+    "representation": "single-arena-NaN-boxed-syntax-slab; input=mmap; schema-validation=none",
+    "load_start_ns": "713204439548304",
+    "load_stop_ns": "713207903089718",
+    "load_seconds": "3.463541414",
+    "input_bytes": "241522213",
+    "input_MB_per_second": "69.73273425394649",
+    "entities": "3645173",
+    "slab_words": "79982274",
+    "slab_bytes": "639858192",
+    "root_slot_bits": "9221401712097783487",
+    "load_allocated_bytes": "10927186960",
+    "load_copied_bytes": "788072",
+    "load_gc_elapsed_ns": "9936303",
+    "load_gc_cpu_ns": "9756490",
+    "load_collections": "1954",
+    "load_major_collections": "10",
+    "load_live_bytes_after_gc": "639899840"
+  },
+  "cpu_samples": 3452,
+  "outside_phase": 0,
+  "sampled_cpu_seconds": 3.462387068,
+  "depth_histogram": {
+    "1": 2930,
+    "2": 219,
+    "3": 9,
+    "4": 11,
+    "5": 74,
+    "6": 12,
+    "7": 7,
+    "8": 3,
+    "9": 38,
+    "10": 34,
+    "11": 14,
+    "12": 22,
+    "13": 13,
+    "14": 23,
+    "15": 38,
+    "16": 3,
+    "18": 1,
+    "19": 1
+  },
+  "unresolved_leaf_samples": 6,
+  "record_types": {
+    "69": 1,
+    "10": 271,
+    "78": 4,
+    "73": 1,
+    "74": 1,
+    "17": 1,
+    "3": 7,
+    "82": 1,
+    "7": 4,
+    "68": 10,
+    "9": 3452
+  },
+  "modules": [
+    {
+      "module": "Stepladder.Syntax.Slab",
+      "cpu_seconds": 2.268806358,
+      "percent": 65.52723059096176
+    },
+    {
+      "module": "Native/unclassified in [kernel.kallsyms]",
+      "cpu_seconds": 0.285857565,
+      "percent": 8.256083429895712
+    },
+    {
+      "module": "Stepladder.Internal.Decimal",
+      "cpu_seconds": 0.253761277,
+      "percent": 7.329084588644264
+    },
+    {
+      "module": "Native/unclassified in libc.so.6",
+      "cpu_seconds": 0.187562683,
+      "percent": 5.417149478563152
+    },
+    {
+      "module": "Native/unclassified in step-slab",
+      "cpu_seconds": 0.177532593,
+      "percent": 5.127462340672074
+    },
+    {
+      "module": "GHC.Internal.Bignum.Integer",
+      "cpu_seconds": 0.08024072,
+      "percent": 2.317497103128621
+    },
+    {
+      "module": "Stepladder.Internal.Label",
+      "cpu_seconds": 0.075225675,
+      "percent": 2.172653534183082
+    },
+    {
+      "module": "StructuralIndex",
+      "cpu_seconds": 0.068204612,
+      "percent": 1.969872537659328
+    },
+    {
+      "module": "Native/unclassified in libgmp.so.10.5.0",
+      "cpu_seconds": 0.023069207,
+      "percent": 0.6662804171494786
+    },
+    {
+      "module": "GHC.Internal.Bignum.BigNat",
+      "cpu_seconds": 0.014042126,
+      "percent": 0.4055619930475087
+    },
+    {
+      "module": "Data.Primitive.PrimArray",
+      "cpu_seconds": 0.011033099,
+      "percent": 0.3186558516801854
+    },
+    {
+      "module": "GHC.Internal.Float",
+      "cpu_seconds": 0.01003009,
+      "percent": 0.28968713789107764
+    },
+    {
+      "module": "GHC.Internal.Bignum.WordArray",
+      "cpu_seconds": 0.002006018,
+      "percent": 0.05793742757821553
+    },
+    {
+      "module": "Native/unclassified in inlined",
+      "cpu_seconds": 0.002006018,
+      "percent": 0.05793742757821553
+    },
+    {
+      "module": "GHC.Internal.Real",
+      "cpu_seconds": 0.002006018,
+      "percent": 0.05793742757821553
+    },
+    {
+      "module": "Native/unclassified in libm.so.6",
+      "cpu_seconds": 0.001003009,
+      "percent": 0.028968713789107765
+    }
+  ],
+  "source_operations": [
+    {
+      "operation": "Stepladder.Syntax.Slab.tokenEnd",
+      "cpu_seconds": 0.439317942,
+      "percent": 12.6882966396292
+    },
+    {
+      "operation": "Stepladder.Syntax.Slab.byteMember",
+      "cpu_seconds": 0.439317942,
+      "percent": 12.6882966396292
+    },
+    {
+      "operation": "Stepladder.Internal.Decimal_$wdecodeReal_info",
+      "cpu_seconds": 0.195586755,
+      "percent": 5.648899188876014
+    },
+    {
+      "operation": "Stepladder.Syntax.Slab.walk.scalar",
+      "cpu_seconds": 0.187562683,
+      "percent": 5.417149478563152
+    },
+    {
+      "operation": "Stepladder.Syntax.Slab.skip",
+      "cpu_seconds": 0.184553656,
+      "percent": 5.330243337195829
+    },
+    {
+      "operation": "__memmove_avx_unaligned_erms",
+      "cpu_seconds": 0.158475422,
+      "percent": 4.577056778679027
+    },
+    {
+      "operation": "Stepladder.Syntax.Slab.advance",
+      "cpu_seconds": 0.121364089,
+      "percent": 3.5052143684820396
+    },
+    {
+      "operation": "Stepladder.Syntax.Slab.following",
+      "cpu_seconds": 0.115346035,
+      "percent": 3.331402085747393
+    },
+    {
+      "operation": "Stepladder.Syntax.Slab.ensure",
+      "cpu_seconds": 0.114343026,
+      "percent": 3.3024333719582852
+    },
+    {
+      "operation": "Stepladder.Syntax.Slab.close",
+      "cpu_seconds": 0.088264792,
+      "percent": 2.549246813441483
+    },
+    {
+      "operation": "do_user_addr_fault",
+      "cpu_seconds": 0.084252756,
+      "percent": 2.433371958285052
+    },
+    {
+      "operation": "Stepladder.Internal.Label_$wdecimalLabel#_info",
+      "cpu_seconds": 0.075225675,
+      "percent": 2.172653534183082
+    },
+    {
+      "operation": "Stepladder.Syntax.Slab.declaration@43",
+      "cpu_seconds": 0.068204612,
+      "percent": 1.969872537659328
+    },
+    {
+      "operation": "clear_highpages_kasan_tagged",
+      "cpu_seconds": 0.059177531,
+      "percent": 1.709154113557358
+    },
+    {
+      "operation": "Stepladder.Syntax.Slab.punct",
+      "cpu_seconds": 0.058174522,
+      "percent": 1.6801853997682503
+    },
+    {
+      "operation": "Stepladder.Syntax.Slab.walk.value",
+      "cpu_seconds": 0.055165495,
+      "percent": 1.593279258400927
+    },
+    {
+      "operation": "Stepladder.Internal.Decimal_decodeRealText_info",
+      "cpu_seconds": 0.055165495,
+      "percent": 1.593279258400927
+    },
+    {
+      "operation": "Stepladder.Syntax.Slab.atom",
+      "cpu_seconds": 0.054162486,
+      "percent": 1.5643105446118193
+    },
+    {
+      "operation": "stg_gc_noregs",
+      "cpu_seconds": 0.052156468,
+      "percent": 1.5063731170336037
+    },
+    {
+      "operation": "folio_zero_user",
+      "cpu_seconds": 0.05015045,
+      "percent": 1.4484356894553883
+    },
+    {
+      "operation": "Stepladder.Syntax.Slab.identifier",
+      "cpu_seconds": 0.049147441,
+      "percent": 1.4194669756662803
+    },
+    {
+      "operation": "Stepladder.Syntax.Slab.walk.after",
+      "cpu_seconds": 0.048144432,
+      "percent": 1.3904982618771726
+    },
+    {
+      "operation": "Stepladder.Syntax.Slab.walk.separator",
+      "cpu_seconds": 0.046138414,
+      "percent": 1.3325608342989572
+    },
+    {
+      "operation": "stg_upd_frame_info",
+      "cpu_seconds": 0.042126378,
+      "percent": 1.216685979142526
+    },
+    {
+      "operation": "stepladderzm0zi1zi0zi0zminplacezmsyntaxzmslab_StructuralIndex_zdwquoted_info",
+      "cpu_seconds": 0.036108324,
+      "percent": 1.0428736964078795
+    },
+    {
+      "operation": "ghc-internal_GHC.Internal.Bignum.Integer_integerMul_info",
+      "cpu_seconds": 0.035105315,
+      "percent": 1.0139049826187718
+    },
+    {
+      "operation": "stg_IND_STATIC_info",
+      "cpu_seconds": 0.033099297,
+      "percent": 0.9559675550405562
+    },
+    {
+      "operation": "Stepladder.Syntax.Slab.reserve",
+      "cpu_seconds": 0.033099297,
+      "percent": 0.9559675550405562
+    },
+    {
+      "operation": "Stepladder.Syntax.Slab.magnitude",
+      "cpu_seconds": 0.032096288,
+      "percent": 0.9269988412514485
+    },
+    {
+      "operation": "stepladderzm0zi1zi0zi0zminplacezmsyntaxzmslab_StructuralIndex_comment_info",
+      "cpu_seconds": 0.032096288,
+      "percent": 0.9269988412514485
+    },
+    {
+      "operation": "Stepladder.Syntax.Slab.box",
+      "cpu_seconds": 0.024072216,
+      "percent": 0.6952491309385863
+    },
+    {
+      "operation": "Stepladder.Syntax.Slab.walk.arguments",
+      "cpu_seconds": 0.022066198,
+      "percent": 0.6373117033603708
+    },
+    {
+      "operation": "__memchr_avx2",
+      "cpu_seconds": 0.02006018,
+      "percent": 0.5793742757821553
+    },
+    {
+      "operation": "_raw_spin_unlock_irqrestore",
+      "cpu_seconds": 0.02006018,
+      "percent": 0.5793742757821553
+    },
+    {
+      "operation": "Stepladder.Syntax.Slab.open",
+      "cpu_seconds": 0.019057171,
+      "percent": 0.5504055619930475
+    },
+    {
+      "operation": "Stepladder.Syntax.Slab.walk.namedBody",
+      "cpu_seconds": 0.015045135,
+      "percent": 0.43453070683661643
+    },
+    {
+      "operation": "Stepladder.Syntax.Slab.walk.named",
+      "cpu_seconds": 0.014042126,
+      "percent": 0.4055619930475087
+    },
+    {
+      "operation": "ghc-internal_GHC.Internal.Bignum.Integer_integerAdd_info",
+      "cpu_seconds": 0.013039117,
+      "percent": 0.3765932792584009
+    },
+    {
+      "operation": "Stepladder.Syntax.Slab.walk.endGroup",
+      "cpu_seconds": 0.012036108,
+      "percent": 0.34762456546929316
+    },
+    {
+      "operation": "primitive-0.9.1.0-3c9dfefb4f7d97bf6ae38eb3502475d873cb3ecbbf14bd2ad44a5c613da0b349_Data.Primitive.PrimArray_PrimArray_con_info",
+      "cpu_seconds": 0.011033099,
+      "percent": 0.3186558516801854
+    },
+    {
+      "operation": "Stepladder.Syntax.Slab.walk.assignments",
+      "cpu_seconds": 0.01003009,
+      "percent": 0.28968713789107764
+    },
+    {
+      "operation": "__memset_avx2_unaligned_erms",
+      "cpu_seconds": 0.009027081,
+      "percent": 0.2607184241019699
+    },
+    {
+      "operation": "Stepladder.Syntax.Slab.logical",
+      "cpu_seconds": 0.008024072,
+      "percent": 0.23174971031286212
+    },
+    {
+      "operation": "__rmqueue_pcplist",
+      "cpu_seconds": 0.008024072,
+      "percent": 0.23174971031286212
+    },
+    {
+      "operation": "ghc-internal_GHC.Internal.Bignum.Integer_integerShiftL#_info",
+      "cpu_seconds": 0.008024072,
+      "percent": 0.23174971031286212
+    },
+    {
+      "operation": "__gmpn_lshift_zen",
+      "cpu_seconds": 0.008024072,
+      "percent": 0.23174971031286212
+    },
+    {
+      "operation": "Stepladder.Syntax.Slab.walk.record",
+      "cpu_seconds": 0.007021063,
+      "percent": 0.20278099652375434
+    },
+    {
+      "operation": "__gmpn_tdiv_qr",
+      "cpu_seconds": 0.007021063,
+      "percent": 0.20278099652375434
+    },
+    {
+      "operation": "ghc-internal_GHC.Internal.Bignum.Integer_integerLe#_info",
+      "cpu_seconds": 0.007021063,
+      "percent": 0.20278099652375434
+    },
+    {
+      "operation": "??",
+      "cpu_seconds": 0.006018054,
+      "percent": 0.17381228273464658
+    },
+    {
+      "operation": "integer_gmp_mpn_lshift",
+      "cpu_seconds": 0.006018054,
+      "percent": 0.17381228273464658
+    },
+    {
+      "operation": "stg_newByteArray#",
+      "cpu_seconds": 0.006018054,
+      "percent": 0.17381228273464658
+    },
+    {
+      "operation": "ghc-internal_GHC.Internal.Float_$w$sfromRatzqzq_info",
+      "cpu_seconds": 0.006018054,
+      "percent": 0.17381228273464658
+    },
+    {
+      "operation": "__alloc_frozen_pages_noprof",
+      "cpu_seconds": 0.005015045,
+      "percent": 0.14484356894553882
+    },
+    {
+      "operation": "ghc-internal_GHC.Internal.Bignum.BigNat_bigNatShiftL#_info",
+      "cpu_seconds": 0.005015045,
+      "percent": 0.14484356894553882
+    },
+    {
+      "operation": "ghc-internal_GHC.Internal.Bignum.Integer_integerQuotRem#_info",
+      "cpu_seconds": 0.005015045,
+      "percent": 0.14484356894553882
+    },
+    {
+      "operation": "__stg_gc_fun",
+      "cpu_seconds": 0.004012036,
+      "percent": 0.11587485515643106
+    },
+    {
+      "operation": "lock_vma_under_rcu",
+      "cpu_seconds": 0.004012036,
+      "percent": 0.11587485515643106
+    },
+    {
+      "operation": "_raw_spin_trylock",
+      "cpu_seconds": 0.004012036,
+      "percent": 0.11587485515643106
+    },
+    {
+      "operation": "lruvec_stat_mod_folio",
+      "cpu_seconds": 0.004012036,
+      "percent": 0.11587485515643106
+    },
+    {
+      "operation": "__handle_mm_fault",
+      "cpu_seconds": 0.004012036,
+      "percent": 0.11587485515643106
+    },
+    {
+      "operation": "ghc-internal_GHC.Internal.Bignum.Integer_integerFromBigNat#_info",
+      "cpu_seconds": 0.004012036,
+      "percent": 0.11587485515643106
+    },
+    {
+      "operation": "__int_encodeDouble",
+      "cpu_seconds": 0.004012036,
+      "percent": 0.11587485515643106
+    },
+    {
+      "operation": "__gmpn_divrem_2",
+      "cpu_seconds": 0.004012036,
+      "percent": 0.11587485515643106
+    },
+    {
+      "operation": "allocateMightFail",
+      "cpu_seconds": 0.004012036,
+      "percent": 0.11587485515643106
+    },
+    {
+      "operation": "allocateArrBytes",
+      "cpu_seconds": 0.004012036,
+      "percent": 0.11587485515643106
+    },
+    {
+      "operation": "get_page_from_freelist",
+      "cpu_seconds": 0.004012036,
+      "percent": 0.11587485515643106
+    },
+    {
+      "operation": "Stepladder.Syntax.Slab.integer",
+      "cpu_seconds": 0.003009027,
+      "percent": 0.08690614136732329
+    },
+    {
+      "operation": "do_anonymous_page",
+      "cpu_seconds": 0.003009027,
+      "percent": 0.08690614136732329
+    },
+    {
+      "operation": "hs_popcnt64",
+      "cpu_seconds": 0.003009027,
+      "percent": 0.08690614136732329
+    },
+    {
+      "operation": "handle_mm_fault",
+      "cpu_seconds": 0.003009027,
+      "percent": 0.08690614136732329
+    },
+    {
+      "operation": "ghc-internal_GHC.Internal.Bignum.Integer_integerNegate_info",
+      "cpu_seconds": 0.003009027,
+      "percent": 0.08690614136732329
+    },
+    {
+      "operation": "ghc-internal_GHC.Internal.Bignum.Integer_integerCompare_info",
+      "cpu_seconds": 0.003009027,
+      "percent": 0.08690614136732329
+    },
+    {
+      "operation": "ghc-internal_GHC.Internal.Float_integerToFloat#_info",
+      "cpu_seconds": 0.003009027,
+      "percent": 0.08690614136732329
+    },
+    {
+      "operation": "ghc-internal_GHC.Internal.Bignum.BigNat_bigNatRem_info",
+      "cpu_seconds": 0.003009027,
+      "percent": 0.08690614136732329
+    },
+    {
+      "operation": "get_mem_cgroup_from_mm",
+      "cpu_seconds": 0.003009027,
+      "percent": 0.08690614136732329
+    },
+    {
+      "operation": "ghc-internal_GHC.Internal.Bignum.WordArray_withNewWordArray2Trimmed#_info",
+      "cpu_seconds": 0.002006018,
+      "percent": 0.05793742757821553
+    },
+    {
+      "operation": "getNumberOfProcessors",
+      "cpu_seconds": 0.002006018,
+      "percent": 0.05793742757821553
+    },
+    {
+      "operation": "alloc_pages_mpol",
+      "cpu_seconds": 0.002006018,
+      "percent": 0.05793742757821553
+    },
+    {
+      "operation": "percpu_counter_add_batch",
+      "cpu_seconds": 0.002006018,
+      "percent": 0.05793742757821553
+    },
+    {
+      "operation": "stg_shrinkMutableByteArray#",
+      "cpu_seconds": 0.002006018,
+      "percent": 0.05793742757821553
+    },
+    {
+      "operation": "evacuate1",
+      "cpu_seconds": 0.002006018,
+      "percent": 0.05793742757821553
+    },
+    {
+      "operation": "ghc-internal_GHC.Internal.Bignum.BigNat_bigNatIsPowerOf2#_info",
+      "cpu_seconds": 0.002006018,
+      "percent": 0.05793742757821553
+    },
+    {
+      "operation": "__gmpn_invert_limb",
+      "cpu_seconds": 0.002006018,
+      "percent": 0.05793742757821553
+    },
+    {
+      "operation": "ghc-internal_GHC.Internal.Bignum.BigNat_bigNatQuotRem#_info",
+      "cpu_seconds": 0.002006018,
+      "percent": 0.05793742757821553
+    },
+    {
+      "operation": "Stepladder.Internal.Decimal_decodeIntegralReal_info",
+      "cpu_seconds": 0.002006018,
+      "percent": 0.05793742757821553
+    },
+    {
+      "operation": "ghc-internal_GHC.Internal.Bignum.BigNat_bigNatCompare_info",
+      "cpu_seconds": 0.002006018,
+      "percent": 0.05793742757821553
+    },
+    {
+      "operation": "vma_start_read",
+      "cpu_seconds": 0.002006018,
+      "percent": 0.05793742757821553
+    },
+    {
+      "operation": "mod_memcg_lruvec_state",
+      "cpu_seconds": 0.002006018,
+      "percent": 0.05793742757821553
+    },
+    {
+      "operation": "__folio_throttle_swaprate",
+      "cpu_seconds": 0.002006018,
+      "percent": 0.05793742757821553
+    },
+    {
+      "operation": "broadcastCondition",
+      "cpu_seconds": 0.001003009,
+      "percent": 0.028968713789107765
+    },
+    {
+      "operation": "_raw_spin_unlock_irq",
+      "cpu_seconds": 0.001003009,
+      "percent": 0.028968713789107765
+    },
+    {
+      "operation": "waitForGcThreads",
+      "cpu_seconds": 0.001003009,
+      "percent": 0.028968713789107765
+    },
+    {
+      "operation": "next_uptodate_folio",
+      "cpu_seconds": 0.001003009,
+      "percent": 0.028968713789107765
+    },
+    {
+      "operation": "scavenge_mutable_list1",
+      "cpu_seconds": 0.001003009,
+      "percent": 0.028968713789107765
+    },
+    {
+      "operation": "stg_ap_0_fast",
+      "cpu_seconds": 0.001003009,
+      "percent": 0.028968713789107765
+    },
+    {
+      "operation": "put_timespec64",
+      "cpu_seconds": 0.001003009,
+      "percent": 0.028968713789107765
+    },
+    {
+      "operation": "__pte_offset_map",
+      "cpu_seconds": 0.001003009,
+      "percent": 0.028968713789107765
+    },
+    {
+      "operation": "pid_task",
+      "cpu_seconds": 0.001003009,
+      "percent": 0.028968713789107765
+    },
+    {
+      "operation": "finish_task_switch.isra.0",
+      "cpu_seconds": 0.001003009,
+      "percent": 0.028968713789107765
+    },
+    {
+      "operation": "threadPaused",
+      "cpu_seconds": 0.001003009,
+      "percent": 0.028968713789107765
+    },
+    {
+      "operation": "__mod_memcg_lruvec_state",
+      "cpu_seconds": 0.001003009,
+      "percent": 0.028968713789107765
+    },
+    {
+      "operation": "ghc-internal_GHC.Internal.Bignum.Integer_integerEncodeDouble#_info",
+      "cpu_seconds": 0.001003009,
+      "percent": 0.028968713789107765
+    },
+    {
+      "operation": "__scalbn",
+      "cpu_seconds": 0.001003009,
+      "percent": 0.028968713789107765
+    },
+    {
+      "operation": "__gmpn_cmp",
+      "cpu_seconds": 0.001003009,
+      "percent": 0.028968713789107765
+    },
+    {
+      "operation": "ghc-internal_GHC.Internal.Bignum.Integer_integerToInt#_info",
+      "cpu_seconds": 0.001003009,
+      "percent": 0.028968713789107765
+    },
+    {
+      "operation": "ghc-internal_GHC.Internal.Float_$wrationalToDouble_info",
+      "cpu_seconds": 0.001003009,
+      "percent": 0.028968713789107765
+    },
+    {
+      "operation": "__get_obj_cgroup_from_memcg",
+      "cpu_seconds": 0.001003009,
+      "percent": 0.028968713789107765
+    },
+    {
+      "operation": "__gmpn_lshift",
+      "cpu_seconds": 0.001003009,
+      "percent": 0.028968713789107765
+    },
+    {
+      "operation": "policy_nodemask",
+      "cpu_seconds": 0.001003009,
+      "percent": 0.028968713789107765
+    },
+    {
+      "operation": "__ldexp",
+      "cpu_seconds": 0.001003009,
+      "percent": 0.028968713789107765
+    },
+    {
+      "operation": "ghc-internal_GHC.Internal.Real_$w$spowImplAcc1_info",
+      "cpu_seconds": 0.001003009,
+      "percent": 0.028968713789107765
+    },
+    {
+      "operation": "_blk_c622",
+      "cpu_seconds": 0.001003009,
+      "percent": 0.028968713789107765
+    },
+    {
+      "operation": "mem_cgroup_from_task",
+      "cpu_seconds": 0.001003009,
+      "percent": 0.028968713789107765
+    },
+    {
+      "operation": "mod_node_page_state",
+      "cpu_seconds": 0.001003009,
+      "percent": 0.028968713789107765
+    },
+    {
+      "operation": "stg_gc_unbx_r1",
+      "cpu_seconds": 0.001003009,
+      "percent": 0.028968713789107765
+    },
+    {
+      "operation": "folio_add_new_anon_rmap",
+      "cpu_seconds": 0.001003009,
+      "percent": 0.028968713789107765
+    },
+    {
+      "operation": "__gmpn_sub_1",
+      "cpu_seconds": 0.001003009,
+      "percent": 0.028968713789107765
+    },
+    {
+      "operation": "pte_mkwrite",
+      "cpu_seconds": 0.001003009,
+      "percent": 0.028968713789107765
+    },
+    {
+      "operation": "get_vma_policy",
+      "cpu_seconds": 0.001003009,
+      "percent": 0.028968713789107765
+    },
+    {
+      "operation": "__folio_mod_stat",
+      "cpu_seconds": 0.001003009,
+      "percent": 0.028968713789107765
+    },
+    {
+      "operation": "mas_walk",
+      "cpu_seconds": 0.001003009,
+      "percent": 0.028968713789107765
+    },
+    {
+      "operation": "_raw_spin_lock",
+      "cpu_seconds": 0.001003009,
+      "percent": 0.028968713789107765
+    },
+    {
+      "operation": "map_anon_folio_pte_nopf",
+      "cpu_seconds": 0.001003009,
+      "percent": 0.028968713789107765
+    },
+    {
+      "operation": "__rcu_read_unlock",
+      "cpu_seconds": 0.001003009,
+      "percent": 0.028968713789107765
+    },
+    {
+      "operation": "ghc-internal_GHC.Internal.Real_$w$spowImpl1_info",
+      "cpu_seconds": 0.001003009,
+      "percent": 0.028968713789107765
+    },
+    {
+      "operation": "xas_start",
+      "cpu_seconds": 0.001003009,
+      "percent": 0.028968713789107765
+    },
+    {
+      "operation": "hs_word2float64",
+      "cpu_seconds": 0.001003009,
+      "percent": 0.028968713789107765
+    }
+  ],
+  "copy_callers": [
+    {
+      "recorded_caller_ip": "0x412b66",
+      "source": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order//experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:197",
+      "cpu_seconds": 0.094282846
+    },
+    {
+      "recorded_caller_ip": "0x4224a7",
+      "source": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order//experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:474",
+      "cpu_seconds": 0.051153459
+    },
+    {
+      "recorded_caller_ip": "0x4131c6",
+      "source": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order//experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:277",
+      "cpu_seconds": 0.013039117
+    }
+  ],
+  "kernel_callers": [
+    {
+      "recorded_caller_ip": "0x412b66",
+      "source": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order//experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:197",
+      "cpu_seconds": 0.168505512
+    },
+    {
+      "recorded_caller_ip": "0x414489",
+      "source": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order//experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:258",
+      "cpu_seconds": 0.044132396
+    },
+    {
+      "recorded_caller_ip": "0x412cfb",
+      "source": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order//experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:222",
+      "cpu_seconds": 0.023069207
+    },
+    {
+      "recorded_caller_ip": "0x412bb8",
+      "source": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order//experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:197",
+      "cpu_seconds": 0.012036108
+    },
+    {
+      "recorded_caller_ip": "0x4131c6",
+      "source": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order//experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:277",
+      "cpu_seconds": 0.01003009
+    },
+    {
+      "recorded_caller_ip": "0x41313e",
+      "source": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order//experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:277",
+      "cpu_seconds": 0.005015045
+    },
+    {
+      "recorded_caller_ip": "0x412dcf",
+      "source": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order//experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:269",
+      "cpu_seconds": 0.004012036
+    },
+    {
+      "recorded_caller_ip": "0x41335a",
+      "source": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order//experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:181",
+      "cpu_seconds": 0.004012036
+    },
+    {
+      "recorded_caller_ip": "0x41e4c5",
+      "source": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order//experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:181",
+      "cpu_seconds": 0.004012036
+    },
+    {
+      "recorded_caller_ip": "0x41b93e",
+      "source": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order//experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:137",
+      "cpu_seconds": 0.002006018
+    },
+    {
+      "recorded_caller_ip": "0x54c82b",
+      "source": "GetTime.c:?",
+      "cpu_seconds": 0.002006018
+    },
+    {
+      "recorded_caller_ip": "0x412f5d",
+      "source": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order//experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:181",
+      "cpu_seconds": 0.002006018
+    },
+    {
+      "recorded_caller_ip": "0x41b7ba",
+      "source": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order//experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:125",
+      "cpu_seconds": 0.001003009
+    },
+    {
+      "recorded_caller_ip": "0x4207ff",
+      "source": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order//experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:218",
+      "cpu_seconds": 0.001003009
+    },
+    {
+      "recorded_caller_ip": "0x54caab",
+      "source": "Ticker.c:?",
+      "cpu_seconds": 0.001003009
+    },
+    {
+      "recorded_caller_ip": "0x4129fc",
+      "source": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order//experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:186",
+      "cpu_seconds": 0.001003009
+    },
+    {
+      "recorded_caller_ip": "0x41d7e8",
+      "source": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order//experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:304",
+      "cpu_seconds": 0.001003009
+    }
+  ],
+  "kernel_leaf": [
+    {
+      "function": "do_user_addr_fault",
+      "cpu_seconds": 0.084252756,
+      "percent": 2.433371958285052
+    },
+    {
+      "function": "clear_highpages_kasan_tagged",
+      "cpu_seconds": 0.059177531,
+      "percent": 1.709154113557358
+    },
+    {
+      "function": "folio_zero_user",
+      "cpu_seconds": 0.05015045,
+      "percent": 1.4484356894553883
+    },
+    {
+      "function": "_raw_spin_unlock_irqrestore",
+      "cpu_seconds": 0.02006018,
+      "percent": 0.5793742757821553
+    },
+    {
+      "function": "__rmqueue_pcplist",
+      "cpu_seconds": 0.008024072,
+      "percent": 0.23174971031286212
+    },
+    {
+      "function": "__alloc_frozen_pages_noprof",
+      "cpu_seconds": 0.005015045,
+      "percent": 0.14484356894553882
+    },
+    {
+      "function": "lock_vma_under_rcu",
+      "cpu_seconds": 0.004012036,
+      "percent": 0.11587485515643106
+    },
+    {
+      "function": "_raw_spin_trylock",
+      "cpu_seconds": 0.004012036,
+      "percent": 0.11587485515643106
+    },
+    {
+      "function": "lruvec_stat_mod_folio",
+      "cpu_seconds": 0.004012036,
+      "percent": 0.11587485515643106
+    },
+    {
+      "function": "__handle_mm_fault",
+      "cpu_seconds": 0.004012036,
+      "percent": 0.11587485515643106
+    },
+    {
+      "function": "get_page_from_freelist",
+      "cpu_seconds": 0.004012036,
+      "percent": 0.11587485515643106
+    },
+    {
+      "function": "do_anonymous_page",
+      "cpu_seconds": 0.003009027,
+      "percent": 0.08690614136732329
+    },
+    {
+      "function": "handle_mm_fault",
+      "cpu_seconds": 0.003009027,
+      "percent": 0.08690614136732329
+    },
+    {
+      "function": "get_mem_cgroup_from_mm",
+      "cpu_seconds": 0.003009027,
+      "percent": 0.08690614136732329
+    },
+    {
+      "function": "alloc_pages_mpol",
+      "cpu_seconds": 0.002006018,
+      "percent": 0.05793742757821553
+    },
+    {
+      "function": "percpu_counter_add_batch",
+      "cpu_seconds": 0.002006018,
+      "percent": 0.05793742757821553
+    },
+    {
+      "function": "vma_start_read",
+      "cpu_seconds": 0.002006018,
+      "percent": 0.05793742757821553
+    },
+    {
+      "function": "mod_memcg_lruvec_state",
+      "cpu_seconds": 0.002006018,
+      "percent": 0.05793742757821553
+    },
+    {
+      "function": "__folio_throttle_swaprate",
+      "cpu_seconds": 0.002006018,
+      "percent": 0.05793742757821553
+    },
+    {
+      "function": "_raw_spin_unlock_irq",
+      "cpu_seconds": 0.001003009,
+      "percent": 0.028968713789107765
+    },
+    {
+      "function": "next_uptodate_folio",
+      "cpu_seconds": 0.001003009,
+      "percent": 0.028968713789107765
+    },
+    {
+      "function": "put_timespec64",
+      "cpu_seconds": 0.001003009,
+      "percent": 0.028968713789107765
+    },
+    {
+      "function": "__pte_offset_map",
+      "cpu_seconds": 0.001003009,
+      "percent": 0.028968713789107765
+    },
+    {
+      "function": "pid_task",
+      "cpu_seconds": 0.001003009,
+      "percent": 0.028968713789107765
+    },
+    {
+      "function": "finish_task_switch.isra.0",
+      "cpu_seconds": 0.001003009,
+      "percent": 0.028968713789107765
+    },
+    {
+      "function": "__mod_memcg_lruvec_state",
+      "cpu_seconds": 0.001003009,
+      "percent": 0.028968713789107765
+    },
+    {
+      "function": "__get_obj_cgroup_from_memcg",
+      "cpu_seconds": 0.001003009,
+      "percent": 0.028968713789107765
+    },
+    {
+      "function": "policy_nodemask",
+      "cpu_seconds": 0.001003009,
+      "percent": 0.028968713789107765
+    },
+    {
+      "function": "mem_cgroup_from_task",
+      "cpu_seconds": 0.001003009,
+      "percent": 0.028968713789107765
+    },
+    {
+      "function": "mod_node_page_state",
+      "cpu_seconds": 0.001003009,
+      "percent": 0.028968713789107765
+    },
+    {
+      "function": "folio_add_new_anon_rmap",
+      "cpu_seconds": 0.001003009,
+      "percent": 0.028968713789107765
+    },
+    {
+      "function": "pte_mkwrite",
+      "cpu_seconds": 0.001003009,
+      "percent": 0.028968713789107765
+    },
+    {
+      "function": "get_vma_policy",
+      "cpu_seconds": 0.001003009,
+      "percent": 0.028968713789107765
+    },
+    {
+      "function": "__folio_mod_stat",
+      "cpu_seconds": 0.001003009,
+      "percent": 0.028968713789107765
+    },
+    {
+      "function": "mas_walk",
+      "cpu_seconds": 0.001003009,
+      "percent": 0.028968713789107765
+    },
+    {
+      "function": "_raw_spin_lock",
+      "cpu_seconds": 0.001003009,
+      "percent": 0.028968713789107765
+    },
+    {
+      "function": "map_anon_folio_pte_nopf",
+      "cpu_seconds": 0.001003009,
+      "percent": 0.028968713789107765
+    },
+    {
+      "function": "__rcu_read_unlock",
+      "cpu_seconds": 0.001003009,
+      "percent": 0.028968713789107765
+    },
+    {
+      "function": "xas_start",
+      "cpu_seconds": 0.001003009,
+      "percent": 0.028968713789107765
+    }
+  ],
+  "audits": {
+    "ibs-op": {
+      "pmu": 13,
+      "config": "0x80000",
+      "requested_period": 4194304,
+      "sample_type": "0x10587",
+      "samples": 9641,
+      "inexact": 0,
+      "invalid_op_rip": 0,
+      "cpu_samples": {
+        "2": 9641
+      },
+      "periods": {
+        "4194304": 9641
+      },
+      "record_counts": {
+        "69": 1,
+        "10": 159,
+        "78": 2,
+        "73": 1,
+        "74": 1,
+        "17": 1,
+        "3": 7,
+        "82": 1,
+        "7": 4,
+        "68": 2,
+        "9": 9641
+      },
+      "first_ns": 713209238781475,
+      "last_ns": 713212520490372,
+      "load_start_ns": 713209238116741,
+      "load_stop_ns": 713212524979624,
+      "outside_phase": 0,
+      "accepted_samples": 9641,
+      "accepted_cpu_modes": {
+        "1": 214,
+        "2": 9427
+      },
+      "observed_low7_counter_values": 128
+    },
+    "ibs-fetch": {
+      "pmu": 12,
+      "config": "0x200000000000000",
+      "requested_period": 262144,
+      "sample_type": "0x10587",
+      "samples": 29596,
+      "inexact": 0,
+      "invalid_op_rip": 0,
+      "cpu_samples": {
+        "2": 29596
+      },
+      "periods": {
+        "262144": 29596
+      },
+      "record_counts": {
+        "69": 1,
+        "10": 159,
+        "78": 2,
+        "73": 1,
+        "74": 1,
+        "17": 1,
+        "3": 7,
+        "82": 1,
+        "7": 4,
+        "68": 2,
+        "9": 29596
+      },
+      "first_ns": 713213956793158,
+      "last_ns": 713217294881803,
+      "load_start_ns": 713213956605324,
+      "load_stop_ns": 713217295471907,
+      "outside_phase": 0,
+      "accepted_samples": 29596,
+      "accepted_cpu_modes": {
+        "2": 28930,
+        "1": 666
+      },
+      "observed_low7_counter_values": 0
+    }
+  },
+  "stack": {
+    "author": "Carter Schonwald",
+    "binary": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order/dist-data-restore-work/packed-table-rescan/step-slab",
+    "binary_sha3_256": "6971d3d775ff1b2fd4b8bc7b7e968172234b13281ce951b96acea146f2b802b1",
+    "note": "RBP address inclusion tests saved memory, not successful CFI unwinding; Haskell classification uses DWARF source.",
+    "sample_count": 3452,
+    "haskell_samples": 2658,
+    "haskell_bp_word_captured": 0,
+    "haskell_bp_word_not_captured": 2658,
+    "sample_types": [
+      "0x131a7",
+      "0x10187"
+    ],
+    "record_types": {
+      "69": 1,
+      "10": 271,
+      "78": 4,
+      "73": 1,
+      "74": 1,
+      "17": 1,
+      "3": 7,
+      "82": 1,
+      "7": 4,
+      "68": 10,
+      "9": 3452
+    },
+    "examples": [
+      {
+        "ip": "0x41b962",
+        "timestamp_ns": 713204440550145,
+        "cpu": 2,
+        "mode": 2,
+        "bp": "0x42004fe590",
+        "sp": "0x7ffe2d688b78",
+        "captured_end": "0x7ffe2d689000",
+        "requested_stack_bytes": 32768,
+        "reserved_stack_bytes": 32768,
+        "copied_stack_bytes": 1160,
+        "bp_word_captured": false,
+        "raw_kernel_callchain_length": 0,
+        "weight_ns": 1003009,
+        "function": "stepladderzm0zi1zi0zi0zminplacezmsyntaxzmslab_StepladderziSyntaxziSlab_renderRecord_info",
+        "source": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order//experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:137",
+        "haskell_source": true
+      },
+      {
+        "ip": "0x411dd8",
+        "timestamp_ns": 713204443558572,
+        "cpu": 2,
+        "mode": 2,
+        "bp": "0x42004fde90",
+        "sp": "0x7ffe2d688b78",
+        "captured_end": "0x7ffe2d689000",
+        "requested_stack_bytes": 32768,
+        "reserved_stack_bytes": 32768,
+        "copied_stack_bytes": 1160,
+        "bp_word_captured": false,
+        "raw_kernel_callchain_length": 0,
+        "weight_ns": 1003009,
+        "function": "stepladderzm0zi1zi0zi0zminplacezmsyntaxzmslab_StepladderziSyntaxziSlab_zdfEnumFramezuzdctoEnum_info",
+        "source": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order//experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:153",
+        "haskell_source": true
+      },
+      {
+        "ip": "0x41b874",
+        "timestamp_ns": 713204446567751,
+        "cpu": 2,
+        "mode": 2,
+        "bp": "0x42004fde18",
+        "sp": "0x7ffe2d688b78",
+        "captured_end": "0x7ffe2d689000",
+        "requested_stack_bytes": 32768,
+        "reserved_stack_bytes": 32768,
+        "copied_stack_bytes": 1160,
+        "bp_word_captured": false,
+        "raw_kernel_callchain_length": 0,
+        "weight_ns": 1003009,
+        "function": "stepladderzm0zi1zi0zi0zminplacezmsyntaxzmslab_StepladderziSyntaxziSlab_renderRecord_info",
+        "source": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order//experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:63",
+        "haskell_source": true
+      },
+      {
+        "ip": "0x41bf5c",
+        "timestamp_ns": 713204447570674,
+        "cpu": 2,
+        "mode": 2,
+        "bp": "0x42004fde48",
+        "sp": "0x7ffe2d688b78",
+        "captured_end": "0x7ffe2d689000",
+        "requested_stack_bytes": 32768,
+        "reserved_stack_bytes": 32768,
+        "copied_stack_bytes": 1160,
+        "bp_word_captured": false,
+        "raw_kernel_callchain_length": 0,
+        "weight_ns": 1003009,
+        "function": "stepladderzm0zi1zi0zi0zminplacezmsyntaxzmslab_StepladderziSyntaxziSlab_renderRecord_info",
+        "source": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order//experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:63",
+        "haskell_source": true
+      },
+      {
+        "ip": "0x41bee4",
+        "timestamp_ns": 713204448573967,
+        "cpu": 2,
+        "mode": 2,
+        "bp": "0x42004fddf0",
+        "sp": "0x7ffe2d688b78",
+        "captured_end": "0x7ffe2d689000",
+        "requested_stack_bytes": 32768,
+        "reserved_stack_bytes": 32768,
+        "copied_stack_bytes": 1160,
+        "bp_word_captured": false,
+        "raw_kernel_callchain_length": 0,
+        "weight_ns": 1003009,
+        "function": "stepladderzm0zi1zi0zi0zminplacezmsyntaxzmslab_StepladderziSyntaxziSlab_renderRecord_info",
+        "source": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order//experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:63",
+        "haskell_source": true
+      }
+    ]
+  },
+  "hot_instructions": [
+    {
+      "ip": "0x41b93e",
+      "samples": 105,
+      "function": "stepladderzm0zi1zi0zi0zminplacezmsyntaxzmslab_StepladderziSyntaxziSlab_renderRecord_info",
+      "source": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order//experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:137",
+      "dso": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order/dist-data-restore-work/packed-table-rescan/step-slab",
+      "dwarf_function": "stepladderzm0zi1zi0zi0zminplacezmsyntaxzmslab_StepladderziSyntaxziSlab_renderRecord_info",
+      "resolution": "DWARF enclosing region",
+      "instruction": "mov    (%rax,%r8,1),%r10b",
+      "source_operation": "Stepladder.Syntax.Slab.tokenEnd"
+    },
+    {
+      "ip": "0x41b916",
+      "samples": 61,
+      "function": "stepladderzm0zi1zi0zi0zminplacezmsyntaxzmslab_StepladderziSyntaxziSlab_renderRecord_info",
+      "source": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order//experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:137",
+      "dso": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order/dist-data-restore-work/packed-table-rescan/step-slab",
+      "dwarf_function": "stepladderzm0zi1zi0zi0zminplacezmsyntaxzmslab_StepladderziSyntaxziSlab_renderRecord_info",
+      "resolution": "DWARF enclosing region",
+      "instruction": "cmp    0x358(%r13),%r12",
+      "source_operation": "Stepladder.Syntax.Slab.tokenEnd"
+    },
+    {
+      "ip": "0x41bf50",
+      "samples": 61,
+      "function": "stepladderzm0zi1zi0zi0zminplacezmsyntaxzmslab_StepladderziSyntaxziSlab_renderRecord_info",
+      "source": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order//experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:63",
+      "dso": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order/dist-data-restore-work/packed-table-rescan/step-slab",
+      "dwarf_function": "stepladderzm0zi1zi0zi0zminplacezmsyntaxzmslab_StepladderziSyntaxziSlab_renderRecord_info",
+      "resolution": "DWARF enclosing region",
+      "instruction": "mov    %rsi,%r10",
+      "source_operation": "Stepladder.Syntax.Slab.byteMember"
+    },
+    {
+      "ip": "0x41b95e",
+      "samples": 54,
+      "function": "stepladderzm0zi1zi0zi0zminplacezmsyntaxzmslab_StepladderziSyntaxziSlab_renderRecord_info",
+      "source": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order//experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:137",
+      "dso": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order/dist-data-restore-work/packed-table-rescan/step-slab",
+      "dwarf_function": "stepladderzm0zi1zi0zi0zminplacezmsyntaxzmslab_StepladderziSyntaxziSlab_renderRecord_info",
+      "resolution": "DWARF enclosing region",
+      "instruction": "and    $0x1,%r11d",
+      "source_operation": "Stepladder.Syntax.Slab.tokenEnd"
+    },
+    {
+      "ip": "0x41b946",
+      "samples": 53,
+      "function": "stepladderzm0zi1zi0zi0zminplacezmsyntaxzmslab_StepladderziSyntaxziSlab_renderRecord_info",
+      "source": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order//experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:137",
+      "dso": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order/dist-data-restore-work/packed-table-rescan/step-slab",
+      "dwarf_function": "stepladderzm0zi1zi0zi0zminplacezmsyntaxzmslab_StepladderziSyntaxziSlab_renderRecord_info",
+      "resolution": "DWARF enclosing region",
+      "instruction": "mov    %r10,%r11",
+      "source_operation": "Stepladder.Syntax.Slab.tokenEnd"
+    },
+    {
+      "ip": "0x4672d3",
+      "samples": 51,
+      "function": "primitivezm0zi9zi1zi0zm3c9dfefb4f7d97bf6ae38eb3502475d873cb3ecbbf14bd2ad44a5c613da0b349_DataziPrimitiveziPrimArray_PrimArray_con_info",
+      "source": "??:?",
+      "dso": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order/dist-data-restore-work/packed-table-rescan/step-slab",
+      "dwarf_function": "primitivezm0zi9zi1zi0zm3c9dfefb4f7d97bf6ae38eb3502475d873cb3ecbbf14bd2ad44a5c613da0b349_DataziPrimitiveziPrimArray_withMutablePrimArrayContents_info",
+      "resolution": "bounded ELF symbol + DWARF source",
+      "instruction": "jmp    *0x0(%rbp)",
+      "source_operation": null
+    },
+    {
+      "ip": "0x41b952",
+      "samples": 50,
+      "function": "stepladderzm0zi1zi0zi0zminplacezmsyntaxzmslab_StepladderziSyntaxziSlab_renderRecord_info",
+      "source": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order//experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:137",
+      "dso": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order/dist-data-restore-work/packed-table-rescan/step-slab",
+      "dwarf_function": "stepladderzm0zi1zi0zi0zminplacezmsyntaxzmslab_StepladderziSyntaxziSlab_renderRecord_info",
+      "resolution": "DWARF enclosing region",
+      "instruction": "mov    %rcx,%r14",
+      "source_operation": "Stepladder.Syntax.Slab.tokenEnd"
+    },
+    {
+      "ip": "0x41b976",
+      "samples": 47,
+      "function": "stepladderzm0zi1zi0zi0zminplacezmsyntaxzmslab_StepladderziSyntaxziSlab_renderRecord_info",
+      "source": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order//experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:137",
+      "dso": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order/dist-data-restore-work/packed-table-rescan/step-slab",
+      "dwarf_function": "stepladderzm0zi1zi0zi0zminplacezmsyntaxzmslab_StepladderziSyntaxziSlab_renderRecord_info",
+      "resolution": "DWARF enclosing region",
+      "instruction": "mov    0x10(%rbx,%rcx,8),%rcx",
+      "source_operation": "Stepladder.Syntax.Slab.tokenEnd"
+    },
+    {
+      "ip": "0x41bf62",
+      "samples": 47,
+      "function": "stepladderzm0zi1zi0zi0zminplacezmsyntaxzmslab_StepladderziSyntaxziSlab_renderRecord_info",
+      "source": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order//experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:63",
+      "dso": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order/dist-data-restore-work/packed-table-rescan/step-slab",
+      "dwarf_function": "stepladderzm0zi1zi0zi0zminplacezmsyntaxzmslab_StepladderziSyntaxziSlab_renderRecord_info",
+      "resolution": "DWARF enclosing region",
+      "instruction": "and    $0x3f,%ecx",
+      "source_operation": "Stepladder.Syntax.Slab.byteMember"
+    },
+    {
+      "ip": "0x41b9a1",
+      "samples": 47,
+      "function": "stepladderzm0zi1zi0zi0zminplacezmsyntaxzmslab_StepladderziSyntaxziSlab_renderRecord_info",
+      "source": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order//experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:137",
+      "dso": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order/dist-data-restore-work/packed-table-rescan/step-slab",
+      "dwarf_function": "stepladderzm0zi1zi0zi0zminplacezmsyntaxzmslab_StepladderziSyntaxziSlab_renderRecord_info",
+      "resolution": "DWARF enclosing region",
+      "instruction": "jmp    41b912 <stepladderzm0zi1zi0zi0zminplacezmsyntaxzmslab_StepladderziSyntaxziSlab_renderRecord_info+0x224a>",
+      "source_operation": "Stepladder.Syntax.Slab.tokenEnd"
+    },
+    {
+      "ip": "0x41b95b",
+      "samples": 46,
+      "function": "stepladderzm0zi1zi0zi0zminplacezmsyntaxzmslab_StepladderziSyntaxziSlab_renderRecord_info",
+      "source": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order//experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:137",
+      "dso": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order/dist-data-restore-work/packed-table-rescan/step-slab",
+      "dwarf_function": "stepladderzm0zi1zi0zi0zminplacezmsyntaxzmslab_StepladderziSyntaxziSlab_renderRecord_info",
+      "resolution": "DWARF enclosing region",
+      "instruction": "shr    %cl,%r11",
+      "source_operation": "Stepladder.Syntax.Slab.tokenEnd"
+    },
+    {
+      "ip": "0x41bf41",
+      "samples": 45,
+      "function": "stepladderzm0zi1zi0zi0zminplacezmsyntaxzmslab_StepladderziSyntaxziSlab_renderRecord_info",
+      "source": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order//experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:63",
+      "dso": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order/dist-data-restore-work/packed-table-rescan/step-slab",
+      "dwarf_function": "stepladderzm0zi1zi0zi0zminplacezmsyntaxzmslab_StepladderziSyntaxziSlab_renderRecord_info",
+      "resolution": "DWARF enclosing region",
+      "instruction": "mov    %r11,%rcx",
+      "source_operation": "Stepladder.Syntax.Slab.byteMember"
+    },
+    {
+      "ip": "0x41b998",
+      "samples": 45,
+      "function": "stepladderzm0zi1zi0zi0zminplacezmsyntaxzmslab_StepladderziSyntaxziSlab_renderRecord_info",
+      "source": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order//experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:137",
+      "dso": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order/dist-data-restore-work/packed-table-rescan/step-slab",
+      "dwarf_function": "stepladderzm0zi1zi0zi0zminplacezmsyntaxzmslab_StepladderziSyntaxziSlab_renderRecord_info",
+      "resolution": "DWARF enclosing region",
+      "instruction": "inc    %r8",
+      "source_operation": "Stepladder.Syntax.Slab.tokenEnd"
+    },
+    {
+      "ip": "0x41b94d",
+      "samples": 45,
+      "function": "stepladderzm0zi1zi0zi0zminplacezmsyntaxzmslab_StepladderziSyntaxziSlab_renderRecord_info",
+      "source": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order//experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:137",
+      "dso": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order/dist-data-restore-work/packed-table-rescan/step-slab",
+      "dwarf_function": "stepladderzm0zi1zi0zi0zminplacezmsyntaxzmslab_StepladderziSyntaxziSlab_renderRecord_info",
+      "resolution": "DWARF enclosing region",
+      "instruction": "mov    0x10(%rdi,%r11,8),%r11",
+      "source_operation": "Stepladder.Syntax.Slab.tokenEnd"
+    },
+    {
+      "ip": "0x41b984",
+      "samples": 44,
+      "function": "stepladderzm0zi1zi0zi0zminplacezmsyntaxzmslab_StepladderziSyntaxziSlab_renderRecord_info",
+      "source": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order//experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:137",
+      "dso": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order/dist-data-restore-work/packed-table-rescan/step-slab",
+      "dwarf_function": "stepladderzm0zi1zi0zi0zminplacezmsyntaxzmslab_StepladderziSyntaxziSlab_renderRecord_info",
+      "resolution": "DWARF enclosing region",
+      "instruction": "shr    %cl,%r11",
+      "source_operation": "Stepladder.Syntax.Slab.tokenEnd"
+    },
+    {
+      "ip": "0x41b92c",
+      "samples": 44,
+      "function": "stepladderzm0zi1zi0zi0zminplacezmsyntaxzmslab_StepladderziSyntaxziSlab_renderRecord_info",
+      "source": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order//experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:137",
+      "dso": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order/dist-data-restore-work/packed-table-rescan/step-slab",
+      "dwarf_function": "stepladderzm0zi1zi0zi0zminplacezmsyntaxzmslab_StepladderziSyntaxziSlab_renderRecord_info",
+      "resolution": "DWARF enclosing region",
+      "instruction": "test   %r8,%r8",
+      "source_operation": "Stepladder.Syntax.Slab.tokenEnd"
+    },
+    {
+      "ip": "0x41b966",
+      "samples": 43,
+      "function": "stepladderzm0zi1zi0zi0zminplacezmsyntaxzmslab_StepladderziSyntaxziSlab_renderRecord_info",
+      "source": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order//experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:137",
+      "dso": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order/dist-data-restore-work/packed-table-rescan/step-slab",
+      "dwarf_function": "stepladderzm0zi1zi0zi0zminplacezmsyntaxzmslab_StepladderziSyntaxziSlab_renderRecord_info",
+      "resolution": "DWARF enclosing region",
+      "instruction": "test   %r11,%r11",
+      "source_operation": "Stepladder.Syntax.Slab.tokenEnd"
+    },
+    {
+      "ip": "0x41bf65",
+      "samples": 42,
+      "function": "stepladderzm0zi1zi0zi0zminplacezmsyntaxzmslab_StepladderziSyntaxziSlab_renderRecord_info",
+      "source": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order//experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:63",
+      "dso": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order/dist-data-restore-work/packed-table-rescan/step-slab",
+      "dwarf_function": "stepladderzm0zi1zi0zi0zminplacezmsyntaxzmslab_StepladderziSyntaxziSlab_renderRecord_info",
+      "resolution": "DWARF enclosing region",
+      "instruction": "shr    %cl,%r10",
+      "source_operation": "Stepladder.Syntax.Slab.byteMember"
+    },
+    {
+      "ip": "0x41b962",
+      "samples": 42,
+      "function": "stepladderzm0zi1zi0zi0zminplacezmsyntaxzmslab_StepladderziSyntaxziSlab_renderRecord_info",
+      "source": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order//experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:137",
+      "dso": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order/dist-data-restore-work/packed-table-rescan/step-slab",
+      "dwarf_function": "stepladderzm0zi1zi0zi0zminplacezmsyntaxzmslab_StepladderziSyntaxziSlab_renderRecord_info",
+      "resolution": "DWARF enclosing region",
+      "instruction": "add    $0xfffffffffffffff0,%r12",
+      "source_operation": "Stepladder.Syntax.Slab.tokenEnd"
+    },
+    {
+      "ip": "0x41bf5c",
+      "samples": 41,
+      "function": "stepladderzm0zi1zi0zi0zminplacezmsyntaxzmslab_StepladderziSyntaxziSlab_renderRecord_info",
+      "source": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order//experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:63",
+      "dso": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order/dist-data-restore-work/packed-table-rescan/step-slab",
+      "dwarf_function": "stepladderzm0zi1zi0zi0zminplacezmsyntaxzmslab_StepladderziSyntaxziSlab_renderRecord_info",
+      "resolution": "DWARF enclosing region",
+      "instruction": "mov    %rcx,%r11",
+      "source_operation": "Stepladder.Syntax.Slab.byteMember"
+    },
+    {
+      "ip": "0x41bf68",
+      "samples": 41,
+      "function": "stepladderzm0zi1zi0zi0zminplacezmsyntaxzmslab_StepladderziSyntaxziSlab_renderRecord_info",
+      "source": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order//experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:63",
+      "dso": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order/dist-data-restore-work/packed-table-rescan/step-slab",
+      "dwarf_function": "stepladderzm0zi1zi0zi0zminplacezmsyntaxzmslab_StepladderziSyntaxziSlab_renderRecord_info",
+      "resolution": "DWARF enclosing region",
+      "instruction": "test   $0x1,%r10b",
+      "source_operation": "Stepladder.Syntax.Slab.byteMember"
+    },
+    {
+      "ip": "0x41b98b",
+      "samples": 41,
+      "function": "stepladderzm0zi1zi0zi0zminplacezmsyntaxzmslab_StepladderziSyntaxziSlab_renderRecord_info",
+      "source": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order//experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:137",
+      "dso": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order/dist-data-restore-work/packed-table-rescan/step-slab",
+      "dwarf_function": "stepladderzm0zi1zi0zi0zminplacezmsyntaxzmslab_StepladderziSyntaxziSlab_renderRecord_info",
+      "resolution": "DWARF enclosing region",
+      "instruction": "test   %r11,%r11",
+      "source_operation": "Stepladder.Syntax.Slab.tokenEnd"
+    },
+    {
+      "ip": "0x41bf53",
+      "samples": 41,
+      "function": "stepladderzm0zi1zi0zi0zminplacezmsyntaxzmslab_StepladderziSyntaxziSlab_renderRecord_info",
+      "source": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order//experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:63",
+      "dso": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order/dist-data-restore-work/packed-table-rescan/step-slab",
+      "dwarf_function": "stepladderzm0zi1zi0zi0zminplacezmsyntaxzmslab_StepladderziSyntaxziSlab_renderRecord_info",
+      "resolution": "DWARF enclosing region",
+      "instruction": "sar    $0x6,%r10",
+      "source_operation": "Stepladder.Syntax.Slab.byteMember"
+    },
+    {
+      "ip": "0x41b935",
+      "samples": 41,
+      "function": "stepladderzm0zi1zi0zi0zminplacezmsyntaxzmslab_StepladderziSyntaxziSlab_renderRecord_info",
+      "source": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order//experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:137",
+      "dso": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order/dist-data-restore-work/packed-table-rescan/step-slab",
+      "dwarf_function": "stepladderzm0zi1zi0zi0zminplacezmsyntaxzmslab_StepladderziSyntaxziSlab_renderRecord_info",
+      "resolution": "DWARF enclosing region",
+      "instruction": "cmp    %rcx,%r8",
+      "source_operation": "Stepladder.Syntax.Slab.tokenEnd"
+    },
+    {
+      "ip": "0x41b958",
+      "samples": 40,
+      "function": "stepladderzm0zi1zi0zi0zminplacezmsyntaxzmslab_StepladderziSyntaxziSlab_renderRecord_info",
+      "source": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order//experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:137",
+      "dso": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order/dist-data-restore-work/packed-table-rescan/step-slab",
+      "dwarf_function": "stepladderzm0zi1zi0zi0zminplacezmsyntaxzmslab_StepladderziSyntaxziSlab_renderRecord_info",
+      "resolution": "DWARF enclosing region",
+      "instruction": "and    $0x3f,%ecx",
+      "source_operation": "Stepladder.Syntax.Slab.tokenEnd"
+    },
+    {
+      "ip": "0x41b942",
+      "samples": 40,
+      "function": "stepladderzm0zi1zi0zi0zminplacezmsyntaxzmslab_StepladderziSyntaxziSlab_renderRecord_info",
+      "source": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order//experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:137",
+      "dso": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order/dist-data-restore-work/packed-table-rescan/step-slab",
+      "dwarf_function": "stepladderzm0zi1zi0zi0zminplacezmsyntaxzmslab_StepladderziSyntaxziSlab_renderRecord_info",
+      "resolution": "DWARF enclosing region",
+      "instruction": "movzbl %r10b,%r10d",
+      "source_operation": "Stepladder.Syntax.Slab.tokenEnd"
+    },
+    {
+      "ip": "0x41bf3e",
+      "samples": 39,
+      "function": "stepladderzm0zi1zi0zi0zminplacezmsyntaxzmslab_StepladderziSyntaxziSlab_renderRecord_info",
+      "source": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order//experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:63",
+      "dso": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order/dist-data-restore-work/packed-table-rescan/step-slab",
+      "dwarf_function": "stepladderzm0zi1zi0zi0zminplacezmsyntaxzmslab_StepladderziSyntaxziSlab_renderRecord_info",
+      "resolution": "DWARF enclosing region",
+      "instruction": "inc    %rdx",
+      "source_operation": "Stepladder.Syntax.Slab.byteMember"
+    },
+    {
+      "ip": "0x41b99b",
+      "samples": 39,
+      "function": "stepladderzm0zi1zi0zi0zminplacezmsyntaxzmslab_StepladderziSyntaxziSlab_renderRecord_info",
+      "source": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order//experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:137",
+      "dso": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order/dist-data-restore-work/packed-table-rescan/step-slab",
+      "dwarf_function": "stepladderzm0zi1zi0zi0zminplacezmsyntaxzmslab_StepladderziSyntaxziSlab_renderRecord_info",
+      "resolution": "DWARF enclosing region",
+      "instruction": "mov    %rcx,%r9",
+      "source_operation": "Stepladder.Syntax.Slab.tokenEnd"
+    },
+    {
+      "ip": "0x41bf44",
+      "samples": 39,
+      "function": "stepladderzm0zi1zi0zi0zminplacezmsyntaxzmslab_StepladderziSyntaxziSlab_renderRecord_info",
+      "source": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order//experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:63",
+      "dso": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order/dist-data-restore-work/packed-table-rescan/step-slab",
+      "dwarf_function": "stepladderzm0zi1zi0zi0zminplacezmsyntaxzmslab_StepladderziSyntaxziSlab_renderRecord_info",
+      "resolution": "DWARF enclosing region",
+      "instruction": "cmp    %rcx,%rdx",
+      "source_operation": "Stepladder.Syntax.Slab.byteMember"
+    },
+    {
+      "ip": "0x41b955",
+      "samples": 39,
+      "function": "stepladderzm0zi1zi0zi0zminplacezmsyntaxzmslab_StepladderziSyntaxziSlab_renderRecord_info",
+      "source": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order//experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:137",
+      "dso": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order/dist-data-restore-work/packed-table-rescan/step-slab",
+      "dwarf_function": "stepladderzm0zi1zi0zi0zminplacezmsyntaxzmslab_StepladderziSyntaxziSlab_renderRecord_info",
+      "resolution": "DWARF enclosing region",
+      "instruction": "mov    %r10,%rcx",
+      "source_operation": "Stepladder.Syntax.Slab.tokenEnd"
+    },
+    {
+      "ip": "0x41b97e",
+      "samples": 39,
+      "function": "stepladderzm0zi1zi0zi0zminplacezmsyntaxzmslab_StepladderziSyntaxziSlab_renderRecord_info",
+      "source": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order//experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:137",
+      "dso": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order/dist-data-restore-work/packed-table-rescan/step-slab",
+      "dwarf_function": "stepladderzm0zi1zi0zi0zminplacezmsyntaxzmslab_StepladderziSyntaxziSlab_renderRecord_info",
+      "resolution": "DWARF enclosing region",
+      "instruction": "mov    %r10,%rcx",
+      "source_operation": "Stepladder.Syntax.Slab.tokenEnd"
+    },
+    {
+      "ip": "0x41b987",
+      "samples": 39,
+      "function": "stepladderzm0zi1zi0zi0zminplacezmsyntaxzmslab_StepladderziSyntaxziSlab_renderRecord_info",
+      "source": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order//experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:137",
+      "dso": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order/dist-data-restore-work/packed-table-rescan/step-slab",
+      "dwarf_function": "stepladderzm0zi1zi0zi0zminplacezmsyntaxzmslab_StepladderziSyntaxziSlab_renderRecord_info",
+      "resolution": "DWARF enclosing region",
+      "instruction": "and    $0x1,%r11d",
+      "source_operation": "Stepladder.Syntax.Slab.tokenEnd"
+    },
+    {
+      "ip": "0x41b994",
+      "samples": 38,
+      "function": "stepladderzm0zi1zi0zi0zminplacezmsyntaxzmslab_StepladderziSyntaxziSlab_renderRecord_info",
+      "source": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order//experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:137",
+      "dso": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order/dist-data-restore-work/packed-table-rescan/step-slab",
+      "dwarf_function": "stepladderzm0zi1zi0zi0zminplacezmsyntaxzmslab_StepladderziSyntaxziSlab_renderRecord_info",
+      "resolution": "DWARF enclosing region",
+      "instruction": "lea    0x1(%r8),%rcx",
+      "source_operation": "Stepladder.Syntax.Slab.tokenEnd"
+    },
+    {
+      "ip": "0x41b923",
+      "samples": 38,
+      "function": "stepladderzm0zi1zi0zi0zminplacezmsyntaxzmslab_StepladderziSyntaxziSlab_renderRecord_info",
+      "source": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order//experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:137",
+      "dso": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order/dist-data-restore-work/packed-table-rescan/step-slab",
+      "dwarf_function": "stepladderzm0zi1zi0zi0zminplacezmsyntaxzmslab_StepladderziSyntaxziSlab_renderRecord_info",
+      "resolution": "DWARF enclosing region",
+      "instruction": "cmp    %rcx,%r8",
+      "source_operation": "Stepladder.Syntax.Slab.tokenEnd"
+    },
+    {
+      "ip": "0x41b972",
+      "samples": 38,
+      "function": "stepladderzm0zi1zi0zi0zminplacezmsyntaxzmslab_StepladderziSyntaxziSlab_renderRecord_info",
+      "source": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order//experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:137",
+      "dso": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order/dist-data-restore-work/packed-table-rescan/step-slab",
+      "dwarf_function": "stepladderzm0zi1zi0zi0zminplacezmsyntaxzmslab_StepladderziSyntaxziSlab_renderRecord_info",
+      "resolution": "DWARF enclosing region",
+      "instruction": "sar    $0x6,%rcx",
+      "source_operation": "Stepladder.Syntax.Slab.tokenEnd"
+    },
+    {
+      "ip": "0x41bf49",
+      "samples": 37,
+      "function": "stepladderzm0zi1zi0zi0zminplacezmsyntaxzmslab_StepladderziSyntaxziSlab_renderRecord_info",
+      "source": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order//experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:63",
+      "dso": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order/dist-data-restore-work/packed-table-rescan/step-slab",
+      "dwarf_function": "stepladderzm0zi1zi0zi0zminplacezmsyntaxzmslab_StepladderziSyntaxziSlab_renderRecord_info",
+      "resolution": "DWARF enclosing region",
+      "instruction": "mov    (%rdx),%sil",
+      "source_operation": "Stepladder.Syntax.Slab.byteMember"
+    },
+    {
+      "ip": "0x42ff4e",
+      "samples": 37,
+      "function": "stepladderzm0zi1zi0zi0zminplacezmsyntaxzmslab_StepladderziInternalziDecimal_zdwdecodeReal_info",
+      "source": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order//src/Stepladder/Internal/Decimal.hs:139",
+      "dso": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order/dist-data-restore-work/packed-table-rescan/step-slab",
+      "dwarf_function": "stepladderzm0zi1zi0zi0zminplacezmsyntaxzmslab_StepladderziInternalziDecimal_zdwdecodeReal_info",
+      "resolution": "bounded ELF symbol + DWARF source",
+      "instruction": "mov    (%rax,%rdx,1),%r10b",
+      "source_operation": null
+    },
+    {
+      "ip": "0x41b96f",
+      "samples": 37,
+      "function": "stepladderzm0zi1zi0zi0zminplacezmsyntaxzmslab_StepladderziSyntaxziSlab_renderRecord_info",
+      "source": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order//experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:137",
+      "dso": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order/dist-data-restore-work/packed-table-rescan/step-slab",
+      "dwarf_function": "stepladderzm0zi1zi0zi0zminplacezmsyntaxzmslab_StepladderziSyntaxziSlab_renderRecord_info",
+      "resolution": "DWARF enclosing region",
+      "instruction": "mov    %r10,%rcx",
+      "source_operation": "Stepladder.Syntax.Slab.tokenEnd"
+    },
+    {
+      "ip": "0x41b981",
+      "samples": 37,
+      "function": "stepladderzm0zi1zi0zi0zminplacezmsyntaxzmslab_StepladderziSyntaxziSlab_renderRecord_info",
+      "source": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order//experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:137",
+      "dso": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order/dist-data-restore-work/packed-table-rescan/step-slab",
+      "dwarf_function": "stepladderzm0zi1zi0zi0zminplacezmsyntaxzmslab_StepladderziSyntaxziSlab_renderRecord_info",
+      "resolution": "DWARF enclosing region",
+      "instruction": "and    $0x3f,%ecx",
+      "source_operation": "Stepladder.Syntax.Slab.tokenEnd"
+    },
+    {
+      "ip": "0x41b949",
+      "samples": 36,
+      "function": "stepladderzm0zi1zi0zi0zminplacezmsyntaxzmslab_StepladderziSyntaxziSlab_renderRecord_info",
+      "source": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order//experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:137",
+      "dso": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order/dist-data-restore-work/packed-table-rescan/step-slab",
+      "dwarf_function": "stepladderzm0zi1zi0zi0zminplacezmsyntaxzmslab_StepladderziSyntaxziSlab_renderRecord_info",
+      "resolution": "DWARF enclosing region",
+      "instruction": "sar    $0x6,%r11",
+      "source_operation": "Stepladder.Syntax.Slab.tokenEnd"
+    }
+  ],
+  "attribution_overrides": [],
+  "label_method": "Actual IP -> bounded ELF + DWARF. Slab operation labels use snapshot source-definition ranges, not misleading enclosing Enum/renderRecord names. Declaration lines before first function remain explicit. Native observed callchains only; no logical inclusive Haskell-time claim.",
+  "caller_ip_note": "Perf adjusts native caller PCs to return-address minus1; do not call them exact return addresses."
+}

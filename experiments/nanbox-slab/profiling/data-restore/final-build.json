@@ -1,0 +1,64 @@
+{
+  "final_source_commit": "eb5cbba6145d5e6d4d2afec2a905747d34e16728",
+  "rebuilt_binary": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order/dist-slab-data-restore/build/x86_64-linux/ghc-9.14.2/stepladder-0.1.0.0/x/step-slab/opt/build/step-slab/step-slab",
+  "rebuilt_sha3": "ea153904e5019eccdb4480f3730fd823588c5ed5fc199c36d0f76bf06afdb36f",
+  "measured_sha3": "d717ad3c77dc8a6148c1d92a61ffe068ab2a4894ad5808a50217e0eb60d90d13",
+  "byte_identical_to_measured": false,
+  "sections": {
+    ".text": {
+      "rebuilt": {
+        "bytes": 1509585,
+        "sha3": "98556d8e94ef3aba1ebf30f29a023481599d6130f1aff462667e427b751adbac"
+      },
+      "measured": {
+        "bytes": 1509585,
+        "sha3": "98556d8e94ef3aba1ebf30f29a023481599d6130f1aff462667e427b751adbac"
+      },
+      "identical": true
+    },
+    ".rodata": {
+      "rebuilt": {
+        "bytes": 108783,
+        "sha3": "9cca1b5002ebfe5f8261d3417cf6435ba8964a4ce45076be2aadad5fb2fb5c49"
+      },
+      "measured": {
+        "bytes": 108783,
+        "sha3": "9cca1b5002ebfe5f8261d3417cf6435ba8964a4ce45076be2aadad5fb2fb5c49"
+      },
+      "identical": true
+    },
+    ".data": {
+      "rebuilt": {
+        "bytes": 144280,
+        "sha3": "d3b1d3e9e76c050692a6d8b4c1b99950e828e60ded81b6f378c969b63c04ee33"
+      },
+      "measured": {
+        "bytes": 144280,
+        "sha3": "d3b1d3e9e76c050692a6d8b4c1b99950e828e60ded81b6f378c969b63c04ee33"
+      },
+      "identical": true
+    },
+    ".debug_info": {
+      "rebuilt": {
+        "bytes": 276817,
+        "sha3": "44543ddeaced2730f62597f57ac67f6d83942e83b1e11515750bd977ce510448"
+      },
+      "measured": {
+        "bytes": 276817,
+        "sha3": "d535bd08848c4c823811e52f9e1f0f96d8cc78107d1a1fa2e84fd5111afe9e32"
+      },
+      "identical": false
+    },
+    ".debug_line": {
+      "rebuilt": {
+        "bytes": 18689,
+        "sha3": "da7d83d160f0d9faa5ec4e01edf5f147b9f9ab2874eabec9a0682f335bd2f726"
+      },
+      "measured": {
+        "bytes": 18689,
+        "sha3": "da7d83d160f0d9faa5ec4e01edf5f147b9f9ab2874eabec9a0682f335bd2f726"
+      },
+      "identical": true
+    }
+  }
+}
