@@ -1,0 +1,23 @@
+{
+  "compiler": "ghc-9.14.2",
+  "flags": "-O2 -g2; no -prof; no tests",
+  "input": {
+    "path": "/home/carter/Downloads/stepladder-monsters/Voron_2.4r2_Assembly.step",
+    "bytes": 241522213,
+    "sha3_256": "ac7c5547b6d7c3a2a5a1171c1513768360d21d7899cb100c1949b0050cefedf3"
+  },
+  "executable": {
+    "path": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order/dist-no-normalize-profile-work/step-slab",
+    "bytes": 3074920,
+    "sha3_256": "7bc4381b8ceb286de08088c2d0bc0e15c200fcdcdfe0d72561b2252b8d3bbfb2"
+  },
+  "comparison": "Existing measurements only; no baseline reruns",
+  "timing_repetitions": 4,
+  "cpu": 2,
+  "RTS": [
+    "-T",
+    "-s"
+  ],
+  "PERF": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/usr/bin/perf",
+  "LD_LIBRARY_PATH": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/usr/lib64"
+}

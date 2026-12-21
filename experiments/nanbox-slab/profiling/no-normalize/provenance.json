@@ -1,0 +1,42 @@
+{
+  "build_command": [
+    "cabal",
+    "build",
+    "exe:step-slab",
+    "--builddir=dist-slab-no-normalize",
+    "-O2",
+    "--enable-debug-info=2",
+    "--disable-profiling",
+    "--disable-library-profiling",
+    "--disable-tests",
+    "-v2"
+  ],
+  "source_sha3_256": "2c18ec011b3bf08a0be1608c59718a50169706879176adb3dbd68118d9b9e395",
+  "raw_artifacts": [
+    {
+      "path": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order/dist-no-normalize-profile-work/step-slab",
+      "bytes": 3074920,
+      "sha3_256": "7bc4381b8ceb286de08088c2d0bc0e15c200fcdcdfe0d72561b2252b8d3bbfb2"
+    },
+    {
+      "path": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order/dist-no-normalize-profile-work/cpu-time.data",
+      "bytes": 100105360,
+      "sha3_256": "b4418e168ae2024813d73779691c2f42bf715a4fde7b5d3d463eaa64e116d6bc"
+    },
+    {
+      "path": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order/dist-no-normalize-profile-work/ibs-fetch.data",
+      "bytes": 2708776,
+      "sha3_256": "ba45c0905ce3a317e72714dbdd1c8796774448dd9b1b2c97671eb0e2e19ed349"
+    },
+    {
+      "path": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order/dist-no-normalize-profile-work/ibs-op.data",
+      "bytes": 1208456,
+      "sha3_256": "c7956af68556f49a32ef5eaf1458f0981510dfd703731fe9111eb618f627f7ee"
+    }
+  ],
+  "verification": "Cabal build passed; eight full Voron runs exited 0; no tests or writer runs; no old controls rerun",
+  "exports": [
+    "perf script -G -i cpu-time.data -F ip,sym,dso,period",
+    "perf script -i ibs-op.data -F ip,sym,srcline,period"
+  ]
+}
