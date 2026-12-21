@@ -1,0 +1,42 @@
+{
+  "kernel": {
+    "command": [
+      "uname",
+      "-a"
+    ],
+    "stdout": "Linux CarterMonsterBox2021 7.3.8-1-default #1 SMP PREEMPT_DYNAMIC Mon Dec  7 07:50:55 UTC 2026 (896cf5f) x86_64 x86_64 x86_64 GNU/Linux\n",
+    "stderr": "",
+    "exit": 0
+  },
+  "ghc": {
+    "command": [
+      "ghc",
+      "--version"
+    ],
+    "stdout": "The Glorious Glasgow Haskell Compilation System, version 9.14.2\n",
+    "stderr": "",
+    "exit": 0
+  },
+  "cabal": {
+    "command": [
+      "cabal",
+      "--version"
+    ],
+    "stdout": "cabal-install version 3.16.1.0 \ncompiled using version 3.16.1.0 of the Cabal library (in-tree)\n",
+    "stderr": "",
+    "exit": 0
+  },
+  "perf": {
+    "command": [
+      "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/usr/bin/perf",
+      "--version"
+    ],
+    "stdout": "perf version 7.3.8\n",
+    "stderr": "",
+    "exit": 0
+  },
+  "governor": "performance",
+  "siblings": "2,18",
+  "paranoid": "-1",
+  "kptr_restrict": "0"
+}

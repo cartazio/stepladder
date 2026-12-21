@@ -1,0 +1,533 @@
+{
+  "scope": "Normal -O2 -g2 source and compiler dump evidence only. Static sites, not dynamic events. All input paths relative to dist-ste-profile-work/.",
+  "prior_comparison": {
+    "bytes": 51688,
+    "sha3_256": "d4313b66b70df3467418e104586a1bb2745df3aa018b8c52fcc4649e63fad842",
+    "sha256": "8eee05f634561988cfd8724e38110017af6d722302a41b3ded4e86df897eb0b7"
+  },
+  "originals": {
+    "arena/Slab.hs": {
+      "bytes": 23134,
+      "sha3_256": "2a191b1972602c342c849483291ff9a10a08885b1daac72b0d973d7d55051ef0",
+      "sha256": "fb29af3fa4d0d1366a879f13a0754f8f18983588eacc38927a4745ef26d89b47"
+    },
+    "arena/Slab.dump-simpl": {
+      "bytes": 1220382,
+      "sha3_256": "601260ab5639df51143a3184f37cae852088d82cc74a0ff0488b29575402d12f",
+      "sha256": "79f8ce391b2e4b3495da2ab39d3076af25e59d01d31686fa1940819570f5410e"
+    },
+    "arena/Slab.dump-stg-final": {
+      "bytes": 1467487,
+      "sha3_256": "0e99a99252e3e141afd4cc4115374b45380ec75574c83f1bef9f7da20c193ff1",
+      "sha256": "71e398f0d4789f1dbd15b748e6b25a2e391a8de6b3c10e823588a8aa8493e4cc"
+    },
+    "arena/Slab.dump-cmm": {
+      "bytes": 1267884,
+      "sha3_256": "201785f5ae0f6e728377b617ec89306ccb8cd590ce0e3893813fd4f927a23f3e",
+      "sha256": "249d5e227384f02a9bb23c47c6bffeccb7c3fe0aa12dc10f900e76beb68738cd"
+    },
+    "arena-ghc-command.json": {
+      "bytes": 3162,
+      "sha3_256": "ac2e8529763c37d979bb00c6f8ec9e355e78077c5b8524964c94dace3df180ed",
+      "sha256": "9a4d435fd66f4eabe714518e412f8644119f60877bc87842e8c6cf5f501e7324"
+    }
+  },
+  "extract": {
+    "analysis/arena-worker-extracts.txt": {
+      "bytes": 25569,
+      "sha3_256": "44b931ffdc1079c4cd5f8304f54d8fcead1a83d84a02a5d11da21a6e9f49dfd3",
+      "sha256": "1ea5ae251c57c98f2ec002cf51a1cb76f03ac04c98881aba54c266b285b8190e"
+    }
+  },
+  "abi_notes": [
+    "The six-field scalar worker passes the five remaining state fields and the next position to following; the old cursor is discarded. Its ten-field predecessor passed a lifted BuildState. Following now returns six raw fields. Neither version returns a lifted result record at this edge.",
+    "ensure accepts a lifted BuildState argument and returns a lifted BuildState inside an unboxed tuple. The no-growth branch returns that argument unchanged (STG 2049); only the growth branch constructs a replacement there (1989). Callers nevertheless reconstruct the state for the argument: scalar numeric push 12560, box 2344, atom 2799, close 6674.",
+    "reserve, close, box and atom take a lifted record and return six raw fields. No standalone $wopen or $wpush definition in the final normal dump. The scalar\u2192push path shows the underlying ensure call, not a function called push.",
+    "The state constructor has a one-word header followed by one array pointer and five Int words: 56 bytes on this 64-bit build. Formerly: four pointers plus six Int words plus header = 88 bytes. Cmm also includes stores in the two generic constructor entry points. No conclusion about total allocations follows just from static site counts."
+  ],
+  "layout_notes": [
+    "One logical arena during construction. Slab.hs:445 allocates 4096 bytes. On growth (179\u2013183) the previous prefix [0,F) and suffix [C-D,C) are copied into [0,F) and [C_new-D,C_new). Old and new arrays coexist during a growth; this is not a claim of one lifetime allocation.",
+    "For current capacity C words, depth D and frame depth H, frame words at C-H and C-H+1 hold previous H and tag. n=D-H. reserve guarantees F+1+n+D <= C_new before close copies. Output [F+1,F+1+n) therefore cannot overlap source [C_new-D,C_new-H). The ith input slot, at C_new-H-1-i, goes to F+1+i. After closing, drop to H-2, restore previous H and push the result reference.",
+    "Inline names, strings, enums and binary literals use kinds 2/3/4/7. Each uses 1+ceil(byteLength/8) words; the header count measures bytes, followed by raw bytes and zeroed padding. Other counts still measure payload words. No separate pool or pending/grammar array is stored.",
+    "Finalization verifies H=0,D=1, reads root at C-1 and copies only [0,F) to a fresh ByteArray. The result contains that array and the root slot. The writer separately clones atom bytes (line 496); this is not a loader allocation."
+  ],
+  "core_signatures_by_worker": {
+    "magnitude": {
+      "first": 1443,
+      "last": 1449,
+      "type": "$wmagnitude_rUZK :: forall s. Addr# -> ghc-internal:GHC.Internal.ForeignPtr.ForeignPtrContents -> Int# -> State# s -> (# State# s, Word64 #)"
+    },
+    "ensure": {
+      "first": 1805,
+      "last": 1810,
+      "type": "$wensure_rUZQ :: forall s. Int# -> BuildState s -> State# s -> (# State# s, BuildState s #)"
+    },
+    "reserve": {
+      "first": 2053,
+      "last": 2065,
+      "type": "$wreserve_rUZT :: forall s. Word8# -> Int# -> BuildState s -> State# s -> (# State# s, Int#, Int#, MutableByteArray# s, Int#, Int#, Int# #)"
+    },
+    "box": {
+      "first": 2240,
+      "last": 2252,
+      "type": "$wbox_rUZU :: forall s. Word8# -> Word64# -> BuildState s -> State# s -> (# State# s, Int#, Int#, MutableByteArray# s, Int#, Int#, Int# #)"
+    },
+    "atom": {
+      "first": 2543,
+      "last": 2557,
+      "type": "$watom_rUZY :: forall s. Addr# -> Word8# -> Int# -> Int# -> BuildState s -> State# s -> (# State# s, Int#, Int#, MutableByteArray# s, Int#, Int#, Int# #)"
+    },
+    "following": {
+      "first": 3077,
+      "last": 3093,
+      "type": "$wfollowing_rV06 :: forall s. BI.ByteString -> Int# -> MutableByteArray# s -> Int# -> Int# -> Int# -> Int# -> State# s -> (# State# s, Int#, Int#, MutableByteArray# s, Int#, Int#, Int# #)"
+    },
+    "tokenEnd": {
+      "first": 4982,
+      "last": 4987,
+      "type": "$wtokenEnd_rV0s :: forall s. BI.ByteString -> Int# -> State# s -> (# State# s, Int #)"
+    },
+    "close": {
+      "first": 5730,
+      "last": 5740,
+      "type": "$wclose_rV0F :: forall s. BuildState s -> State# s -> (# State# s, Int#, Int#, MutableByteArray# s, Int#, Int#, Int# #)"
+    }
+  },
+  "static_stg_constructor_bindings": {
+    "before": 67,
+    "after": 66,
+    "arena": 51
+  },
+  "static_bindings_by_worker_prefix": {
+    "$wensure": 1,
+    "$wbox": 1,
+    "$watom": 1,
+    "$wclose": 1,
+    "$s$wkeyword": 2,
+    "$wscalar": 11,
+    "$wheaders": 2,
+    "$s$wrecord": 2,
+    "$s$wassignments": 3,
+    "$s$wafter": 8,
+    "$warguments": 2,
+    "$s$wnamedBody": 3,
+    "$s$wvalue": 2,
+    "$s$wsections": 10,
+    "load": 2
+  },
+  "stg_constructor_sites": [
+    {
+      "constructor_line": 1989,
+      "worker": "$wensure",
+      "binder": "$wensure_sat_sV7E",
+      "use_line": 1995,
+      "to_first_use": "} in GHC.Internal.Types.MkSolo# [$wensure_sat_sV7E];"
+    },
+    {
+      "constructor_line": 2344,
+      "worker": "$wbox",
+      "binder": "$wbox_sat_sV8X",
+      "use_line": 2354,
+      "to_first_use": "} in case +# [ww6_sV8J ipv1_sV8V] of $wbox_sat_sV8W { __DEFAULT -> case $wensure_rUZQ $wbox_sat_sV8W $wbox_sat_sV8X GHC.Internal.Prim.void#"
+    },
+    {
+      "constructor_line": 2799,
+      "worker": "$watom",
+      "binder": "$watom_sat_sVaz",
+      "use_line": 2815,
+      "to_first_use": "} in case +# [ipv3_sV9V ipv6_sVax] of $watom_sat_sVay { __DEFAULT -> case $wensure_rUZQ $watom_sat_sVay $watom_sat_sVaz"
+    },
+    {
+      "constructor_line": 6674,
+      "worker": "$wclose",
+      "binder": "$wclose_sat_sVki",
+      "use_line": 6690,
+      "to_first_use": "} in case +# [ww5_sVjV ipv6_sVkg] of $wclose_sat_sVkh { __DEFAULT -> case $wensure_rUZQ $wclose_sat_sVkh $wclose_sat_sVki"
+    },
+    {
+      "constructor_line": 12107,
+      "worker": "$s$wkeyword",
+      "binder": "$s$wkeyword_load_sat_sVA6",
+      "use_line": 12115,
+      "to_first_use": "} in lvl128_rV1S $s$wkeyword_load_sat_sVA6"
+    },
+    {
+      "constructor_line": 12169,
+      "worker": "$s$wkeyword",
+      "binder": "$s$wkeyword_load_sat_sVAk",
+      "use_line": 12179,
+      "to_first_use": "} in $wpunct_rV09 wild3_sVzV lvl127_rV1R $s$wkeyword_load_sat_sVAk"
+    },
+    {
+      "constructor_line": 12560,
+      "worker": "$wscalar",
+      "binder": "$wscalar_load_sat_sVBx",
+      "use_line": 12577,
+      "to_first_use": "} in case +# [ww18_sVAF ipv6_sVBv] of $wscalar_load_sat_sVBw { __DEFAULT -> case $wensure_rUZQ $wscalar_load_sat_sVBw $wscalar_load_sat_sVBx"
+    },
+    {
+      "constructor_line": 12796,
+      "worker": "$wscalar",
+      "binder": "$wscalar_load_sat_sVCa",
+      "use_line": 12806,
+      "to_first_use": "} in $wbox_rUZU 5#Word8 x1_sVC3 $wscalar_load_sat_sVCa"
+    },
+    {
+      "constructor_line": 12847,
+      "worker": "$wscalar",
+      "binder": "$wscalar_load_sat_sVCf",
+      "use_line": 12864,
+      "to_first_use": "} in case +# [ww18_sVAF ipv10_sVCd] of $wscalar_load_sat_sVCe { __DEFAULT -> case $wensure_rUZQ $wscalar_load_sat_sVCe $wscalar_load_sat_sVCf"
+    },
+    {
+      "constructor_line": 13111,
+      "worker": "$wscalar",
+      "binder": "$wscalar_load_sat_sVCT",
+      "use_line": 13127,
+      "to_first_use": "} in case int64ToWord64# [x2_sVCL] of $wscalar_load_sat_sVCS { __DEFAULT -> $wbox_rUZU 5#Word8 $wscalar_load_sat_sVCS $wscalar_load_sat_sVCT"
+    },
+    {
+      "constructor_line": 13169,
+      "worker": "$wscalar",
+      "binder": "$wscalar_load_sat_sVCY",
+      "use_line": 13186,
+      "to_first_use": "} in case +# [ww18_sVAF ipv10_sVCW] of $wscalar_load_sat_sVCX { __DEFAULT -> case $wensure_rUZQ $wscalar_load_sat_sVCX $wscalar_load_sat_sVCY"
+    },
+    {
+      "constructor_line": 13377,
+      "worker": "$wscalar",
+      "binder": "$wscalar_load_sat_sVDy",
+      "use_line": 13387,
+      "to_first_use": "} in $wbox_rUZU 6#Word8 wild10_sVDx $wscalar_load_sat_sVDy"
+    },
+    {
+      "constructor_line": 13433,
+      "worker": "$wscalar",
+      "binder": "$wscalar_load_sat_sVDD",
+      "use_line": 13445,
+      "to_first_use": "} in $watom_rUZY bx_sVAK 7#Word8 ww7_sVAo ww13_sVAz $wscalar_load_sat_sVDD"
+    },
+    {
+      "constructor_line": 13563,
+      "worker": "$wscalar",
+      "binder": "$wscalar_load_sat_sVDW",
+      "use_line": 13575,
+      "to_first_use": "} in $watom_rUZY bx_sVAK 4#Word8 ww7_sVAo ww13_sVAz $wscalar_load_sat_sVDW"
+    },
+    {
+      "constructor_line": 13608,
+      "worker": "$wscalar",
+      "binder": "$wscalar_load_sat_sVDZ",
+      "use_line": 13620,
+      "to_first_use": "} in $watom_rUZY bx_sVAK 3#Word8 ww7_sVAo ww13_sVAz $wscalar_load_sat_sVDZ"
+    },
+    {
+      "constructor_line": 13683,
+      "worker": "$wscalar",
+      "binder": "$wscalar_load_sat_sVEa",
+      "use_line": 13700,
+      "to_first_use": "} in case +# [ww18_sVAF ipv6_sVE8] of $wscalar_load_sat_sVE9 { __DEFAULT -> case $wensure_rUZQ $wscalar_load_sat_sVE9 $wscalar_load_sat_sVEa"
+    },
+    {
+      "constructor_line": 13834,
+      "worker": "$wscalar",
+      "binder": "$wscalar_load_sat_sVEC",
+      "use_line": 13851,
+      "to_first_use": "} in case +# [ww18_sVAF ipv6_sVEA] of $wscalar_load_sat_sVEB { __DEFAULT -> case $wensure_rUZQ $wscalar_load_sat_sVEB $wscalar_load_sat_sVEC"
+    },
+    {
+      "constructor_line": 14090,
+      "worker": "$wheaders",
+      "binder": "$wheaders_load_sat_sVKj",
+      "use_line": 14101,
+      "to_first_use": "} in case $wpunct_rV09 wild5_sVK6 lvl127_rV1R $wheaders_load_sat_sVKj"
+    },
+    {
+      "constructor_line": 14119,
+      "worker": "$wheaders",
+      "binder": "$wheaders_load_sat_sVKs",
+      "use_line": 14128,
+      "to_first_use": "} in case $wclose_rV0F $wheaders_load_sat_sVKs"
+    },
+    {
+      "constructor_line": 14267,
+      "worker": "$s$wrecord",
+      "binder": "$s$wrecord_load_sat_sVI6",
+      "use_line": 14278,
+      "to_first_use": "} in case $wpunct_rV09 wild3_sVI0 lvl172_rV2A $s$wrecord_load_sat_sVI6"
+    },
+    {
+      "constructor_line": 14317,
+      "worker": "$s$wrecord",
+      "binder": "$s$wrecord_load_sat_sVIj",
+      "use_line": 14333,
+      "to_first_use": "} in case +# [ww15_sVIc ipv2_sVIh] of $s$wrecord_load_sat_sVIi { __DEFAULT -> case $wensure_rUZQ $s$wrecord_load_sat_sVIi $s$wrecord_load_sat_sVIj"
+    },
+    {
+      "constructor_line": 14505,
+      "worker": "$s$wassignments",
+      "binder": "$s$wassignments_load_sat_sVIY",
+      "use_line": 14514,
+      "to_first_use": "} in case $wclose_rV0F $s$wassignments_load_sat_sVIY"
+    },
+    {
+      "constructor_line": 14569,
+      "worker": "$s$wassignments",
+      "binder": "$s$wassignments_load_sat_sVJb",
+      "use_line": 14585,
+      "to_first_use": "} in case +# [sc3_sVIG ipv2_sVJ9] of $s$wassignments_load_sat_sVJa { __DEFAULT -> case $wensure_rUZQ $s$wassignments_load_sat_sVJa $s$wassignments_load_sat_sVJb"
+    },
+    {
+      "constructor_line": 14684,
+      "worker": "$s$wassignments",
+      "binder": "$s$wassignments_load_sat_sVJC",
+      "use_line": 14695,
+      "to_first_use": "} in case $wpunct_rV09 wild3_sVIK lvl180_rV2J $s$wassignments_load_sat_sVJC"
+    },
+    {
+      "constructor_line": 14847,
+      "worker": "$s$wafter",
+      "binder": "$s$wafter_load_sat_sVLc",
+      "use_line": 14855,
+      "to_first_use": "} in lvl189_rV2V $s$wafter_load_sat_sVLc"
+    },
+    {
+      "constructor_line": 14898,
+      "worker": "$s$wafter",
+      "binder": "$s$wafter_load_sat_sVLm",
+      "use_line": 14907,
+      "to_first_use": "} in case $wclose_rV0F $s$wafter_load_sat_sVLm"
+    },
+    {
+      "constructor_line": 15046,
+      "worker": "$s$wafter",
+      "binder": "$s$wafter_load_sat_sVLT",
+      "use_line": 15055,
+      "to_first_use": "} in case $wclose_rV0F $s$wafter_load_sat_sVLT"
+    },
+    {
+      "constructor_line": 15112,
+      "worker": "$s$wafter",
+      "binder": "$s$wafter_load_sat_sVM8",
+      "use_line": 15120,
+      "to_first_use": "} in lvl190_rV2W $s$wafter_load_sat_sVM8"
+    },
+    {
+      "constructor_line": 15209,
+      "worker": "$s$wafter",
+      "binder": "$s$wafter_load_sat_sVMo",
+      "use_line": 15217,
+      "to_first_use": "} in lvl190_rV2W $s$wafter_load_sat_sVMo"
+    },
+    {
+      "constructor_line": 15296,
+      "worker": "$s$wafter",
+      "binder": "$s$wafter_load_sat_sVME",
+      "use_line": 15304,
+      "to_first_use": "} in lvl190_rV2W $s$wafter_load_sat_sVME"
+    },
+    {
+      "constructor_line": 15344,
+      "worker": "$s$wafter",
+      "binder": "$s$wafter_load_sat_sVMO",
+      "use_line": 15353,
+      "to_first_use": "} in case $wclose_rV0F $s$wafter_load_sat_sVMO"
+    },
+    {
+      "constructor_line": 15403,
+      "worker": "$s$wafter",
+      "binder": "$s$wafter_load_sat_sVMY",
+      "use_line": 15410,
+      "to_first_use": "} in GHC.Internal.Types.MkSolo# [$s$wafter_load_sat_sVMY];"
+    },
+    {
+      "constructor_line": 15475,
+      "worker": "$warguments",
+      "binder": "$warguments_load_sat_sVHB",
+      "use_line": 15486,
+      "to_first_use": "} in case $wpunct_rV09 wild4_sVHv lvl171_rV2z $warguments_load_sat_sVHB"
+    },
+    {
+      "constructor_line": 15503,
+      "worker": "$warguments",
+      "binder": "$warguments_load_sat_sVHK",
+      "use_line": 15512,
+      "to_first_use": "} in case $wclose_rV0F $warguments_load_sat_sVHK"
+    },
+    {
+      "constructor_line": 15672,
+      "worker": "$s$wnamedBody",
+      "binder": "$s$wnamedBody_load_sat_sVFD",
+      "use_line": 15688,
+      "to_first_use": "} in case +# [sc3_sVF8 ipv4_sVFB] of $s$wnamedBody_load_sat_sVFC { __DEFAULT -> case $wensure_rUZQ $s$wnamedBody_load_sat_sVFC $s$wnamedBody_load_sat_sVFD"
+    },
+    {
+      "constructor_line": 15782,
+      "worker": "$s$wnamedBody",
+      "binder": "$s$wnamedBody_load_sat_sVFX",
+      "use_line": 15795,
+      "to_first_use": "} in case $watom_rUZY ww7_sVFg 2#Word8 sc7_sVFc sc6_sVFb $s$wnamedBody_load_sat_sVFX"
+    },
+    {
+      "constructor_line": 15813,
+      "worker": "$s$wnamedBody",
+      "binder": "$s$wnamedBody_load_sat_sVG6",
+      "use_line": 15821,
+      "to_first_use": "} in $warguments_sVEZ $s$wnamedBody_load_sat_sVG6"
+    },
+    {
+      "constructor_line": 16103,
+      "worker": "$s$wvalue",
+      "binder": "$s$wvalue_load_sat_sVH0",
+      "use_line": 16119,
+      "to_first_use": "} in case +# [sc3_sVGA ipv2_sVGY] of $s$wvalue_load_sat_sVGZ { __DEFAULT -> case $wensure_rUZQ $s$wvalue_load_sat_sVGZ $s$wvalue_load_sat_sVH0"
+    },
+    {
+      "constructor_line": 16197,
+      "worker": "$s$wvalue",
+      "binder": "$s$wvalue_load_sat_sVHj",
+      "use_line": 16205,
+      "to_first_use": "} in $warguments_sVEZ $s$wvalue_load_sat_sVHj"
+    },
+    {
+      "constructor_line": 16335,
+      "worker": "$s$wsections",
+      "binder": "$s$wsections_load_sat_sVNt",
+      "use_line": 16343,
+      "to_first_use": "} in lvl182_rV2L $s$wsections_load_sat_sVNt"
+    },
+    {
+      "constructor_line": 16366,
+      "worker": "$s$wsections",
+      "binder": "$s$wsections_load_sat_sVNx",
+      "use_line": 16377,
+      "to_first_use": "} in case $wpunct_rV09 wild5_sVNj lvl127_rV1R $s$wsections_load_sat_sVNx"
+    },
+    {
+      "constructor_line": 16395,
+      "worker": "$s$wsections",
+      "binder": "$s$wsections_load_sat_sVNG",
+      "use_line": 16404,
+      "to_first_use": "} in case $wclose_rV0F $s$wsections_load_sat_sVNG"
+    },
+    {
+      "constructor_line": 16421,
+      "worker": "$s$wsections",
+      "binder": "$s$wsections_load_sat_sVNP",
+      "use_line": 16428,
+      "to_first_use": "} in GHC.Internal.Types.MkSolo# [$s$wsections_load_sat_sVNP];"
+    },
+    {
+      "constructor_line": 16480,
+      "worker": "$s$wsections",
+      "binder": "$s$wsections_load_sat_sVNY",
+      "use_line": 16488,
+      "to_first_use": "} in lvl182_rV2L $s$wsections_load_sat_sVNY"
+    },
+    {
+      "constructor_line": 16563,
+      "worker": "$s$wsections",
+      "binder": "$s$wsections_load_sat_sVO9",
+      "use_line": 16579,
+      "to_first_use": "} in case +# [ww12_sVNg ipv4_sVO7] of $s$wsections_load_sat_sVO8 { __DEFAULT -> case $wensure_rUZQ $s$wsections_load_sat_sVO8 $s$wsections_load_sat_sVO9"
+    },
+    {
+      "constructor_line": 16709,
+      "worker": "$s$wsections",
+      "binder": "$s$wsections_load_sat_sVOy",
+      "use_line": 16726,
+      "to_first_use": "} in case +# [bx3_sVOh ipv7_sVOw] of $s$wsections_load_sat_sVOx { __DEFAULT -> case $wensure_rUZQ $s$wsections_load_sat_sVOx $s$wsections_load_sat_sVOy"
+    },
+    {
+      "constructor_line": 16810,
+      "worker": "$s$wsections",
+      "binder": "$s$wsections_load_sat_sVOR",
+      "use_line": 16819,
+      "to_first_use": "} in lvl40_rV08 GHC.Internal.Prim.void# $s$wsections_load_sat_sVOR"
+    },
+    {
+      "constructor_line": 16917,
+      "worker": "$s$wsections",
+      "binder": "$s$wsections_load_sat_sVP6",
+      "use_line": 16934,
+      "to_first_use": "} in case +# [bx3_sVOh ipv7_sVP4] of $s$wsections_load_sat_sVP5 { __DEFAULT -> case $wensure_rUZQ $s$wsections_load_sat_sVP5 $s$wsections_load_sat_sVP6"
+    },
+    {
+      "constructor_line": 17020,
+      "worker": "$s$wsections",
+      "binder": "$s$wsections_load_sat_sVPp",
+      "use_line": 17028,
+      "to_first_use": "} in $warguments_sVEZ $s$wsections_load_sat_sVPp"
+    },
+    {
+      "constructor_line": 17437,
+      "worker": "load",
+      "binder": "load_sat_sVQN",
+      "use_line": 17449,
+      "to_first_use": "} in case +# [ww18_sVQG ipv2_sVQL] of load_sat_sVQM { __DEFAULT -> case $wensure_rUZQ load_sat_sVQM load_sat_sVQN"
+    },
+    {
+      "constructor_line": 17535,
+      "worker": "load",
+      "binder": "load_sat_sVRa",
+      "use_line": 17551,
+      "to_first_use": "} in case +# [bx3_sVQV ipv5_sVR8] of load_sat_sVR9 { __DEFAULT -> case $wensure_rUZQ load_sat_sVR9 load_sat_sVRa"
+    }
+  ],
+  "cmm_info_table_store_count": 53,
+  "cmm_store_lines": [
+    885,
+    961,
+    4635,
+    4980,
+    5320,
+    11122,
+    21564,
+    21634,
+    22221,
+    22360,
+    22509,
+    22566,
+    22682,
+    22750,
+    22851,
+    22900,
+    22951,
+    23011,
+    23107,
+    23473,
+    23525,
+    23727,
+    23794,
+    24083,
+    24151,
+    24251,
+    24627,
+    24733,
+    24896,
+    25009,
+    25116,
+    25246,
+    25320,
+    25354,
+    25516,
+    25573,
+    25835,
+    25943,
+    26001,
+    26364,
+    26419,
+    26850,
+    26910,
+    26959,
+    27016,
+    27067,
+    27122,
+    27229,
+    27321,
+    27428,
+    27483,
+    27900,
+    27989
+  ]
+}

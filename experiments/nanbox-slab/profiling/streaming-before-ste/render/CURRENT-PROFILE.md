@@ -13,7 +13,7 @@ Four balanced paired blocks; order SC,SC,CS,CS sampled using OS seed 17977485441
 |Median load seconds|4.1233908785|3.0763041949999996|
 |Allocation bytes|15855559424.0|15652884904.0|
 |GC-copied bytes|5111942744.0|1136512.0|
-|GC elapsed milliseconds|1720.94296|7.580843|
+|Median GC elapsed milliseconds|1749.5582685|7.5210605|
 |Word-array bytes|670101520.0|670101520.0|
 |Pool bytes|67954986.0|67954986.0|
 

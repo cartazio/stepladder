@@ -1,0 +1,1285 @@
+{
+  "scope": "Normal GHC -O2 -g2 dump builds. Not ticky code, and not a measurement of frequency. Input paths relative to dist-ste-profile-work/. Line numbers are one-based and inclusive.",
+  "diagnosis": [
+    "Worker signatures are asymmetric: seven helpers accept one lifted BuildState but return State# and ten separate fields. The specialized scalar and after workers receive ten separate state fields. Calls from those workers to the lifted-input helpers reconstruct the record at the caller.",
+    "Both versions show a BuildState constructor before following in scalar and a second constructor on scalar exits to push, box or atom. For example, box 6 takes the newly constructed state, inspects its frontier and forwards that very state into reserve; that edge does not require another BuildState allocation.",
+    "Changing local error-returning helpers to direct STE removes the Either wrapper visible on tokenEnd and magnitude. They now return an unboxed tuple with a lifted Int or Word64 payload. It did not remove the lifted BuildState inputs. This evidence describes final calling conventions; it does not identify the compiler heuristic that selected them.",
+    "The static binding reduction is in sections: the missing-parameter push was replaced by a direct write of missingSlot. Static sites include cold/error paths; do not multiply them by a single invocation count. Cmm has two extra info-table stores for the constructor and wrapper entries."
+  ],
+  "phases": {
+    "before": {
+      "originals": {
+        "before/Slab.hs": {
+          "bytes": 22438,
+          "sha3_256": "92dc11d12f91a26699f30f6d87e2a5ac3bd71c871bdc27befe56e7f724f5190f",
+          "sha256": "c7c0670a635b830d66f0eb60675626ed137fff42f0b63de95c1f9e69b57aa6b1"
+        },
+        "before/Slab.dump-simpl": {
+          "bytes": 1242954,
+          "sha3_256": "4fdba554da5a4886ef9e85b66ddc68ecbc0d826c9934bf947b0de2149cd4ddac",
+          "sha256": "add7cc8d395a758c6b3f0b32192335e78959370b0887fc94ee8248a11d3c6e1a"
+        },
+        "before/Slab.dump-stg-final": {
+          "bytes": 1617439,
+          "sha3_256": "8a835f9cf64b1354f32d8aa36d18f3db85c4ad70f20841d6733bfd75c24a8802",
+          "sha256": "6a860c63275fa63edb446365107a2e366da1e6c16aee011b1b207ea0d99337d6"
+        },
+        "before/Slab.dump-cmm": {
+          "bytes": 1351311,
+          "sha3_256": "0fb23b5674c38e0b2aaf71de324dafe7460a92371a645f492365d3fd6d437ed4",
+          "sha256": "5f0845f84d393ec830d8b2ae9dac5150b863b99f246e61fe734e837cdd27eb65"
+        },
+        "before-ghc-command.json": {
+          "bytes": 3246,
+          "sha3_256": "adb6e6521bb4e49d515a7f14300f4b80f7cd773ec9e6d43f13cf353c33fe9881",
+          "sha256": "1cd3942d9ddef84c154621f748e76608205c9581c973b372e348eab7c9d427e3"
+        }
+      },
+      "extract": {
+        "analysis/before-worker-extracts.txt": {
+          "bytes": 19333,
+          "sha3_256": "22a2356f62b2829448deb75db1829dab11df85b1cb7d428200b35d9d1e60841c",
+          "sha256": "ea9e843df6df853e9e0105ea61682c7e2bab61bbdf417e1730a6346405f62212"
+        }
+      },
+      "core_signatures_by_worker": {
+        "magnitude": {
+          "first": 1539,
+          "last": 1543,
+          "type": "$wmagnitude_rV5u :: Addr# -> ghc-internal:GHC.Internal.ForeignPtr.ForeignPtrContents -> Int# -> Either String Word64"
+        },
+        "tokenEnd": {
+          "first": 2611,
+          "last": 2614,
+          "type": "$wtokenEnd_rV67 :: forall s. BI.ByteString -> Int# -> Either String Int"
+        },
+        "open": {
+          "first": 3272,
+          "last": 3287,
+          "type": "$wopen_rV6b :: forall s. Frame -> BuildState s -> State# s -> (# State# s, Int#, Int#, MutableByteArray# s, Int#, MutableByteArray# s, Int#, MutableByteArray# s, Int#, MutableByteArray# s, Int# #)"
+        },
+        "following": {
+          "first": 3624,
+          "last": 3640,
+          "type": "$wfollowing_rV6g :: forall s. BI.ByteString -> BuildState s -> Int# -> State# s -> (# State# s, Int#, Int#, MutableByteArray# s, Int#, MutableByteArray# s, Int#, MutableByteArray# s, Int#, MutableByteArray# s, Int# #)"
+        },
+        "push": {
+          "first": 9692,
+          "last": 9707,
+          "type": "$wpush_rV7s :: forall s. Word64# -> BuildState s -> State# s -> (# State# s, Int#, Int#, MutableByteArray# s, Int#, MutableByteArray# s, Int#, MutableByteArray# s, Int#, MutableByteArray# s, Int# #)"
+        },
+        "reserve": {
+          "first": 9980,
+          "last": 9996,
+          "type": "$wreserve_rV7t :: forall s. Word8# -> Int# -> BuildState s -> State# s -> (# State# s, Int#, Int#, MutableByteArray# s, Int#, MutableByteArray# s, Int#, MutableByteArray# s, Int#, MutableByteArray# s, Int# #)"
+        },
+        "close": {
+          "first": 10519,
+          "last": 10533,
+          "type": "$wclose_rV7H :: forall s. BuildState s -> State# s -> (# State# s, Int#, Int#, MutableByteArray# s, Int#, MutableByteArray# s, Int#, MutableByteArray# s, Int#, MutableByteArray# s, Int# #)"
+        },
+        "box": {
+          "first": 11209,
+          "last": 11225,
+          "type": "$wbox_rV7I :: forall s. Word8# -> Word64# -> BuildState s -> State# s -> (# State# s, Int#, Int#, MutableByteArray# s, Int#, MutableByteArray# s, Int#, MutableByteArray# s, Int#, MutableByteArray# s, Int# #)"
+        },
+        "atom": {
+          "first": 11935,
+          "last": 11953,
+          "type": "$watom_rV7M :: forall s. Addr# -> Word8# -> Int# -> Int# -> BuildState s -> State# s -> (# State# s, Int#, Int#, MutableByteArray# s, Int#, MutableByteArray# s, Int#, MutableByteArray# s, Int#, MutableByteArray# s, Int# #)"
+        }
+      },
+      "stg_constructor_bindings": 67,
+      "static_bindings_by_worker_prefix": {
+        "$wkeyword": 2,
+        "load": 5,
+        "$s$wscalar": 12,
+        "$s$warguments": 4,
+        "$s$wnamedBody": 1,
+        "$wnamed": 1,
+        "$s$wvalue": 2,
+        "$s$wsections": 12,
+        "$s$wheaders": 4,
+        "$s$wafter": 15,
+        "$s$wrecord": 4,
+        "$s$wassignments": 5
+      },
+      "stg_constructor_sites": [
+        {
+          "constructor_line": 13651,
+          "worker": "$wkeyword",
+          "binder": "$wkeyword_load_sat_sVK6",
+          "use_line": 13664,
+          "to_first_use": "} in lvl46_rV6i GHC.Internal.Prim.void# $wkeyword_load_sat_sVK6"
+        },
+        {
+          "constructor_line": 13677,
+          "worker": "$wkeyword",
+          "binder": "$wkeyword_load_sat_sVK8",
+          "use_line": 13690,
+          "to_first_use": "} in $wfollowing_rV6g wild5_sVJz $wkeyword_load_sat_sVK8"
+        },
+        {
+          "constructor_line": 13766,
+          "worker": "load",
+          "binder": "load_sat_sVJ1",
+          "use_line": 13781,
+          "to_first_use": "} in case case src_sVIL of src_tW39 [OS=OneShot] { __DEFAULT -> $wfollowing_rV6g src_tW39 load_sat_sVJ1 0# GHC.Internal.Prim.void#;"
+        },
+        {
+          "constructor_line": 13879,
+          "worker": "$s$wscalar",
+          "binder": "$s$wscalar_load_sat_sVKu",
+          "use_line": 13895,
+          "to_first_use": "} in case case src_sVIL of src_tW3d [OS=OneShot] { __DEFAULT -> $wfollowing_rV6g src_tW3d $s$wscalar_load_sat_sVKu"
+        },
+        {
+          "constructor_line": 14202,
+          "worker": "$s$wscalar",
+          "binder": "$s$wscalar_load_sat_sVLs",
+          "use_line": 14215,
+          "to_first_use": "} in $wpush_rV7s x#_sVLo $s$wscalar_load_sat_sVLs"
+        },
+        {
+          "constructor_line": 14401,
+          "worker": "$s$wscalar",
+          "binder": "$s$wscalar_load_sat_sVLR",
+          "use_line": 14415,
+          "to_first_use": "} in $wbox_rV7I 5#Word8 x2_sVLK $s$wscalar_load_sat_sVLR"
+        },
+        {
+          "constructor_line": 14427,
+          "worker": "$s$wscalar",
+          "binder": "$s$wscalar_load_sat_sVLU",
+          "use_line": 14454,
+          "to_first_use": "} in case and64# [x2_sVLK 281474976710655#Word64] of $s$wscalar_load_sat_sVLS { __DEFAULT -> case or64# [9221683186994511872#Word64 $s$wscalar_load_sat_sVLS] of $s$wscalar_load_sat_sVLT { __DEFAULT -> $wpush_rV7s $s$wscalar_load_sat_sVLT $s$wscalar_load_sat_sVLU"
+        },
+        {
+          "constructor_line": 14648,
+          "worker": "$s$wscalar",
+          "binder": "$s$wscalar_load_sat_sVMh",
+          "use_line": 14668,
+          "to_first_use": "} in case int64ToWord64# [x3_sVM9] of $s$wscalar_load_sat_sVMg { __DEFAULT -> $wbox_rV7I 5#Word8 $s$wscalar_load_sat_sVMg $s$wscalar_load_sat_sVMh"
+        },
+        {
+          "constructor_line": 14681,
+          "worker": "$s$wscalar",
+          "binder": "$s$wscalar_load_sat_sVMl",
+          "use_line": 14714,
+          "to_first_use": "} in case int64ToWord64# [x3_sVM9] of $s$wscalar_load_sat_sVMi { __DEFAULT -> case and64# [$s$wscalar_load_sat_sVMi 281474976710655#Word64] of $s$wscalar_load_sat_sVMj { __DEFAULT -> case or64# [9221683186994511872#Word64 $s$wscalar_load_sat_sVMj] of $s$wscalar_load_sat_sVMk { __DEFAULT -> $wpush_rV7s $s$wscalar_load_sat_sVMk $s$wscalar_load_sat_sVMl"
+        },
+        {
+          "constructor_line": 14816,
+          "worker": "$s$wscalar",
+          "binder": "$s$wscalar_load_sat_sVMB",
+          "use_line": 14830,
+          "to_first_use": "} in $wbox_rV7I 6#Word8 wild12_sVMA $s$wscalar_load_sat_sVMB"
+        },
+        {
+          "constructor_line": 14877,
+          "worker": "$s$wscalar",
+          "binder": "$s$wscalar_load_sat_sVMG",
+          "use_line": 14893,
+          "to_first_use": "} in $watom_rV7M bx_sVKJ 7#Word8 sc_sVKd ww11_sVKt $s$wscalar_load_sat_sVMG"
+        },
+        {
+          "constructor_line": 15012,
+          "worker": "$s$wscalar",
+          "binder": "$s$wscalar_load_sat_sVMZ",
+          "use_line": 15028,
+          "to_first_use": "} in $watom_rV7M bx_sVKJ 4#Word8 sc_sVKd ww11_sVKt $s$wscalar_load_sat_sVMZ"
+        },
+        {
+          "constructor_line": 15062,
+          "worker": "$s$wscalar",
+          "binder": "$s$wscalar_load_sat_sVN2",
+          "use_line": 15078,
+          "to_first_use": "} in $watom_rV7M bx_sVKJ 3#Word8 sc_sVKd ww11_sVKt $s$wscalar_load_sat_sVN2"
+        },
+        {
+          "constructor_line": 15117,
+          "worker": "$s$wscalar",
+          "binder": "$s$wscalar_load_sat_sVN9",
+          "use_line": 15130,
+          "to_first_use": "} in $wpush_rV7s 9222246136947933184#Word64 $s$wscalar_load_sat_sVN9"
+        },
+        {
+          "constructor_line": 15167,
+          "worker": "$s$wscalar",
+          "binder": "$s$wscalar_load_sat_sVNg",
+          "use_line": 15180,
+          "to_first_use": "} in $wpush_rV7s 9221964661971222528#Word64 $s$wscalar_load_sat_sVNg"
+        },
+        {
+          "constructor_line": 15258,
+          "worker": "$s$warguments",
+          "binder": "$s$warguments_load_sat_sVPT",
+          "use_line": 15271,
+          "to_first_use": "} in lvl46_rV6i GHC.Internal.Prim.void# $s$warguments_load_sat_sVPT"
+        },
+        {
+          "constructor_line": 15284,
+          "worker": "$s$warguments",
+          "binder": "$s$warguments_load_sat_sVPU",
+          "use_line": 15298,
+          "to_first_use": "} in case $wfollowing_rV6g wild3_sVPN $s$warguments_load_sat_sVPU"
+        },
+        {
+          "constructor_line": 15357,
+          "worker": "$s$warguments",
+          "binder": "$s$warguments_load_sat_sVQa",
+          "use_line": 15371,
+          "to_first_use": "} in case $wfollowing_rV6g wild3_sVPN $s$warguments_load_sat_sVQa"
+        },
+        {
+          "constructor_line": 15394,
+          "worker": "$s$warguments",
+          "binder": "$s$warguments_load_sat_sVQo",
+          "use_line": 15407,
+          "to_first_use": "} in case $wclose_rV7H $s$warguments_load_sat_sVQo"
+        },
+        {
+          "constructor_line": 15578,
+          "worker": "$s$wnamedBody",
+          "binder": "$s$wnamedBody_load_sat_sVO3",
+          "use_line": 15595,
+          "to_first_use": "} in case $watom_rV7M ww12_sVNy 2#Word8 sc_sVNs ww11_sVNu $s$wnamedBody_load_sat_sVO3"
+        },
+        {
+          "constructor_line": 15739,
+          "worker": "$wnamed",
+          "binder": "$wnamed_load_sat_sVOQ",
+          "use_line": 15754,
+          "to_first_use": "} in $s$wnamedBody_sVNj ww11_sVOo tag_sVOk ww21_sVOD $wnamed_load_sat_sVOQ"
+        },
+        {
+          "constructor_line": 15828,
+          "worker": "$s$wvalue",
+          "binder": "$s$wvalue_load_sat_sVP8",
+          "use_line": 15843,
+          "to_first_use": "} in src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:300:60-64> src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:39:26-30> $wnamed_sVNk Stepladder.Syntax.Slab.Typed $s$wvalue_load_sat_sVP8"
+        },
+        {
+          "constructor_line": 15925,
+          "worker": "$s$wvalue",
+          "binder": "$s$wvalue_load_sat_sVPp",
+          "use_line": 15940,
+          "to_first_use": "} in case src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:39:14-22> $wopen_rV6b Stepladder.Syntax.Slab.Aggregate $s$wvalue_load_sat_sVPp"
+        },
+        {
+          "constructor_line": 16039,
+          "worker": "$s$wsections",
+          "binder": "$s$wsections_load_sat_sVXc",
+          "use_line": 16055,
+          "to_first_use": "} in case case src_sVIL of src_tW3p [OS=OneShot] { __DEFAULT -> $wfollowing_rV6g src_tW3p $s$wsections_load_sat_sVXc"
+        },
+        {
+          "constructor_line": 16127,
+          "worker": "$s$wsections",
+          "binder": "$s$wsections_load_sat_sVXz",
+          "use_line": 16139,
+          "to_first_use": "} in lvl175_rV8C $s$wsections_load_sat_sVXz"
+        },
+        {
+          "constructor_line": 16187,
+          "worker": "$s$wsections",
+          "binder": "$s$wsections_load_sat_sVXF",
+          "use_line": 16200,
+          "to_first_use": "} in lvl46_rV6i GHC.Internal.Prim.void# $s$wsections_load_sat_sVXF"
+        },
+        {
+          "constructor_line": 16219,
+          "worker": "$s$wsections",
+          "binder": "$s$wsections_load_sat_sVXG",
+          "use_line": 16233,
+          "to_first_use": "} in case $wfollowing_rV6g wild6_sVXp $s$wsections_load_sat_sVXG"
+        },
+        {
+          "constructor_line": 16257,
+          "worker": "$s$wsections",
+          "binder": "$s$wsections_load_sat_sVXU",
+          "use_line": 16270,
+          "to_first_use": "} in case $wclose_rV7H $s$wsections_load_sat_sVXU"
+        },
+        {
+          "constructor_line": 16292,
+          "worker": "$s$wsections",
+          "binder": "$s$wsections_load_sat_sVY7",
+          "use_line": 16303,
+          "to_first_use": "} in GHC.Internal.Types.MkSolo# [$s$wsections_load_sat_sVY7];"
+        },
+        {
+          "constructor_line": 16361,
+          "worker": "$s$wsections",
+          "binder": "$s$wsections_load_sat_sVYg",
+          "use_line": 16373,
+          "to_first_use": "} in lvl175_rV8C $s$wsections_load_sat_sVYg"
+        },
+        {
+          "constructor_line": 16427,
+          "worker": "$s$wsections",
+          "binder": "$s$wsections_load_sat_sVYn",
+          "use_line": 16442,
+          "to_first_use": "} in case src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:39:72-78> $wopen_rV6b Stepladder.Syntax.Slab.Section $s$wsections_load_sat_sVYn"
+        },
+        {
+          "constructor_line": 16483,
+          "worker": "$s$wsections",
+          "binder": "$s$wsections_load_sat_sVYC",
+          "use_line": 16497,
+          "to_first_use": "} in case $wpush_rV7s 9221964661971222528#Word64 $s$wsections_load_sat_sVYC"
+        },
+        {
+          "constructor_line": 16540,
+          "worker": "$s$wsections",
+          "binder": "$s$wsections_load_sat_sVYR",
+          "use_line": 16553,
+          "to_first_use": "} in lvl46_rV6i GHC.Internal.Prim.void# $s$wsections_load_sat_sVYR"
+        },
+        {
+          "constructor_line": 16572,
+          "worker": "$s$wsections",
+          "binder": "$s$wsections_load_sat_sVYS",
+          "use_line": 16586,
+          "to_first_use": "} in case $wfollowing_rV6g wild6_sVXp $s$wsections_load_sat_sVYS"
+        },
+        {
+          "constructor_line": 16629,
+          "worker": "$s$wsections",
+          "binder": "$s$wsections_load_sat_sVZ6",
+          "use_line": 16644,
+          "to_first_use": "} in case src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:39:14-22> $wopen_rV6b Stepladder.Syntax.Slab.Aggregate $s$wsections_load_sat_sVZ6"
+        },
+        {
+          "constructor_line": 16805,
+          "worker": "$s$wheaders",
+          "binder": "$s$wheaders_load_sat_sVQS",
+          "use_line": 16821,
+          "to_first_use": "} in case case src_sVIL of src_tW3t [OS=OneShot] { __DEFAULT -> $wfollowing_rV6g src_tW3t $s$wheaders_load_sat_sVQS"
+        },
+        {
+          "constructor_line": 16882,
+          "worker": "$s$wheaders",
+          "binder": "$s$wheaders_load_sat_sVRe",
+          "use_line": 16898,
+          "to_first_use": "} in src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:39:34-38> $s$wnamedBody_sVNj sc_sVQB Stepladder.Syntax.Slab.Named ww11_sVQR $s$wheaders_load_sat_sVRe"
+        },
+        {
+          "constructor_line": 16953,
+          "worker": "$s$wheaders",
+          "binder": "$s$wheaders_load_sat_sVRj",
+          "use_line": 16967,
+          "to_first_use": "} in case $wfollowing_rV6g wild6_sVR5 $s$wheaders_load_sat_sVRj"
+        },
+        {
+          "constructor_line": 16991,
+          "worker": "$s$wheaders",
+          "binder": "$s$wheaders_load_sat_sVRx",
+          "use_line": 17004,
+          "to_first_use": "} in case $wclose_rV7H $s$wheaders_load_sat_sVRx"
+        },
+        {
+          "constructor_line": 17215,
+          "worker": "$s$wafter",
+          "binder": "$s$wafter_load_sat_sVSk",
+          "use_line": 17227,
+          "to_first_use": "} in lvl191_rV8V $s$wafter_load_sat_sVSk"
+        },
+        {
+          "constructor_line": 17250,
+          "worker": "$s$wafter",
+          "binder": "$s$wafter_load_sat_sVSl",
+          "use_line": 17264,
+          "to_first_use": "} in case $wfollowing_rV6g wild4_sVSe $s$wafter_load_sat_sVSl"
+        },
+        {
+          "constructor_line": 17287,
+          "worker": "$s$wafter",
+          "binder": "$s$wafter_load_sat_sVSz",
+          "use_line": 17300,
+          "to_first_use": "} in case $wclose_rV7H $s$wafter_load_sat_sVSz"
+        },
+        {
+          "constructor_line": 17349,
+          "worker": "$s$wafter",
+          "binder": "$s$wafter_load_sat_sVSM",
+          "use_line": 17363,
+          "to_first_use": "} in case $wfollowing_rV6g wild4_sVSe $s$wafter_load_sat_sVSM"
+        },
+        {
+          "constructor_line": 17428,
+          "worker": "$s$wafter",
+          "binder": "$s$wafter_load_sat_sVT6",
+          "use_line": 17443,
+          "to_first_use": "} in src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:353:42-46> src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:39:34-38> $wnamed_sVNk Stepladder.Syntax.Slab.Named $s$wafter_load_sat_sVT6"
+        },
+        {
+          "constructor_line": 17464,
+          "worker": "$s$wafter",
+          "binder": "$s$wafter_load_sat_sVT7",
+          "use_line": 17478,
+          "to_first_use": "} in case $wfollowing_rV6g wild4_sVT0 $s$wafter_load_sat_sVT7"
+        },
+        {
+          "constructor_line": 17501,
+          "worker": "$s$wafter",
+          "binder": "$s$wafter_load_sat_sVTl",
+          "use_line": 17514,
+          "to_first_use": "} in case $wclose_rV7H $s$wafter_load_sat_sVTl"
+        },
+        {
+          "constructor_line": 17582,
+          "worker": "$s$wafter",
+          "binder": "$s$wafter_load_sat_sVTE",
+          "use_line": 17594,
+          "to_first_use": "} in lvl192_rV8W $s$wafter_load_sat_sVTE"
+        },
+        {
+          "constructor_line": 17614,
+          "worker": "$s$wafter",
+          "binder": "$s$wafter_load_sat_sVTF",
+          "use_line": 17628,
+          "to_first_use": "} in case $wfollowing_rV6g wild4_sVTy $s$wafter_load_sat_sVTF"
+        },
+        {
+          "constructor_line": 17711,
+          "worker": "$s$wafter",
+          "binder": "$s$wafter_load_sat_sVTZ",
+          "use_line": 17723,
+          "to_first_use": "} in lvl192_rV8W $s$wafter_load_sat_sVTZ"
+        },
+        {
+          "constructor_line": 17743,
+          "worker": "$s$wafter",
+          "binder": "$s$wafter_load_sat_sVU0",
+          "use_line": 17757,
+          "to_first_use": "} in case $wfollowing_rV6g wild4_sVTT $s$wafter_load_sat_sVU0"
+        },
+        {
+          "constructor_line": 17826,
+          "worker": "$s$wafter",
+          "binder": "$s$wafter_load_sat_sVUk",
+          "use_line": 17838,
+          "to_first_use": "} in lvl192_rV8W $s$wafter_load_sat_sVUk"
+        },
+        {
+          "constructor_line": 17858,
+          "worker": "$s$wafter",
+          "binder": "$s$wafter_load_sat_sVUl",
+          "use_line": 17872,
+          "to_first_use": "} in case $wfollowing_rV6g wild4_sVUe $s$wafter_load_sat_sVUl"
+        },
+        {
+          "constructor_line": 17895,
+          "worker": "$s$wafter",
+          "binder": "$s$wafter_load_sat_sVUz",
+          "use_line": 17908,
+          "to_first_use": "} in case $wclose_rV7H $s$wafter_load_sat_sVUz"
+        },
+        {
+          "constructor_line": 17963,
+          "worker": "$s$wafter",
+          "binder": "$s$wafter_load_sat_sVUN",
+          "use_line": 17974,
+          "to_first_use": "} in GHC.Internal.Types.MkSolo# [$s$wafter_load_sat_sVUN];"
+        },
+        {
+          "constructor_line": 18034,
+          "worker": "$s$wrecord",
+          "binder": "$s$wrecord_load_sat_sVV5",
+          "use_line": 18049,
+          "to_first_use": "} in src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:311:27-31> src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:39:34-38> $wnamed_sVNk Stepladder.Syntax.Slab.Named $s$wrecord_load_sat_sVV5"
+        },
+        {
+          "constructor_line": 18064,
+          "worker": "$s$wrecord",
+          "binder": "$s$wrecord_load_sat_sVV6",
+          "use_line": 18078,
+          "to_first_use": "} in case $wfollowing_rV6g wild3_sVUZ $s$wrecord_load_sat_sVV6"
+        },
+        {
+          "constructor_line": 18100,
+          "worker": "$s$wrecord",
+          "binder": "$s$wrecord_load_sat_sVVk",
+          "use_line": 18115,
+          "to_first_use": "} in case src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:39:42-48> $wopen_rV6b Stepladder.Syntax.Slab.Complex $s$wrecord_load_sat_sVVk"
+        },
+        {
+          "constructor_line": 18136,
+          "worker": "$s$wrecord",
+          "binder": "$s$wrecord_load_sat_sVVx",
+          "use_line": 18151,
+          "to_first_use": "} in src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:310:17-21> src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:39:34-38> $wnamed_sVNk Stepladder.Syntax.Slab.Named $s$wrecord_load_sat_sVVx"
+        },
+        {
+          "constructor_line": 18219,
+          "worker": "$s$wassignments",
+          "binder": "$s$wassignments_load_sat_sVVP",
+          "use_line": 18235,
+          "to_first_use": "} in src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:419:26-33> case $l$wkeyword_gW2X src_sVIL lvl171_rV8y $s$wassignments_load_sat_sVVP"
+        },
+        {
+          "constructor_line": 18256,
+          "worker": "$s$wassignments",
+          "binder": "$s$wassignments_load_sat_sVW2",
+          "use_line": 18269,
+          "to_first_use": "} in case $wclose_rV7H $s$wassignments_load_sat_sVW2"
+        },
+        {
+          "constructor_line": 18306,
+          "worker": "$s$wassignments",
+          "binder": "$s$wassignments_load_sat_sVWf",
+          "use_line": 18321,
+          "to_first_use": "} in case src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:39:82-91> $wopen_rV6b Stepladder.Syntax.Slab.Assignment $s$wassignments_load_sat_sVWf"
+        },
+        {
+          "constructor_line": 18384,
+          "worker": "$s$wassignments",
+          "binder": "$s$wassignments_load_sat_sVWG",
+          "use_line": 18397,
+          "to_first_use": "} in lvl46_rV6i GHC.Internal.Prim.void# $s$wassignments_load_sat_sVWG"
+        },
+        {
+          "constructor_line": 18414,
+          "worker": "$s$wassignments",
+          "binder": "$s$wassignments_load_sat_sVWH",
+          "use_line": 18428,
+          "to_first_use": "} in case $wfollowing_rV6g wild3_sVVJ $s$wassignments_load_sat_sVWH"
+        },
+        {
+          "constructor_line": 18741,
+          "worker": "load",
+          "binder": "load_sat_sW0q",
+          "use_line": 18757,
+          "to_first_use": "} in src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:377:24-37> case $l$wkeyword_gW2X src_sVIL lvl190_rV8U load_sat_sW0q"
+        },
+        {
+          "constructor_line": 18778,
+          "worker": "load",
+          "binder": "load_sat_sW0D",
+          "use_line": 18794,
+          "to_first_use": "} in src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:378:23-30> case $l$wkeyword_gW2X src_sVIL lvl189_rV8S load_sat_sW0D"
+        },
+        {
+          "constructor_line": 18815,
+          "worker": "load",
+          "binder": "load_sat_sW0Q",
+          "use_line": 18830,
+          "to_first_use": "} in case src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:39:61-68> $wopen_rV6b Stepladder.Syntax.Slab.Exchange load_sat_sW0Q"
+        },
+        {
+          "constructor_line": 18851,
+          "worker": "load",
+          "binder": "load_sat_sW13",
+          "use_line": 18866,
+          "to_first_use": "} in case src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:39:52-57> $wopen_rV6b Stepladder.Syntax.Slab.Header load_sat_sW13"
+        }
+      ],
+      "cmm_info_table_store_count": 69,
+      "cmm_store_lines": [
+        974,
+        1055,
+        22343,
+        22388,
+        22865,
+        23221,
+        23350,
+        23371,
+        23478,
+        23499,
+        23593,
+        23651,
+        23690,
+        23745,
+        23768,
+        23788,
+        24018,
+        24063,
+        24154,
+        24223,
+        24521,
+        24755,
+        24955,
+        25089,
+        25370,
+        25534,
+        25602,
+        25687,
+        25732,
+        25801,
+        25866,
+        25911,
+        25995,
+        26083,
+        26128,
+        26198,
+        26423,
+        26593,
+        26648,
+        26717,
+        27114,
+        27166,
+        27235,
+        27364,
+        27411,
+        27570,
+        27639,
+        27719,
+        27766,
+        27903,
+        27950,
+        28083,
+        28130,
+        28199,
+        28246,
+        28434,
+        28484,
+        28553,
+        28623,
+        28856,
+        28926,
+        28992,
+        29099,
+        29144,
+        29403,
+        29568,
+        29641,
+        29711,
+        29779
+      ]
+    },
+    "after": {
+      "originals": {
+        "after/Slab.hs": {
+          "bytes": 22362,
+          "sha3_256": "1cef4208be34310608701192c8957c5ec9b9ffc37e2b9891928b2bfb83a8d28d",
+          "sha256": "56b1e746e0c926f74d29fd8fd632d82ad1bb3a251accbd5afc42cf57d472514a"
+        },
+        "after/Slab.dump-simpl": {
+          "bytes": 1231980,
+          "sha3_256": "699e1f3042242cd9fed97306d91defe8b6640544fde139ac3835fb887b8434a8",
+          "sha256": "20a8fb6a6e84abf941cf7d8782457b342ad5579d4651ce1f8bede6bef3d0c95b"
+        },
+        "after/Slab.dump-stg-final": {
+          "bytes": 1578272,
+          "sha3_256": "cb56120721de1b1fecb8011726e49ca19594d58406b90f143907ddecb6715929",
+          "sha256": "0751746860512a28ecfb79f2428a80e764e76d4568720f00c0cc47b9a5388951"
+        },
+        "after/Slab.dump-cmm": {
+          "bytes": 1324911,
+          "sha3_256": "74e32b9a05e855b3a8382923cf0d08892ccda083360490be63a7aac9ab7f3b26",
+          "sha256": "92e4abb5bb01ccc8721351a069edbb1fadd23752258e66de621dd8a10db35fee"
+        },
+        "after-ghc-command.json": {
+          "bytes": 3134,
+          "sha3_256": "33f94ef33cec9c1bbf71bc47d962bdce0b3e5fcde3f64d158258b5d1427994fa",
+          "sha256": "08807a37f5993937441dcd19a777275320401a5e0932e1c23289b3ab2283395c"
+        }
+      },
+      "extract": {
+        "analysis/after-worker-extracts.txt": {
+          "bytes": 19971,
+          "sha3_256": "2c087d740a4be073b438d70ffe72c12e999b04d3f4dc3067819501bdef9559fe",
+          "sha256": "71b6c73d1d2b1f8cd69c9782e4909c4e72f9fb32ed1cb59bdcdf931403f5ccbb"
+        }
+      },
+      "core_signatures_by_worker": {
+        "magnitude": {
+          "first": 1447,
+          "last": 1453,
+          "type": "$wmagnitude_rV8D :: forall s. Addr# -> ghc-internal:GHC.Internal.ForeignPtr.ForeignPtrContents -> Int# -> State# s -> (# State# s, Word64 #)"
+        },
+        "following": {
+          "first": 2523,
+          "last": 2539,
+          "type": "$wfollowing_rV9h :: forall s. BI.ByteString -> BuildState s -> Int# -> State# s -> (# State# s, Int#, Int#, MutableByteArray# s, Int#, MutableByteArray# s, Int#, MutableByteArray# s, Int#, MutableByteArray# s, Int# #)"
+        },
+        "tokenEnd": {
+          "first": 4407,
+          "last": 4412,
+          "type": "$wtokenEnd_rV9C :: forall s. BI.ByteString -> Int# -> State# s -> (# State# s, Int #)"
+        },
+        "open": {
+          "first": 5056,
+          "last": 5071,
+          "type": "$wopen_rV9G :: forall s. Frame -> BuildState s -> State# s -> (# State# s, Int#, Int#, MutableByteArray# s, Int#, MutableByteArray# s, Int#, MutableByteArray# s, Int#, MutableByteArray# s, Int# #)"
+        },
+        "push": {
+          "first": 9753,
+          "last": 9768,
+          "type": "$wpush_rVaQ :: forall s. Word64# -> BuildState s -> State# s -> (# State# s, Int#, Int#, MutableByteArray# s, Int#, MutableByteArray# s, Int#, MutableByteArray# s, Int#, MutableByteArray# s, Int# #)"
+        },
+        "reserve": {
+          "first": 10036,
+          "last": 10052,
+          "type": "$wreserve_rVaR :: forall s. Word8# -> Int# -> BuildState s -> State# s -> (# State# s, Int#, Int#, MutableByteArray# s, Int#, MutableByteArray# s, Int#, MutableByteArray# s, Int#, MutableByteArray# s, Int# #)"
+        },
+        "close": {
+          "first": 10538,
+          "last": 10552,
+          "type": "$wclose_rVb4 :: forall s. BuildState s -> State# s -> (# State# s, Int#, Int#, MutableByteArray# s, Int#, MutableByteArray# s, Int#, MutableByteArray# s, Int#, MutableByteArray# s, Int# #)"
+        },
+        "box": {
+          "first": 11242,
+          "last": 11258,
+          "type": "$wbox_rVb5 :: forall s. Word8# -> Word64# -> BuildState s -> State# s -> (# State# s, Int#, Int#, MutableByteArray# s, Int#, MutableByteArray# s, Int#, MutableByteArray# s, Int#, MutableByteArray# s, Int# #)"
+        },
+        "atom": {
+          "first": 11706,
+          "last": 11724,
+          "type": "$watom_rVb9 :: forall s. Addr# -> Word8# -> Int# -> Int# -> BuildState s -> State# s -> (# State# s, Int#, Int#, MutableByteArray# s, Int#, MutableByteArray# s, Int#, MutableByteArray# s, Int#, MutableByteArray# s, Int# #)"
+        }
+      },
+      "stg_constructor_bindings": 66,
+      "static_bindings_by_worker_prefix": {
+        "$wkeyword": 2,
+        "load": 5,
+        "$s$wscalar": 12,
+        "$s$warguments": 4,
+        "$s$wnamedBody": 1,
+        "$wnamed": 1,
+        "$s$wvalue": 2,
+        "$s$wsections": 11,
+        "$s$wheaders": 4,
+        "$s$wafter": 15,
+        "$s$wrecord": 4,
+        "$s$wassignments": 5
+      },
+      "stg_constructor_sites": [
+        {
+          "constructor_line": 13390,
+          "worker": "$wkeyword",
+          "binder": "$wkeyword_load_sat_sVN4",
+          "use_line": 13402,
+          "to_first_use": "} in lvl34_rV9j GHC.Internal.Prim.void# $wkeyword_load_sat_sVN4 lvl129_rVbc;"
+        },
+        {
+          "constructor_line": 13412,
+          "worker": "$wkeyword",
+          "binder": "$wkeyword_load_sat_sVN6",
+          "use_line": 13425,
+          "to_first_use": "} in $wfollowing_rV9h wild4_sVMx $wkeyword_load_sat_sVN6"
+        },
+        {
+          "constructor_line": 13501,
+          "worker": "load",
+          "binder": "load_sat_sVM0",
+          "use_line": 13516,
+          "to_first_use": "} in case case src_sVLK of src_tW6h [OS=OneShot] { __DEFAULT -> $wfollowing_rV9h src_tW6h load_sat_sVM0 0# GHC.Internal.Prim.void#;"
+        },
+        {
+          "constructor_line": 13610,
+          "worker": "$s$wscalar",
+          "binder": "$s$wscalar_load_sat_sVNr",
+          "use_line": 13626,
+          "to_first_use": "} in case case src_sVLK of src_tW6l [OS=OneShot] { __DEFAULT -> $wfollowing_rV9h src_tW6l $s$wscalar_load_sat_sVNr"
+        },
+        {
+          "constructor_line": 13928,
+          "worker": "$s$wscalar",
+          "binder": "$s$wscalar_load_sat_sVOp",
+          "use_line": 13941,
+          "to_first_use": "} in $wpush_rVaQ x#_sVOl $s$wscalar_load_sat_sVOp"
+        },
+        {
+          "constructor_line": 14093,
+          "worker": "$s$wscalar",
+          "binder": "$s$wscalar_load_sat_sVOL",
+          "use_line": 14107,
+          "to_first_use": "} in $wbox_rVb5 5#Word8 x1_sVOE $s$wscalar_load_sat_sVOL"
+        },
+        {
+          "constructor_line": 14119,
+          "worker": "$s$wscalar",
+          "binder": "$s$wscalar_load_sat_sVOO",
+          "use_line": 14146,
+          "to_first_use": "} in case and64# [x1_sVOE 281474976710655#Word64] of $s$wscalar_load_sat_sVOM { __DEFAULT -> case or64# [9221683186994511872#Word64 $s$wscalar_load_sat_sVOM] of $s$wscalar_load_sat_sVON { __DEFAULT -> $wpush_rVaQ $s$wscalar_load_sat_sVON $s$wscalar_load_sat_sVOO"
+        },
+        {
+          "constructor_line": 14302,
+          "worker": "$s$wscalar",
+          "binder": "$s$wscalar_load_sat_sVP9",
+          "use_line": 14322,
+          "to_first_use": "} in case int64ToWord64# [x2_sVP1] of $s$wscalar_load_sat_sVP8 { __DEFAULT -> $wbox_rVb5 5#Word8 $s$wscalar_load_sat_sVP8 $s$wscalar_load_sat_sVP9"
+        },
+        {
+          "constructor_line": 14335,
+          "worker": "$s$wscalar",
+          "binder": "$s$wscalar_load_sat_sVPd",
+          "use_line": 14368,
+          "to_first_use": "} in case int64ToWord64# [x2_sVP1] of $s$wscalar_load_sat_sVPa { __DEFAULT -> case and64# [$s$wscalar_load_sat_sVPa 281474976710655#Word64] of $s$wscalar_load_sat_sVPb { __DEFAULT -> case or64# [9221683186994511872#Word64 $s$wscalar_load_sat_sVPb] of $s$wscalar_load_sat_sVPc { __DEFAULT -> $wpush_rVaQ $s$wscalar_load_sat_sVPc $s$wscalar_load_sat_sVPd"
+        },
+        {
+          "constructor_line": 14462,
+          "worker": "$s$wscalar",
+          "binder": "$s$wscalar_load_sat_sVPt",
+          "use_line": 14476,
+          "to_first_use": "} in $wbox_rVb5 6#Word8 wild10_sVPs $s$wscalar_load_sat_sVPt"
+        },
+        {
+          "constructor_line": 14522,
+          "worker": "$s$wscalar",
+          "binder": "$s$wscalar_load_sat_sVPy",
+          "use_line": 14538,
+          "to_first_use": "} in $watom_rVb9 bx_sVNG 7#Word8 sc_sVNb ww11_sVNq $s$wscalar_load_sat_sVPy"
+        },
+        {
+          "constructor_line": 14656,
+          "worker": "$s$wscalar",
+          "binder": "$s$wscalar_load_sat_sVPR",
+          "use_line": 14672,
+          "to_first_use": "} in $watom_rVb9 bx_sVNG 4#Word8 sc_sVNb ww11_sVNq $s$wscalar_load_sat_sVPR"
+        },
+        {
+          "constructor_line": 14705,
+          "worker": "$s$wscalar",
+          "binder": "$s$wscalar_load_sat_sVPU",
+          "use_line": 14721,
+          "to_first_use": "} in $watom_rVb9 bx_sVNG 3#Word8 sc_sVNb ww11_sVNq $s$wscalar_load_sat_sVPU"
+        },
+        {
+          "constructor_line": 14760,
+          "worker": "$s$wscalar",
+          "binder": "$s$wscalar_load_sat_sVQ1",
+          "use_line": 14773,
+          "to_first_use": "} in $wpush_rVaQ 9222246136947933184#Word64 $s$wscalar_load_sat_sVQ1"
+        },
+        {
+          "constructor_line": 14808,
+          "worker": "$s$wscalar",
+          "binder": "$s$wscalar_load_sat_sVQ8",
+          "use_line": 14821,
+          "to_first_use": "} in $wpush_rVaQ 9221964661971222528#Word64 $s$wscalar_load_sat_sVQ8"
+        },
+        {
+          "constructor_line": 14899,
+          "worker": "$s$warguments",
+          "binder": "$s$warguments_load_sat_sVSK",
+          "use_line": 14912,
+          "to_first_use": "} in lvl34_rV9j GHC.Internal.Prim.void# $s$warguments_load_sat_sVSK"
+        },
+        {
+          "constructor_line": 14925,
+          "worker": "$s$warguments",
+          "binder": "$s$warguments_load_sat_sVSL",
+          "use_line": 14939,
+          "to_first_use": "} in case $wfollowing_rV9h wild3_sVSE $s$warguments_load_sat_sVSL"
+        },
+        {
+          "constructor_line": 14998,
+          "worker": "$s$warguments",
+          "binder": "$s$warguments_load_sat_sVT1",
+          "use_line": 15012,
+          "to_first_use": "} in case $wfollowing_rV9h wild3_sVSE $s$warguments_load_sat_sVT1"
+        },
+        {
+          "constructor_line": 15035,
+          "worker": "$s$warguments",
+          "binder": "$s$warguments_load_sat_sVTf",
+          "use_line": 15048,
+          "to_first_use": "} in case $wclose_rVb4 $s$warguments_load_sat_sVTf"
+        },
+        {
+          "constructor_line": 15219,
+          "worker": "$s$wnamedBody",
+          "binder": "$s$wnamedBody_load_sat_sVQV",
+          "use_line": 15236,
+          "to_first_use": "} in case $watom_rVb9 ww12_sVQq 2#Word8 sc_sVQk ww11_sVQm $s$wnamedBody_load_sat_sVQV"
+        },
+        {
+          "constructor_line": 15375,
+          "worker": "$wnamed",
+          "binder": "$wnamed_load_sat_sVRH",
+          "use_line": 15390,
+          "to_first_use": "} in $s$wnamedBody_sVQb ww11_sVRg tag_sVRc ww21_sVRu $wnamed_load_sat_sVRH"
+        },
+        {
+          "constructor_line": 15464,
+          "worker": "$s$wvalue",
+          "binder": "$s$wvalue_load_sat_sVRZ",
+          "use_line": 15479,
+          "to_first_use": "} in src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:300:60-64> src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:39:26-30> $wnamed_sVQc Stepladder.Syntax.Slab.Typed $s$wvalue_load_sat_sVRZ"
+        },
+        {
+          "constructor_line": 15561,
+          "worker": "$s$wvalue",
+          "binder": "$s$wvalue_load_sat_sVSg",
+          "use_line": 15576,
+          "to_first_use": "} in case src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:39:14-22> $wopen_rV9G Stepladder.Syntax.Slab.Aggregate $s$wvalue_load_sat_sVSg"
+        },
+        {
+          "constructor_line": 15671,
+          "worker": "$s$wsections",
+          "binder": "$s$wsections_load_sat_sW01",
+          "use_line": 15687,
+          "to_first_use": "} in case case src_sVLK of src_tW6x [OS=OneShot] { __DEFAULT -> $wfollowing_rV9h src_tW6x $s$wsections_load_sat_sW01"
+        },
+        {
+          "constructor_line": 15751,
+          "worker": "$s$wsections",
+          "binder": "$s$wsections_load_sat_sW0o",
+          "use_line": 15763,
+          "to_first_use": "} in lvl178_rVc0 $s$wsections_load_sat_sW0o"
+        },
+        {
+          "constructor_line": 15808,
+          "worker": "$s$wsections",
+          "binder": "$s$wsections_load_sat_sW0u",
+          "use_line": 15821,
+          "to_first_use": "} in lvl34_rV9j GHC.Internal.Prim.void# $s$wsections_load_sat_sW0u"
+        },
+        {
+          "constructor_line": 15839,
+          "worker": "$s$wsections",
+          "binder": "$s$wsections_load_sat_sW0v",
+          "use_line": 15853,
+          "to_first_use": "} in case $wfollowing_rV9h wild5_sW0e $s$wsections_load_sat_sW0v"
+        },
+        {
+          "constructor_line": 15877,
+          "worker": "$s$wsections",
+          "binder": "$s$wsections_load_sat_sW0J",
+          "use_line": 15890,
+          "to_first_use": "} in case $wclose_rVb4 $s$wsections_load_sat_sW0J"
+        },
+        {
+          "constructor_line": 15912,
+          "worker": "$s$wsections",
+          "binder": "$s$wsections_load_sat_sW0W",
+          "use_line": 15923,
+          "to_first_use": "} in GHC.Internal.Types.MkSolo# [$s$wsections_load_sat_sW0W];"
+        },
+        {
+          "constructor_line": 15978,
+          "worker": "$s$wsections",
+          "binder": "$s$wsections_load_sat_sW15",
+          "use_line": 15990,
+          "to_first_use": "} in lvl178_rVc0 $s$wsections_load_sat_sW15"
+        },
+        {
+          "constructor_line": 16041,
+          "worker": "$s$wsections",
+          "binder": "$s$wsections_load_sat_sW1c",
+          "use_line": 16056,
+          "to_first_use": "} in case src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:39:72-78> $wopen_rV9G Stepladder.Syntax.Slab.Section $s$wsections_load_sat_sW1c"
+        },
+        {
+          "constructor_line": 16195,
+          "worker": "$s$wsections",
+          "binder": "$s$wsections_load_sat_sW1D",
+          "use_line": 16208,
+          "to_first_use": "} in lvl34_rV9j GHC.Internal.Prim.void# $s$wsections_load_sat_sW1D"
+        },
+        {
+          "constructor_line": 16229,
+          "worker": "$s$wsections",
+          "binder": "$s$wsections_load_sat_sW1E",
+          "use_line": 16243,
+          "to_first_use": "} in case $wfollowing_rV9h wild5_sW0e $s$wsections_load_sat_sW1E"
+        },
+        {
+          "constructor_line": 16430,
+          "worker": "$s$wsections",
+          "binder": "$s$wsections_load_sat_sW29",
+          "use_line": 16445,
+          "to_first_use": "} in case src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:39:14-22> $wopen_rV9G Stepladder.Syntax.Slab.Aggregate $s$wsections_load_sat_sW29"
+        },
+        {
+          "constructor_line": 16600,
+          "worker": "$s$wheaders",
+          "binder": "$s$wheaders_load_sat_sVTI",
+          "use_line": 16616,
+          "to_first_use": "} in case case src_sVLK of src_tW6B [OS=OneShot] { __DEFAULT -> $wfollowing_rV9h src_tW6B $s$wheaders_load_sat_sVTI"
+        },
+        {
+          "constructor_line": 16670,
+          "worker": "$s$wheaders",
+          "binder": "$s$wheaders_load_sat_sVU4",
+          "use_line": 16686,
+          "to_first_use": "} in src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:39:34-38> $s$wnamedBody_sVQb sc_sVTs Stepladder.Syntax.Slab.Named ww11_sVTH $s$wheaders_load_sat_sVU4"
+        },
+        {
+          "constructor_line": 16738,
+          "worker": "$s$wheaders",
+          "binder": "$s$wheaders_load_sat_sVU9",
+          "use_line": 16752,
+          "to_first_use": "} in case $wfollowing_rV9h wild5_sVTV $s$wheaders_load_sat_sVU9"
+        },
+        {
+          "constructor_line": 16775,
+          "worker": "$s$wheaders",
+          "binder": "$s$wheaders_load_sat_sVUn",
+          "use_line": 16788,
+          "to_first_use": "} in case $wclose_rVb4 $s$wheaders_load_sat_sVUn"
+        },
+        {
+          "constructor_line": 16997,
+          "worker": "$s$wafter",
+          "binder": "$s$wafter_load_sat_sVVa",
+          "use_line": 17009,
+          "to_first_use": "} in lvl194_rVcj $s$wafter_load_sat_sVVa"
+        },
+        {
+          "constructor_line": 17032,
+          "worker": "$s$wafter",
+          "binder": "$s$wafter_load_sat_sVVb",
+          "use_line": 17046,
+          "to_first_use": "} in case $wfollowing_rV9h wild4_sVV4 $s$wafter_load_sat_sVVb"
+        },
+        {
+          "constructor_line": 17069,
+          "worker": "$s$wafter",
+          "binder": "$s$wafter_load_sat_sVVp",
+          "use_line": 17082,
+          "to_first_use": "} in case $wclose_rVb4 $s$wafter_load_sat_sVVp"
+        },
+        {
+          "constructor_line": 17131,
+          "worker": "$s$wafter",
+          "binder": "$s$wafter_load_sat_sVVC",
+          "use_line": 17145,
+          "to_first_use": "} in case $wfollowing_rV9h wild4_sVV4 $s$wafter_load_sat_sVVC"
+        },
+        {
+          "constructor_line": 17210,
+          "worker": "$s$wafter",
+          "binder": "$s$wafter_load_sat_sVVW",
+          "use_line": 17225,
+          "to_first_use": "} in src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:353:42-46> src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:39:34-38> $wnamed_sVQc Stepladder.Syntax.Slab.Named $s$wafter_load_sat_sVVW"
+        },
+        {
+          "constructor_line": 17246,
+          "worker": "$s$wafter",
+          "binder": "$s$wafter_load_sat_sVVX",
+          "use_line": 17260,
+          "to_first_use": "} in case $wfollowing_rV9h wild4_sVVQ $s$wafter_load_sat_sVVX"
+        },
+        {
+          "constructor_line": 17283,
+          "worker": "$s$wafter",
+          "binder": "$s$wafter_load_sat_sVWb",
+          "use_line": 17296,
+          "to_first_use": "} in case $wclose_rVb4 $s$wafter_load_sat_sVWb"
+        },
+        {
+          "constructor_line": 17364,
+          "worker": "$s$wafter",
+          "binder": "$s$wafter_load_sat_sVWu",
+          "use_line": 17376,
+          "to_first_use": "} in lvl195_rVck $s$wafter_load_sat_sVWu"
+        },
+        {
+          "constructor_line": 17396,
+          "worker": "$s$wafter",
+          "binder": "$s$wafter_load_sat_sVWv",
+          "use_line": 17410,
+          "to_first_use": "} in case $wfollowing_rV9h wild4_sVWo $s$wafter_load_sat_sVWv"
+        },
+        {
+          "constructor_line": 17493,
+          "worker": "$s$wafter",
+          "binder": "$s$wafter_load_sat_sVWP",
+          "use_line": 17505,
+          "to_first_use": "} in lvl195_rVck $s$wafter_load_sat_sVWP"
+        },
+        {
+          "constructor_line": 17525,
+          "worker": "$s$wafter",
+          "binder": "$s$wafter_load_sat_sVWQ",
+          "use_line": 17539,
+          "to_first_use": "} in case $wfollowing_rV9h wild4_sVWJ $s$wafter_load_sat_sVWQ"
+        },
+        {
+          "constructor_line": 17608,
+          "worker": "$s$wafter",
+          "binder": "$s$wafter_load_sat_sVXa",
+          "use_line": 17620,
+          "to_first_use": "} in lvl195_rVck $s$wafter_load_sat_sVXa"
+        },
+        {
+          "constructor_line": 17640,
+          "worker": "$s$wafter",
+          "binder": "$s$wafter_load_sat_sVXb",
+          "use_line": 17654,
+          "to_first_use": "} in case $wfollowing_rV9h wild4_sVX4 $s$wafter_load_sat_sVXb"
+        },
+        {
+          "constructor_line": 17677,
+          "worker": "$s$wafter",
+          "binder": "$s$wafter_load_sat_sVXp",
+          "use_line": 17690,
+          "to_first_use": "} in case $wclose_rVb4 $s$wafter_load_sat_sVXp"
+        },
+        {
+          "constructor_line": 17745,
+          "worker": "$s$wafter",
+          "binder": "$s$wafter_load_sat_sVXD",
+          "use_line": 17756,
+          "to_first_use": "} in GHC.Internal.Types.MkSolo# [$s$wafter_load_sat_sVXD];"
+        },
+        {
+          "constructor_line": 17816,
+          "worker": "$s$wrecord",
+          "binder": "$s$wrecord_load_sat_sVXV",
+          "use_line": 17831,
+          "to_first_use": "} in src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:311:27-31> src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:39:34-38> $wnamed_sVQc Stepladder.Syntax.Slab.Named $s$wrecord_load_sat_sVXV"
+        },
+        {
+          "constructor_line": 17846,
+          "worker": "$s$wrecord",
+          "binder": "$s$wrecord_load_sat_sVXW",
+          "use_line": 17860,
+          "to_first_use": "} in case $wfollowing_rV9h wild3_sVXP $s$wrecord_load_sat_sVXW"
+        },
+        {
+          "constructor_line": 17882,
+          "worker": "$s$wrecord",
+          "binder": "$s$wrecord_load_sat_sVYa",
+          "use_line": 17897,
+          "to_first_use": "} in case src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:39:42-48> $wopen_rV9G Stepladder.Syntax.Slab.Complex $s$wrecord_load_sat_sVYa"
+        },
+        {
+          "constructor_line": 17918,
+          "worker": "$s$wrecord",
+          "binder": "$s$wrecord_load_sat_sVYn",
+          "use_line": 17933,
+          "to_first_use": "} in src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:310:17-21> src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:39:34-38> $wnamed_sVQc Stepladder.Syntax.Slab.Named $s$wrecord_load_sat_sVYn"
+        },
+        {
+          "constructor_line": 18001,
+          "worker": "$s$wassignments",
+          "binder": "$s$wassignments_load_sat_sVYF",
+          "use_line": 18017,
+          "to_first_use": "} in src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:419:26-33> case $l$wkeyword_gW65 src_sVLK lvl174_rVbW $s$wassignments_load_sat_sVYF"
+        },
+        {
+          "constructor_line": 18038,
+          "worker": "$s$wassignments",
+          "binder": "$s$wassignments_load_sat_sVYS",
+          "use_line": 18051,
+          "to_first_use": "} in case $wclose_rVb4 $s$wassignments_load_sat_sVYS"
+        },
+        {
+          "constructor_line": 18088,
+          "worker": "$s$wassignments",
+          "binder": "$s$wassignments_load_sat_sVZ5",
+          "use_line": 18103,
+          "to_first_use": "} in case src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:39:82-91> $wopen_rV9G Stepladder.Syntax.Slab.Assignment $s$wassignments_load_sat_sVZ5"
+        },
+        {
+          "constructor_line": 18166,
+          "worker": "$s$wassignments",
+          "binder": "$s$wassignments_load_sat_sVZw",
+          "use_line": 18179,
+          "to_first_use": "} in lvl34_rV9j GHC.Internal.Prim.void# $s$wassignments_load_sat_sVZw"
+        },
+        {
+          "constructor_line": 18196,
+          "worker": "$s$wassignments",
+          "binder": "$s$wassignments_load_sat_sVZx",
+          "use_line": 18210,
+          "to_first_use": "} in case $wfollowing_rV9h wild3_sVYz $s$wassignments_load_sat_sVZx"
+        },
+        {
+          "constructor_line": 18523,
+          "worker": "load",
+          "binder": "load_sat_sW3t",
+          "use_line": 18539,
+          "to_first_use": "} in src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:377:24-37> case $l$wkeyword_gW65 src_sVLK lvl193_rVci load_sat_sW3t"
+        },
+        {
+          "constructor_line": 18560,
+          "worker": "load",
+          "binder": "load_sat_sW3G",
+          "use_line": 18576,
+          "to_first_use": "} in src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:378:23-30> case $l$wkeyword_gW65 src_sVLK lvl192_rVcg load_sat_sW3G"
+        },
+        {
+          "constructor_line": 18597,
+          "worker": "load",
+          "binder": "load_sat_sW3T",
+          "use_line": 18612,
+          "to_first_use": "} in case src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:39:61-68> $wopen_rV9G Stepladder.Syntax.Slab.Exchange load_sat_sW3T"
+        },
+        {
+          "constructor_line": 18633,
+          "worker": "load",
+          "binder": "load_sat_sW46",
+          "use_line": 18648,
+          "to_first_use": "} in case src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:39:52-57> $wopen_rV9G Stepladder.Syntax.Slab.Header load_sat_sW46"
+        }
+      ],
+      "cmm_info_table_store_count": 68,
+      "cmm_store_lines": [
+        992,
+        1073,
+        22056,
+        22101,
+        22553,
+        22909,
+        23030,
+        23051,
+        23140,
+        23161,
+        23229,
+        23278,
+        23316,
+        23370,
+        23393,
+        23413,
+        23635,
+        23680,
+        23771,
+        23840,
+        24138,
+        24354,
+        24546,
+        24680,
+        24925,
+        25088,
+        25156,
+        25241,
+        25286,
+        25355,
+        25420,
+        25465,
+        25548,
+        25730,
+        25752,
+        25962,
+        26130,
+        26185,
+        26254,
+        26643,
+        26695,
+        26764,
+        26893,
+        26940,
+        27099,
+        27168,
+        27248,
+        27295,
+        27432,
+        27479,
+        27612,
+        27659,
+        27728,
+        27775,
+        27963,
+        28013,
+        28082,
+        28152,
+        28385,
+        28455,
+        28521,
+        28628,
+        28673,
+        28932,
+        29097,
+        29170,
+        29240,
+        29308
+      ]
+    }
+  }
+}

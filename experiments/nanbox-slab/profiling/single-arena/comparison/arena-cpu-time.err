@@ -1,0 +1,30 @@
+Events disabled
+Events enabled
+Events disabled
+  10,554,638,264 bytes allocated in the heap
+         812,488 bytes copied during GC
+   1,073,782,960 bytes maximum residency (13 sample(s))
+       1,052,496 bytes maximum slop
+            2065 MiB total memory in use (417 MiB lost due to fragmentation)
+
+                                     Tot time (elapsed)  Avg pause  Max pause
+  Gen  0      1856 colls,     0 par    0.004s   0.004s     0.0000s    0.0000s
+  Gen  1        13 colls,     0 par    0.037s   0.037s     0.0029s    0.0295s
+
+  TASKS: 4 (1 bound, 3 peak workers (3 total), using -N1)
+
+  SPARKS: 0 (0 converted, 0 overflowed, 0 dud, 0 GC'd, 0 fizzled)
+
+  INIT    time    0.000s  (  0.000s elapsed)
+  MUT     time    2.795s  (  2.797s elapsed)
+  GC      time    0.041s  (  0.041s elapsed)
+  GC SYNC time            (  0.001s elapsed)
+  EXIT    time    0.000s  (  0.000s elapsed)
+  Total   time    2.837s  (  2.839s elapsed)
+
+  Alloc rate    3,775,747,600 bytes per MUT second
+
+  Productivity  98.5% of total user, 98.5% of total elapsed
+
+[ perf record: Woken up 13 times to write data ]
+[ perf record: Captured and wrote 87.871 MB arena-cpu-time.data (2789 samples) ]

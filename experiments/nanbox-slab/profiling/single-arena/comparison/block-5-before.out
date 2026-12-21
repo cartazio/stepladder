@@ -1,0 +1,18 @@
+representation=packed-NaN-boxed-syntax-slab; input=mmap; schema-validation=none
+load_start_ns=697968481164082
+load_stop_ns=697971537239189
+load_seconds=3.056075107
+input_bytes=241522213
+input_MB_per_second=79.03019544473518
+entities=3645173
+slab_words=83762690
+slab_bytes=670101520
+pool_bytes=67954986
+root_slot_bits=9221401712101563903
+load_allocated_bytes=15652884904
+load_copied_bytes=1136512
+load_gc_elapsed_ns=7502727
+load_gc_cpu_ns=7199412
+load_collections=2997
+load_major_collections=11
+load_live_bytes_after_gc=738098184

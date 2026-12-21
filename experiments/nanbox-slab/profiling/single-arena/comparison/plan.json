@@ -1,0 +1,70 @@
+{
+  "author": "Carter Schonwald",
+  "seed": "10710759864526968982",
+  "randomization": "OS secrets.randbits(64); Python random.Random(seed).shuffle of balanced complete permutations",
+  "order": [
+    [
+      "ste",
+      "before",
+      "arena"
+    ],
+    [
+      "ste",
+      "arena",
+      "before"
+    ],
+    [
+      "arena",
+      "ste",
+      "before"
+    ],
+    [
+      "before",
+      "ste",
+      "arena"
+    ],
+    [
+      "before",
+      "arena",
+      "ste"
+    ],
+    [
+      "arena",
+      "before",
+      "ste"
+    ]
+  ],
+  "input": {
+    "path": "/home/carter/Downloads/stepladder-monsters/Voron_2.4r2_Assembly.step",
+    "bytes": 241522213,
+    "sha3_256": "ac7c5547b6d7c3a2a5a1171c1513768360d21d7899cb100c1949b0050cefedf3"
+  },
+  "arms": {
+    "before": {
+      "path": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order/dist-ste-profile-work/before/step-slab",
+      "bytes": 3030008,
+      "sha3_256": "e338b81b2fc66455f1509378e0edf48c59e434c038748d5510fed86c9cc8541f"
+    },
+    "ste": {
+      "path": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order/dist-ste-profile-work/after/step-slab",
+      "bytes": 3024200,
+      "sha3_256": "e5324c10d4f7c0f37aee4865e118a6ac270f384faf1ca8ecac56a3641c7a2d32"
+    },
+    "arena": {
+      "path": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order/dist-ste-profile-work/arena/step-slab",
+      "bytes": 3049520,
+      "sha3_256": "c5b021e426c9176980911295a9400db1566892efd65720ad2236b36f03ab90d8"
+    }
+  },
+  "flags": "-O2 -g2; no -prof; no tests",
+  "cpu": 2,
+  "RTS": [
+    "-T",
+    "-s"
+  ],
+  "environment": {
+    "PERF": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order/../usr/bin/perf",
+    "LD_LIBRARY_PATH": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order/../usr/lib64",
+    "GHCRTS": null
+  }
+}
