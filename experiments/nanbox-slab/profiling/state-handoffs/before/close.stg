@@ -1,0 +1,535 @@
+close_rV4y
+  :: forall s.
+     Stepladder.Syntax.Slab.BuildState s
+     -> Control.Monad.STE.Internal.STERep
+          s (Stepladder.Syntax.Slab.BuildState s)
+[GblId,
+ Arity=2,
+ Str=<1P(L,L,L,L,L,L,SL,L,L)><L>,
+ Cpr=1,
+ Unf=OtherCon []] =
+    {} \r [st_sVnP void_48_E]
+        src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:(243,1)-(288,24)>
+        src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:64:51-56>
+        case st_sVnP of wild_sVnR {
+        Stepladder.Syntax.Slab.BuildState bx_sVnS [Occ=Once4!]
+                                          bx1_sVnT
+                                          bx2_sVnU [Occ=Once3]
+                                          bx3_sVnV
+                                          bx4_sVnW
+                                          ds_sVnX [Occ=Once3!]
+                                          ds1_sVnY [Occ=Once1!]
+                                          ds2_sVnZ [Occ=OnceL4]
+                                          ds3_sVo0 [Occ=Once3] ->
+        case ds1_sVnY<TagVal[TagEPT]> of wild1_sVo1 {
+          Stepladder.Syntax.Slab.NoFrames ->
+              src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:244:15-44>
+              src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:244:24-44>
+              Control.Monad.STE.Internal.throwSTE1
+                  lvl64_rV4m GHC.Internal.Prim.void#;
+          Stepladder.Syntax.Slab.FrameCons tag_sVo2
+                                           bx5_sVo3 [Occ=OnceL5]
+                                           oldSlots_sVo4 [Occ=OnceL5]
+                                           bx6_sVo5 [Occ=Once2]
+                                           parents_sVo6 [Occ=OnceL5] ->
+              src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:(245,51)-(288,24)>
+              src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:247:14-28>
+              src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:64:5-16>
+              src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:246:17-31>
+              src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:63:38-49>
+              let-no-escape {
+                $w$j_sVo7 [InlPrag=[2], Occ=Once5!T[2], Dmd=MC(1,C(1,!P(L,L)))]
+                  :: GHC.Internal.Prim.State# s_aSF0
+                     -> GHC.Internal.Prim.Word8#
+                     -> (# GHC.Internal.Prim.State# s_aSF0,
+                           Stepladder.Syntax.Slab.BuildState s_aSF0 #)
+                [LclId[JoinId(2)(Nothing)], Arity=2, Str=<L><L>, Unf=OtherCon []] =
+                    {parents_sVo6, bx5_sVo3, oldSlots_sVo4, bx3_sVnV, ds2_sVnZ,
+                     tag_sVo2, ds_sVnX, bx4_sVnW, wild_sVnR} \j [void_XF ww_sVo9]
+                        src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:275:9-33>
+                        case
+                            $wreserve_rV3L ww_sVo9 bx4_sVnW wild_sVnR GHC.Internal.Prim.void#
+                        of
+                        wild2_sVoa
+                        {
+                        (#,,,,,,,,#) ww2_sVoc [Occ=OnceL2]
+                                     ww3_sVod [Occ=OnceL2]
+                                     ww4_sVoe [Occ=OnceL3]
+                                     ww5_sVof [Occ=OnceL2]
+                                     _ [Occ=Dead]
+                                     _ [Occ=Dead]
+                                     _ [Occ=Dead]
+                                     ww9_sVoj [Occ=OnceL1]
+                                     ww10_sVok [Occ=OnceL2] ->
+                        src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:(276,9)-(281,29)>
+                        src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:282:9-39>
+                        src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:283:9-51>
+                        src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:64:27-38>
+                        case +# [bx3_sVnV bx4_sVnW] of close_sat_sVoT {
+                        __DEFAULT ->
+                        let-no-escape {
+                          $j5_sVol [Occ=OnceL1!T[1], Dmd=SC(S,L)]
+                            :: GHC.Internal.Prim.State# s_aSF0
+                               -> (# GHC.Internal.Prim.State# s_aSF0,
+                                     Stepladder.Syntax.Slab.BuildState s_aSF0 #)
+                          [LclId[JoinId(1)(Nothing)], Arity=1, Str=<L>, Unf=OtherCon []] =
+                              {ww2_sVoc, ww3_sVod, ww4_sVoe, ww5_sVof, parents_sVo6, ww10_sVok,
+                               bx5_sVo3, oldSlots_sVo4, bx3_sVnV, ds2_sVnZ, ww9_sVoj,
+                               tag_sVo2} \j [void_XG]
+                                  src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:283:9-51>
+                                  src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:(123,1)-(124,26)>
+                                  src<experiments/nanbox-slab/Stepladder/Syntax/Slot.hs:92:1-27>
+                                  src<experiments/nanbox-slab/Stepladder/Syntax/Slot.hs:(87,1)-(89,57)>
+                                  let-no-escape {
+                                    $j6_sVon [Occ=Once2!T[1], Dmd=MC(1,!P(L,L))]
+                                      :: GHC.Internal.Base.String
+                                         -> (# GHC.Internal.Prim.State# s_aSF0,
+                                               Stepladder.Syntax.Slab.BuildState s_aSF0 #)
+                                    [LclId[JoinId(1)(Nothing)],
+                                     Arity=1,
+                                     Str=<S>b,
+                                     Unf=OtherCon []] =
+                                        {} \j [err_sVoo]
+                                            src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:123:22-33>
+                                            src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:123:31-33>
+                                            Control.Monad.STE.Internal.throwSTE1
+                                                err_sVoo GHC.Internal.Prim.void#;
+                                  } in 
+                                    case <# [bx3_sVnV 0#] of lwild_sVoq {
+                                      __DEFAULT ->
+                                          src<experiments/nanbox-slab/Stepladder/Syntax/Slot.hs:88:14-41>
+                                          case intToInt64# [bx3_sVnV] of close_sat_sVor {
+                                          __DEFAULT ->
+                                          case int64ToWord64# [close_sat_sVor] of close_sat_sVos {
+                                          __DEFAULT ->
+                                          case
+                                              gtWord64# [close_sat_sVos 281474976710655#Word64]
+                                          of
+                                          lwild1_sVot
+                                          { __DEFAULT ->
+                                                src<experiments/nanbox-slab/Stepladder/Syntax/Slot.hs:89:5-13>
+                                                src<experiments/nanbox-slab/Stepladder/Syntax/Slot.hs:89:17-57>
+                                                src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:124:21-26>
+                                                src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:(284,9)-(287,27)>
+                                                src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:284:25-36>
+                                                src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:(248,9)-(249,80)>
+                                                src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:(248,24)-(249,80)>
+                                                src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:249:28-35>
+                                                src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:249:53-60>
+                                                src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:249:72-78>
+                                                src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:(285,23)-(287,27)>
+                                                case tag_sVo2<TagVal[TagEPT]> of wild3_sVou {
+                                                  __DEFAULT ->
+                                                      src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:287:20-27>
+                                                      src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:288:9-24>
+                                                      src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:(213,1)-(215,52)>
+                                                      src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:214:20-38>
+                                                      src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:64:5-16>
+                                                      src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:215:20-50>
+                                                      src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:124:26>
+                                                      src<experiments/nanbox-slab/Stepladder/Syntax/Slot.hs:89:23-57>
+                                                      src<experiments/nanbox-slab/Stepladder/Syntax/Slot.hs:92:22-27>
+                                                      src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:64:27-38>
+                                                      case
+                                                          intToInt64# [bx3_sVnV]
+                                                      of
+                                                      close_sat_sVow
+                                                      {
+                                                      __DEFAULT ->
+                                                      case
+                                                          int64ToWord64# [close_sat_sVow]
+                                                      of
+                                                      close_sat_sVox
+                                                      {
+                                                      __DEFAULT ->
+                                                      case
+                                                          or64# [9221401712017801216#Word64
+                                                                 close_sat_sVox]
+                                                      of
+                                                      close_sat_sVoy
+                                                      {
+                                                      __DEFAULT ->
+                                                      let {
+                                                        close_sat_sVoz [Occ=Once1, Dmd=SL]
+                                                          :: Stepladder.Syntax.Slab.Slots
+                                                        [LclId, Unf=OtherCon []] =
+                                                            Stepladder.Syntax.Slab.SlotCons! [close_sat_sVoy
+                                                                                              oldSlots_sVo4];
+                                                      } in 
+                                                        case +# [bx5_sVo3 1#] of close_sat_sVov {
+                                                        __DEFAULT ->
+                                                        let {
+                                                          close_sat_sVoA [Occ=Once1]
+                                                            :: Stepladder.Syntax.Slab.BuildState
+                                                                 s_aSF0
+                                                          [LclId, Unf=OtherCon []] =
+                                                              Stepladder.Syntax.Slab.BuildState! [ww2_sVoc
+                                                                                                  ww3_sVod
+                                                                                                  ww4_sVoe
+                                                                                                  ww5_sVof
+                                                                                                  close_sat_sVov
+                                                                                                  close_sat_sVoz
+                                                                                                  parents_sVo6
+                                                                                                  ww9_sVoj
+                                                                                                  ww10_sVok];
+                                                        } in 
+                                                          GHC.Internal.Types.MkSolo# [close_sat_sVoA];
+                                                        };
+                                                      };
+                                                      };
+                                                      };
+                                                  Stepladder.Syntax.Slab.Header ->
+                                                      src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:286:25-100>
+                                                      src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:286:53-98>
+                                                      src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:65:5-18>
+                                                      src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:288:9-24>
+                                                      src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:(213,1)-(215,52)>
+                                                      src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:214:20-38>
+                                                      src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:64:5-16>
+                                                      src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:215:20-50>
+                                                      src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:124:26>
+                                                      src<experiments/nanbox-slab/Stepladder/Syntax/Slot.hs:89:23-57>
+                                                      src<experiments/nanbox-slab/Stepladder/Syntax/Slot.hs:92:22-27>
+                                                      src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:64:27-38>
+                                                      let {
+                                                        close_sat_sVoG [Occ=Once1, Dmd=SL]
+                                                          :: Stepladder.Syntax.Slab.Roots
+                                                        [LclId, Unf=OtherCon []] =
+                                                            Stepladder.Syntax.Slab.RootCons! [bx3_sVnV
+                                                                                              ds2_sVnZ];
+                                                      } in 
+                                                        case
+                                                            intToInt64# [bx3_sVnV]
+                                                        of
+                                                        close_sat_sVoC
+                                                        {
+                                                        __DEFAULT ->
+                                                        case
+                                                            int64ToWord64# [close_sat_sVoC]
+                                                        of
+                                                        close_sat_sVoD
+                                                        {
+                                                        __DEFAULT ->
+                                                        case
+                                                            or64# [9221401712017801216#Word64
+                                                                   close_sat_sVoD]
+                                                        of
+                                                        close_sat_sVoE
+                                                        {
+                                                        __DEFAULT ->
+                                                        let {
+                                                          close_sat_sVoF [Occ=Once1, Dmd=SL]
+                                                            :: Stepladder.Syntax.Slab.Slots
+                                                          [LclId, Unf=OtherCon []] =
+                                                              Stepladder.Syntax.Slab.SlotCons! [close_sat_sVoE
+                                                                                                oldSlots_sVo4];
+                                                        } in 
+                                                          case +# [bx5_sVo3 1#] of close_sat_sVoB {
+                                                          __DEFAULT ->
+                                                          let {
+                                                            close_sat_sVoH [Occ=Once1]
+                                                              :: Stepladder.Syntax.Slab.BuildState
+                                                                   s_aSF0
+                                                            [LclId, Unf=OtherCon []] =
+                                                                Stepladder.Syntax.Slab.BuildState! [ww2_sVoc
+                                                                                                    ww3_sVod
+                                                                                                    ww4_sVoe
+                                                                                                    ww5_sVof
+                                                                                                    close_sat_sVoB
+                                                                                                    close_sat_sVoF
+                                                                                                    parents_sVo6
+                                                                                                    close_sat_sVoG
+                                                                                                    ww10_sVok];
+                                                          } in 
+                                                            GHC.Internal.Types.MkSolo# [close_sat_sVoH];
+                                                          };
+                                                        };
+                                                        };
+                                                        };
+                                                };
+                                            1# ->
+                                                src<experiments/nanbox-slab/Stepladder/Syntax/Slot.hs:88:45-87>
+                                                $j6_sVon Stepladder.Syntax.Slot.intBoxSlot2;
+                                          };
+                                          };
+                                          };
+                                      1# ->
+                                          src<experiments/nanbox-slab/Stepladder/Syntax/Slot.hs:88:45-87>
+                                          $j6_sVon Stepladder.Syntax.Slot.intBoxSlot2;
+                                    };
+                        } in 
+                          let-no-escape {
+                            Rec {
+                            $wfill_sVoI [InlPrag=[2],
+                                         Occ=LoopBreakerT[3],
+                                         Dmd=SC(S,C(1,C(1,!P(L,L))))]
+                              :: GHC.Internal.Prim.Int#
+                                 -> Stepladder.Syntax.Slab.Slots
+                                 -> GHC.Internal.Prim.State# s_aSF0
+                                 -> (# GHC.Internal.Prim.State# s_aSF0,
+                                       Stepladder.Syntax.Slab.BuildState s_aSF0 #)
+                            [LclId[JoinId(3)(Just [~, !])],
+                             Arity=3,
+                             Str=<L><1L><L>,
+                             Unf=OtherCon []] =
+                                {$wfill_sVoI, ww4_sVoe, bx3_sVnV, $j5_sVol} \j [ww11_sVoJ
+                                                                                ds4_sVoK
+                                                                                void_XG]
+                                    src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:(276,13)-(281,29)>
+                                    case ds4_sVoK<TagVal[TagEPT]> of wild3_sVoM {
+                                      Stepladder.Syntax.Slab.NoSlots ->
+                                          src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:277:17-25>
+                                          case ==# [ww11_sVoJ bx3_sVnV] of lwild_sVoN {
+                                            __DEFAULT ->
+                                                src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:278:17-25>
+                                                src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:278:29-66>
+                                                src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:278:38-66>
+                                                Control.Monad.STE.Internal.throwSTE1
+                                                    lvl66_rV4o GHC.Internal.Prim.void#;
+                                            1# ->
+                                                src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:277:29-35>
+                                                $j5_sVol GHC.Internal.Prim.void#;
+                                          };
+                                      Stepladder.Syntax.Slab.SlotCons bx7_sVoP [Occ=Once1]
+                                                                      rest_sVoQ [Occ=Once1] ->
+                                          src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:(279,44)-(281,29)>
+                                          src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:63:5-10>
+                                          src<experiments/nanbox-slab/Stepladder/Syntax/Slot.hs:24:31-38>
+                                          case
+                                              writeWord64Array# [ww4_sVoe
+                                                                 ww11_sVoJ
+                                                                 bx7_sVoP
+                                                                 GHC.Internal.Prim.void#]
+                                          of
+                                          s'#_sVoR
+                                          {
+                                          (##) ->
+                                          src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:281:15-29>
+                                          case -# [ww11_sVoJ 1#] of close_sat_sVoS {
+                                          __DEFAULT ->
+                                          $wfill_sVoI
+                                              close_sat_sVoS rest_sVoQ GHC.Internal.Prim.void#;
+                                          };
+                                          };
+                                    };
+                            end Rec }
+                          } in  $wfill_sVoI close_sat_sVoT ds_sVnX GHC.Internal.Prim.void#;
+                        };
+                        };
+              } in 
+                case tag_sVo2<TagVal[TagEPT]> of wild2_sVoU {
+                  __DEFAULT ->
+                      src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:(266,12)-(288,24)>
+                      $w$j_sVo7 GHC.Internal.Prim.void# 0#Word8;
+                  Stepladder.Syntax.Slab.Typed ->
+                      src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:(266,12)-(288,24)>
+                      case bx4_sVnW<TagVal[TagEPT]> of wild3_sVoV {
+                        __DEFAULT ->
+                            src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:269:29-91>
+                            lvl69_rV4r bx_sVnS GHC.Internal.Prim.void#;
+                        2# ->
+                            src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:270:19-27>
+                            src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:270:32-37>
+                            $w$j_sVo7 GHC.Internal.Prim.void# 1#Word8;
+                      };
+                  Stepladder.Syntax.Slab.Named ->
+                      src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:(266,12)-(288,24)>
+                      $w$j_sVo7 GHC.Internal.Prim.void# 1#Word8;
+                  Stepladder.Syntax.Slab.Complex ->
+                      src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:(266,12)-(288,24)>
+                      $w$j_sVo7 GHC.Internal.Prim.void# 8#Word8;
+                  Stepladder.Syntax.Slab.Exchange ->
+                      src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:(263,19)-(265,49)>
+                      src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:64:27-38>
+                      let-no-escape {
+                        fail_sVoX [Occ=Once2!T[1], Dmd=MC(1,!P(L,L))]
+                          :: (# #)
+                             -> (# GHC.Internal.Prim.State# s_aSF0,
+                                   Stepladder.Syntax.Slab.BuildState s_aSF0 #)
+                        [LclId[JoinId(1)(Nothing)], Arity=1, Str=<A>x, Unf=OtherCon []] =
+                            {} \j [void_XF]
+                                src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:265:14-49>
+                                lvl72_rV4u GHC.Internal.Prim.void#;
+                      } in 
+                        case ds_sVnX<TagVal[TagEPT]> of wild3_sVoZ {
+                          Stepladder.Syntax.Slab.NoSlots ->
+                              fail_sVoX GHC.Internal.Types.(##);
+                          Stepladder.Syntax.Slab.SlotCons bx7_sVp0 [Occ=Once1]
+                                                          ds4_sVp1 [Occ=Once1!] ->
+                              case ds4_sVp1<TagVal[TagEPT]> of wild4_sVp2 {
+                                Stepladder.Syntax.Slab.NoSlots ->
+                                    src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:264:36-59>
+                                    src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:(213,1)-(215,52)>
+                                    src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:(248,9)-(249,80)>
+                                    src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:(248,24)-(249,80)>
+                                    src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:249:28-35>
+                                    src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:249:53-60>
+                                    src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:249:72-78>
+                                    src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:214:20-38>
+                                    src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:64:5-16>
+                                    src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:215:20-50>
+                                    src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:64:27-38>
+                                    let {
+                                      close_sat_sVp4 [Occ=Once1, Dmd=SL]
+                                        :: Stepladder.Syntax.Slab.Slots
+                                      [LclId, Unf=OtherCon []] =
+                                          Stepladder.Syntax.Slab.SlotCons! [bx7_sVp0 oldSlots_sVo4];
+                                    } in 
+                                      case +# [bx5_sVo3 1#] of close_sat_sVp3 {
+                                      __DEFAULT ->
+                                      let {
+                                        close_sat_sVp5 [Occ=Once1]
+                                          :: Stepladder.Syntax.Slab.BuildState s_aSF0
+                                        [LclId, Unf=OtherCon []] =
+                                            Stepladder.Syntax.Slab.BuildState! [bx_sVnS
+                                                                                bx1_sVnT
+                                                                                bx2_sVnU
+                                                                                bx3_sVnV
+                                                                                close_sat_sVp3
+                                                                                close_sat_sVp4
+                                                                                parents_sVo6
+                                                                                ds2_sVnZ
+                                                                                ds3_sVo0];
+                                      } in  GHC.Internal.Types.MkSolo# [close_sat_sVp5];
+                                      };
+                                Stepladder.Syntax.Slab.SlotCons _ [Occ=Dead] _ [Occ=Dead] ->
+                                    fail_sVoX GHC.Internal.Types.(##);
+                              };
+                        };
+                  Stepladder.Syntax.Slab.Section ->
+                      src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:(251,18)-(262,70)>
+                      src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:64:27-38>
+                      let-no-escape {
+                        fail_sVp8 [Occ=Once2!T[1], Dmd=MC(1,!P(L,L))]
+                          :: (# #)
+                             -> (# GHC.Internal.Prim.State# s_aSF0,
+                                   Stepladder.Syntax.Slab.BuildState s_aSF0 #)
+                        [LclId[JoinId(1)(Nothing)], Arity=1, Str=<A>x, Unf=OtherCon []] =
+                            {} \j [void_XF]
+                                src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:262:14-70>
+                                lvl75_rV4x GHC.Internal.Prim.void#;
+                      } in 
+                        case ds_sVnX<TagVal[TagEPT]> of wild3_sVpa {
+                          Stepladder.Syntax.Slab.NoSlots ->
+                              fail_sVp8 GHC.Internal.Types.(##);
+                          Stepladder.Syntax.Slab.SlotCons bx7_sVpb ds4_sVpc [Occ=Once1!] ->
+                              case ds4_sVpc<TagVal[TagEPT]> of wild4_sVpd {
+                                Stepladder.Syntax.Slab.NoSlots ->
+                                    src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:(252,40)-(261,38)>
+                                    src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:(253,24)-(255,44)>
+                                    src<experiments/nanbox-slab/Stepladder/Syntax/Slot.hs:101:1-23>
+                                    src<experiments/nanbox-slab/Stepladder/Syntax/Slot.hs:(96,1)-(98,23)>
+                                    src<experiments/nanbox-slab/Stepladder/Syntax/Slot.hs:67:1-35>
+                                    case
+                                        and64# [bx7_sVpb 18446462598732840960#Word64]
+                                    of
+                                    wild5_sVpe
+                                    { __DEFAULT ->
+                                          src<experiments/nanbox-slab/Stepladder/Syntax/Slot.hs:98:5-13>
+                                          src<experiments/nanbox-slab/Stepladder/Syntax/Slot.hs:98:17-23>
+                                          src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:255:28-44>
+                                          src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:65:5-18>
+                                          src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:(258,11)-(261,38)>
+                                          src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:(248,9)-(249,80)>
+                                          src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:(248,24)-(249,80)>
+                                          src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:249:28-35>
+                                          src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:249:53-60>
+                                          src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:249:72-78>
+                                          src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:(259,35)-(260,68)>
+                                          src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:62:21-28>
+                                          src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:261:32-36>
+                                          src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:65:31-47>
+                                          case -# [bx1_sVnT bx6_sVo5] of close_sat_sVpf {
+                                          __DEFAULT ->
+                                          let {
+                                            close_sat_sVpg [Occ=Once1, Dmd=SL]
+                                              :: Stepladder.Syntax.Slab.Sections
+                                            [LclId, Unf=OtherCon []] =
+                                                Stepladder.Syntax.Slab.SectionInfo! [bx7_sVpb
+                                                                                     close_sat_sVpf
+                                                                                     ds3_sVo0]; } in
+                                          let {
+                                            close_sat_sVph [Occ=Once1]
+                                              :: Stepladder.Syntax.Slab.BuildState s_aSF0
+                                            [LclId, Unf=OtherCon []] =
+                                                Stepladder.Syntax.Slab.BuildState! [bx_sVnS
+                                                                                    bx1_sVnT
+                                                                                    bx2_sVnU
+                                                                                    bx3_sVnV
+                                                                                    bx5_sVo3
+                                                                                    oldSlots_sVo4
+                                                                                    parents_sVo6
+                                                                                    ds2_sVnZ
+                                                                                    close_sat_sVpg];
+                                          } in  GHC.Internal.Types.MkSolo# [close_sat_sVph];
+                                          };
+                                      9221401712017801216#Word64 ->
+                                          src<experiments/nanbox-slab/Stepladder/Syntax/Slot.hs:97:23-74>
+                                          src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:254:36-74>
+                                          src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:65:5-18>
+                                          src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:(258,11)-(261,38)>
+                                          src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:(248,9)-(249,80)>
+                                          src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:(248,24)-(249,80)>
+                                          src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:249:28-35>
+                                          src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:249:53-60>
+                                          src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:249:72-78>
+                                          src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:(259,35)-(260,68)>
+                                          src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:62:21-28>
+                                          src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:261:32-36>
+                                          src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:65:31-47>
+                                          case -# [bx1_sVnT bx6_sVo5] of close_sat_sVpm {
+                                          __DEFAULT ->
+                                          let {
+                                            close_sat_sVpn [Occ=Once1, Dmd=SL]
+                                              :: Stepladder.Syntax.Slab.Sections
+                                            [LclId, Unf=OtherCon []] =
+                                                Stepladder.Syntax.Slab.SectionInfo! [bx7_sVpb
+                                                                                     close_sat_sVpm
+                                                                                     ds3_sVo0];
+                                          } in 
+                                            case word64ToWord# [bx7_sVpb] of close_sat_sVpi {
+                                            __DEFAULT ->
+                                            case
+                                                and# [close_sat_sVpi 281474976710655##]
+                                            of
+                                            close_sat_sVpj
+                                            {
+                                            __DEFAULT ->
+                                            case word2Int# [close_sat_sVpj] of close_sat_sVpk {
+                                            __DEFAULT ->
+                                            let {
+                                              close_sat_sVpl [Occ=Once1, Dmd=SL]
+                                                :: Stepladder.Syntax.Slab.Roots
+                                              [LclId, Unf=OtherCon []] =
+                                                  Stepladder.Syntax.Slab.RootCons! [close_sat_sVpk
+                                                                                    ds2_sVnZ]; } in
+                                            let {
+                                              close_sat_sVpo [Occ=Once1]
+                                                :: Stepladder.Syntax.Slab.BuildState s_aSF0
+                                              [LclId, Unf=OtherCon []] =
+                                                  Stepladder.Syntax.Slab.BuildState! [bx_sVnS
+                                                                                      bx1_sVnT
+                                                                                      bx2_sVnU
+                                                                                      bx3_sVnV
+                                                                                      bx5_sVo3
+                                                                                      oldSlots_sVo4
+                                                                                      parents_sVo6
+                                                                                      close_sat_sVpl
+                                                                                      close_sat_sVpn];
+                                            } in  GHC.Internal.Types.MkSolo# [close_sat_sVpo];
+                                            };
+                                            };
+                                            };
+                                          };
+                                    };
+                                Stepladder.Syntax.Slab.SlotCons _ [Occ=Dead] _ [Occ=Dead] ->
+                                    fail_sVp8 GHC.Internal.Types.(##);
+                              };
+                        };
+                  Stepladder.Syntax.Slab.Assignment ->
+                      src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:(266,12)-(288,24)>
+                      $w$j_sVo7 GHC.Internal.Prim.void# 11#Word8;
+                };
+        };
+        };
+

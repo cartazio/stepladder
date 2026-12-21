@@ -1,0 +1,49 @@
+{
+  "author": "Carter Schonwald",
+  "base_commit": "71177576412c1ec024f49f915f32b1a60a5c245d",
+  "branch": "experiment/nanbox-state-handoffs",
+  "compiler": "GHC 9.14.2",
+  "flags": "-O2 -g2; no -prof; no tests",
+  "stages": {
+    "before": {
+      "Slab.hs": {
+        "sha3_256": "835d4c5f6e6ad37920617d6f73911f264ccee845d572ce1ef3544a5750c0bf37",
+        "bytes": 25469
+      },
+      "step-slab": {
+        "sha3_256": "a12c981ed9debbb7cf5bec3069b701c3edc75a7a1c30f78d91c2a717d1b02cfa",
+        "bytes": 3072616
+      }
+    },
+    "return-only": {
+      "Slab.hs": {
+        "sha3_256": "173559ea1eb302c0f7d4689af642f44977c8bc3fc20601370d8c6070280b5d08",
+        "bytes": 27879
+      },
+      "step-slab": {
+        "sha3_256": "2c377bdb11a647bae63cb2aa7186653b884402415bce36bc42f494aa9e47a032",
+        "bytes": 3068096
+      }
+    },
+    "wrapped-fields": {
+      "Slab.hs": {
+        "sha3_256": "82c32665ebc04c98570712daeb50f919d1de16c90ffc5021f5bcea7999cc0bc0",
+        "bytes": 29076
+      },
+      "step-slab": {
+        "sha3_256": "34d637055d349613fd2ce09553c9f8a2a1bee1e27ba095d511dcf003629b0b27",
+        "bytes": 3078048
+      }
+    },
+    "direct": {
+      "Slab.hs": {
+        "sha3_256": "30b61fc66aaab5b5fa47457df082d21fa5d8e5d9d9a245d52e024089198fc781",
+        "bytes": 30760
+      },
+      "step-slab": {
+        "sha3_256": "69e13e247c5bda478fcb9e1b0c34336c2e2d51964818250b9b28df4359c600eb",
+        "bytes": 3075824
+      }
+    }
+  }
+}

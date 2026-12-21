@@ -1,0 +1,320 @@
+# To display the perf.data header info, please use --header/--header-only options.
+#
+#
+# Total Lost Samples: 0
+#
+# Samples: 3K of event 'cpu-clock'
+# Event count (approx.): 3164493395
+#
+# Overhead  Symbol                                                                                                IPC   [IPC Coverage]
+# ........  ....................................................................................................  ....................
+#
+     6.53%  [.] stepladderzm0zi1zi0zi0zminplacezmsyntaxzmslab_StepladderziInternalziDecimal_zdwdecodeReal_info    -      -            
+     4.56%  [.] __memmove_avx_unaligned_erms                                                                      -      -            
+            |          
+            |--3.01%--0x413902
+            |          
+            |--1.36%--0x422c11
+            |          
+             --0.19%--0x414035
+
+     3.11%  [.] evacuate1                                                                                         -      -            
+            |          
+             --3.04%--scavenge_block1
+                       scavenge_loop1
+                       scavenge_until_all_done
+                       GarbageCollect
+                       scheduleDoGC
+                       schedule
+                       scheduleWaitThread
+                       hs_main
+                       main
+                       __libc_start_call_main
+                       __libc_start_main@@GLIBC_2.34
+                       _start
+
+     2.95%  [k] do_user_addr_fault                                                                                -      -            
+            |
+            ---exc_page_fault
+               asm_exc_page_fault
+               |          
+               |--2.60%--__memmove_avx_unaligned_erms
+               |          |          
+               |           --2.50%--0x413902
+               |          
+                --0.13%--0x4169b6
+
+     2.31%  [k] clear_highpages_kasan_tagged                                                                      -      -            
+            |
+            ---post_alloc_hook
+               prep_new_page
+               get_page_from_freelist
+               |          
+                --2.22%--__alloc_frozen_pages_noprof
+                          alloc_pages_mpol
+                          vma_alloc_folio_noprof
+                          do_anonymous_page
+                          __handle_mm_fault
+                          handle_mm_fault
+                          do_user_addr_fault
+                          exc_page_fault
+                          asm_exc_page_fault
+                          |          
+                          |--1.55%--__memmove_avx_unaligned_erms
+                          |          |          
+                          |           --1.43%--0x413902
+                          |          
+                           --0.41%--0x4169b6
+
+     1.93%  [.] stg_upd_frame_info+0xffffffffffc0009e                                                             -      -            
+     1.90%  [.] stepladderzm0zi1zi0zi0zminplacezmsyntaxzmslab_StepladderziInternalziLabel_zdwdecimalLabelzh_info  -      -            
+     1.68%  [.] 0x0000000000015fc3                                                                                -      -            
+     1.55%  [.] stg_gc_noregs                                                                                     -      -            
+     1.55%  [.] 0x0000000000015f91                                                                                -      -            
+     1.52%  [.] stepladderzm0zi1zi0zi0zminplacezmsyntaxzmslab_StructuralIndex_zdwquoted_info                      -      -            
+     1.52%  [.] 0x0000000000015f8d                                                                                -      -            
+     1.49%  [.] 0x0000000000015f86                                                                                -      -            
+     1.46%  [.] 0x0000000000015fb3                                                                                -      -            
+     1.39%  [.] 0x0000000000015fc6                                                                                -      -            
+     1.39%  [.] 0x0000000000015fd9                                                                                -      -            
+     1.33%  [.] 0x0000000000015f68                                                                                -      -            
+     1.30%  [.] 0x00000000000144bc                                                                                -      -            
+     1.27%  [.] 0x0000000000013233                                                                                -      -            
+     1.27%  [.] 0x0000000000015fd6                                                                                -      -            
+     1.24%  [.] 0x0000000000015f80                                                                                -      -            
+     1.14%  [.] 0x00000000000144f9                                                                                -      -            
+     1.08%  [.] ghczminternal_GHCziInternalziBignumziInteger_integerMul_info                                      -      -            
+     0.89%  [k] folio_zero_user                                                                                   -      -            
+            |
+            ---vma_alloc_anon_folio_pmd
+               do_huge_pmd_anonymous_page
+               __handle_mm_fault
+               handle_mm_fault
+               do_user_addr_fault
+               exc_page_fault
+               asm_exc_page_fault
+               |          
+               |--0.54%--__memmove_avx_unaligned_erms
+               |          |          
+               |           --0.51%--0x413902
+               |          
+               |--0.19%--0x4169b6
+               |          
+                --0.13%--0x413b87
+
+     0.67%  [.] 0x00000000000169b2                                                                                -      -            
+     0.63%  [k] _raw_spin_unlock_irqrestore                                                                       -      -            
+            |          
+            |--0.32%--folio_batch_move_lru
+            |          folio_add_lru
+            |          |          
+            |           --0.29%--map_anon_folio_pte_nopf
+            |                     do_anonymous_page
+            |                     __handle_mm_fault
+            |                     handle_mm_fault
+            |                     do_user_addr_fault
+            |                     exc_page_fault
+            |                     asm_exc_page_fault
+            |                     |          
+            |                      --0.22%--__memmove_avx_unaligned_erms
+            |                                |          
+            |                                 --0.19%--0x413902
+            |          
+             --0.29%--__rmqueue_pcplist
+                       get_page_from_freelist
+                       __alloc_frozen_pages_noprof
+                       alloc_pages_mpol
+                       vma_alloc_folio_noprof
+                       do_anonymous_page
+                       __handle_mm_fault
+                       handle_mm_fault
+                       do_user_addr_fault
+                       exc_page_fault
+                       asm_exc_page_fault
+                       |          
+                        --0.19%--__memmove_avx_unaligned_erms
+                                  0x413902
+
+     0.63%  [.] 0x00000000000145e0                                                                                -      -            
+     0.54%  [.] __memchr_avx2                                                                                     -      -            
+            |
+            ---0x41db0c
+
+     0.48%  [.] 0x0000000000015769                                                                                -      -            
+     0.44%  [.] scavenge_block1                                                                                   -      -            
+            |
+            ---scavenge_loop1
+               scavenge_until_all_done
+               GarbageCollect
+               scheduleDoGC
+               schedule
+               scheduleWaitThread
+               hs_main
+               main
+               __libc_start_call_main
+               __libc_start_main@@GLIBC_2.34
+               _start
+
+     0.44%  [.] 0x0000000000013a68                                                                                -      -            
+     0.44%  [.] 0x00000000000144fc                                                                                -      -            
+     0.44%  [.] 0x0000000000014764                                                                                -      -            
+     0.41%  [.] 0x0000000000014502                                                                                -      -            
+     0.41%  [.] 0x0000000000014505                                                                                -      -            
+     0.41%  [.] 0x000000000001d2e4                                                                                -      -            
+     0.38%  [.] 0x000000000001450b                                                                                -      -            
+     0.38%  [.] 0x0000000000030923                                                                                -      -            
+     0.38%  [.] 0x0000000000030925                                                                                -      -            
+     0.35%  [.] 0x0000000000013adf                                                                                -      -            
+     0.35%  [.] 0x000000000002037a                                                                                -      -            
+     0.32%  [.] 0x000000000001379d                                                                                -      -            
+     0.32%  [.] 0x0000000000014704                                                                                -      -            
+     0.32%  [.] 0x000000000001dbc0                                                                                -      -            
+     0.32%  [.] 0x00000000000204fc                                                                                -      -            
+     0.29%  [.] __gmpn_tdiv_qr                                                                                    -      -            
+            |
+            ---0x4f267e
+
+     0.29%  [.] 0x00000000000132c6                                                                                -      -            
+     0.29%  [.] 0x00000000000144dd                                                                                -      -            
+     0.29%  [.] 0x00000000000263bb                                                                                -      -            
+     0.25%  [.] 0x0000000000014478                                                                                -      -            
+     0.25%  [.] 0x00000000000144c3                                                                                -      -            
+     0.25%  [.] 0x0000000000015f28                                                                                -      -            
+     0.25%  [.] 0x00000000000203bc                                                                                -      -            
+     0.25%  [.] 0x00000000000263c7                                                                                -      -            
+     0.22%  [.] ghczminternal_GHCziInternalziBignumziInteger_integerAdd_info                                      -      -            
+     0.22%  [.] popWSDeque                                                                                        -      -            
+            |
+            ---scavenge_loop1
+               scavenge_until_all_done
+               GarbageCollect
+               scheduleDoGC
+               schedule
+               scheduleWaitThread
+               hs_main
+               main
+               __libc_start_call_main
+               __libc_start_main@@GLIBC_2.34
+               _start
+
+     0.22%  [.] 0x00000000000132c8                                                                                -      -            
+     0.22%  [.] 0x0000000000014723                                                                                -      -            
+     0.22%  [.] 0x0000000000015838                                                                                -      -            
+     0.22%  [.] 0x0000000000015f21                                                                                -      -            
+     0.22%  [.] 0x0000000000015f2c                                                                                -      -            
+     0.22%  [.] 0x000000000002056b                                                                                -      -            
+     0.22%  [.] 0x0000000000020e1c                                                                                -      -            
+     0.19%  [.] ghczminternal_GHCziInternalziBignumziInteger_integerFromBigNatzh_info                             -      -            
+     0.19%  [.] ghczminternal_GHCziInternalziBignumziInteger_integerShiftLzh_info                                 -      -            
+     0.19%  [.] ghczminternal_GHCziInternalziFloat_zdwzdsfromRatzqzq_info                                         -      -            
+     0.19%  [.] integer_gmp_mpn_lshift                                                                            -      -            
+            |
+            ---ghczminternal_GHCziInternalziBignumziBigNat_bigNatShiftLzh_info
+
+     0.19%  [.] stg_newByteArrayzh                                                                                -      -            
+     0.19%  [.] 0x0000000000013235                                                                                -      -            
+     0.19%  [.] 0x0000000000013349                                                                                -      -            
+     0.19%  [.] 0x00000000000137ae                                                                                -      -            
+     0.19%  [.] 0x000000000001450f                                                                                -      -            
+     0.19%  [.] 0x00000000000145fc                                                                                -      -            
+     0.19%  [.] 0x0000000000014841                                                                                -      -            
+     0.19%  [.] 0x000000000001641c                                                                                -      -            
+     0.19%  [.] 0x00000000000169b6                                                                                -      -            
+     0.19%  [.] 0x000000000002117c                                                                                -      -            
+     0.19%  [.] 0x00000000000263ac                                                                                -      -            
+     0.19%  [.] 0x0000000000030918                                                                                -      -            
+     0.16%  [k] get_page_from_freelist                                                                            -      -            
+            |
+            ---__alloc_frozen_pages_noprof
+               alloc_pages_mpol
+               |          
+                --0.13%--vma_alloc_folio_noprof
+                          do_anonymous_page
+                          __handle_mm_fault
+                          handle_mm_fault
+                          do_user_addr_fault
+                          exc_page_fault
+                          asm_exc_page_fault
+
+     0.16%  [.] ghczminternal_GHCziInternalziBignumziBigNat_bigNatCompare_info                                    -      -            
+     0.16%  [.] ghczminternal_GHCziInternalziBignumziBigNat_bigNatShiftLzh_info                                   -      -            
+     0.16%  [.] ghczminternal_GHCziInternalziBignumziInteger_integerQuotRemzh_info                                -      -            
+     0.16%  [.] 0x000000000001320b                                                                                -      -            
+     0.16%  [.] 0x0000000000013215                                                                                -      -            
+     0.16%  [.] 0x0000000000013338                                                                                -      -            
+     0.16%  [.] 0x00000000000137aa                                                                                -      -            
+     0.16%  [.] 0x00000000000137b1                                                                                -      -            
+     0.16%  [.] 0x0000000000015ed5                                                                                -      -            
+     0.16%  [.] 0x00000000000165d9                                                                                -      -            
+     0.16%  [.] 0x00000000000169bb                                                                                -      -            
+     0.16%  [.] 0x000000000001d16a                                                                                -      -            
+     0.16%  [.] 0x000000000001d1cf                                                                                -      -            
+     0.16%  [.] 0x000000000001d28c                                                                                -      -            
+     0.16%  [.] 0x000000000001d29c                                                                                -      -            
+     0.16%  [.] 0x00000000000203b3                                                                                -      -            
+     0.16%  [.] 0x0000000000020819                                                                                -      -            
+     0.16%  [.] 0x00000000000212b8                                                                                -      -            
+     0.16%  [.] 0x0000000000021c0c                                                                                -      -            
+     0.13%  [k] __handle_mm_fault                                                                                 -      -            
+            |
+            ---handle_mm_fault
+               do_user_addr_fault
+               exc_page_fault
+               asm_exc_page_fault
+
+     0.13%  [.] __memset_avx2_unaligned_erms                                                                      -      -            
+     0.13%  [k] __rmqueue_pcplist                                                                                 -      -            
+            |
+            ---get_page_from_freelist
+               __alloc_frozen_pages_noprof
+               alloc_pages_mpol
+               vma_alloc_folio_noprof
+               do_anonymous_page
+               __handle_mm_fault
+               handle_mm_fault
+               do_user_addr_fault
+               exc_page_fault
+               asm_exc_page_fault
+
+     0.13%  [.] ghczminternal_GHCziInternalziBignumziInteger_integerCompare_info                                  -      -            
+     0.13%  [k] mas_walk                                                                                          -      -            
+            |
+            ---lock_vma_under_rcu
+               do_user_addr_fault
+               exc_page_fault
+               asm_exc_page_fault
+
+     0.13%  [.] stg_shrinkMutableByteArrayzh                                                                      -      -            
+     0.13%  [.] 0x0000000000013778                                                                                -      -            
+     0.13%  [.] 0x00000000000139ca                                                                                -      -            
+     0.13%  [.] 0x0000000000013a5f                                                                                -      -            
+     0.13%  [.] 0x0000000000013b8c                                                                                -      -            
+     0.13%  [.] 0x0000000000013cc6                                                                                -      -            
+     0.13%  [.] 0x0000000000013f8a                                                                                -      -            
+     0.13%  [.] 0x0000000000014042                                                                                -      -            
+     0.13%  [.] 0x0000000000014052                                                                                -      -            
+     0.13%  [.] 0x0000000000014532                                                                                -      -            
+     0.13%  [.] 0x00000000000145dc                                                                                -      -            
+     0.13%  [.] 0x00000000000145e4                                                                                -      -            
+     0.13%  [.] 0x0000000000014600                                                                                -      -            
+     0.13%  [.] 0x000000000001474d                                                                                -      -            
+     0.13%  [.] 0x0000000000014768                                                                                -      -            
+     0.13%  [.] 0x000000000001480e                                                                                -      -            
+     0.13%  [.] 0x0000000000015ef1                                                                                -      -            
+     0.13%  [.] 0x0000000000015f72                                                                                -      -            
+     0.13%  [.] 0x0000000000015f7a                                                                                -      -            
+     0.13%  [.] 0x000000000001d27d                                                                                -      -            
+     0.13%  [.] 0x000000000001d32c                                                                                -      -            
+     0.13%  [.] 0x000000000001d440                                                                                -      -            
+     0.13%  [.] 0x000000000001d515                                                                                -      -            
+     0.13%  [.] 0x000000000001dae0                                                                                -      -            
+     0.13%  [.] 0x00000000000211e0                                                                                -      -            
+     0.13%  [.] 0x0000000000021b19                                                                                -      -            
+     0.13%  [.] 0x0000000000021b31                                                                                -      -            
+     0.13%  [.] 0x00000000000263be                                                                                -      -            
+     0.13%  [.] 0x000000000003097e                                                                                -      -            
+
+
+#
+# (Cannot load tips.txt file, please install perf!)
+#

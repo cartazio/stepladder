@@ -1,0 +1,166 @@
+$wensure_rViZ
+  :: forall s.
+     GHC.Internal.Prim.Int#
+     -> Stepladder.Syntax.Slab.BuildState s
+     -> GHC.Internal.Prim.State# s
+     -> (# GHC.Internal.Prim.State# s,
+           Stepladder.Syntax.Slab.BuildState s #)
+[GblId[StrictWorker([~, !])],
+ Arity=3,
+ Str=<L><1L><L>,
+ Unf=OtherCon []] =
+    {} \r [ww_sVs5 st_sVs6 void_48_E]
+        src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:(222,1)-(234,31)>
+        src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:64:5-10>
+        case st_sVs6<TagVal[TagEPT]> of wild_sVs8 {
+        Stepladder.Syntax.Slab.BuildState bx_sVs9 [Occ=OnceL1]
+                                          bx1_sVsa [Occ=OnceL1]
+                                          bx2_sVsb
+                                          bx3_sVsc
+                                          bx4_sVsd [Occ=OnceL1]
+                                          ds_sVse [Occ=OnceL1]
+                                          ds1_sVsf [Occ=OnceL1]
+                                          ds2_sVsg [Occ=OnceL1]
+                                          ds3_sVsh [Occ=OnceL1] ->
+        src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:224:3-40>
+        src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:224:19-40>
+        src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:225:3-82>
+        src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:(226,3)-(234,31)>
+        case
+            getSizeofMutableByteArray# [bx2_sVsb GHC.Internal.Prim.void#]
+        of
+        wild1_sVsi
+        {
+        GHC.Internal.Types.MkSolo# n#_sVsk [Occ=Once1] ->
+        let-no-escape {
+          $j5_sVsl [Occ=Once2T[0], Dmd=M!P(S,S)]
+            :: (# GHC.Internal.Prim.State# s_sUIz,
+                  Stepladder.Syntax.Slab.BuildState s_sUIz #)
+          [LclId[JoinId(0)(Nothing)], Str=b, Unf=OtherCon []] =
+              {} \j []
+                  src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:225:51-82>
+                  lvl40_rViY GHC.Internal.Prim.void#;
+        } in 
+          case <# [ww_sVs5 0#] of lwild_sVsn {
+            __DEFAULT ->
+                src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:225:23-48>
+                case ># [ww_sVs5 1152921504606846975#] of lwild1_sVso {
+                  __DEFAULT ->
+                      case quotInt# [n#_sVsk 8#] of ipv_sVsp {
+                      __DEFAULT ->
+                      src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:(226,3)-(234,31)>
+                      case <=# [ww_sVs5 ipv_sVsp] of lwild2_sVsq {
+                        __DEFAULT ->
+                            src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:(226,43)-(234,31)>
+                            let-no-escape {
+                              $w$j_sVsr [InlPrag=[2], Occ=OnceL1!T[2], Dmd=SC(S,C(1,L))]
+                                :: GHC.Internal.Prim.State# s_sUIz
+                                   -> GHC.Internal.Prim.Int#
+                                   -> (# GHC.Internal.Prim.State# s_sUIz,
+                                         Stepladder.Syntax.Slab.BuildState s_sUIz #)
+                              [LclId[JoinId(2)(Nothing)], Arity=2, Str=<L><L>, Unf=OtherCon []] =
+                                  {bx_sVs9, bx1_sVsa, bx3_sVsc, bx4_sVsd, ds_sVse, ds1_sVsf,
+                                   ds2_sVsg, ds3_sVsh, bx2_sVsb} \j [void_XF ww1_sVst]
+                                      src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:232:5-32>
+                                      case *# [8# ww1_sVst] of $wensure_sat_sVsu {
+                                      __DEFAULT ->
+                                      case
+                                          newByteArray# [$wensure_sat_sVsu GHC.Internal.Prim.void#]
+                                      of
+                                      ds4_sVsv
+                                      {
+                                      GHC.Internal.Types.MkSolo# ipv3_sVsx ->
+                                      src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:233:5-66>
+                                      src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:234:5-31>
+                                      src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:64:5-10>
+                                      src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:64:38-49>
+                                      case *# [8# bx3_sVsc] of $wensure_sat_sVsy {
+                                      __DEFAULT ->
+                                      case
+                                          copyMutableByteArrayNonOverlapping# [bx2_sVsb
+                                                                               0#
+                                                                               ipv3_sVsx
+                                                                               0#
+                                                                               $wensure_sat_sVsy
+                                                                               GHC.Internal.Prim.void#]
+                                      of
+                                      s'#1_sVsz
+                                      {
+                                      (##) ->
+                                      src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:234:5-31>
+                                      src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:234:27-29>
+                                      let {
+                                        $wensure_sat_sVsA [Occ=Once1]
+                                          :: Stepladder.Syntax.Slab.BuildState s_sUIz
+                                        [LclId, Unf=OtherCon []] =
+                                            Stepladder.Syntax.Slab.BuildState! [bx_sVs9
+                                                                                bx1_sVsa
+                                                                                ipv3_sVsx
+                                                                                bx3_sVsc
+                                                                                bx4_sVsd
+                                                                                ds_sVse
+                                                                                ds1_sVsf
+                                                                                ds2_sVsg
+                                                                                ds3_sVsh];
+                                      } in  GHC.Internal.Types.MkSolo# [$wensure_sat_sVsA];
+                                      };
+                                      };
+                                      };
+                                      };
+                            } in 
+                              let-no-escape {
+                                Rec {
+                                $wgrow_sVsB [InlPrag=[2],
+                                             Occ=LoopBreakerT[2],
+                                             Dmd=SC(S,C(1,!P(L,L)))]
+                                  :: GHC.Internal.Prim.Int#
+                                     -> GHC.Internal.Prim.State# s_sUIz
+                                     -> (# GHC.Internal.Prim.State# s_sUIz,
+                                           Stepladder.Syntax.Slab.BuildState s_sUIz #)
+                                [LclId[JoinId(2)(Nothing)], Arity=2, Str=<L><L>, Unf=OtherCon []] =
+                                    {$wgrow_sVsB, $w$j_sVsr, ww_sVs5} \j [ww1_sVsC void_XF]
+                                        src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:(227,9)-(230,34)>
+                                        src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:228:13-23>
+                                        case >=# [ww1_sVsC ww_sVs5] of lwild3_sVsE {
+                                          __DEFAULT ->
+                                              src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:229:13-34>
+                                              case
+                                                  ># [ww1_sVsC 576460752303423487#]
+                                              of
+                                              lwild4_sVsF
+                                              { __DEFAULT ->
+                                                    src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:230:13-21>
+                                                    src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:230:25-34>
+                                                    case *# [ww1_sVsC 2#] of $wensure_sat_sVsG {
+                                                    __DEFAULT ->
+                                                    $wgrow_sVsB
+                                                        $wensure_sat_sVsG GHC.Internal.Prim.void#;
+                                                    };
+                                                1# ->
+                                                    src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:229:38-71>
+                                                    src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:229:47-71>
+                                                    Control.Monad.STE.Internal.throwSTE1
+                                                        lvl37_rViV GHC.Internal.Prim.void#;
+                                              };
+                                          1# ->
+                                              src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:228:27-32>
+                                              $w$j_sVsr GHC.Internal.Prim.void# ww1_sVsC;
+                                        };
+                                end Rec }
+                              } in  $wgrow_sVsB ipv_sVsp GHC.Internal.Prim.void#;
+                        1# ->
+                            src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:226:30-36>
+                            GHC.Internal.Types.MkSolo# [wild_sVs8];
+                      };
+                      };
+                  1# -> $j5_sVsl<TagVal[TagEPT]>;
+                };
+            1# -> $j5_sVsl<TagVal[TagEPT]>;
+          };
+        };
+        };
+
+lvl42_rVj1 :: [GHC.Internal.Types.Char]
+[GblId] =
+    {} \u [] GHC.Internal.CString.unpackCString# lvl41_rVj0;
+

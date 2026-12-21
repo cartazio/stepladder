@@ -1,0 +1,261 @@
+$wbox_rVnU
+  :: forall s.
+     GHC.Internal.Prim.Word8#
+     -> GHC.Internal.Prim.Word64#
+     -> Stepladder.Syntax.Slab.BuildHandoff# s
+     -> Stepladder.Syntax.Slab.BuildHandoff# s
+[GblId[StrictWorker([])],
+ Arity=3,
+ Str=<L><L><1!P(L,L,L,L,L,L,SL,SL,SL,SL)>,
+ Unf=OtherCon []] =
+    {} \r [ww_sVHg
+           ww1_sVHh
+           us_gWh8
+           us_gWh9
+           us_gWha
+           us_gWhb
+           us_gWhc
+           us_gWhd
+           us_gWhe
+           us_gWhf
+           us_gWhg]
+        src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:(323,1)-(331,20)>
+        src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:(83,1)-(88,63)>
+        src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:(326,17)-(331,20)>
+        src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:327:19-33>
+        src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:64:38-49>
+        case us_gWhg of wild1_sVHu {
+        __DEFAULT ->
+        case us_gWhf of wild2_sVHv {
+        __DEFAULT ->
+        case us_gWhe of wild3_sVHw {
+        __DEFAULT ->
+        case us_gWhd of wild4_sVHx {
+        __DEFAULT ->
+        src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:328:7-100>
+        src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:(75,1)-(80,87)>
+        src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:324:56-57>
+        src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:324:60-64>
+        src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:84:6-10>
+        case
+            $wreserve_rVnF
+                ww_sVHg
+                1#
+                us_gWh8
+                us_gWh9
+                us_gWha
+                us_gWhb
+                us_gWhc
+                us_gWhd
+                us_gWhe
+                us_gWhf
+                us_gWhg
+        of
+        ds_sVHy
+        {
+        (#,,,,,,,,#) ipv1_sVHA [Occ=Once2]
+                     ipv2_sVHB [Occ=Once2]
+                     ipv3_sVHC
+                     ipv4_sVHD [Occ=Once2]
+                     ipv5_sVHE [Occ=Once2]
+                     ipv6_sVHF [Occ=Once1]
+                     ipv7_sVHG [Occ=Once1]
+                     ipv8_sVHH [Occ=Once1]
+                     ipv9_sVHI [Occ=Once1] ->
+        src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:(83,1)-(88,63)>
+        case ipv9_sVHI of wild5_sVHJ {
+        __DEFAULT ->
+        case ipv8_sVHH of wild6_sVHK {
+        __DEFAULT ->
+        case ipv7_sVHG of wild7_sVHL {
+        __DEFAULT ->
+        case ipv6_sVHF of wild8_sVHM {
+        __DEFAULT ->
+        src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:84:6-10>
+        case +# [us_gWhb 1#] of $wbox_sat_sVHN {
+        __DEFAULT ->
+        case
+            writeWord64Array# [ipv3_sVHC
+                               $wbox_sat_sVHN
+                               ww1_sVHh
+                               GHC.Internal.Prim.void#]
+        of
+        s'#_sVHO
+        {
+        (##) ->
+        src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:330:27-30>
+        src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:330:35>
+        let-no-escape {
+          $j5_sVHP [Occ=Once4!T[1], Dmd=MC(1,L)]
+            :: GHC.Internal.Base.String
+               -> Stepladder.Syntax.Slab.BuildHandoff# s_sUON
+          [LclId[JoinId(1)(Nothing)], Arity=1, Str=<S>b, Unf=OtherCon []] =
+              {} \j [err_sVHQ]
+                  src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:146:22-33>
+                  src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:146:31-33>
+                  Control.Monad.STE.Internal.throwSTE1
+                      err_sVHQ GHC.Internal.Prim.void#;
+        } in 
+          case word8ToWord# [ww_sVHg] of wild9_sVHS {
+            __DEFAULT ->
+                src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:330:76-100>
+                src<experiments/nanbox-slab/Stepladder/Syntax/Slot.hs:92:1-27>
+                src<experiments/nanbox-slab/Stepladder/Syntax/Slot.hs:(87,1)-(89,57)>
+                case <# [us_gWhb 0#] of lwild_sVHT {
+                  __DEFAULT ->
+                      src<experiments/nanbox-slab/Stepladder/Syntax/Slot.hs:88:14-41>
+                      case intToInt64# [us_gWhb] of $wbox_sat_sVHU {
+                      __DEFAULT ->
+                      case int64ToWord64# [$wbox_sat_sVHU] of $wbox_sat_sVHV {
+                      __DEFAULT ->
+                      case
+                          gtWord64# [$wbox_sat_sVHV 281474976710655#Word64]
+                      of
+                      lwild1_sVHW
+                      { __DEFAULT ->
+                            src<experiments/nanbox-slab/Stepladder/Syntax/Slot.hs:89:5-13>
+                            src<experiments/nanbox-slab/Stepladder/Syntax/Slot.hs:89:17-57>
+                            src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:147:21-26>
+                            src<experiments/nanbox-slab/Stepladder/Syntax/Slot.hs:92:22-27>
+                            src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:(75,1)-(80,87)>
+                            src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:241:34-50>
+                            src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:65:27-38>
+                            case intToInt64# [us_gWhb] of $wbox_sat_sVHY {
+                            __DEFAULT ->
+                            case int64ToWord64# [$wbox_sat_sVHY] of $wbox_sat_sVHZ {
+                            __DEFAULT ->
+                            case
+                                or64# [9221401712017801216#Word64 $wbox_sat_sVHZ]
+                            of
+                            $wbox_sat_sVI0
+                            {
+                            __DEFAULT ->
+                            let {
+                              $wbox_sat_sVI1 [Occ=Once1] :: Stepladder.Syntax.Slab.Slots
+                              [LclId, Unf=OtherCon []] =
+                                  Stepladder.Syntax.Slab.SlotCons! [$wbox_sat_sVI0 wild8_sVHM];
+                            } in 
+                              src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:80:47-53>
+                              case +# [ipv5_sVHE 1#] of $wbox_sat_sVHX {
+                              __DEFAULT ->
+                              src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:80:37-44>
+                              src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:80:30-34>
+                              src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:80:23-27>
+                              src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:80:13-20>
+                              src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:80:6-10>
+                              (#,,,,,,,,#) [ipv1_sVHA
+                                            ipv2_sVHB
+                                            ipv3_sVHC
+                                            ipv4_sVHD
+                                            $wbox_sat_sVHX
+                                            $wbox_sat_sVI1
+                                            wild7_sVHL
+                                            wild6_sVHK
+                                            wild5_sVHJ];
+                              };
+                            };
+                            };
+                            };
+                        1# ->
+                            src<experiments/nanbox-slab/Stepladder/Syntax/Slot.hs:88:45-87>
+                            $j5_sVHP Stepladder.Syntax.Slot.intBoxSlot2;
+                      };
+                      };
+                      };
+                  1# ->
+                      src<experiments/nanbox-slab/Stepladder/Syntax/Slot.hs:88:45-87>
+                      $j5_sVHP Stepladder.Syntax.Slot.intBoxSlot2;
+                };
+            5## ->
+                src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:330:42-69>
+                src<experiments/nanbox-slab/Stepladder/Syntax/Slot.hs:93:1-33>
+                src<experiments/nanbox-slab/Stepladder/Syntax/Slot.hs:(87,1)-(89,57)>
+                case <# [us_gWhb 0#] of lwild_sVI2 {
+                  __DEFAULT ->
+                      src<experiments/nanbox-slab/Stepladder/Syntax/Slot.hs:88:14-41>
+                      case intToInt64# [us_gWhb] of $wbox_sat_sVI3 {
+                      __DEFAULT ->
+                      case int64ToWord64# [$wbox_sat_sVI3] of $wbox_sat_sVI4 {
+                      __DEFAULT ->
+                      case
+                          gtWord64# [$wbox_sat_sVI4 281474976710655#Word64]
+                      of
+                      lwild1_sVI5
+                      { __DEFAULT ->
+                            src<experiments/nanbox-slab/Stepladder/Syntax/Slot.hs:89:5-13>
+                            src<experiments/nanbox-slab/Stepladder/Syntax/Slot.hs:89:17-57>
+                            src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:147:21-26>
+                            src<experiments/nanbox-slab/Stepladder/Syntax/Slot.hs:93:25-33>
+                            src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:(75,1)-(80,87)>
+                            src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:241:34-50>
+                            src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:65:27-38>
+                            case intToInt64# [us_gWhb] of $wbox_sat_sVI7 {
+                            __DEFAULT ->
+                            case int64ToWord64# [$wbox_sat_sVI7] of $wbox_sat_sVI8 {
+                            __DEFAULT ->
+                            case
+                                or64# [9222527611924643840#Word64 $wbox_sat_sVI8]
+                            of
+                            $wbox_sat_sVI9
+                            {
+                            __DEFAULT ->
+                            let {
+                              $wbox_sat_sVIa [Occ=Once1] :: Stepladder.Syntax.Slab.Slots
+                              [LclId, Unf=OtherCon []] =
+                                  Stepladder.Syntax.Slab.SlotCons! [$wbox_sat_sVI9 wild8_sVHM];
+                            } in 
+                              src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:80:47-53>
+                              case +# [ipv5_sVHE 1#] of $wbox_sat_sVI6 {
+                              __DEFAULT ->
+                              src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:80:37-44>
+                              src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:80:30-34>
+                              src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:80:23-27>
+                              src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:80:13-20>
+                              src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:80:6-10>
+                              (#,,,,,,,,#) [ipv1_sVHA
+                                            ipv2_sVHB
+                                            ipv3_sVHC
+                                            ipv4_sVHD
+                                            $wbox_sat_sVI6
+                                            $wbox_sat_sVIa
+                                            wild7_sVHL
+                                            wild6_sVHK
+                                            wild5_sVHJ];
+                              };
+                            };
+                            };
+                            };
+                        1# ->
+                            src<experiments/nanbox-slab/Stepladder/Syntax/Slot.hs:88:45-87>
+                            $j5_sVHP Stepladder.Syntax.Slot.intBoxSlot2;
+                      };
+                      };
+                      };
+                  1# ->
+                      src<experiments/nanbox-slab/Stepladder/Syntax/Slot.hs:88:45-87>
+                      $j5_sVHP Stepladder.Syntax.Slot.intBoxSlot2;
+                };
+          };
+        };
+        };
+        };
+        };
+        };
+        };
+        };
+        };
+        };
+        };
+        };
+
+lvl75_rVnW :: [GHC.Internal.Types.Char]
+[GblId] =
+    {} \u [] GHC.Internal.CString.unpackCString# lvl74_rVnV;
+
+lvl76_rVnX :: forall s. Control.Monad.STE.Internal.STERep s ()
+[GblId, Arity=1, Str=<L>x, Cpr=b, Unf=OtherCon []] =
+    {} \r [void_48_E]
+        src<experiments/nanbox-slab/Stepladder/Syntax/Slab.hs:340:52-71>
+        Control.Monad.STE.Internal.throwSTE1
+            lvl75_rVnW GHC.Internal.Prim.void#;
+

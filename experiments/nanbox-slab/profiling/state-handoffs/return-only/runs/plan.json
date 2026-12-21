@@ -1,0 +1,51 @@
+{
+  "author": "Carter Schonwald",
+  "seed": "18008948179703921227",
+  "randomization": "OS secrets.randbits(64); Python random.Random(seed).shuffle of balanced complete permutations",
+  "order": [
+    [
+      "after",
+      "before"
+    ],
+    [
+      "after",
+      "before"
+    ],
+    [
+      "before",
+      "after"
+    ],
+    [
+      "before",
+      "after"
+    ]
+  ],
+  "input": {
+    "path": "/home/carter/Downloads/stepladder-monsters/Voron_2.4r2_Assembly.step",
+    "bytes": 241522213,
+    "sha3_256": "ac7c5547b6d7c3a2a5a1171c1513768360d21d7899cb100c1949b0050cefedf3"
+  },
+  "arms": {
+    "before": {
+      "path": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order/dist-handoff-profile-work/before/step-slab",
+      "bytes": 3072616,
+      "sha3_256": "a12c981ed9debbb7cf5bec3069b701c3edc75a7a1c30f78d91c2a717d1b02cfa"
+    },
+    "after": {
+      "path": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/layout-native-state-order/dist-handoff-profile-work/after/step-slab",
+      "bytes": 3068096,
+      "sha3_256": "2c377bdb11a647bae63cb2aa7186653b884402415bce36bc42f494aa9e47a032"
+    }
+  },
+  "flags": "-O2 -g2; no -prof; no tests",
+  "cpu": 2,
+  "RTS": [
+    "-T",
+    "-s"
+  ],
+  "environment": {
+    "PERF": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/usr/bin/perf",
+    "LD_LIBRARY_PATH": "/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/measure/usr/lib64",
+    "GHCRTS": null
+  }
+}

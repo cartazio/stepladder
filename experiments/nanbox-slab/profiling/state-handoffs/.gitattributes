@@ -1,0 +1,8 @@
+# Preserve compiler/perf evidence exactly as emitted.
+*.stg -whitespace
+*.patch -whitespace
+*.stat -whitespace
+*.report -whitespace
+*.log -whitespace
+*.err -whitespace
+*.txt -whitespace
