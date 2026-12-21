@@ -7,8 +7,6 @@ import Control.Monad (forM_, unless)
 import qualified Data.ByteString as B
 import qualified Data.ByteString.Builder as Builder
 import qualified Data.ByteString.Lazy as Lazy
-import Data.Foldable (toList)
-import Data.List.NonEmpty (NonEmpty(..))
 #if defined(USE_AP214) || defined(USE_AP242)
 import Data.List (permutations)
 import qualified Data.ByteString.Char8 as BC
@@ -18,9 +16,6 @@ import Data.Primitive.PrimArray (primArrayToList)
 import Data.Primitive.SmallArray (sizeofSmallArray)
 import System.Environment (getArgs)
 import qualified Data.Text.Encoding as Text
-import qualified Stepladder.Reader as Raw
-import qualified Stepladder.Codec as Raw
-import qualified Stepladder.Types as Raw
 #ifdef USE_AP242
 import qualified Stepladder.AP242 as Domain
 import qualified Stepladder.AP242.Dispatch as Simple
@@ -81,22 +76,6 @@ load = either (Left . show) Right . Model.readChunks
 
 save :: Model.Model -> B.ByteString
 save = Lazy.toStrict . Builder.toLazyByteString . Model.encode
-
--- Diagnostic-only isolation after a real load fails. Generic parsing and
--- re-encoding here locate a reproducing entity; they are not a loading fallback.
-locateFailure :: B.ByteString -> IO ()
-locateFailure bytes = case Raw.readStepBytes bytes of
-  Left problem -> putStrLn ("diagnostic syntax read failed: " ++ show problem)
-  Right exchange -> search exchange
-    [(section, entity) | section <- toList exchange.dataSections, entity <- Raw.sectionEntities section]
-  where
-    search _ [] = putStrLn "failure did not reproduce on isolated re-encoded entities"
-    search exchange ((section, entity):rest) =
-      let isolated = exchange { Raw.dataSections = section { Raw.sectionEntities = [entity] } :| [] }
-      in case load [Text.encodeUtf8 (Raw.writeStep isolated)] of
-        Right _ -> search exchange rest
-        Left problem -> putStrLn ("isolated " ++ show entity.entityId ++ " " ++
-          show (map Raw.recordName (toList entity.entityRecords)) ++ ": " ++ problem)
 
 main :: IO ()
 main = do
@@ -333,20 +312,14 @@ main = do
 #else
   putStrLn "AP203 typed simple/composite exchange read/write and malformed component tests passed"
 #endif
-  -- Optional real-file probes perform full typed construction or report the
-  -- first unsupported entity. They never skip entities to manufacture success.
+  -- Additional corpus inputs check typed-reader agreement and canonical roundtrip.
   supplied <- getArgs
-  let arguments = if null supplied then ["test/corpus/voron-manta.step"] else supplied
-  let (diagnose, paths) = case arguments of
-        "--diagnose" : rest -> (True, rest)
-        _ -> (False, arguments)
+  let paths = if null supplied then ["test/corpus/voron-manta.step"] else supplied
   forM_ paths $ \path -> do
     bytes <- B.readFile path
     model <- case load [bytes] of
       Right value -> pure value
-      Left problem -> do
-        if diagnose then locateFailure bytes else pure ()
-        fail (path ++ ": " ++ problem)
+      Left problem -> fail (path ++ ": " ++ problem)
     let output = save model
 #if defined(USE_AP214) || defined(USE_AP242)
     directModel <- either (fail . show) pure (Model.readBytesDirect bytes)

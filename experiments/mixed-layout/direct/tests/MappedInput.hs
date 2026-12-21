@@ -1,4 +1,4 @@
-{-# LANGUAGE MagicHash, UnboxedTuples, OverloadedStrings, BangPatterns #-}
+{-# LANGUAGE MagicHash, UnboxedTuples, OverloadedStrings #-}
 module Main where
 
 import Control.Exception (IOException, bracket, evaluate, try)
@@ -9,7 +9,6 @@ import qualified Data.ByteString.Internal as BI
 import GHC.Exts (Int(I#))
 import System.Directory (getTemporaryDirectory, removeFile)
 import System.IO (openBinaryTempFile, hClose)
-import System.Environment (getArgs)
 import System.Mem (performGC)
 import qualified MappedFile
 import qualified Stepladder.Internal.WholeLexer as W
@@ -32,20 +31,6 @@ old bytes = runIdentity $ do
 check :: B.ByteString -> IO ()
 check bytes = unless (whole bytes == old bytes)
   (fail ("whole-file lexical disagreement: " ++ show (bytes,whole bytes,old bytes)))
-
-data Census = Census {-# UNPACK #-} !Int {-# UNPACK #-} !Int {-# UNPACK #-} !Int
-  deriving Show
-
--- A separate diagnostic, never part of the timed semantic loader.
-census :: B.ByteString -> Either ScanError Census
-census bytes = runIdentity (W.scanSpansM# count () (Census 0 0 0) bytes)
-  where
-    (owner,_,_) = BI.toForeignPtr bytes
-    count (# _, Census tokens copies copied, _, buffer, _, width #) =
-      let (actual,_,_) = BI.toForeignPtr buffer
-          !same = owner == actual
-      in pure (Census (tokens+1) (copies + if same then 0 else 1)
-             (copied + if same then 0 else I# width))
 
 main :: IO ()
 main = do
@@ -85,9 +70,3 @@ main = do
   absent <- try (MappedFile.readFile "/nonexistent/stepladder-mmap-laws") :: IO (Either IOException B.ByteString)
   case absent of Left _ -> pure (); Right _ -> fail "missing mapping was accepted"
   putStrLn "whole-file lexer: exhaustive short inputs, embedded controls, unchanged input owner; mmap: empty/page boundaries/lifetime/errors passed"
-  inputs <- getArgs
-  forM_ inputs $ \path -> do
-    source <- MappedFile.readFile path
-    result <- either (fail . show) pure (census source)
-    putStrLn ("input=" ++ path)
-    putStrLn ("tokens_token-local-copies_copied-bytes=" ++ show result)

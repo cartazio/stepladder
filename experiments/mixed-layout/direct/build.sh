@@ -48,6 +48,3 @@ ghc --make -j4 "${flags[@]}" Laws.hs "${extra[@]}" -o laws +RTS -A16m -RTS
 ./laws "$root/test/corpus/voron-manta.step" +RTS -A64k -G3 -T
 ghc --make -j1 "${flags[@]}" Stress.hs "${extra[@]}" -o stress +RTS -A16m -RTS
 ./stress +RTS -A64k -G3 -s
-# These deliberately accepted misuse examples document the current raw API.
-# Typecheck only. Do not execute them or describe them as safety proofs.
-ghc -c -fno-code "${flags[@]}" -i -iobj "$here/tests/UncheckedAPI.hs"

@@ -93,6 +93,7 @@ import qualified Stepladder.Model.Types as M
     return s
 def model():
     s=(src/'Model.hs').read_text().replace('Entity(..)','Entity')
+    s=s.replace('(Entity, Model,', '(Entity, Model, fromEntity, external,')
     s=s.replace('import qualified Data.ByteString as B','''import GHC.Exts (Any)
 import Unsafe.Coerce (unsafeCoerce)
 import qualified Stepladder.AP214 as Domain
@@ -105,6 +106,10 @@ external :: SmallArray (C.Component Parts.Tag) -> Entity
 external xs = Entity (unsafeCoerce (External Domain.Complex xs))
 simple :: a -> Entity
 simple !value = Entity (unsafeCoerce value)
+
+-- Typed publication boundary for alternative constructor-shaped readers.
+fromEntity :: Domain.Entity a -> a -> Entity
+fromEntity !_ !value = simple value
 
 '''+s[s.index('type Model ='):]
     s=s.replace('Simple tag <$>','simple <$>').replace('  External collect','  external collect').replace('identity tag value -> collect entities identity (Simple tag value)','identity _ value -> collect entities identity (simple value)').replace('identity (External value)','identity (external value)')
@@ -306,3 +311,6 @@ assert old in model_source
 (out/'string-dependencies.json').write_text(json.dumps(dict(
     author='Carter Schonwald', total=len(blocks), string_dependent=sorted(needs),
     unchanged=sorted(blocks.keys()-needs)),indent=2)+'\n')
+
+from generate_wip import emit_wip
+emit_wip(stock, out)

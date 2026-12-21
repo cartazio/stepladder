@@ -1,7 +1,7 @@
 {-# LANGUAGE BangPatterns, GADTs, OverloadedStrings #-}
 -- Author: Carter Schonwald
 -- AP214 construction policy; validation remains a separate operation.
-module Stepladder.AP214.Model (Entity, Model, readChunks, readBytesDirect, encode) where
+module Stepladder.AP214.Model (Entity, Model, fromEntity, external, readChunks, readBytesDirect, encode) where
 
 import GHC.Exts (Any)
 import Unsafe.Coerce (unsafeCoerce)
@@ -30,6 +30,10 @@ external :: SmallArray (C.Component Parts.Tag) -> Entity
 external xs = Entity (unsafeCoerce (External Domain.Complex xs))
 simple :: a -> Entity
 simple !value = Entity (unsafeCoerce value)
+
+-- Typed publication boundary for alternative constructor-shaped readers.
+fromEntity :: Domain.Entity a -> a -> Entity
+fromEntity !_ !value = simple value
 
 type Model = (H.Header, Map.Map Int64 Entity)
 

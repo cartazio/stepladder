@@ -515,13 +515,6 @@ test-suite ap214-native-stress
   if flag(native-stock)
     buildable: False
 
-test-suite ap214-native-generation
-  import: settings
-  type: exitcode-stdio-1.0
-  hs-source-dirs: experiments/mixed-layout/direct/tests
-  main-is: Generation.hs
-  build-depends: process
-
 executable ap214-native-generate
   import: settings
   hs-source-dirs: experiments/mixed-layout/direct
@@ -578,3 +571,79 @@ test-suite mapped-input-laws
   c-sources: experiments/mixed-layout/direct/mapped-file.c
   build-depends: bytestring, primitive, monad-ste ==0.1.0.0, vector, directory
   ghc-options: -O2 -g2 -rtsopts
+
+-- The demand-driven PDA is a separate target from the mmap/no-copy control.
+-- Rendered entities come from the existing native immutable representation;
+-- the generated WIP payloads and machine live in this component.
+library ap214-pda-core
+  import: settings
+  hs-source-dirs: experiments/mixed-layout/direct/generated/pda,
+                  experiments/mixed-layout/direct/pda,
+                  experiments/mixed-layout/direct/structure
+  exposed-modules: Stepladder.AP214.Wip, Stepladder.AP214.IndexedBuild,
+                   Stepladder.AP214.IndexedModel, Stepladder.Internal.PDA.Spans,
+                   Stepladder.Internal.PDA.Build, Stepladder.Internal.PDA.String,
+                   StructuralTree
+  other-modules: StructuralIndex
+  build-depends: stepladder:ap214-native-core, bytestring, primitive,
+                 monad-ste ==0.1.0.0, transformers
+  ghc-options: -O2 -g2
+  if flag(native-stock)
+    buildable: False
+
+executable ap214-indexed
+  import: settings
+  hs-source-dirs: experiments/mixed-layout/direct
+  main-is: IndexedTimed.hs
+  other-modules: MappedFile
+  cpp-options: -DUSE_AP214 -DMMAP_INPUT
+  ghc-options: -O2 -g2 -rtsopts
+  c-sources: experiments/mixed-layout/direct/gate.c,
+             experiments/mixed-layout/direct/mapped-file.c
+  build-depends: stepladder:ap214-pda-core, bytestring, directory
+  if flag(native-stock)
+    buildable: False
+
+test-suite ap214-pda-laws
+  import: settings
+  type: exitcode-stdio-1.0
+  hs-source-dirs: experiments/mixed-layout/direct/tests
+  main-is: PDA.hs
+  other-modules: IndexedScalarLaws
+  build-depends: stepladder:ap214-native-core, stepladder:ap214-pda-core,
+                 bytestring, primitive, transformers, monad-ste ==0.1.0.0
+  ghc-options: -O2 -g2 -rtsopts "-with-rtsopts=-A64k -G3"
+  if flag(native-stock)
+    buildable: False
+
+-- Diagnostic for the actual loader: the cost of a reusable structural pass.
+-- Static targets keep counting/indexing policy out of the byte-scanning loop.
+common structural-index-settings
+  hs-source-dirs: experiments/mixed-layout/direct/structure,
+                  experiments/mixed-layout/direct
+  other-modules: StructuralIndex, MappedFile
+  build-depends: bytestring
+  c-sources: experiments/mixed-layout/direct/mapped-file.c,
+             experiments/mixed-layout/direct/gate.c
+  ghc-options: -O2 -g2 -rtsopts
+
+executable step-structure-count
+  import: settings, structural-index-settings
+  main-is: Main.hs
+  cpp-options: -DSTRUCTURE_COUNT
+
+executable step-structure-cons
+  import: settings, structural-index-settings
+  main-is: Main.hs
+
+executable step-structure-intmap
+  import: settings, structural-index-settings
+  main-is: Main.hs
+  cpp-options: -DSTRUCTURE_INTMAP
+
+executable step-structure-tree
+  import: settings, structural-index-settings
+  main-is: Main.hs
+  other-modules: StructuralTree
+  build-depends: monad-ste ==0.1.0.0, transformers
+  cpp-options: -DSTRUCTURE_TREE

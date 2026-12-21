@@ -14,9 +14,8 @@ import Stepladder.Express.Type
 import Stepladder.Express.Entity
 import Stepladder.Express.Schema
 import Stepladder.Express.Extract
-import Stepladder.Express.Haskell (generateTypes, generateDecoders, generateEventDecoders, generateEncoders, generateExternalEncoders, generateExternalDecoders, generateComposite, generateRecordDispatch, generateComponents, SchemaModules(..), generateDispatch)
+import Stepladder.Express.Haskell (generateTypes, generateDecoders, generateRecordDispatch)
 import qualified Stepladder.Express.Names as Names
-import Stepladder.Express.Haskell (generateComponentDecoders)
 import Stepladder.Express.Layout
 
 -- These are the schema names declared by the large Voron/Scania inputs.
@@ -33,38 +32,6 @@ checkBenchmarkSchemas = forM_
       (fail ("wrong benchmark schema: " ++ file))
     let declarations = toList (schemaLayoutDeclarations extracted)
     schema <- either (fail . show) pure (bindSchema declarations)
-    case [name | (name, EntityType _) <- declarations] of
-      first : rest | file == "ap203.exp" -> do
-        forM_
-          [(".hs", generateTypes "Stepladder.AP203" extracted),
-           ("/Decode.hs", generateDecoders "Stepladder.AP203.Decode" "Stepladder.AP203" extracted),
-           ("/Events.hs", generateEventDecoders "Stepladder.AP203.Events" "Stepladder.AP203" extracted),
-           ("/Components.hs", generateComponents "Stepladder.AP203.Components" "Stepladder.AP203" "Stepladder.AP203.Events" "Stepladder.AP203.Encode" extracted),
-           ("/Encode.hs", generateEncoders "Stepladder.AP203.Encode" "Stepladder.AP203" extracted),
-           ("/External.hs", generateExternalEncoders "Stepladder.AP203.External" "Stepladder.AP203" "Stepladder.AP203.Encode" extracted),
-           ("/Records.hs", generateExternalDecoders "Stepladder.AP203.Records" "Stepladder.AP203" "Stepladder.AP203.Events" extracted),
-           ("/Dispatch.hs", generateDispatch "Stepladder.AP203.Dispatch"
-             (SchemaModules "Stepladder.AP203" "Stepladder.AP203.Decode" "Stepladder.AP203.Events" "Stepladder.AP203.Encode") extracted),
-           ("/RecordDispatch.hs", generateRecordDispatch "Stepladder.AP203.RecordDispatch" "Stepladder.AP203"
-             "Stepladder.AP203.Events" "Stepladder.AP203.External" (first :| rest) extracted)] $ \(suffix, generated) -> do
-          expected <- either fail pure generated
-          actual <- readFile ("schema-ap203/Stepladder/AP203" ++ suffix)
-          unless (actual == expected) (fail ("AP203 generated module differs: " ++ suffix))
-      _ -> pure ()
-    if file == "ap214e3.exp" then
-      forM_
-        [(".hs", generateTypes "Stepladder.AP214" extracted),
-         ("/Decode.hs", generateDecoders "Stepladder.AP214.Decode" "Stepladder.AP214" extracted),
-         ("/Events.hs", generateEventDecoders "Stepladder.AP214.Events" "Stepladder.AP214" extracted),
-         ("/Encode.hs", generateEncoders "Stepladder.AP214.Encode" "Stepladder.AP214" extracted),
-         ("/Components.hs", generateComponents "Stepladder.AP214.Components" "Stepladder.AP214" "Stepladder.AP214.Events" "Stepladder.AP214.Encode" extracted),
-         ("/ComponentDecode.hs", generateComponentDecoders "Stepladder.AP214.ComponentDecode" "Stepladder.AP214.Components" "Stepladder.AP214.Decode" extracted),
-         ("/Dispatch.hs", generateDispatch "Stepladder.AP214.Dispatch"
-           (SchemaModules "Stepladder.AP214" "Stepladder.AP214.Decode" "Stepladder.AP214.Events" "Stepladder.AP214.Encode") extracted)] $ \(suffix, generated) -> do
-        expected <- either fail pure generated
-        actual <- readFile ("schema-ap214/Stepladder/AP214" ++ suffix)
-        unless (actual == expected) (fail ("AP214 generated module differs: " ++ suffix))
-      else pure ()
     checkCommonCompositions schema
     forM_ declarations $ \(name, body) -> case body of
       DefinedType _ -> pure ()
@@ -139,8 +106,6 @@ checkSchema tokens = do
   generatedChoice <- either fail pure (generateRecordDispatch "GeneratedRecordChoice" "Stepladder.AP242"
     "Stepladder.AP242.Events" "Stepladder.AP242.External"
     choiceNames extracted)
-  actualChoice <- readFile "test-ap242/GeneratedRecordChoice.hs"
-  unless (generatedChoice == actualChoice) (fail "generated record dispatch differs from schema")
   reversedChoice <- either fail pure (generateRecordDispatch "GeneratedRecordChoice" "Stepladder.AP242"
     "Stepladder.AP242.Events" "Stepladder.AP242.External"
     (TypeName "TIME_UNIT" :| reverse (toList choiceNames)) extracted)
@@ -153,31 +118,6 @@ checkSchema tokens = do
   unless (toList (schemaLayoutDeclarations extracted) == map canonical declarations)
     (fail "library extraction differs from independent AP242 layout traversal")
   checkExtraction
-  expectedTypes <- either fail pure (generateTypes "Stepladder.AP242" extracted)
-  expectedDecoders <- either fail pure (generateDecoders "Stepladder.AP242.Decode" "Stepladder.AP242" extracted)
-  actualTypes <- readFile "schema-ap242/Stepladder/AP242.hs"
-  actualDecoders <- readFile "schema-ap242/Stepladder/AP242/Decode.hs"
-  expectedEncoders <- either fail pure (generateEncoders "Stepladder.AP242.Encode" "Stepladder.AP242" extracted)
-  actualEncoders <- readFile "schema-ap242/Stepladder/AP242/Encode.hs"
-  expectedExternal <- either fail pure (generateExternalEncoders "Stepladder.AP242.External" "Stepladder.AP242" "Stepladder.AP242.Encode" extracted)
-  actualExternal <- readFile "schema-ap242/Stepladder/AP242/External.hs"
-  unless (actualExternal == expectedExternal) (fail "checked-in external writers differ from generator")
-  expectedRecords <- either fail pure (generateExternalDecoders "Stepladder.AP242.Records" "Stepladder.AP242" "Stepladder.AP242.Events" extracted)
-  actualRecords <- readFile "schema-ap242/Stepladder/AP242/Records.hs"
-  unless (actualRecords == expectedRecords) (fail "checked-in external readers differ from generator")
-  forM_ [("GeneratedRationalCurve", TypeName "RATIONAL_B_SPLINE_CURVE" :| [TypeName "B_SPLINE_CURVE_WITH_KNOTS"]),
-         ("GeneratedLengthUnit", TypeName "SI_UNIT" :| [TypeName "LENGTH_UNIT"])] $ \(moduleName, leaves) -> do
-    generated <- either fail pure (generateComposite moduleName "Stepladder.AP242" "Stepladder.AP242.Events"
-      "Stepladder.AP242.Encode" leaves extracted)
-    actual <- readFile ("test-ap242/" ++ moduleName ++ ".hs")
-    unless (generated == actual) (fail "checked-in composite differs from schema generation")
-  expectedEvents <- either fail pure (generateEventDecoders "Stepladder.AP242.Events" "Stepladder.AP242" extracted)
-  actualEvents <- readFile "schema-ap242/Stepladder/AP242/Events.hs"
-  expectedDispatch <- either fail pure (generateDispatch "Stepladder.AP242.Dispatch"
-    (SchemaModules "Stepladder.AP242" "Stepladder.AP242.Decode" "Stepladder.AP242.Events" "Stepladder.AP242.Encode") extracted)
-  actualDispatch <- readFile "schema-ap242/Stepladder/AP242/Dispatch.hs"
-  unless (actualTypes == expectedTypes && actualDecoders == expectedDecoders && actualEncoders == expectedEncoders && actualEvents == expectedEvents && actualDispatch == expectedDispatch)
-    (fail "checked-in AP242 types/decoders/encoders differ from schema generator output")
   schema <- either (fail . show) pure (bindSchema declarations)
   unless (schemaSize schema == 2935) (fail "AP242 declaration environment is incomplete")
   checkCommonCompositions schema

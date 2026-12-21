@@ -38,6 +38,13 @@ import qualified MappedFile
   bytes <- B.readFile path
 #endif''')
     (out / "Timed.hs").write_text(driver)
+    indexed_driver = driver.replace('import qualified Stepladder.AP214.Model as Model',
+                                    'import qualified Stepladder.AP214.IndexedModel as Model')
+    indexed_driver = indexed_driver.replace('Model.readChunks [bytes]', 'Model.readBytes bytes')
+    indexed_driver = indexed_driver.replace('inputStrategy = "file-read"', 'inputStrategy = "mmap"')
+    indexed_driver = indexed_driver.replace('decoderStrategy = "evented-typed-"',
+                                            'decoderStrategy = "structural-recursive-typed-"')
+    (out / "IndexedTimed.hs").write_text(indexed_driver)
     (out / "tests").mkdir()
     for name, inputs in [("Laws", [root / "test-ap203/Main.hs"]), ("Stress", [])]:
         data = subprocess.check_output([sys.executable, here / (name.lower() + ".py"), *inputs])

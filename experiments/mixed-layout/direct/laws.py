@@ -31,7 +31,8 @@ for x in ('point','absent','empty'):
     s=s.replace(x+'.name',x+'Name').replace(x+'.coordinates',x+'Coordinates')
 s=s.replace('Simple.IsEdge edge)', 'Simple.IsEdge (Domain.Edge edgeName edgeStart edgeEnd))').replace('edge.name','edgeName').replace('edge.edgeStart','edgeStart').replace('edge.edgeEnd','edgeEnd')
 assert s.count('observed ')==11 and s.count('Simple.IsCartesianPoint (Domain.CartesianPoint')==5
-s=s.replace("  arguments <- getArgs", '  supplied <- getArgs\n  let arguments = if null supplied then ["test/corpus/voron-manta.step"] else supplied')
+assert s.count("  paths <- getArgs") == 1
+s=s.replace("  paths <- getArgs", '  supplied <- getArgs\n  let paths = if null supplied then ["test/corpus/voron-manta.step"] else supplied')
 old = """case R.decodeComplexChunks (C.decode Parts.withComponent Parts.decode)
           [B.take split invalid, B.empty, B.drop split invalid] of"""
 new = """case load [fst (B.breakSubstring "DATA;" source) <> "DATA;#1=",

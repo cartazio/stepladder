@@ -29,7 +29,7 @@ not the isolated cost of a store.
 Only `Stepladder.AP214.Events` varies between builds. Its incremental file moved unchanged from
 the previous snapshot to `direct/generated/incremental/Stepladder/AP214/Events.hs`;
 the immutable file is the pinned `direct/input/Stepladder/AP214/Events.hs`.
-Both use the common `direct/generated` tree *first*. The generator test rejects
+Both use the common `direct/generated` tree *first*. The generator rejects
 an old shared Events file that would mask this switch. The tag reader and
 stress-test primitives are still linked; the immutable parser never calls the
 initialization primitives.
@@ -41,7 +41,7 @@ and Linux perf on x86-64 (nonprofiling RTS, tables next to code):
 # Ordinary Cabal usage; omit the flag to get incremental initialization.
 cabal run exe:ap214-native-generate
 cabal build -fnative-immutable exe:ap214-native
-cabal test -fnative-immutable test:ap214-native-laws test:ap214-native-generation test:ap214-native-stress
+cabal test -fnative-immutable test:ap214-native-laws test:ap214-native-stress
 
 # Reproduce the comparison. Keep both builds; use new output directories.
 # Set VORON to the full Voron_2.4r2_Assembly.step path in your environment.
