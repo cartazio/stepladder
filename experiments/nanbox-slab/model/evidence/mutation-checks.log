@@ -1,0 +1,76 @@
+
+=== dollar-star-collision ===
+Checking NanBoxModel (/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/deliverables/heap-model/nan-box-v2/verification-reverse/dollar-star-collision/NanBoxModel.agda).
+ Checking Bits (/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/deliverables/heap-model/nan-box-v2/verification-reverse/dollar-star-collision/Bits.agda).
+/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/deliverables/heap-model/nan-box-v2/verification-reverse/dollar-star-collision/NanBoxModel.agda:141.31-35: error: [UnequalTerms]
+The terms
+  missingTag
+and
+  derivedTag
+are not equal at type Tag
+when checking that the expression refl has type
+recognize (prefix derivedTag) ≡ just derivedTag
+
+=== header-kind-erased ===
+Checking NanBoxModel (/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/deliverables/heap-model/nan-box-v2/verification-reverse/header-kind-erased/NanBoxModel.agda).
+ Checking Bits (/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/deliverables/heap-model/nan-box-v2/verification-reverse/header-kind-erased/Bits.agda).
+/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/deliverables/heap-model/nan-box-v2/verification-reverse/header-kind-erased/NanBoxModel.agda:30.39-55: warning: -W[no]RewritesNothing
+`rewrite' did not apply
+when checking that the clause
+header-roundtrip (header k n) rewrite split-append k n = refl has
+type (h : Header) → unpackHeader (packHeader h) ≡ h
+
+/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/deliverables/heap-model/nan-box-v2/verification-reverse/header-kind-erased/NanBoxModel.agda:30.58-62: error: [UnequalTerms]
+The terms
+  false ∷ false ∷ false ∷ false ∷ false ∷ false ∷ false ∷ false ∷ []
+and
+  k
+are not equal at type Vec Bool 8
+when checking that the expression refl has type
+header
+(false ∷
+ false ∷ false ∷ false ∷ false ∷ false ∷ false ∷ false ∷ [])
+n
+≡ header k n
+
+=== integer-truncated ===
+Checking NanBoxModel (/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/deliverables/heap-model/nan-box-v2/verification-reverse/integer-truncated/NanBoxModel.agda).
+ Checking Bits (/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/deliverables/heap-model/nan-box-v2/verification-reverse/integer-truncated/Bits.agda).
+/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/deliverables/heap-model/nan-box-v2/verification-reverse/integer-truncated/NanBoxModel.agda:191.28-88: error: [UnequalTerms]
+The terms
+  i
+and
+  fst (split 48 16 i) ++ repeat 16 (lastBit (fst (split 48 16 i)))
+are not equal at type Vec Bool 64
+when checking that the expression
+read-written (write h (suc (value p)) i) (value p) intHeader has
+type putInt h p i (value p) ≡ intHeader
+
+=== nan-admitted ===
+Checking NanBoxModel (/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/deliverables/heap-model/nan-box-v2/verification-reverse/nan-admitted/NanBoxModel.agda).
+ Checking Bits (/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/deliverables/heap-model/nan-box-v2/verification-reverse/nan-admitted/Bits.agda).
+/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/deliverables/heap-model/nan-box-v2/verification-reverse/nan-admitted/NanBoxModel.agda:245.49-53: error: [UnequalTerms]
+The terms
+  true
+and
+  false
+are not equal at type Bool
+when checking that the expression refl has type
+isNaN (tagged refTag (zeros 48)) ≡ false
+
+=== positive ===
+Checking NanBoxModel (/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/deliverables/heap-model/nan-box-v2/verification-reverse/positive/NanBoxModel.agda).
+ Checking Bits (/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/deliverables/heap-model/nan-box-v2/verification-reverse/positive/Bits.agda).
+
+=== reservation-off-by-one ===
+Checking NanBoxModel (/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/deliverables/heap-model/nan-box-v2/verification-reverse/reservation-off-by-one/NanBoxModel.agda).
+ Checking Bits (/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/deliverables/heap-model/nan-box-v2/verification-reverse/reservation-off-by-one/Bits.agda).
+/home/carter/Documents/Codex/2026-12-18/lets-eval-perf-engineering-tricks-in/deliverables/heap-model/nan-box-v2/verification-reverse/reservation-off-by-one/NanBoxModel.agda:345.12-51: error: [UnequalTerms]
+The terms
+  fieldCount xs
+and
+  suc (fieldCount xs)
+are not equal at type Nat
+when checking that the expression
+extras-match xs (start + localWords xs) has type
+reserve (node k xs) start ≡ _y_420

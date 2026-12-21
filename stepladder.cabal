@@ -29,7 +29,12 @@ extra-source-files: test/upstream/unicode/*.TXT,
                     experiments/mixed-layout/direct/input/Stepladder/AP214.hs,
                     experiments/mixed-layout/direct/input/Stepladder/AP214/*.hs,
                     experiments/mixed-layout/direct/control/Stepladder/Internal/*.hs,
-                    experiments/mixed-layout/direct/control/Stepladder/Model/*.hs
+                    experiments/mixed-layout/direct/control/Stepladder/Model/*.hs,
+                    experiments/nanbox-slab/model/*.agda,
+                    experiments/nanbox-slab/model/*.py,
+                    experiments/nanbox-slab/model/*.md,
+                    experiments/nanbox-slab/model/evidence/*.json,
+                    experiments/nanbox-slab/model/evidence/*.log
 
 flag native-shared
   description: Native immutable constructors with state-saturated shared handoffs
@@ -647,3 +652,20 @@ executable step-structure-tree
   other-modules: StructuralTree
   build-depends: monad-ste ==0.1.0.0, transformers
   cpp-options: -DSTRUCTURE_TREE
+
+-- Checked representation substrate for the reverse recursive syntax loader.
+-- This target is not an independent performance benchmark.
+library syntax-slab
+  default-language: GHC2024
+  hs-source-dirs: experiments/nanbox-slab
+  exposed-modules: Stepladder.Syntax.Slot
+  build-depends: base >=4.22 && <4.23
+  ghc-options: -Wall -O2 -g2
+
+test-suite syntax-slab-laws
+  default-language: GHC2024
+  type: exitcode-stdio-1.0
+  hs-source-dirs: experiments/nanbox-slab/tests
+  main-is: SlotLaws.hs
+  build-depends: base >=4.22 && <4.23, stepladder:syntax-slab
+  ghc-options: -Wall -O2 -g2 -main-is SlotLaws
