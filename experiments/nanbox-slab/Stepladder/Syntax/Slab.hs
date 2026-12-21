@@ -64,24 +64,23 @@ byteMember bits c =
       !word = indexPrimArray bits (i `unsafeShiftR` 6)
   in (word `unsafeShiftR` (i .&. 63)) .&. 1 /= 0
 
--- Controls 0..31 and 127; delimiters space / backslash ( ) , ; =.
-physicalBits, delimiterBits :: PrimArray Word64
-physicalBits = primArrayFromList [0x00000000ffffffff, 0x8000000000000000, 0, 0]
-delimiterBits = primArrayFromList [0x2800930100000000, 0x0000000010000000, 0, 0]
+-- Token delimiters: space / backslash ( ) , ; =.
+tokenDelimiterBits :: PrimArray Word64
+tokenDelimiterBits = primArrayFromList [0x2800930100000000, 0x0000000010000000, 0, 0]
 
-physical :: Word8 -> Bool
-physical = byteMember physicalBits
+isLineBreak :: Word8 -> Bool
+isLineBreak c = c == 10 || c == 13
 
-delimiter :: Word8 -> Bool
-delimiter = byteMember delimiterBits
+isTokenDelimiter :: Word8 -> Bool
+isTokenDelimiter = byteMember tokenDelimiterBits
 
--- Physical controls disappear even inside a token. Comments and print
--- controls are trivia only at token boundaries (or inside quoted literals).
+-- Skip CR/LF and ordinary space at syntax boundaries. The shared quote/comment
+-- boundary scanners are unchanged; quoted payload bytes are copied raw.
 skip :: B.ByteString -> Int -> Int -> STE String s Int
 skip src end = go
   where
     byte = B.index src
-    next !i | i < end && physical (byte i) = next (i + 1)
+    next !i | i < end && isLineBreak (byte i) = next (i + 1)
             | otherwise = i
     go !i
       | p == end = pure p
@@ -102,8 +101,8 @@ skip src end = go
       | otherwise = pure p
       where !p = next i
 
--- The cursor always points to the first non-trivia byte, or EOF. Physical
--- controls may occur inside tokens; no normalized document copy is made.
+-- The cursor points to the first non-trivia byte, or EOF. No normalized
+-- document or token copy is made.
 peek :: B.ByteString -> BuildState s -> Word8
 peek src st
   | cursor st == B.length src = 0
@@ -138,15 +137,15 @@ tokenEnd src st
     stop = plain start start
     plain !i !end
       | i == size = end
-      | physical b = plain (i+1) end
-      | delimiter b = end
+      | isLineBreak b = plain (i+1) end
+      | isTokenDelimiter b = end
       | otherwise = plain (i+1) (i+1)
       where b = B.index src i
 
-logical :: B.ByteString -> Int -> Int -> B.ByteString
-logical src start end =
-  let raw = B.take (end-start) (B.drop start src)
-  in if B.any physical raw then B.filter (not . physical) raw else raw
+-- A raw view of the original span: no rescan, filtering, or copying.
+rawTokenSlice :: B.ByteString -> Int -> Int -> B.ByteString
+rawTokenSlice src start end =
+  B.take (end - start) (B.drop start src)
 
 identifier :: B.ByteString -> Bool
 identifier bs = case B.uncons bs of
@@ -289,7 +288,7 @@ walk entry src ptr = StateT $ \initial -> do
     scalar st = do
       end <- tokenEnd src st
       let !start = cursor st
-          bs = logical src start end
+          bs = rawTokenSlice src start end
       next <- following src st end
       case B.index src start of
         36 | B.length bs == 1 -> push missingSlot next
@@ -337,7 +336,7 @@ walk entry src ptr = StateT $ \initial -> do
       namedBody tag (cursor st) end next
 
     namedBody tag begin end st = do
-      let bs = logical src begin end
+      let bs = rawTokenSlice src begin end
           body = if B.head bs == 33 then B.tail bs else bs
       unless (identifier body) (throwSTE (problem begin "expected constructor name"))
       frame <- open tag st
@@ -387,7 +386,7 @@ walk entry src ptr = StateT $ \initial -> do
     -- 11 assignment [positive external id box, simple or complex record]
     keyword expected st = do
       end <- tokenEnd src st
-      unless (logical src (cursor st) end == expected)
+      unless (rawTokenSlice src (cursor st) end == expected)
         (throwSTE (problem (cursor st) ("expected " ++ show expected)))
       next <- following src st end
       punct src 59 next
@@ -402,7 +401,7 @@ walk entry src ptr = StateT $ \initial -> do
     headers st = do
       end <- tokenEnd src st
       next <- following src st end
-      if logical src (cursor st) end == "ENDSEC" && peek src next == 59
+      if rawTokenSlice src (cursor st) end == "ENDSEC" && peek src next == 59
         then do
           done <- punct src 59 next
           header <- close done
@@ -412,7 +411,7 @@ walk entry src ptr = StateT $ \initial -> do
     sections st = do
       end <- tokenEnd src st
       next <- following src st end
-      case logical src (cursor st) end of
+      case rawTokenSlice src (cursor st) end of
         "DATA" -> do
           section <- open Section next
           if peek src section == 40 then do
