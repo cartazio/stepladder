@@ -90,7 +90,7 @@ import qualified Stepladder.Internal.PDA.Spans as Span
                 lines.append('  B.symbol "*" (B.fieldAt "derived" ' + str(position) + " node)")
             position += 1
         assert position == count and len(values) == len(fields), (name, position, count)
-        lines += ["  let !value = " + constructor(name) + " " + " ".join(values), "  pure value", ""]
+        lines += ["  let !value = " + " ".join([constructor(name), *values]), "  pure value", ""]
 
     for name, definition in definitions.items():
         if definition.namespace != "Domain":

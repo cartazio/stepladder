@@ -3021,13 +3021,13 @@ buildBlock node = do
 buildBooleanDefinedFunction :: B.Node -> B.Build s W.WipBooleanDefinedFunction
 buildBooleanDefinedFunction node = do
   B.arguments 0 node
-  let !value = Domain.BooleanDefinedFunction 
+  let !value = Domain.BooleanDefinedFunction
   pure value
 
 buildBooleanExpression :: B.Node -> B.Build s W.WipBooleanExpression
 buildBooleanExpression node = do
   B.arguments 0 node
-  let !value = Domain.BooleanExpression 
+  let !value = Domain.BooleanExpression
   pure value
 
 buildBooleanLiteral :: B.Node -> B.Build s W.WipBooleanLiteral
@@ -3050,7 +3050,7 @@ buildBooleanResult node = do
 buildBooleanVariable :: B.Node -> B.Build s W.WipBooleanVariable
 buildBooleanVariable node = do
   B.arguments 0 node
-  let !value = Domain.BooleanVariable 
+  let !value = Domain.BooleanVariable
   pure value
 
 buildBoss :: B.Node -> B.Build s W.WipBoss
@@ -3470,7 +3470,7 @@ buildCoaxialityTolerance node = do
 buildColour :: B.Node -> B.Build s W.WipColour
 buildColour node = do
   B.arguments 0 node
-  let !value = Domain.Colour 
+  let !value = Domain.Colour
   pure value
 
 buildColourRgb :: B.Node -> B.Build s W.WipColourRgb
@@ -4232,7 +4232,7 @@ buildDefinedCharacterGlyph node = do
 buildDefinedFunction :: B.Node -> B.Build s W.WipDefinedFunction
 buildDefinedFunction node = do
   B.arguments 0 node
-  let !value = Domain.DefinedFunction 
+  let !value = Domain.DefinedFunction
   pure value
 
 buildDefinedSymbol :: B.Node -> B.Build s W.WipDefinedSymbol
@@ -5038,7 +5038,7 @@ buildExpFunction node = do
 buildExpression :: B.Node -> B.Build s W.WipExpression
 buildExpression node = do
   B.arguments 0 node
-  let !value = Domain.Expression 
+  let !value = Domain.Expression
   pure value
 
 buildExpressionConversionBasedUnit :: B.Node -> B.Build s W.WipExpressionConversionBasedUnit
@@ -5409,7 +5409,7 @@ buildFormatFunction node = do
 buildFoundedItem :: B.Node -> B.Build s W.WipFoundedItem
 buildFoundedItem node = do
   B.arguments 0 node
-  let !value = Domain.FoundedItem 
+  let !value = Domain.FoundedItem
   pure value
 
 buildFoundedKinematicPath :: B.Node -> B.Build s W.WipFoundedKinematicPath
@@ -5531,19 +5531,19 @@ buildGenericCharacterGlyphSymbol node = do
 buildGenericExpression :: B.Node -> B.Build s W.WipGenericExpression
 buildGenericExpression node = do
   B.arguments 0 node
-  let !value = Domain.GenericExpression 
+  let !value = Domain.GenericExpression
   pure value
 
 buildGenericLiteral :: B.Node -> B.Build s W.WipGenericLiteral
 buildGenericLiteral node = do
   B.arguments 0 node
-  let !value = Domain.GenericLiteral 
+  let !value = Domain.GenericLiteral
   pure value
 
 buildGenericVariable :: B.Node -> B.Build s W.WipGenericVariable
 buildGenericVariable node = do
   B.arguments 0 node
-  let !value = Domain.GenericVariable 
+  let !value = Domain.GenericVariable
   pure value
 
 buildGeometricAlignment :: B.Node -> B.Build s W.WipGeometricAlignment
@@ -5869,7 +5869,7 @@ buildIntLiteral node = do
 buildIntNumericVariable :: B.Node -> B.Build s W.WipIntNumericVariable
 buildIntNumericVariable node = do
   B.arguments 0 node
-  let !value = Domain.IntNumericVariable 
+  let !value = Domain.IntNumericVariable
   pure value
 
 buildIntValueFunction :: B.Node -> B.Build s W.WipIntValueFunction
@@ -5882,7 +5882,7 @@ buildIntValueFunction node = do
 buildIntegerDefinedFunction :: B.Node -> B.Build s W.WipIntegerDefinedFunction
 buildIntegerDefinedFunction node = do
   B.arguments 0 node
-  let !value = Domain.IntegerDefinedFunction 
+  let !value = Domain.IntegerDefinedFunction
   pure value
 
 buildInterpolatedConfigurationSequence :: B.Node -> B.Build s W.WipInterpolatedConfigurationSequence
@@ -6029,7 +6029,7 @@ buildKinematicJoint node = do
 buildKinematicLink :: B.Node -> B.Build s W.WipKinematicLink
 buildKinematicLink node = do
   B.arguments 0 node
-  let !value = Domain.KinematicLink 
+  let !value = Domain.KinematicLink
   pure value
 
 buildKinematicLinkRepresentation :: B.Node -> B.Build s W.WipKinematicLinkRepresentation
@@ -6719,19 +6719,19 @@ buildNotExpression node = do
 buildNumericDefinedFunction :: B.Node -> B.Build s W.WipNumericDefinedFunction
 buildNumericDefinedFunction node = do
   B.arguments 0 node
-  let !value = Domain.NumericDefinedFunction 
+  let !value = Domain.NumericDefinedFunction
   pure value
 
 buildNumericExpression :: B.Node -> B.Build s W.WipNumericExpression
 buildNumericExpression node = do
   B.arguments 0 node
-  let !value = Domain.NumericExpression 
+  let !value = Domain.NumericExpression
   pure value
 
 buildNumericVariable :: B.Node -> B.Build s W.WipNumericVariable
 buildNumericVariable node = do
   B.arguments 0 node
-  let !value = Domain.NumericVariable 
+  let !value = Domain.NumericVariable
   pure value
 
 buildObjectRole :: B.Node -> B.Build s W.WipObjectRole
@@ -7675,7 +7675,7 @@ buildPresentationRepresentation node = do
 buildPresentationSet :: B.Node -> B.Build s W.WipPresentationSet
 buildPresentationSet node = do
   B.arguments 0 node
-  let !value = Domain.PresentationSet 
+  let !value = Domain.PresentationSet
   pure value
 
 buildPresentationSize :: B.Node -> B.Build s W.WipPresentationSize
@@ -7713,7 +7713,7 @@ buildPresentationView node = do
 buildPresentedItem :: B.Node -> B.Build s W.WipPresentedItem
 buildPresentedItem node = do
   B.arguments 0 node
-  let !value = Domain.PresentedItem 
+  let !value = Domain.PresentedItem
   pure value
 
 buildPresentedItemRepresentation :: B.Node -> B.Build s W.WipPresentedItemRepresentation
@@ -8324,7 +8324,7 @@ buildRationalBSplineSurface node = do
 buildRealDefinedFunction :: B.Node -> B.Build s W.WipRealDefinedFunction
 buildRealDefinedFunction node = do
   B.arguments 0 node
-  let !value = Domain.RealDefinedFunction 
+  let !value = Domain.RealDefinedFunction
   pure value
 
 buildRealLiteral :: B.Node -> B.Build s W.WipRealLiteral
@@ -8337,7 +8337,7 @@ buildRealLiteral node = do
 buildRealNumericVariable :: B.Node -> B.Build s W.WipRealNumericVariable
 buildRealNumericVariable node = do
   B.arguments 0 node
-  let !value = Domain.RealNumericVariable 
+  let !value = Domain.RealNumericVariable
   pure value
 
 buildRectangularClosedProfile :: B.Node -> B.Build s W.WipRectangularClosedProfile
@@ -8961,19 +8961,19 @@ buildSiUnit node = do
 buildSimpleBooleanExpression :: B.Node -> B.Build s W.WipSimpleBooleanExpression
 buildSimpleBooleanExpression node = do
   B.arguments 0 node
-  let !value = Domain.SimpleBooleanExpression 
+  let !value = Domain.SimpleBooleanExpression
   pure value
 
 buildSimpleGenericExpression :: B.Node -> B.Build s W.WipSimpleGenericExpression
 buildSimpleGenericExpression node = do
   B.arguments 0 node
-  let !value = Domain.SimpleGenericExpression 
+  let !value = Domain.SimpleGenericExpression
   pure value
 
 buildSimpleNumericExpression :: B.Node -> B.Build s W.WipSimpleNumericExpression
 buildSimpleNumericExpression node = do
   B.arguments 0 node
-  let !value = Domain.SimpleNumericExpression 
+  let !value = Domain.SimpleNumericExpression
   pure value
 
 buildSimplePairRange :: B.Node -> B.Build s W.WipSimplePairRange
@@ -8986,7 +8986,7 @@ buildSimplePairRange node = do
 buildSimpleStringExpression :: B.Node -> B.Build s W.WipSimpleStringExpression
 buildSimpleStringExpression node = do
   B.arguments 0 node
-  let !value = Domain.SimpleStringExpression 
+  let !value = Domain.SimpleStringExpression
   pure value
 
 buildSinFunction :: B.Node -> B.Build s W.WipSinFunction
@@ -9166,7 +9166,7 @@ buildSphericalSurface node = do
 buildSqlMappableDefinedFunction :: B.Node -> B.Build s W.WipSqlMappableDefinedFunction
 buildSqlMappableDefinedFunction node = do
   B.arguments 0 node
-  let !value = Domain.SqlMappableDefinedFunction 
+  let !value = Domain.SqlMappableDefinedFunction
   pure value
 
 buildSquareRootFunction :: B.Node -> B.Build s W.WipSquareRootFunction
@@ -9208,13 +9208,13 @@ buildStraightnessTolerance node = do
 buildStringDefinedFunction :: B.Node -> B.Build s W.WipStringDefinedFunction
 buildStringDefinedFunction node = do
   B.arguments 0 node
-  let !value = Domain.StringDefinedFunction 
+  let !value = Domain.StringDefinedFunction
   pure value
 
 buildStringExpression :: B.Node -> B.Build s W.WipStringExpression
 buildStringExpression node = do
   B.arguments 0 node
-  let !value = Domain.StringExpression 
+  let !value = Domain.StringExpression
   pure value
 
 buildStringLiteral :: B.Node -> B.Build s W.WipStringLiteral
@@ -9227,7 +9227,7 @@ buildStringLiteral node = do
 buildStringVariable :: B.Node -> B.Build s W.WipStringVariable
 buildStringVariable node = do
   B.arguments 0 node
-  let !value = Domain.StringVariable 
+  let !value = Domain.StringVariable
   pure value
 
 buildStructuredDimensionCallout :: B.Node -> B.Build s W.WipStructuredDimensionCallout
@@ -10131,13 +10131,13 @@ buildValueRepresentationItem node = do
 buildVariable :: B.Node -> B.Build s W.WipVariable
 buildVariable node = do
   B.arguments 0 node
-  let !value = Domain.Variable 
+  let !value = Domain.Variable
   pure value
 
 buildVariableSemantics :: B.Node -> B.Build s W.WipVariableSemantics
 buildVariableSemantics node = do
   B.arguments 0 node
-  let !value = Domain.VariableSemantics 
+  let !value = Domain.VariableSemantics
   pure value
 
 buildVector :: B.Node -> B.Build s W.WipVector
@@ -10263,13 +10263,13 @@ buildXorExpression node = do
 buildFieldsAbsFunction :: B.Node -> B.Build s W.WipFieldsAbsFunction
 buildFieldsAbsFunction node = do
   B.arguments 0 node
-  let !value = Parts.FieldsAbsFunction 
+  let !value = Parts.FieldsAbsFunction
   pure value
 
 buildFieldsAcosFunction :: B.Node -> B.Build s W.WipFieldsAcosFunction
 buildFieldsAcosFunction node = do
   B.arguments 0 node
-  let !value = Parts.FieldsAcosFunction 
+  let !value = Parts.FieldsAcosFunction
   pure value
 
 buildFieldsAction :: B.Node -> B.Build s W.WipFieldsAction
@@ -10427,13 +10427,13 @@ buildFieldsAddress node = do
 buildFieldsAdvancedBrepShapeRepresentation :: B.Node -> B.Build s W.WipFieldsAdvancedBrepShapeRepresentation
 buildFieldsAdvancedBrepShapeRepresentation node = do
   B.arguments 0 node
-  let !value = Parts.FieldsAdvancedBrepShapeRepresentation 
+  let !value = Parts.FieldsAdvancedBrepShapeRepresentation
   pure value
 
 buildFieldsAdvancedFace :: B.Node -> B.Build s W.WipFieldsAdvancedFace
 buildFieldsAdvancedFace node = do
   B.arguments 0 node
-  let !value = Parts.FieldsAdvancedFace 
+  let !value = Parts.FieldsAdvancedFace
   pure value
 
 buildFieldsAlternateProductRelationship :: B.Node -> B.Build s W.WipFieldsAlternateProductRelationship
@@ -10450,25 +10450,25 @@ buildFieldsAlternateProductRelationship node = do
 buildFieldsAmountOfSubstanceMeasureWithUnit :: B.Node -> B.Build s W.WipFieldsAmountOfSubstanceMeasureWithUnit
 buildFieldsAmountOfSubstanceMeasureWithUnit node = do
   B.arguments 0 node
-  let !value = Parts.FieldsAmountOfSubstanceMeasureWithUnit 
+  let !value = Parts.FieldsAmountOfSubstanceMeasureWithUnit
   pure value
 
 buildFieldsAmountOfSubstanceUnit :: B.Node -> B.Build s W.WipFieldsAmountOfSubstanceUnit
 buildFieldsAmountOfSubstanceUnit node = do
   B.arguments 0 node
-  let !value = Parts.FieldsAmountOfSubstanceUnit 
+  let !value = Parts.FieldsAmountOfSubstanceUnit
   pure value
 
 buildFieldsAndExpression :: B.Node -> B.Build s W.WipFieldsAndExpression
 buildFieldsAndExpression node = do
   B.arguments 0 node
-  let !value = Parts.FieldsAndExpression 
+  let !value = Parts.FieldsAndExpression
   pure value
 
 buildFieldsAngularDimension :: B.Node -> B.Build s W.WipFieldsAngularDimension
 buildFieldsAngularDimension node = do
   B.arguments 0 node
-  let !value = Parts.FieldsAngularDimension 
+  let !value = Parts.FieldsAngularDimension
   pure value
 
 buildFieldsAngularLocation :: B.Node -> B.Build s W.WipFieldsAngularLocation
@@ -10488,13 +10488,13 @@ buildFieldsAngularSize node = do
 buildFieldsAngularityTolerance :: B.Node -> B.Build s W.WipFieldsAngularityTolerance
 buildFieldsAngularityTolerance node = do
   B.arguments 0 node
-  let !value = Parts.FieldsAngularityTolerance 
+  let !value = Parts.FieldsAngularityTolerance
   pure value
 
 buildFieldsAnnotationCurveOccurrence :: B.Node -> B.Build s W.WipFieldsAnnotationCurveOccurrence
 buildFieldsAnnotationCurveOccurrence node = do
   B.arguments 0 node
-  let !value = Parts.FieldsAnnotationCurveOccurrence 
+  let !value = Parts.FieldsAnnotationCurveOccurrence
   pure value
 
 buildFieldsAnnotationFillArea :: B.Node -> B.Build s W.WipFieldsAnnotationFillArea
@@ -10514,13 +10514,13 @@ buildFieldsAnnotationFillAreaOccurrence node = do
 buildFieldsAnnotationOccurrence :: B.Node -> B.Build s W.WipFieldsAnnotationOccurrence
 buildFieldsAnnotationOccurrence node = do
   B.arguments 0 node
-  let !value = Parts.FieldsAnnotationOccurrence 
+  let !value = Parts.FieldsAnnotationOccurrence
   pure value
 
 buildFieldsAnnotationOccurrenceAssociativity :: B.Node -> B.Build s W.WipFieldsAnnotationOccurrenceAssociativity
 buildFieldsAnnotationOccurrenceAssociativity node = do
   B.arguments 0 node
-  let !value = Parts.FieldsAnnotationOccurrenceAssociativity 
+  let !value = Parts.FieldsAnnotationOccurrenceAssociativity
   pure value
 
 buildFieldsAnnotationOccurrenceRelationship :: B.Node -> B.Build s W.WipFieldsAnnotationOccurrenceRelationship
@@ -10543,25 +10543,25 @@ buildFieldsAnnotationPlane node = do
 buildFieldsAnnotationSubfigureOccurrence :: B.Node -> B.Build s W.WipFieldsAnnotationSubfigureOccurrence
 buildFieldsAnnotationSubfigureOccurrence node = do
   B.arguments 0 node
-  let !value = Parts.FieldsAnnotationSubfigureOccurrence 
+  let !value = Parts.FieldsAnnotationSubfigureOccurrence
   pure value
 
 buildFieldsAnnotationSymbol :: B.Node -> B.Build s W.WipFieldsAnnotationSymbol
 buildFieldsAnnotationSymbol node = do
   B.arguments 0 node
-  let !value = Parts.FieldsAnnotationSymbol 
+  let !value = Parts.FieldsAnnotationSymbol
   pure value
 
 buildFieldsAnnotationSymbolOccurrence :: B.Node -> B.Build s W.WipFieldsAnnotationSymbolOccurrence
 buildFieldsAnnotationSymbolOccurrence node = do
   B.arguments 0 node
-  let !value = Parts.FieldsAnnotationSymbolOccurrence 
+  let !value = Parts.FieldsAnnotationSymbolOccurrence
   pure value
 
 buildFieldsAnnotationText :: B.Node -> B.Build s W.WipFieldsAnnotationText
 buildFieldsAnnotationText node = do
   B.arguments 0 node
-  let !value = Parts.FieldsAnnotationText 
+  let !value = Parts.FieldsAnnotationText
   pure value
 
 buildFieldsAnnotationTextCharacter :: B.Node -> B.Build s W.WipFieldsAnnotationTextCharacter
@@ -10574,13 +10574,13 @@ buildFieldsAnnotationTextCharacter node = do
 buildFieldsAnnotationTextOccurrence :: B.Node -> B.Build s W.WipFieldsAnnotationTextOccurrence
 buildFieldsAnnotationTextOccurrence node = do
   B.arguments 0 node
-  let !value = Parts.FieldsAnnotationTextOccurrence 
+  let !value = Parts.FieldsAnnotationTextOccurrence
   pure value
 
 buildFieldsApex :: B.Node -> B.Build s W.WipFieldsApex
 buildFieldsApex node = do
   B.arguments 0 node
-  let !value = Parts.FieldsApex 
+  let !value = Parts.FieldsApex
   pure value
 
 buildFieldsApplicationContext :: B.Node -> B.Build s W.WipFieldsApplicationContext
@@ -10642,7 +10642,7 @@ buildFieldsAppliedApprovalAssignment node = do
 buildFieldsAppliedArea :: B.Node -> B.Build s W.WipFieldsAppliedArea
 buildFieldsAppliedArea node = do
   B.arguments 0 node
-  let !value = Parts.FieldsAppliedArea 
+  let !value = Parts.FieldsAppliedArea
   pure value
 
 buildFieldsAppliedCertificationAssignment :: B.Node -> B.Build s W.WipFieldsAppliedCertificationAssignment
@@ -10875,19 +10875,19 @@ buildFieldsAreaInSet node = do
 buildFieldsAreaMeasureWithUnit :: B.Node -> B.Build s W.WipFieldsAreaMeasureWithUnit
 buildFieldsAreaMeasureWithUnit node = do
   B.arguments 0 node
-  let !value = Parts.FieldsAreaMeasureWithUnit 
+  let !value = Parts.FieldsAreaMeasureWithUnit
   pure value
 
 buildFieldsAreaUnit :: B.Node -> B.Build s W.WipFieldsAreaUnit
 buildFieldsAreaUnit node = do
   B.arguments 0 node
-  let !value = Parts.FieldsAreaUnit 
+  let !value = Parts.FieldsAreaUnit
   pure value
 
 buildFieldsAsinFunction :: B.Node -> B.Build s W.WipFieldsAsinFunction
 buildFieldsAsinFunction node = do
   B.arguments 0 node
-  let !value = Parts.FieldsAsinFunction 
+  let !value = Parts.FieldsAsinFunction
   pure value
 
 buildFieldsAssemblyComponentUsage :: B.Node -> B.Build s W.WipFieldsAssemblyComponentUsage
@@ -10910,7 +10910,7 @@ buildFieldsAssemblyComponentUsageSubstitute node = do
 buildFieldsAtanFunction :: B.Node -> B.Build s W.WipFieldsAtanFunction
 buildFieldsAtanFunction node = do
   B.arguments 0 node
-  let !value = Parts.FieldsAtanFunction 
+  let !value = Parts.FieldsAtanFunction
   pure value
 
 buildFieldsAttributeClassificationAssignment :: B.Node -> B.Build s W.WipFieldsAttributeClassificationAssignment
@@ -11022,43 +11022,43 @@ buildFieldsBackgroundColour node = do
 buildFieldsBarringHole :: B.Node -> B.Build s W.WipFieldsBarringHole
 buildFieldsBarringHole node = do
   B.arguments 0 node
-  let !value = Parts.FieldsBarringHole 
+  let !value = Parts.FieldsBarringHole
   pure value
 
 buildFieldsBead :: B.Node -> B.Build s W.WipFieldsBead
 buildFieldsBead node = do
   B.arguments 0 node
-  let !value = Parts.FieldsBead 
+  let !value = Parts.FieldsBead
   pure value
 
 buildFieldsBeadEnd :: B.Node -> B.Build s W.WipFieldsBeadEnd
 buildFieldsBeadEnd node = do
   B.arguments 0 node
-  let !value = Parts.FieldsBeadEnd 
+  let !value = Parts.FieldsBeadEnd
   pure value
 
 buildFieldsBezierCurve :: B.Node -> B.Build s W.WipFieldsBezierCurve
 buildFieldsBezierCurve node = do
   B.arguments 0 node
-  let !value = Parts.FieldsBezierCurve 
+  let !value = Parts.FieldsBezierCurve
   pure value
 
 buildFieldsBezierSurface :: B.Node -> B.Build s W.WipFieldsBezierSurface
 buildFieldsBezierSurface node = do
   B.arguments 0 node
-  let !value = Parts.FieldsBezierSurface 
+  let !value = Parts.FieldsBezierSurface
   pure value
 
 buildFieldsBinaryBooleanExpression :: B.Node -> B.Build s W.WipFieldsBinaryBooleanExpression
 buildFieldsBinaryBooleanExpression node = do
   B.arguments 0 node
-  let !value = Parts.FieldsBinaryBooleanExpression 
+  let !value = Parts.FieldsBinaryBooleanExpression
   pure value
 
 buildFieldsBinaryFunctionCall :: B.Node -> B.Build s W.WipFieldsBinaryFunctionCall
 buildFieldsBinaryFunctionCall node = do
   B.arguments 0 node
-  let !value = Parts.FieldsBinaryFunctionCall 
+  let !value = Parts.FieldsBinaryFunctionCall
   pure value
 
 buildFieldsBinaryGenericExpression :: B.Node -> B.Build s W.WipFieldsBinaryGenericExpression
@@ -11071,7 +11071,7 @@ buildFieldsBinaryGenericExpression node = do
 buildFieldsBinaryNumericExpression :: B.Node -> B.Build s W.WipFieldsBinaryNumericExpression
 buildFieldsBinaryNumericExpression node = do
   B.arguments 0 node
-  let !value = Parts.FieldsBinaryNumericExpression 
+  let !value = Parts.FieldsBinaryNumericExpression
   pure value
 
 buildFieldsBlock :: B.Node -> B.Build s W.WipFieldsBlock
@@ -11087,13 +11087,13 @@ buildFieldsBlock node = do
 buildFieldsBooleanDefinedFunction :: B.Node -> B.Build s W.WipFieldsBooleanDefinedFunction
 buildFieldsBooleanDefinedFunction node = do
   B.arguments 0 node
-  let !value = Parts.FieldsBooleanDefinedFunction 
+  let !value = Parts.FieldsBooleanDefinedFunction
   pure value
 
 buildFieldsBooleanExpression :: B.Node -> B.Build s W.WipFieldsBooleanExpression
 buildFieldsBooleanExpression node = do
   B.arguments 0 node
-  let !value = Parts.FieldsBooleanExpression 
+  let !value = Parts.FieldsBooleanExpression
   pure value
 
 buildFieldsBooleanLiteral :: B.Node -> B.Build s W.WipFieldsBooleanLiteral
@@ -11115,49 +11115,49 @@ buildFieldsBooleanResult node = do
 buildFieldsBooleanVariable :: B.Node -> B.Build s W.WipFieldsBooleanVariable
 buildFieldsBooleanVariable node = do
   B.arguments 0 node
-  let !value = Parts.FieldsBooleanVariable 
+  let !value = Parts.FieldsBooleanVariable
   pure value
 
 buildFieldsBoss :: B.Node -> B.Build s W.WipFieldsBoss
 buildFieldsBoss node = do
   B.arguments 0 node
-  let !value = Parts.FieldsBoss 
+  let !value = Parts.FieldsBoss
   pure value
 
 buildFieldsBossTop :: B.Node -> B.Build s W.WipFieldsBossTop
 buildFieldsBossTop node = do
   B.arguments 0 node
-  let !value = Parts.FieldsBossTop 
+  let !value = Parts.FieldsBossTop
   pure value
 
 buildFieldsBoundaryCurve :: B.Node -> B.Build s W.WipFieldsBoundaryCurve
 buildFieldsBoundaryCurve node = do
   B.arguments 0 node
-  let !value = Parts.FieldsBoundaryCurve 
+  let !value = Parts.FieldsBoundaryCurve
   pure value
 
 buildFieldsBoundedCurve :: B.Node -> B.Build s W.WipFieldsBoundedCurve
 buildFieldsBoundedCurve node = do
   B.arguments 0 node
-  let !value = Parts.FieldsBoundedCurve 
+  let !value = Parts.FieldsBoundedCurve
   pure value
 
 buildFieldsBoundedPcurve :: B.Node -> B.Build s W.WipFieldsBoundedPcurve
 buildFieldsBoundedPcurve node = do
   B.arguments 0 node
-  let !value = Parts.FieldsBoundedPcurve 
+  let !value = Parts.FieldsBoundedPcurve
   pure value
 
 buildFieldsBoundedSurface :: B.Node -> B.Build s W.WipFieldsBoundedSurface
 buildFieldsBoundedSurface node = do
   B.arguments 0 node
-  let !value = Parts.FieldsBoundedSurface 
+  let !value = Parts.FieldsBoundedSurface
   pure value
 
 buildFieldsBoundedSurfaceCurve :: B.Node -> B.Build s W.WipFieldsBoundedSurfaceCurve
 buildFieldsBoundedSurfaceCurve node = do
   B.arguments 0 node
-  let !value = Parts.FieldsBoundedSurfaceCurve 
+  let !value = Parts.FieldsBoundedSurfaceCurve
   pure value
 
 buildFieldsBoxDomain :: B.Node -> B.Build s W.WipFieldsBoxDomain
@@ -11195,25 +11195,25 @@ buildFieldsCalendarDate node = do
 buildFieldsCameraImage :: B.Node -> B.Build s W.WipFieldsCameraImage
 buildFieldsCameraImage node = do
   B.arguments 0 node
-  let !value = Parts.FieldsCameraImage 
+  let !value = Parts.FieldsCameraImage
   pure value
 
 buildFieldsCameraImage2DWithScale :: B.Node -> B.Build s W.WipFieldsCameraImage2DWithScale
 buildFieldsCameraImage2DWithScale node = do
   B.arguments 0 node
-  let !value = Parts.FieldsCameraImage2DWithScale 
+  let !value = Parts.FieldsCameraImage2DWithScale
   pure value
 
 buildFieldsCameraImage3DWithScale :: B.Node -> B.Build s W.WipFieldsCameraImage3DWithScale
 buildFieldsCameraImage3DWithScale node = do
   B.arguments 0 node
-  let !value = Parts.FieldsCameraImage3DWithScale 
+  let !value = Parts.FieldsCameraImage3DWithScale
   pure value
 
 buildFieldsCameraModel :: B.Node -> B.Build s W.WipFieldsCameraModel
 buildFieldsCameraModel node = do
   B.arguments 0 node
-  let !value = Parts.FieldsCameraModel 
+  let !value = Parts.FieldsCameraModel
   pure value
 
 buildFieldsCameraModelD2 :: B.Node -> B.Build s W.WipFieldsCameraModelD2
@@ -11242,7 +11242,7 @@ buildFieldsCameraModelD3WithHlhsr node = do
 buildFieldsCameraUsage :: B.Node -> B.Build s W.WipFieldsCameraUsage
 buildFieldsCameraUsage node = do
   B.arguments 0 node
-  let !value = Parts.FieldsCameraUsage 
+  let !value = Parts.FieldsCameraUsage
   pure value
 
 buildFieldsCartesianPoint :: B.Node -> B.Build s W.WipFieldsCartesianPoint
@@ -11265,7 +11265,7 @@ buildFieldsCartesianTransformationOperator node = do
 buildFieldsCartesianTransformationOperator2D :: B.Node -> B.Build s W.WipFieldsCartesianTransformationOperator2D
 buildFieldsCartesianTransformationOperator2D node = do
   B.arguments 0 node
-  let !value = Parts.FieldsCartesianTransformationOperator2D 
+  let !value = Parts.FieldsCartesianTransformationOperator2D
   pure value
 
 buildFieldsCartesianTransformationOperator3D :: B.Node -> B.Build s W.WipFieldsCartesianTransformationOperator3D
@@ -11278,13 +11278,13 @@ buildFieldsCartesianTransformationOperator3D node = do
 buildFieldsCelsiusTemperatureMeasureWithUnit :: B.Node -> B.Build s W.WipFieldsCelsiusTemperatureMeasureWithUnit
 buildFieldsCelsiusTemperatureMeasureWithUnit node = do
   B.arguments 0 node
-  let !value = Parts.FieldsCelsiusTemperatureMeasureWithUnit 
+  let !value = Parts.FieldsCelsiusTemperatureMeasureWithUnit
   pure value
 
 buildFieldsCentreOfSymmetry :: B.Node -> B.Build s W.WipFieldsCentreOfSymmetry
 buildFieldsCentreOfSymmetry node = do
   B.arguments 0 node
-  let !value = Parts.FieldsCentreOfSymmetry 
+  let !value = Parts.FieldsCentreOfSymmetry
   pure value
 
 buildFieldsCertification :: B.Node -> B.Build s W.WipFieldsCertification
@@ -11313,13 +11313,13 @@ buildFieldsCertificationType node = do
 buildFieldsChamfer :: B.Node -> B.Build s W.WipFieldsChamfer
 buildFieldsChamfer node = do
   B.arguments 0 node
-  let !value = Parts.FieldsChamfer 
+  let !value = Parts.FieldsChamfer
   pure value
 
 buildFieldsChamferOffset :: B.Node -> B.Build s W.WipFieldsChamferOffset
 buildFieldsChamferOffset node = do
   B.arguments 0 node
-  let !value = Parts.FieldsChamferOffset 
+  let !value = Parts.FieldsChamferOffset
   pure value
 
 buildFieldsCharacterGlyphSymbol :: B.Node -> B.Build s W.WipFieldsCharacterGlyphSymbol
@@ -11333,7 +11333,7 @@ buildFieldsCharacterGlyphSymbol node = do
 buildFieldsCharacterizedClass :: B.Node -> B.Build s W.WipFieldsCharacterizedClass
 buildFieldsCharacterizedClass node = do
   B.arguments 0 node
-  let !value = Parts.FieldsCharacterizedClass 
+  let !value = Parts.FieldsCharacterizedClass
   pure value
 
 buildFieldsCharacterizedObject :: B.Node -> B.Build s W.WipFieldsCharacterizedObject
@@ -11354,31 +11354,31 @@ buildFieldsCircle node = do
 buildFieldsCircularClosedProfile :: B.Node -> B.Build s W.WipFieldsCircularClosedProfile
 buildFieldsCircularClosedProfile node = do
   B.arguments 0 node
-  let !value = Parts.FieldsCircularClosedProfile 
+  let !value = Parts.FieldsCircularClosedProfile
   pure value
 
 buildFieldsCircularPattern :: B.Node -> B.Build s W.WipFieldsCircularPattern
 buildFieldsCircularPattern node = do
   B.arguments 0 node
-  let !value = Parts.FieldsCircularPattern 
+  let !value = Parts.FieldsCircularPattern
   pure value
 
 buildFieldsCircularRunoutTolerance :: B.Node -> B.Build s W.WipFieldsCircularRunoutTolerance
 buildFieldsCircularRunoutTolerance node = do
   B.arguments 0 node
-  let !value = Parts.FieldsCircularRunoutTolerance 
+  let !value = Parts.FieldsCircularRunoutTolerance
   pure value
 
 buildFieldsClass :: B.Node -> B.Build s W.WipFieldsClass
 buildFieldsClass node = do
   B.arguments 0 node
-  let !value = Parts.FieldsClass 
+  let !value = Parts.FieldsClass
   pure value
 
 buildFieldsClassSystem :: B.Node -> B.Build s W.WipFieldsClassSystem
 buildFieldsClassSystem node = do
   B.arguments 0 node
-  let !value = Parts.FieldsClassSystem 
+  let !value = Parts.FieldsClassSystem
   pure value
 
 buildFieldsClassUsageEffectivityContextAssignment :: B.Node -> B.Build s W.WipFieldsClassUsageEffectivityContextAssignment
@@ -11407,25 +11407,25 @@ buildFieldsClassificationRole node = do
 buildFieldsClosedPathProfile :: B.Node -> B.Build s W.WipFieldsClosedPathProfile
 buildFieldsClosedPathProfile node = do
   B.arguments 0 node
-  let !value = Parts.FieldsClosedPathProfile 
+  let !value = Parts.FieldsClosedPathProfile
   pure value
 
 buildFieldsClosedShell :: B.Node -> B.Build s W.WipFieldsClosedShell
 buildFieldsClosedShell node = do
   B.arguments 0 node
-  let !value = Parts.FieldsClosedShell 
+  let !value = Parts.FieldsClosedShell
   pure value
 
 buildFieldsCoaxialityTolerance :: B.Node -> B.Build s W.WipFieldsCoaxialityTolerance
 buildFieldsCoaxialityTolerance node = do
   B.arguments 0 node
-  let !value = Parts.FieldsCoaxialityTolerance 
+  let !value = Parts.FieldsCoaxialityTolerance
   pure value
 
 buildFieldsColour :: B.Node -> B.Build s W.WipFieldsColour
 buildFieldsColour node = do
   B.arguments 0 node
-  let !value = Parts.FieldsColour 
+  let !value = Parts.FieldsColour
   pure value
 
 buildFieldsColourRgb :: B.Node -> B.Build s W.WipFieldsColourRgb
@@ -11447,49 +11447,49 @@ buildFieldsColourSpecification node = do
 buildFieldsCommonDatum :: B.Node -> B.Build s W.WipFieldsCommonDatum
 buildFieldsCommonDatum node = do
   B.arguments 0 node
-  let !value = Parts.FieldsCommonDatum 
+  let !value = Parts.FieldsCommonDatum
   pure value
 
 buildFieldsComparisonEqual :: B.Node -> B.Build s W.WipFieldsComparisonEqual
 buildFieldsComparisonEqual node = do
   B.arguments 0 node
-  let !value = Parts.FieldsComparisonEqual 
+  let !value = Parts.FieldsComparisonEqual
   pure value
 
 buildFieldsComparisonExpression :: B.Node -> B.Build s W.WipFieldsComparisonExpression
 buildFieldsComparisonExpression node = do
   B.arguments 0 node
-  let !value = Parts.FieldsComparisonExpression 
+  let !value = Parts.FieldsComparisonExpression
   pure value
 
 buildFieldsComparisonGreater :: B.Node -> B.Build s W.WipFieldsComparisonGreater
 buildFieldsComparisonGreater node = do
   B.arguments 0 node
-  let !value = Parts.FieldsComparisonGreater 
+  let !value = Parts.FieldsComparisonGreater
   pure value
 
 buildFieldsComparisonGreaterEqual :: B.Node -> B.Build s W.WipFieldsComparisonGreaterEqual
 buildFieldsComparisonGreaterEqual node = do
   B.arguments 0 node
-  let !value = Parts.FieldsComparisonGreaterEqual 
+  let !value = Parts.FieldsComparisonGreaterEqual
   pure value
 
 buildFieldsComparisonLess :: B.Node -> B.Build s W.WipFieldsComparisonLess
 buildFieldsComparisonLess node = do
   B.arguments 0 node
-  let !value = Parts.FieldsComparisonLess 
+  let !value = Parts.FieldsComparisonLess
   pure value
 
 buildFieldsComparisonLessEqual :: B.Node -> B.Build s W.WipFieldsComparisonLessEqual
 buildFieldsComparisonLessEqual node = do
   B.arguments 0 node
-  let !value = Parts.FieldsComparisonLessEqual 
+  let !value = Parts.FieldsComparisonLessEqual
   pure value
 
 buildFieldsComparisonNotEqual :: B.Node -> B.Build s W.WipFieldsComparisonNotEqual
 buildFieldsComparisonNotEqual node = do
   B.arguments 0 node
-  let !value = Parts.FieldsComparisonNotEqual 
+  let !value = Parts.FieldsComparisonNotEqual
   pure value
 
 buildFieldsCompositeCurve :: B.Node -> B.Build s W.WipFieldsCompositeCurve
@@ -11503,7 +11503,7 @@ buildFieldsCompositeCurve node = do
 buildFieldsCompositeCurveOnSurface :: B.Node -> B.Build s W.WipFieldsCompositeCurveOnSurface
 buildFieldsCompositeCurveOnSurface node = do
   B.arguments 0 node
-  let !value = Parts.FieldsCompositeCurveOnSurface 
+  let !value = Parts.FieldsCompositeCurveOnSurface
   pure value
 
 buildFieldsCompositeCurveSegment :: B.Node -> B.Build s W.WipFieldsCompositeCurveSegment
@@ -11518,13 +11518,13 @@ buildFieldsCompositeCurveSegment node = do
 buildFieldsCompositeHole :: B.Node -> B.Build s W.WipFieldsCompositeHole
 buildFieldsCompositeHole node = do
   B.arguments 0 node
-  let !value = Parts.FieldsCompositeHole 
+  let !value = Parts.FieldsCompositeHole
   pure value
 
 buildFieldsCompositeShapeAspect :: B.Node -> B.Build s W.WipFieldsCompositeShapeAspect
 buildFieldsCompositeShapeAspect node = do
   B.arguments 0 node
-  let !value = Parts.FieldsCompositeShapeAspect 
+  let !value = Parts.FieldsCompositeShapeAspect
   pure value
 
 buildFieldsCompositeText :: B.Node -> B.Build s W.WipFieldsCompositeText
@@ -11558,7 +11558,7 @@ buildFieldsCompositeTextWithExtent node = do
 buildFieldsCompoundFeature :: B.Node -> B.Build s W.WipFieldsCompoundFeature
 buildFieldsCompoundFeature node = do
   B.arguments 0 node
-  let !value = Parts.FieldsCompoundFeature 
+  let !value = Parts.FieldsCompoundFeature
   pure value
 
 buildFieldsCompoundRepresentationItem :: B.Node -> B.Build s W.WipFieldsCompoundRepresentationItem
@@ -11571,19 +11571,19 @@ buildFieldsCompoundRepresentationItem node = do
 buildFieldsCompoundShapeRepresentation :: B.Node -> B.Build s W.WipFieldsCompoundShapeRepresentation
 buildFieldsCompoundShapeRepresentation node = do
   B.arguments 0 node
-  let !value = Parts.FieldsCompoundShapeRepresentation 
+  let !value = Parts.FieldsCompoundShapeRepresentation
   pure value
 
 buildFieldsConcatExpression :: B.Node -> B.Build s W.WipFieldsConcatExpression
 buildFieldsConcatExpression node = do
   B.arguments 0 node
-  let !value = Parts.FieldsConcatExpression 
+  let !value = Parts.FieldsConcatExpression
   pure value
 
 buildFieldsConcentricityTolerance :: B.Node -> B.Build s W.WipFieldsConcentricityTolerance
 buildFieldsConcentricityTolerance node = do
   B.arguments 0 node
-  let !value = Parts.FieldsConcentricityTolerance 
+  let !value = Parts.FieldsConcentricityTolerance
   pure value
 
 buildFieldsConceptFeatureOperator :: B.Node -> B.Build s W.WipFieldsConceptFeatureOperator
@@ -11721,19 +11721,19 @@ buildFieldsConnectedFaceSubSet node = do
 buildFieldsConstructiveGeometryRepresentation :: B.Node -> B.Build s W.WipFieldsConstructiveGeometryRepresentation
 buildFieldsConstructiveGeometryRepresentation node = do
   B.arguments 0 node
-  let !value = Parts.FieldsConstructiveGeometryRepresentation 
+  let !value = Parts.FieldsConstructiveGeometryRepresentation
   pure value
 
 buildFieldsConstructiveGeometryRepresentationRelationship :: B.Node -> B.Build s W.WipFieldsConstructiveGeometryRepresentationRelationship
 buildFieldsConstructiveGeometryRepresentationRelationship node = do
   B.arguments 0 node
-  let !value = Parts.FieldsConstructiveGeometryRepresentationRelationship 
+  let !value = Parts.FieldsConstructiveGeometryRepresentationRelationship
   pure value
 
 buildFieldsContactRatioRepresentation :: B.Node -> B.Build s W.WipFieldsContactRatioRepresentation
 buildFieldsContactRatioRepresentation node = do
   B.arguments 0 node
-  let !value = Parts.FieldsContactRatioRepresentation 
+  let !value = Parts.FieldsContactRatioRepresentation
   pure value
 
 buildFieldsContextDependentInvisibility :: B.Node -> B.Build s W.WipFieldsContextDependentInvisibility
@@ -11808,13 +11808,13 @@ buildFieldsCoordinatedUniversalTimeOffset node = do
 buildFieldsCosFunction :: B.Node -> B.Build s W.WipFieldsCosFunction
 buildFieldsCosFunction node = do
   B.arguments 0 node
-  let !value = Parts.FieldsCosFunction 
+  let !value = Parts.FieldsCosFunction
   pure value
 
 buildFieldsCsgShapeRepresentation :: B.Node -> B.Build s W.WipFieldsCsgShapeRepresentation
 buildFieldsCsgShapeRepresentation node = do
   B.arguments 0 node
-  let !value = Parts.FieldsCsgShapeRepresentation 
+  let !value = Parts.FieldsCsgShapeRepresentation
   pure value
 
 buildFieldsCsgSolid :: B.Node -> B.Build s W.WipFieldsCsgSolid
@@ -11827,7 +11827,7 @@ buildFieldsCsgSolid node = do
 buildFieldsCurve :: B.Node -> B.Build s W.WipFieldsCurve
 buildFieldsCurve node = do
   B.arguments 0 node
-  let !value = Parts.FieldsCurve 
+  let !value = Parts.FieldsCurve
   pure value
 
 buildFieldsCurveBoundedSurface :: B.Node -> B.Build s W.WipFieldsCurveBoundedSurface
@@ -11842,7 +11842,7 @@ buildFieldsCurveBoundedSurface node = do
 buildFieldsCurveDimension :: B.Node -> B.Build s W.WipFieldsCurveDimension
 buildFieldsCurveDimension node = do
   B.arguments 0 node
-  let !value = Parts.FieldsCurveDimension 
+  let !value = Parts.FieldsCurveDimension
   pure value
 
 buildFieldsCurveReplica :: B.Node -> B.Build s W.WipFieldsCurveReplica
@@ -11890,13 +11890,13 @@ buildFieldsCurveStyleRendering node = do
 buildFieldsCurveSweptSolidShapeRepresentation :: B.Node -> B.Build s W.WipFieldsCurveSweptSolidShapeRepresentation
 buildFieldsCurveSweptSolidShapeRepresentation node = do
   B.arguments 0 node
-  let !value = Parts.FieldsCurveSweptSolidShapeRepresentation 
+  let !value = Parts.FieldsCurveSweptSolidShapeRepresentation
   pure value
 
 buildFieldsCylindricalPair :: B.Node -> B.Build s W.WipFieldsCylindricalPair
 buildFieldsCylindricalPair node = do
   B.arguments 0 node
-  let !value = Parts.FieldsCylindricalPair 
+  let !value = Parts.FieldsCylindricalPair
   pure value
 
 buildFieldsCylindricalPairRange :: B.Node -> B.Build s W.WipFieldsCylindricalPairRange
@@ -11927,7 +11927,7 @@ buildFieldsCylindricalSurface node = do
 buildFieldsCylindricityTolerance :: B.Node -> B.Build s W.WipFieldsCylindricityTolerance
 buildFieldsCylindricityTolerance node = do
   B.arguments 0 node
-  let !value = Parts.FieldsCylindricityTolerance 
+  let !value = Parts.FieldsCylindricityTolerance
   pure value
 
 buildFieldsDataEnvironment :: B.Node -> B.Build s W.WipFieldsDataEnvironment
@@ -12002,13 +12002,13 @@ buildFieldsDatum node = do
 buildFieldsDatumFeature :: B.Node -> B.Build s W.WipFieldsDatumFeature
 buildFieldsDatumFeature node = do
   B.arguments 0 node
-  let !value = Parts.FieldsDatumFeature 
+  let !value = Parts.FieldsDatumFeature
   pure value
 
 buildFieldsDatumFeatureCallout :: B.Node -> B.Build s W.WipFieldsDatumFeatureCallout
 buildFieldsDatumFeatureCallout node = do
   B.arguments 0 node
-  let !value = Parts.FieldsDatumFeatureCallout 
+  let !value = Parts.FieldsDatumFeatureCallout
   pure value
 
 buildFieldsDatumReference :: B.Node -> B.Build s W.WipFieldsDatumReference
@@ -12029,19 +12029,19 @@ buildFieldsDatumTarget node = do
 buildFieldsDatumTargetCallout :: B.Node -> B.Build s W.WipFieldsDatumTargetCallout
 buildFieldsDatumTargetCallout node = do
   B.arguments 0 node
-  let !value = Parts.FieldsDatumTargetCallout 
+  let !value = Parts.FieldsDatumTargetCallout
   pure value
 
 buildFieldsDefaultToleranceTable :: B.Node -> B.Build s W.WipFieldsDefaultToleranceTable
 buildFieldsDefaultToleranceTable node = do
   B.arguments 0 node
-  let !value = Parts.FieldsDefaultToleranceTable 
+  let !value = Parts.FieldsDefaultToleranceTable
   pure value
 
 buildFieldsDefaultToleranceTableCell :: B.Node -> B.Build s W.WipFieldsDefaultToleranceTableCell
 buildFieldsDefaultToleranceTableCell node = do
   B.arguments 0 node
-  let !value = Parts.FieldsDefaultToleranceTableCell 
+  let !value = Parts.FieldsDefaultToleranceTableCell
   pure value
 
 buildFieldsDefinedCharacterGlyph :: B.Node -> B.Build s W.WipFieldsDefinedCharacterGlyph
@@ -12055,7 +12055,7 @@ buildFieldsDefinedCharacterGlyph node = do
 buildFieldsDefinedFunction :: B.Node -> B.Build s W.WipFieldsDefinedFunction
 buildFieldsDefinedFunction node = do
   B.arguments 0 node
-  let !value = Parts.FieldsDefinedFunction 
+  let !value = Parts.FieldsDefinedFunction
   pure value
 
 buildFieldsDefinedSymbol :: B.Node -> B.Build s W.WipFieldsDefinedSymbol
@@ -12069,7 +12069,7 @@ buildFieldsDefinedSymbol node = do
 buildFieldsDefinitionalRepresentation :: B.Node -> B.Build s W.WipFieldsDefinitionalRepresentation
 buildFieldsDefinitionalRepresentation node = do
   B.arguments 0 node
-  let !value = Parts.FieldsDefinitionalRepresentation 
+  let !value = Parts.FieldsDefinitionalRepresentation
   pure value
 
 buildFieldsDegeneratePcurve :: B.Node -> B.Build s W.WipFieldsDegeneratePcurve
@@ -12090,7 +12090,7 @@ buildFieldsDegenerateToroidalSurface node = do
 buildFieldsDerivedShapeAspect :: B.Node -> B.Build s W.WipFieldsDerivedShapeAspect
 buildFieldsDerivedShapeAspect node = do
   B.arguments 0 node
-  let !value = Parts.FieldsDerivedShapeAspect 
+  let !value = Parts.FieldsDerivedShapeAspect
   pure value
 
 buildFieldsDerivedUnit :: B.Node -> B.Build s W.WipFieldsDerivedUnit
@@ -12111,7 +12111,7 @@ buildFieldsDerivedUnitElement node = do
 buildFieldsDerivedUnitVariable :: B.Node -> B.Build s W.WipFieldsDerivedUnitVariable
 buildFieldsDerivedUnitVariable node = do
   B.arguments 0 node
-  let !value = Parts.FieldsDerivedUnitVariable 
+  let !value = Parts.FieldsDerivedUnitVariable
   pure value
 
 buildFieldsDescriptionAttribute :: B.Node -> B.Build s W.WipFieldsDescriptionAttribute
@@ -12132,37 +12132,37 @@ buildFieldsDescriptiveRepresentationItem node = do
 buildFieldsDiameterDimension :: B.Node -> B.Build s W.WipFieldsDiameterDimension
 buildFieldsDiameterDimension node = do
   B.arguments 0 node
-  let !value = Parts.FieldsDiameterDimension 
+  let !value = Parts.FieldsDiameterDimension
   pure value
 
 buildFieldsDimensionCallout :: B.Node -> B.Build s W.WipFieldsDimensionCallout
 buildFieldsDimensionCallout node = do
   B.arguments 0 node
-  let !value = Parts.FieldsDimensionCallout 
+  let !value = Parts.FieldsDimensionCallout
   pure value
 
 buildFieldsDimensionCalloutComponentRelationship :: B.Node -> B.Build s W.WipFieldsDimensionCalloutComponentRelationship
 buildFieldsDimensionCalloutComponentRelationship node = do
   B.arguments 0 node
-  let !value = Parts.FieldsDimensionCalloutComponentRelationship 
+  let !value = Parts.FieldsDimensionCalloutComponentRelationship
   pure value
 
 buildFieldsDimensionCalloutRelationship :: B.Node -> B.Build s W.WipFieldsDimensionCalloutRelationship
 buildFieldsDimensionCalloutRelationship node = do
   B.arguments 0 node
-  let !value = Parts.FieldsDimensionCalloutRelationship 
+  let !value = Parts.FieldsDimensionCalloutRelationship
   pure value
 
 buildFieldsDimensionCurve :: B.Node -> B.Build s W.WipFieldsDimensionCurve
 buildFieldsDimensionCurve node = do
   B.arguments 0 node
-  let !value = Parts.FieldsDimensionCurve 
+  let !value = Parts.FieldsDimensionCurve
   pure value
 
 buildFieldsDimensionCurveDirectedCallout :: B.Node -> B.Build s W.WipFieldsDimensionCurveDirectedCallout
 buildFieldsDimensionCurveDirectedCallout node = do
   B.arguments 0 node
-  let !value = Parts.FieldsDimensionCurveDirectedCallout 
+  let !value = Parts.FieldsDimensionCurveDirectedCallout
   pure value
 
 buildFieldsDimensionCurveTerminator :: B.Node -> B.Build s W.WipFieldsDimensionCurveTerminator
@@ -12175,7 +12175,7 @@ buildFieldsDimensionCurveTerminator node = do
 buildFieldsDimensionPair :: B.Node -> B.Build s W.WipFieldsDimensionPair
 buildFieldsDimensionPair node = do
   B.arguments 0 node
-  let !value = Parts.FieldsDimensionPair 
+  let !value = Parts.FieldsDimensionPair
   pure value
 
 buildFieldsDimensionRelatedToleranceZoneElement :: B.Node -> B.Build s W.WipFieldsDimensionRelatedToleranceZoneElement
@@ -12189,7 +12189,7 @@ buildFieldsDimensionRelatedToleranceZoneElement node = do
 buildFieldsDimensionTextAssociativity :: B.Node -> B.Build s W.WipFieldsDimensionTextAssociativity
 buildFieldsDimensionTextAssociativity node = do
   B.arguments 0 node
-  let !value = Parts.FieldsDimensionTextAssociativity 
+  let !value = Parts.FieldsDimensionTextAssociativity
   pure value
 
 buildFieldsDimensionalCharacteristicRepresentation :: B.Node -> B.Build s W.WipFieldsDimensionalCharacteristicRepresentation
@@ -12216,7 +12216,7 @@ buildFieldsDimensionalExponents node = do
 buildFieldsDimensionalLocation :: B.Node -> B.Build s W.WipFieldsDimensionalLocation
 buildFieldsDimensionalLocation node = do
   B.arguments 0 node
-  let !value = Parts.FieldsDimensionalLocation 
+  let !value = Parts.FieldsDimensionalLocation
   pure value
 
 buildFieldsDimensionalLocationWithPath :: B.Node -> B.Build s W.WipFieldsDimensionalLocationWithPath
@@ -12251,13 +12251,13 @@ buildFieldsDirectedAction node = do
 buildFieldsDirectedAngle :: B.Node -> B.Build s W.WipFieldsDirectedAngle
 buildFieldsDirectedAngle node = do
   B.arguments 0 node
-  let !value = Parts.FieldsDirectedAngle 
+  let !value = Parts.FieldsDirectedAngle
   pure value
 
 buildFieldsDirectedDimensionalLocation :: B.Node -> B.Build s W.WipFieldsDirectedDimensionalLocation
 buildFieldsDirectedDimensionalLocation node = do
   B.arguments 0 node
-  let !value = Parts.FieldsDirectedDimensionalLocation 
+  let !value = Parts.FieldsDirectedDimensionalLocation
   pure value
 
 buildFieldsDirection :: B.Node -> B.Build s W.WipFieldsDirection
@@ -12270,13 +12270,13 @@ buildFieldsDirection node = do
 buildFieldsDirectionShapeRepresentation :: B.Node -> B.Build s W.WipFieldsDirectionShapeRepresentation
 buildFieldsDirectionShapeRepresentation node = do
   B.arguments 0 node
-  let !value = Parts.FieldsDirectionShapeRepresentation 
+  let !value = Parts.FieldsDirectionShapeRepresentation
   pure value
 
 buildFieldsDivExpression :: B.Node -> B.Build s W.WipFieldsDivExpression
 buildFieldsDivExpression node = do
   B.arguments 0 node
-  let !value = Parts.FieldsDivExpression 
+  let !value = Parts.FieldsDivExpression
   pure value
 
 buildFieldsDocument :: B.Node -> B.Build s W.WipFieldsDocument
@@ -12292,7 +12292,7 @@ buildFieldsDocument node = do
 buildFieldsDocumentFile :: B.Node -> B.Build s W.WipFieldsDocumentFile
 buildFieldsDocumentFile node = do
   B.arguments 0 node
-  let !value = Parts.FieldsDocumentFile 
+  let !value = Parts.FieldsDocumentFile
   pure value
 
 buildFieldsDocumentProductAssociation :: B.Node -> B.Build s W.WipFieldsDocumentProductAssociation
@@ -12308,7 +12308,7 @@ buildFieldsDocumentProductAssociation node = do
 buildFieldsDocumentProductEquivalence :: B.Node -> B.Build s W.WipFieldsDocumentProductEquivalence
 buildFieldsDocumentProductEquivalence node = do
   B.arguments 0 node
-  let !value = Parts.FieldsDocumentProductEquivalence 
+  let !value = Parts.FieldsDocumentProductEquivalence
   pure value
 
 buildFieldsDocumentReference :: B.Node -> B.Build s W.WipFieldsDocumentReference
@@ -12372,7 +12372,7 @@ buildFieldsDocumentUsageRole node = do
 buildFieldsDraughtingAnnotationOccurrence :: B.Node -> B.Build s W.WipFieldsDraughtingAnnotationOccurrence
 buildFieldsDraughtingAnnotationOccurrence node = do
   B.arguments 0 node
-  let !value = Parts.FieldsDraughtingAnnotationOccurrence 
+  let !value = Parts.FieldsDraughtingAnnotationOccurrence
   pure value
 
 buildFieldsDraughtingCallout :: B.Node -> B.Build s W.WipFieldsDraughtingCallout
@@ -12395,37 +12395,37 @@ buildFieldsDraughtingCalloutRelationship node = do
 buildFieldsDraughtingElements :: B.Node -> B.Build s W.WipFieldsDraughtingElements
 buildFieldsDraughtingElements node = do
   B.arguments 0 node
-  let !value = Parts.FieldsDraughtingElements 
+  let !value = Parts.FieldsDraughtingElements
   pure value
 
 buildFieldsDraughtingModel :: B.Node -> B.Build s W.WipFieldsDraughtingModel
 buildFieldsDraughtingModel node = do
   B.arguments 0 node
-  let !value = Parts.FieldsDraughtingModel 
+  let !value = Parts.FieldsDraughtingModel
   pure value
 
 buildFieldsDraughtingModelItemAssociation :: B.Node -> B.Build s W.WipFieldsDraughtingModelItemAssociation
 buildFieldsDraughtingModelItemAssociation node = do
   B.arguments 0 node
-  let !value = Parts.FieldsDraughtingModelItemAssociation 
+  let !value = Parts.FieldsDraughtingModelItemAssociation
   pure value
 
 buildFieldsDraughtingPreDefinedColour :: B.Node -> B.Build s W.WipFieldsDraughtingPreDefinedColour
 buildFieldsDraughtingPreDefinedColour node = do
   B.arguments 0 node
-  let !value = Parts.FieldsDraughtingPreDefinedColour 
+  let !value = Parts.FieldsDraughtingPreDefinedColour
   pure value
 
 buildFieldsDraughtingPreDefinedCurveFont :: B.Node -> B.Build s W.WipFieldsDraughtingPreDefinedCurveFont
 buildFieldsDraughtingPreDefinedCurveFont node = do
   B.arguments 0 node
-  let !value = Parts.FieldsDraughtingPreDefinedCurveFont 
+  let !value = Parts.FieldsDraughtingPreDefinedCurveFont
   pure value
 
 buildFieldsDraughtingPreDefinedTextFont :: B.Node -> B.Build s W.WipFieldsDraughtingPreDefinedTextFont
 buildFieldsDraughtingPreDefinedTextFont node = do
   B.arguments 0 node
-  let !value = Parts.FieldsDraughtingPreDefinedTextFont 
+  let !value = Parts.FieldsDraughtingPreDefinedTextFont
   pure value
 
 buildFieldsDraughtingSpecificationReference :: B.Node -> B.Build s W.WipFieldsDraughtingSpecificationReference
@@ -12438,19 +12438,19 @@ buildFieldsDraughtingSpecificationReference node = do
 buildFieldsDraughtingSubfigureRepresentation :: B.Node -> B.Build s W.WipFieldsDraughtingSubfigureRepresentation
 buildFieldsDraughtingSubfigureRepresentation node = do
   B.arguments 0 node
-  let !value = Parts.FieldsDraughtingSubfigureRepresentation 
+  let !value = Parts.FieldsDraughtingSubfigureRepresentation
   pure value
 
 buildFieldsDraughtingSymbolRepresentation :: B.Node -> B.Build s W.WipFieldsDraughtingSymbolRepresentation
 buildFieldsDraughtingSymbolRepresentation node = do
   B.arguments 0 node
-  let !value = Parts.FieldsDraughtingSymbolRepresentation 
+  let !value = Parts.FieldsDraughtingSymbolRepresentation
   pure value
 
 buildFieldsDraughtingTextLiteralWithDelineation :: B.Node -> B.Build s W.WipFieldsDraughtingTextLiteralWithDelineation
 buildFieldsDraughtingTextLiteralWithDelineation node = do
   B.arguments 0 node
-  let !value = Parts.FieldsDraughtingTextLiteralWithDelineation 
+  let !value = Parts.FieldsDraughtingTextLiteralWithDelineation
   pure value
 
 buildFieldsDraughtingTitle :: B.Node -> B.Build s W.WipFieldsDraughtingTitle
@@ -12490,7 +12490,7 @@ buildFieldsDrawingRevisionSequence node = do
 buildFieldsDrawingSheetLayout :: B.Node -> B.Build s W.WipFieldsDrawingSheetLayout
 buildFieldsDrawingSheetLayout node = do
   B.arguments 0 node
-  let !value = Parts.FieldsDrawingSheetLayout 
+  let !value = Parts.FieldsDrawingSheetLayout
   pure value
 
 buildFieldsDrawingSheetRevision :: B.Node -> B.Build s W.WipFieldsDrawingSheetRevision
@@ -12525,7 +12525,7 @@ buildFieldsEdgeBasedWireframeModel node = do
 buildFieldsEdgeBasedWireframeShapeRepresentation :: B.Node -> B.Build s W.WipFieldsEdgeBasedWireframeShapeRepresentation
 buildFieldsEdgeBasedWireframeShapeRepresentation node = do
   B.arguments 0 node
-  let !value = Parts.FieldsEdgeBasedWireframeShapeRepresentation 
+  let !value = Parts.FieldsEdgeBasedWireframeShapeRepresentation
   pure value
 
 buildFieldsEdgeCurve :: B.Node -> B.Build s W.WipFieldsEdgeCurve
@@ -12539,13 +12539,13 @@ buildFieldsEdgeCurve node = do
 buildFieldsEdgeLoop :: B.Node -> B.Build s W.WipFieldsEdgeLoop
 buildFieldsEdgeLoop node = do
   B.arguments 0 node
-  let !value = Parts.FieldsEdgeLoop 
+  let !value = Parts.FieldsEdgeLoop
   pure value
 
 buildFieldsEdgeRound :: B.Node -> B.Build s W.WipFieldsEdgeRound
 buildFieldsEdgeRound node = do
   B.arguments 0 node
-  let !value = Parts.FieldsEdgeRound 
+  let !value = Parts.FieldsEdgeRound
   pure value
 
 buildFieldsEffectivity :: B.Node -> B.Build s W.WipFieldsEffectivity
@@ -12591,19 +12591,19 @@ buildFieldsEffectivityRelationship node = do
 buildFieldsElectricCurrentMeasureWithUnit :: B.Node -> B.Build s W.WipFieldsElectricCurrentMeasureWithUnit
 buildFieldsElectricCurrentMeasureWithUnit node = do
   B.arguments 0 node
-  let !value = Parts.FieldsElectricCurrentMeasureWithUnit 
+  let !value = Parts.FieldsElectricCurrentMeasureWithUnit
   pure value
 
 buildFieldsElectricCurrentUnit :: B.Node -> B.Build s W.WipFieldsElectricCurrentUnit
 buildFieldsElectricCurrentUnit node = do
   B.arguments 0 node
-  let !value = Parts.FieldsElectricCurrentUnit 
+  let !value = Parts.FieldsElectricCurrentUnit
   pure value
 
 buildFieldsElementDelivery :: B.Node -> B.Build s W.WipFieldsElementDelivery
 buildFieldsElementDelivery node = do
   B.arguments 0 node
-  let !value = Parts.FieldsElementDelivery 
+  let !value = Parts.FieldsElementDelivery
   pure value
 
 buildFieldsElementarySurface :: B.Node -> B.Build s W.WipFieldsElementarySurface
@@ -12632,7 +12632,7 @@ buildFieldsEnvironment node = do
 buildFieldsEqualsExpression :: B.Node -> B.Build s W.WipFieldsEqualsExpression
 buildFieldsEqualsExpression node = do
   B.arguments 0 node
-  let !value = Parts.FieldsEqualsExpression 
+  let !value = Parts.FieldsEqualsExpression
   pure value
 
 buildFieldsEvaluatedDegeneratePcurve :: B.Node -> B.Build s W.WipFieldsEvaluatedDegeneratePcurve
@@ -12686,37 +12686,37 @@ buildFieldsEventOccurrenceRole node = do
 buildFieldsExclusiveProductConceptFeatureCategory :: B.Node -> B.Build s W.WipFieldsExclusiveProductConceptFeatureCategory
 buildFieldsExclusiveProductConceptFeatureCategory node = do
   B.arguments 0 node
-  let !value = Parts.FieldsExclusiveProductConceptFeatureCategory 
+  let !value = Parts.FieldsExclusiveProductConceptFeatureCategory
   pure value
 
 buildFieldsExecutedAction :: B.Node -> B.Build s W.WipFieldsExecutedAction
 buildFieldsExecutedAction node = do
   B.arguments 0 node
-  let !value = Parts.FieldsExecutedAction 
+  let !value = Parts.FieldsExecutedAction
   pure value
 
 buildFieldsExpFunction :: B.Node -> B.Build s W.WipFieldsExpFunction
 buildFieldsExpFunction node = do
   B.arguments 0 node
-  let !value = Parts.FieldsExpFunction 
+  let !value = Parts.FieldsExpFunction
   pure value
 
 buildFieldsExpression :: B.Node -> B.Build s W.WipFieldsExpression
 buildFieldsExpression node = do
   B.arguments 0 node
-  let !value = Parts.FieldsExpression 
+  let !value = Parts.FieldsExpression
   pure value
 
 buildFieldsExpressionConversionBasedUnit :: B.Node -> B.Build s W.WipFieldsExpressionConversionBasedUnit
 buildFieldsExpressionConversionBasedUnit node = do
   B.arguments 0 node
-  let !value = Parts.FieldsExpressionConversionBasedUnit 
+  let !value = Parts.FieldsExpressionConversionBasedUnit
   pure value
 
 buildFieldsExtension :: B.Node -> B.Build s W.WipFieldsExtension
 buildFieldsExtension node = do
   B.arguments 0 node
-  let !value = Parts.FieldsExtension 
+  let !value = Parts.FieldsExtension
   pure value
 
 buildFieldsExternalIdentificationAssignment :: B.Node -> B.Build s W.WipFieldsExternalIdentificationAssignment
@@ -12736,43 +12736,43 @@ buildFieldsExternalSource node = do
 buildFieldsExternallyDefinedCharacterGlyph :: B.Node -> B.Build s W.WipFieldsExternallyDefinedCharacterGlyph
 buildFieldsExternallyDefinedCharacterGlyph node = do
   B.arguments 0 node
-  let !value = Parts.FieldsExternallyDefinedCharacterGlyph 
+  let !value = Parts.FieldsExternallyDefinedCharacterGlyph
   pure value
 
 buildFieldsExternallyDefinedClass :: B.Node -> B.Build s W.WipFieldsExternallyDefinedClass
 buildFieldsExternallyDefinedClass node = do
   B.arguments 0 node
-  let !value = Parts.FieldsExternallyDefinedClass 
+  let !value = Parts.FieldsExternallyDefinedClass
   pure value
 
 buildFieldsExternallyDefinedCurveFont :: B.Node -> B.Build s W.WipFieldsExternallyDefinedCurveFont
 buildFieldsExternallyDefinedCurveFont node = do
   B.arguments 0 node
-  let !value = Parts.FieldsExternallyDefinedCurveFont 
+  let !value = Parts.FieldsExternallyDefinedCurveFont
   pure value
 
 buildFieldsExternallyDefinedDimensionDefinition :: B.Node -> B.Build s W.WipFieldsExternallyDefinedDimensionDefinition
 buildFieldsExternallyDefinedDimensionDefinition node = do
   B.arguments 0 node
-  let !value = Parts.FieldsExternallyDefinedDimensionDefinition 
+  let !value = Parts.FieldsExternallyDefinedDimensionDefinition
   pure value
 
 buildFieldsExternallyDefinedFeatureDefinition :: B.Node -> B.Build s W.WipFieldsExternallyDefinedFeatureDefinition
 buildFieldsExternallyDefinedFeatureDefinition node = do
   B.arguments 0 node
-  let !value = Parts.FieldsExternallyDefinedFeatureDefinition 
+  let !value = Parts.FieldsExternallyDefinedFeatureDefinition
   pure value
 
 buildFieldsExternallyDefinedGeneralProperty :: B.Node -> B.Build s W.WipFieldsExternallyDefinedGeneralProperty
 buildFieldsExternallyDefinedGeneralProperty node = do
   B.arguments 0 node
-  let !value = Parts.FieldsExternallyDefinedGeneralProperty 
+  let !value = Parts.FieldsExternallyDefinedGeneralProperty
   pure value
 
 buildFieldsExternallyDefinedHatchStyle :: B.Node -> B.Build s W.WipFieldsExternallyDefinedHatchStyle
 buildFieldsExternallyDefinedHatchStyle node = do
   B.arguments 0 node
-  let !value = Parts.FieldsExternallyDefinedHatchStyle 
+  let !value = Parts.FieldsExternallyDefinedHatchStyle
   pure value
 
 buildFieldsExternallyDefinedItem :: B.Node -> B.Build s W.WipFieldsExternallyDefinedItem
@@ -12796,25 +12796,25 @@ buildFieldsExternallyDefinedItemRelationship node = do
 buildFieldsExternallyDefinedStyle :: B.Node -> B.Build s W.WipFieldsExternallyDefinedStyle
 buildFieldsExternallyDefinedStyle node = do
   B.arguments 0 node
-  let !value = Parts.FieldsExternallyDefinedStyle 
+  let !value = Parts.FieldsExternallyDefinedStyle
   pure value
 
 buildFieldsExternallyDefinedSymbol :: B.Node -> B.Build s W.WipFieldsExternallyDefinedSymbol
 buildFieldsExternallyDefinedSymbol node = do
   B.arguments 0 node
-  let !value = Parts.FieldsExternallyDefinedSymbol 
+  let !value = Parts.FieldsExternallyDefinedSymbol
   pure value
 
 buildFieldsExternallyDefinedTextFont :: B.Node -> B.Build s W.WipFieldsExternallyDefinedTextFont
 buildFieldsExternallyDefinedTextFont node = do
   B.arguments 0 node
-  let !value = Parts.FieldsExternallyDefinedTextFont 
+  let !value = Parts.FieldsExternallyDefinedTextFont
   pure value
 
 buildFieldsExternallyDefinedTileStyle :: B.Node -> B.Build s W.WipFieldsExternallyDefinedTileStyle
 buildFieldsExternallyDefinedTileStyle node = do
   B.arguments 0 node
-  let !value = Parts.FieldsExternallyDefinedTileStyle 
+  let !value = Parts.FieldsExternallyDefinedTileStyle
   pure value
 
 buildFieldsExtrudedAreaSolid :: B.Node -> B.Build s W.WipFieldsExtrudedAreaSolid
@@ -12858,13 +12858,13 @@ buildFieldsFaceBound node = do
 buildFieldsFaceOuterBound :: B.Node -> B.Build s W.WipFieldsFaceOuterBound
 buildFieldsFaceOuterBound node = do
   B.arguments 0 node
-  let !value = Parts.FieldsFaceOuterBound 
+  let !value = Parts.FieldsFaceOuterBound
   pure value
 
 buildFieldsFaceShapeRepresentation :: B.Node -> B.Build s W.WipFieldsFaceShapeRepresentation
 buildFieldsFaceShapeRepresentation node = do
   B.arguments 0 node
-  let !value = Parts.FieldsFaceShapeRepresentation 
+  let !value = Parts.FieldsFaceShapeRepresentation
   pure value
 
 buildFieldsFaceSurface :: B.Node -> B.Build s W.WipFieldsFaceSurface
@@ -12878,49 +12878,49 @@ buildFieldsFaceSurface node = do
 buildFieldsFacetedBrep :: B.Node -> B.Build s W.WipFieldsFacetedBrep
 buildFieldsFacetedBrep node = do
   B.arguments 0 node
-  let !value = Parts.FieldsFacetedBrep 
+  let !value = Parts.FieldsFacetedBrep
   pure value
 
 buildFieldsFacetedBrepShapeRepresentation :: B.Node -> B.Build s W.WipFieldsFacetedBrepShapeRepresentation
 buildFieldsFacetedBrepShapeRepresentation node = do
   B.arguments 0 node
-  let !value = Parts.FieldsFacetedBrepShapeRepresentation 
+  let !value = Parts.FieldsFacetedBrepShapeRepresentation
   pure value
 
 buildFieldsFeatureComponentDefinition :: B.Node -> B.Build s W.WipFieldsFeatureComponentDefinition
 buildFieldsFeatureComponentDefinition node = do
   B.arguments 0 node
-  let !value = Parts.FieldsFeatureComponentDefinition 
+  let !value = Parts.FieldsFeatureComponentDefinition
   pure value
 
 buildFieldsFeatureComponentRelationship :: B.Node -> B.Build s W.WipFieldsFeatureComponentRelationship
 buildFieldsFeatureComponentRelationship node = do
   B.arguments 0 node
-  let !value = Parts.FieldsFeatureComponentRelationship 
+  let !value = Parts.FieldsFeatureComponentRelationship
   pure value
 
 buildFieldsFeatureDefinition :: B.Node -> B.Build s W.WipFieldsFeatureDefinition
 buildFieldsFeatureDefinition node = do
   B.arguments 0 node
-  let !value = Parts.FieldsFeatureDefinition 
+  let !value = Parts.FieldsFeatureDefinition
   pure value
 
 buildFieldsFeatureInPanel :: B.Node -> B.Build s W.WipFieldsFeatureInPanel
 buildFieldsFeatureInPanel node = do
   B.arguments 0 node
-  let !value = Parts.FieldsFeatureInPanel 
+  let !value = Parts.FieldsFeatureInPanel
   pure value
 
 buildFieldsFeaturePattern :: B.Node -> B.Build s W.WipFieldsFeaturePattern
 buildFieldsFeaturePattern node = do
   B.arguments 0 node
-  let !value = Parts.FieldsFeaturePattern 
+  let !value = Parts.FieldsFeaturePattern
   pure value
 
 buildFieldsFeaturedShape :: B.Node -> B.Build s W.WipFieldsFeaturedShape
 buildFieldsFeaturedShape node = do
   B.arguments 0 node
-  let !value = Parts.FieldsFeaturedShape 
+  let !value = Parts.FieldsFeaturedShape
   pure value
 
 buildFieldsFillAreaStyle :: B.Node -> B.Build s W.WipFieldsFillAreaStyle
@@ -12969,37 +12969,37 @@ buildFieldsFillAreaStyleTiles node = do
 buildFieldsFillet :: B.Node -> B.Build s W.WipFieldsFillet
 buildFieldsFillet node = do
   B.arguments 0 node
-  let !value = Parts.FieldsFillet 
+  let !value = Parts.FieldsFillet
   pure value
 
 buildFieldsFlatnessTolerance :: B.Node -> B.Build s W.WipFieldsFlatnessTolerance
 buildFieldsFlatnessTolerance node = do
   B.arguments 0 node
-  let !value = Parts.FieldsFlatnessTolerance 
+  let !value = Parts.FieldsFlatnessTolerance
   pure value
 
 buildFieldsFormatFunction :: B.Node -> B.Build s W.WipFieldsFormatFunction
 buildFieldsFormatFunction node = do
   B.arguments 0 node
-  let !value = Parts.FieldsFormatFunction 
+  let !value = Parts.FieldsFormatFunction
   pure value
 
 buildFieldsFoundedItem :: B.Node -> B.Build s W.WipFieldsFoundedItem
 buildFieldsFoundedItem node = do
   B.arguments 0 node
-  let !value = Parts.FieldsFoundedItem 
+  let !value = Parts.FieldsFoundedItem
   pure value
 
 buildFieldsFoundedKinematicPath :: B.Node -> B.Build s W.WipFieldsFoundedKinematicPath
 buildFieldsFoundedKinematicPath node = do
   B.arguments 0 node
-  let !value = Parts.FieldsFoundedKinematicPath 
+  let !value = Parts.FieldsFoundedKinematicPath
   pure value
 
 buildFieldsFullyConstrainedPair :: B.Node -> B.Build s W.WipFieldsFullyConstrainedPair
 buildFieldsFullyConstrainedPair node = do
   B.arguments 0 node
-  let !value = Parts.FieldsFullyConstrainedPair 
+  let !value = Parts.FieldsFullyConstrainedPair
   pure value
 
 buildFieldsFunctionallyDefinedTransformation :: B.Node -> B.Build s W.WipFieldsFunctionallyDefinedTransformation
@@ -13039,13 +13039,13 @@ buildFieldsGearPairValue node = do
 buildFieldsGeneralFeature :: B.Node -> B.Build s W.WipFieldsGeneralFeature
 buildFieldsGeneralFeature node = do
   B.arguments 0 node
-  let !value = Parts.FieldsGeneralFeature 
+  let !value = Parts.FieldsGeneralFeature
   pure value
 
 buildFieldsGeneralMaterialProperty :: B.Node -> B.Build s W.WipFieldsGeneralMaterialProperty
 buildFieldsGeneralMaterialProperty node = do
   B.arguments 0 node
-  let !value = Parts.FieldsGeneralMaterialProperty 
+  let !value = Parts.FieldsGeneralMaterialProperty
   pure value
 
 buildFieldsGeneralProperty :: B.Node -> B.Build s W.WipFieldsGeneralProperty
@@ -13080,49 +13080,49 @@ buildFieldsGeneralPropertyRelationship node = do
 buildFieldsGenericCharacterGlyphSymbol :: B.Node -> B.Build s W.WipFieldsGenericCharacterGlyphSymbol
 buildFieldsGenericCharacterGlyphSymbol node = do
   B.arguments 0 node
-  let !value = Parts.FieldsGenericCharacterGlyphSymbol 
+  let !value = Parts.FieldsGenericCharacterGlyphSymbol
   pure value
 
 buildFieldsGenericExpression :: B.Node -> B.Build s W.WipFieldsGenericExpression
 buildFieldsGenericExpression node = do
   B.arguments 0 node
-  let !value = Parts.FieldsGenericExpression 
+  let !value = Parts.FieldsGenericExpression
   pure value
 
 buildFieldsGenericLiteral :: B.Node -> B.Build s W.WipFieldsGenericLiteral
 buildFieldsGenericLiteral node = do
   B.arguments 0 node
-  let !value = Parts.FieldsGenericLiteral 
+  let !value = Parts.FieldsGenericLiteral
   pure value
 
 buildFieldsGenericVariable :: B.Node -> B.Build s W.WipFieldsGenericVariable
 buildFieldsGenericVariable node = do
   B.arguments 0 node
-  let !value = Parts.FieldsGenericVariable 
+  let !value = Parts.FieldsGenericVariable
   pure value
 
 buildFieldsGeometricAlignment :: B.Node -> B.Build s W.WipFieldsGeometricAlignment
 buildFieldsGeometricAlignment node = do
   B.arguments 0 node
-  let !value = Parts.FieldsGeometricAlignment 
+  let !value = Parts.FieldsGeometricAlignment
   pure value
 
 buildFieldsGeometricCurveSet :: B.Node -> B.Build s W.WipFieldsGeometricCurveSet
 buildFieldsGeometricCurveSet node = do
   B.arguments 0 node
-  let !value = Parts.FieldsGeometricCurveSet 
+  let !value = Parts.FieldsGeometricCurveSet
   pure value
 
 buildFieldsGeometricIntersection :: B.Node -> B.Build s W.WipFieldsGeometricIntersection
 buildFieldsGeometricIntersection node = do
   B.arguments 0 node
-  let !value = Parts.FieldsGeometricIntersection 
+  let !value = Parts.FieldsGeometricIntersection
   pure value
 
 buildFieldsGeometricItemSpecificUsage :: B.Node -> B.Build s W.WipFieldsGeometricItemSpecificUsage
 buildFieldsGeometricItemSpecificUsage node = do
   B.arguments 0 node
-  let !value = Parts.FieldsGeometricItemSpecificUsage 
+  let !value = Parts.FieldsGeometricItemSpecificUsage
   pure value
 
 buildFieldsGeometricRepresentationContext :: B.Node -> B.Build s W.WipFieldsGeometricRepresentationContext
@@ -13135,7 +13135,7 @@ buildFieldsGeometricRepresentationContext node = do
 buildFieldsGeometricRepresentationItem :: B.Node -> B.Build s W.WipFieldsGeometricRepresentationItem
 buildFieldsGeometricRepresentationItem node = do
   B.arguments 0 node
-  let !value = Parts.FieldsGeometricRepresentationItem 
+  let !value = Parts.FieldsGeometricRepresentationItem
   pure value
 
 buildFieldsGeometricSet :: B.Node -> B.Build s W.WipFieldsGeometricSet
@@ -13182,25 +13182,25 @@ buildFieldsGeometricToleranceWithDefinedUnit node = do
 buildFieldsGeometricalToleranceCallout :: B.Node -> B.Build s W.WipFieldsGeometricalToleranceCallout
 buildFieldsGeometricalToleranceCallout node = do
   B.arguments 0 node
-  let !value = Parts.FieldsGeometricalToleranceCallout 
+  let !value = Parts.FieldsGeometricalToleranceCallout
   pure value
 
 buildFieldsGeometricallyBounded2DWireframeRepresentation :: B.Node -> B.Build s W.WipFieldsGeometricallyBounded2DWireframeRepresentation
 buildFieldsGeometricallyBounded2DWireframeRepresentation node = do
   B.arguments 0 node
-  let !value = Parts.FieldsGeometricallyBounded2DWireframeRepresentation 
+  let !value = Parts.FieldsGeometricallyBounded2DWireframeRepresentation
   pure value
 
 buildFieldsGeometricallyBoundedSurfaceShapeRepresentation :: B.Node -> B.Build s W.WipFieldsGeometricallyBoundedSurfaceShapeRepresentation
 buildFieldsGeometricallyBoundedSurfaceShapeRepresentation node = do
   B.arguments 0 node
-  let !value = Parts.FieldsGeometricallyBoundedSurfaceShapeRepresentation 
+  let !value = Parts.FieldsGeometricallyBoundedSurfaceShapeRepresentation
   pure value
 
 buildFieldsGeometricallyBoundedWireframeShapeRepresentation :: B.Node -> B.Build s W.WipFieldsGeometricallyBoundedWireframeShapeRepresentation
 buildFieldsGeometricallyBoundedWireframeShapeRepresentation node = do
   B.arguments 0 node
-  let !value = Parts.FieldsGeometricallyBoundedWireframeShapeRepresentation 
+  let !value = Parts.FieldsGeometricallyBoundedWireframeShapeRepresentation
   pure value
 
 buildFieldsGlobalUncertaintyAssignedContext :: B.Node -> B.Build s W.WipFieldsGlobalUncertaintyAssignedContext
@@ -13253,31 +13253,31 @@ buildFieldsHalfSpaceSolid node = do
 buildFieldsHardnessRepresentation :: B.Node -> B.Build s W.WipFieldsHardnessRepresentation
 buildFieldsHardnessRepresentation node = do
   B.arguments 0 node
-  let !value = Parts.FieldsHardnessRepresentation 
+  let !value = Parts.FieldsHardnessRepresentation
   pure value
 
 buildFieldsHiddenElementOverRidingStyledItem :: B.Node -> B.Build s W.WipFieldsHiddenElementOverRidingStyledItem
 buildFieldsHiddenElementOverRidingStyledItem node = do
   B.arguments 0 node
-  let !value = Parts.FieldsHiddenElementOverRidingStyledItem 
+  let !value = Parts.FieldsHiddenElementOverRidingStyledItem
   pure value
 
 buildFieldsHoleBottom :: B.Node -> B.Build s W.WipFieldsHoleBottom
 buildFieldsHoleBottom node = do
   B.arguments 0 node
-  let !value = Parts.FieldsHoleBottom 
+  let !value = Parts.FieldsHoleBottom
   pure value
 
 buildFieldsHoleInPanel :: B.Node -> B.Build s W.WipFieldsHoleInPanel
 buildFieldsHoleInPanel node = do
   B.arguments 0 node
-  let !value = Parts.FieldsHoleInPanel 
+  let !value = Parts.FieldsHoleInPanel
   pure value
 
 buildFieldsHomokineticPair :: B.Node -> B.Build s W.WipFieldsHomokineticPair
 buildFieldsHomokineticPair node = do
   B.arguments 0 node
-  let !value = Parts.FieldsHomokineticPair 
+  let !value = Parts.FieldsHomokineticPair
   pure value
 
 buildFieldsHyperbola :: B.Node -> B.Build s W.WipFieldsHyperbola
@@ -13315,13 +13315,13 @@ buildFieldsIdentificationRole node = do
 buildFieldsInclusionProductConceptFeature :: B.Node -> B.Build s W.WipFieldsInclusionProductConceptFeature
 buildFieldsInclusionProductConceptFeature node = do
   B.arguments 0 node
-  let !value = Parts.FieldsInclusionProductConceptFeature 
+  let !value = Parts.FieldsInclusionProductConceptFeature
   pure value
 
 buildFieldsIndexExpression :: B.Node -> B.Build s W.WipFieldsIndexExpression
 buildFieldsIndexExpression node = do
   B.arguments 0 node
-  let !value = Parts.FieldsIndexExpression 
+  let !value = Parts.FieldsIndexExpression
   pure value
 
 buildFieldsInitialState :: B.Node -> B.Build s W.WipFieldsInitialState
@@ -13335,31 +13335,31 @@ buildFieldsInitialState node = do
 buildFieldsInstancedFeature :: B.Node -> B.Build s W.WipFieldsInstancedFeature
 buildFieldsInstancedFeature node = do
   B.arguments 0 node
-  let !value = Parts.FieldsInstancedFeature 
+  let !value = Parts.FieldsInstancedFeature
   pure value
 
 buildFieldsIntLiteral :: B.Node -> B.Build s W.WipFieldsIntLiteral
 buildFieldsIntLiteral node = do
   B.arguments 0 node
-  let !value = Parts.FieldsIntLiteral 
+  let !value = Parts.FieldsIntLiteral
   pure value
 
 buildFieldsIntNumericVariable :: B.Node -> B.Build s W.WipFieldsIntNumericVariable
 buildFieldsIntNumericVariable node = do
   B.arguments 0 node
-  let !value = Parts.FieldsIntNumericVariable 
+  let !value = Parts.FieldsIntNumericVariable
   pure value
 
 buildFieldsIntValueFunction :: B.Node -> B.Build s W.WipFieldsIntValueFunction
 buildFieldsIntValueFunction node = do
   B.arguments 0 node
-  let !value = Parts.FieldsIntValueFunction 
+  let !value = Parts.FieldsIntValueFunction
   pure value
 
 buildFieldsIntegerDefinedFunction :: B.Node -> B.Build s W.WipFieldsIntegerDefinedFunction
 buildFieldsIntegerDefinedFunction node = do
   B.arguments 0 node
-  let !value = Parts.FieldsIntegerDefinedFunction 
+  let !value = Parts.FieldsIntegerDefinedFunction
   pure value
 
 buildFieldsInterpolatedConfigurationSequence :: B.Node -> B.Build s W.WipFieldsInterpolatedConfigurationSequence
@@ -13372,13 +13372,13 @@ buildFieldsInterpolatedConfigurationSequence node = do
 buildFieldsIntersectionCurve :: B.Node -> B.Build s W.WipFieldsIntersectionCurve
 buildFieldsIntersectionCurve node = do
   B.arguments 0 node
-  let !value = Parts.FieldsIntersectionCurve 
+  let !value = Parts.FieldsIntersectionCurve
   pure value
 
 buildFieldsIntervalExpression :: B.Node -> B.Build s W.WipFieldsIntervalExpression
 buildFieldsIntervalExpression node = do
   B.arguments 0 node
-  let !value = Parts.FieldsIntervalExpression 
+  let !value = Parts.FieldsIntervalExpression
   pure value
 
 buildFieldsInvisibility :: B.Node -> B.Build s W.WipFieldsInvisibility
@@ -13412,13 +13412,13 @@ buildFieldsItemIdentifiedRepresentationUsage node = do
 buildFieldsJoggle :: B.Node -> B.Build s W.WipFieldsJoggle
 buildFieldsJoggle node = do
   B.arguments 0 node
-  let !value = Parts.FieldsJoggle 
+  let !value = Parts.FieldsJoggle
   pure value
 
 buildFieldsJoggleTermination :: B.Node -> B.Build s W.WipFieldsJoggleTermination
 buildFieldsJoggleTermination node = do
   B.arguments 0 node
-  let !value = Parts.FieldsJoggleTermination 
+  let !value = Parts.FieldsJoggleTermination
   pure value
 
 buildFieldsKinematicAnalysisConsistency :: B.Node -> B.Build s W.WipFieldsKinematicAnalysisConsistency
@@ -13448,13 +13448,13 @@ buildFieldsKinematicControl node = do
 buildFieldsKinematicFrameBackgroundRepresentation :: B.Node -> B.Build s W.WipFieldsKinematicFrameBackgroundRepresentation
 buildFieldsKinematicFrameBackgroundRepresentation node = do
   B.arguments 0 node
-  let !value = Parts.FieldsKinematicFrameBackgroundRepresentation 
+  let !value = Parts.FieldsKinematicFrameBackgroundRepresentation
   pure value
 
 buildFieldsKinematicFrameBackgroundRepresentationAssociation :: B.Node -> B.Build s W.WipFieldsKinematicFrameBackgroundRepresentationAssociation
 buildFieldsKinematicFrameBackgroundRepresentationAssociation node = do
   B.arguments 0 node
-  let !value = Parts.FieldsKinematicFrameBackgroundRepresentationAssociation 
+  let !value = Parts.FieldsKinematicFrameBackgroundRepresentationAssociation
   pure value
 
 buildFieldsKinematicFrameBasedTransformation :: B.Node -> B.Build s W.WipFieldsKinematicFrameBasedTransformation
@@ -13467,7 +13467,7 @@ buildFieldsKinematicFrameBasedTransformation node = do
 buildFieldsKinematicGroundRepresentation :: B.Node -> B.Build s W.WipFieldsKinematicGroundRepresentation
 buildFieldsKinematicGroundRepresentation node = do
   B.arguments 0 node
-  let !value = Parts.FieldsKinematicGroundRepresentation 
+  let !value = Parts.FieldsKinematicGroundRepresentation
   pure value
 
 buildFieldsKinematicJoint :: B.Node -> B.Build s W.WipFieldsKinematicJoint
@@ -13481,19 +13481,19 @@ buildFieldsKinematicJoint node = do
 buildFieldsKinematicLink :: B.Node -> B.Build s W.WipFieldsKinematicLink
 buildFieldsKinematicLink node = do
   B.arguments 0 node
-  let !value = Parts.FieldsKinematicLink 
+  let !value = Parts.FieldsKinematicLink
   pure value
 
 buildFieldsKinematicLinkRepresentation :: B.Node -> B.Build s W.WipFieldsKinematicLinkRepresentation
 buildFieldsKinematicLinkRepresentation node = do
   B.arguments 0 node
-  let !value = Parts.FieldsKinematicLinkRepresentation 
+  let !value = Parts.FieldsKinematicLinkRepresentation
   pure value
 
 buildFieldsKinematicLinkRepresentationAssociation :: B.Node -> B.Build s W.WipFieldsKinematicLinkRepresentationAssociation
 buildFieldsKinematicLinkRepresentationAssociation node = do
   B.arguments 0 node
-  let !value = Parts.FieldsKinematicLinkRepresentationAssociation 
+  let !value = Parts.FieldsKinematicLinkRepresentationAssociation
   pure value
 
 buildFieldsKinematicLinkRepresentationRelation :: B.Node -> B.Build s W.WipFieldsKinematicLinkRepresentationRelation
@@ -13514,7 +13514,7 @@ buildFieldsKinematicPair node = do
 buildFieldsKinematicPath :: B.Node -> B.Build s W.WipFieldsKinematicPath
 buildFieldsKinematicPath node = do
   B.arguments 0 node
-  let !value = Parts.FieldsKinematicPath 
+  let !value = Parts.FieldsKinematicPath
   pure value
 
 buildFieldsKinematicPropertyDefinition :: B.Node -> B.Build s W.WipFieldsKinematicPropertyDefinition
@@ -13527,7 +13527,7 @@ buildFieldsKinematicPropertyDefinition node = do
 buildFieldsKinematicPropertyRepresentationRelation :: B.Node -> B.Build s W.WipFieldsKinematicPropertyRepresentationRelation
 buildFieldsKinematicPropertyRepresentationRelation node = do
   B.arguments 0 node
-  let !value = Parts.FieldsKinematicPropertyRepresentationRelation 
+  let !value = Parts.FieldsKinematicPropertyRepresentationRelation
   pure value
 
 buildFieldsKinematicStructure :: B.Node -> B.Build s W.WipFieldsKinematicStructure
@@ -13540,13 +13540,13 @@ buildFieldsKinematicStructure node = do
 buildFieldsKnownSource :: B.Node -> B.Build s W.WipFieldsKnownSource
 buildFieldsKnownSource node = do
   B.arguments 0 node
-  let !value = Parts.FieldsKnownSource 
+  let !value = Parts.FieldsKnownSource
   pure value
 
 buildFieldsLanguage :: B.Node -> B.Build s W.WipFieldsLanguage
 buildFieldsLanguage node = do
   B.arguments 0 node
-  let !value = Parts.FieldsLanguage 
+  let !value = Parts.FieldsLanguage
   pure value
 
 buildFieldsLanguageAssignment :: B.Node -> B.Build s W.WipFieldsLanguageAssignment
@@ -13559,43 +13559,43 @@ buildFieldsLanguageAssignment node = do
 buildFieldsLeaderCurve :: B.Node -> B.Build s W.WipFieldsLeaderCurve
 buildFieldsLeaderCurve node = do
   B.arguments 0 node
-  let !value = Parts.FieldsLeaderCurve 
+  let !value = Parts.FieldsLeaderCurve
   pure value
 
 buildFieldsLeaderDirectedCallout :: B.Node -> B.Build s W.WipFieldsLeaderDirectedCallout
 buildFieldsLeaderDirectedCallout node = do
   B.arguments 0 node
-  let !value = Parts.FieldsLeaderDirectedCallout 
+  let !value = Parts.FieldsLeaderDirectedCallout
   pure value
 
 buildFieldsLeaderDirectedDimension :: B.Node -> B.Build s W.WipFieldsLeaderDirectedDimension
 buildFieldsLeaderDirectedDimension node = do
   B.arguments 0 node
-  let !value = Parts.FieldsLeaderDirectedDimension 
+  let !value = Parts.FieldsLeaderDirectedDimension
   pure value
 
 buildFieldsLeaderTerminator :: B.Node -> B.Build s W.WipFieldsLeaderTerminator
 buildFieldsLeaderTerminator node = do
   B.arguments 0 node
-  let !value = Parts.FieldsLeaderTerminator 
+  let !value = Parts.FieldsLeaderTerminator
   pure value
 
 buildFieldsLengthFunction :: B.Node -> B.Build s W.WipFieldsLengthFunction
 buildFieldsLengthFunction node = do
   B.arguments 0 node
-  let !value = Parts.FieldsLengthFunction 
+  let !value = Parts.FieldsLengthFunction
   pure value
 
 buildFieldsLengthMeasureWithUnit :: B.Node -> B.Build s W.WipFieldsLengthMeasureWithUnit
 buildFieldsLengthMeasureWithUnit node = do
   B.arguments 0 node
-  let !value = Parts.FieldsLengthMeasureWithUnit 
+  let !value = Parts.FieldsLengthMeasureWithUnit
   pure value
 
 buildFieldsLengthUnit :: B.Node -> B.Build s W.WipFieldsLengthUnit
 buildFieldsLengthUnit node = do
   B.arguments 0 node
-  let !value = Parts.FieldsLengthUnit 
+  let !value = Parts.FieldsLengthUnit
   pure value
 
 buildFieldsLightSource :: B.Node -> B.Build s W.WipFieldsLightSource
@@ -13608,7 +13608,7 @@ buildFieldsLightSource node = do
 buildFieldsLightSourceAmbient :: B.Node -> B.Build s W.WipFieldsLightSourceAmbient
 buildFieldsLightSourceAmbient node = do
   B.arguments 0 node
-  let !value = Parts.FieldsLightSourceAmbient 
+  let !value = Parts.FieldsLightSourceAmbient
   pure value
 
 buildFieldsLightSourceDirectional :: B.Node -> B.Build s W.WipFieldsLightSourceDirectional
@@ -13642,7 +13642,7 @@ buildFieldsLightSourceSpot node = do
 buildFieldsLikeExpression :: B.Node -> B.Build s W.WipFieldsLikeExpression
 buildFieldsLikeExpression node = do
   B.arguments 0 node
-  let !value = Parts.FieldsLikeExpression 
+  let !value = Parts.FieldsLikeExpression
   pure value
 
 buildFieldsLimitsAndFits :: B.Node -> B.Build s W.WipFieldsLimitsAndFits
@@ -13666,13 +13666,13 @@ buildFieldsLine node = do
 buildFieldsLineProfileTolerance :: B.Node -> B.Build s W.WipFieldsLineProfileTolerance
 buildFieldsLineProfileTolerance node = do
   B.arguments 0 node
-  let !value = Parts.FieldsLineProfileTolerance 
+  let !value = Parts.FieldsLineProfileTolerance
   pure value
 
 buildFieldsLinearDimension :: B.Node -> B.Build s W.WipFieldsLinearDimension
 buildFieldsLinearDimension node = do
   B.arguments 0 node
-  let !value = Parts.FieldsLinearDimension 
+  let !value = Parts.FieldsLinearDimension
   pure value
 
 buildFieldsLiteralNumber :: B.Node -> B.Build s W.WipFieldsLiteralNumber
@@ -13695,37 +13695,37 @@ buildFieldsLocalTime node = do
 buildFieldsLocationShapeRepresentation :: B.Node -> B.Build s W.WipFieldsLocationShapeRepresentation
 buildFieldsLocationShapeRepresentation node = do
   B.arguments 0 node
-  let !value = Parts.FieldsLocationShapeRepresentation 
+  let !value = Parts.FieldsLocationShapeRepresentation
   pure value
 
 buildFieldsLocator :: B.Node -> B.Build s W.WipFieldsLocator
 buildFieldsLocator node = do
   B.arguments 0 node
-  let !value = Parts.FieldsLocator 
+  let !value = Parts.FieldsLocator
   pure value
 
 buildFieldsLog10Function :: B.Node -> B.Build s W.WipFieldsLog10Function
 buildFieldsLog10Function node = do
   B.arguments 0 node
-  let !value = Parts.FieldsLog10Function 
+  let !value = Parts.FieldsLog10Function
   pure value
 
 buildFieldsLog2Function :: B.Node -> B.Build s W.WipFieldsLog2Function
 buildFieldsLog2Function node = do
   B.arguments 0 node
-  let !value = Parts.FieldsLog2Function 
+  let !value = Parts.FieldsLog2Function
   pure value
 
 buildFieldsLogFunction :: B.Node -> B.Build s W.WipFieldsLogFunction
 buildFieldsLogFunction node = do
   B.arguments 0 node
-  let !value = Parts.FieldsLogFunction 
+  let !value = Parts.FieldsLogFunction
   pure value
 
 buildFieldsLoop :: B.Node -> B.Build s W.WipFieldsLoop
 buildFieldsLoop node = do
   B.arguments 0 node
-  let !value = Parts.FieldsLoop 
+  let !value = Parts.FieldsLoop
   pure value
 
 buildFieldsLotEffectivity :: B.Node -> B.Build s W.WipFieldsLotEffectivity
@@ -13739,13 +13739,13 @@ buildFieldsLotEffectivity node = do
 buildFieldsLuminousIntensityMeasureWithUnit :: B.Node -> B.Build s W.WipFieldsLuminousIntensityMeasureWithUnit
 buildFieldsLuminousIntensityMeasureWithUnit node = do
   B.arguments 0 node
-  let !value = Parts.FieldsLuminousIntensityMeasureWithUnit 
+  let !value = Parts.FieldsLuminousIntensityMeasureWithUnit
   pure value
 
 buildFieldsLuminousIntensityUnit :: B.Node -> B.Build s W.WipFieldsLuminousIntensityUnit
 buildFieldsLuminousIntensityUnit node = do
   B.arguments 0 node
-  let !value = Parts.FieldsLuminousIntensityUnit 
+  let !value = Parts.FieldsLuminousIntensityUnit
   pure value
 
 buildFieldsMakeFromUsageOption :: B.Node -> B.Build s W.WipFieldsMakeFromUsageOption
@@ -13767,13 +13767,13 @@ buildFieldsManifoldSolidBrep node = do
 buildFieldsManifoldSubsurfaceShapeRepresentation :: B.Node -> B.Build s W.WipFieldsManifoldSubsurfaceShapeRepresentation
 buildFieldsManifoldSubsurfaceShapeRepresentation node = do
   B.arguments 0 node
-  let !value = Parts.FieldsManifoldSubsurfaceShapeRepresentation 
+  let !value = Parts.FieldsManifoldSubsurfaceShapeRepresentation
   pure value
 
 buildFieldsManifoldSurfaceShapeRepresentation :: B.Node -> B.Build s W.WipFieldsManifoldSurfaceShapeRepresentation
 buildFieldsManifoldSurfaceShapeRepresentation node = do
   B.arguments 0 node
-  let !value = Parts.FieldsManifoldSurfaceShapeRepresentation 
+  let !value = Parts.FieldsManifoldSurfaceShapeRepresentation
   pure value
 
 buildFieldsMappedItem :: B.Node -> B.Build s W.WipFieldsMappedItem
@@ -13787,13 +13787,13 @@ buildFieldsMappedItem node = do
 buildFieldsMassMeasureWithUnit :: B.Node -> B.Build s W.WipFieldsMassMeasureWithUnit
 buildFieldsMassMeasureWithUnit node = do
   B.arguments 0 node
-  let !value = Parts.FieldsMassMeasureWithUnit 
+  let !value = Parts.FieldsMassMeasureWithUnit
   pure value
 
 buildFieldsMassUnit :: B.Node -> B.Build s W.WipFieldsMassUnit
 buildFieldsMassUnit node = do
   B.arguments 0 node
-  let !value = Parts.FieldsMassUnit 
+  let !value = Parts.FieldsMassUnit
   pure value
 
 buildFieldsMaterialDesignation :: B.Node -> B.Build s W.WipFieldsMaterialDesignation
@@ -13817,7 +13817,7 @@ buildFieldsMaterialDesignationCharacterization node = do
 buildFieldsMaterialProperty :: B.Node -> B.Build s W.WipFieldsMaterialProperty
 buildFieldsMaterialProperty node = do
   B.arguments 0 node
-  let !value = Parts.FieldsMaterialProperty 
+  let !value = Parts.FieldsMaterialProperty
   pure value
 
 buildFieldsMaterialPropertyRepresentation :: B.Node -> B.Build s W.WipFieldsMaterialPropertyRepresentation
@@ -13830,7 +13830,7 @@ buildFieldsMaterialPropertyRepresentation node = do
 buildFieldsMaximumFunction :: B.Node -> B.Build s W.WipFieldsMaximumFunction
 buildFieldsMaximumFunction node = do
   B.arguments 0 node
-  let !value = Parts.FieldsMaximumFunction 
+  let !value = Parts.FieldsMaximumFunction
   pure value
 
 buildFieldsMeasureQualification :: B.Node -> B.Build s W.WipFieldsMeasureQualification
@@ -13846,7 +13846,7 @@ buildFieldsMeasureQualification node = do
 buildFieldsMeasureRepresentationItem :: B.Node -> B.Build s W.WipFieldsMeasureRepresentationItem
 buildFieldsMeasureRepresentationItem node = do
   B.arguments 0 node
-  let !value = Parts.FieldsMeasureRepresentationItem 
+  let !value = Parts.FieldsMeasureRepresentationItem
   pure value
 
 buildFieldsMeasureWithUnit :: B.Node -> B.Build s W.WipFieldsMeasureWithUnit
@@ -13860,13 +13860,13 @@ buildFieldsMeasureWithUnit node = do
 buildFieldsMechanicalDesignGeometricPresentationArea :: B.Node -> B.Build s W.WipFieldsMechanicalDesignGeometricPresentationArea
 buildFieldsMechanicalDesignGeometricPresentationArea node = do
   B.arguments 0 node
-  let !value = Parts.FieldsMechanicalDesignGeometricPresentationArea 
+  let !value = Parts.FieldsMechanicalDesignGeometricPresentationArea
   pure value
 
 buildFieldsMechanicalDesignGeometricPresentationRepresentation :: B.Node -> B.Build s W.WipFieldsMechanicalDesignGeometricPresentationRepresentation
 buildFieldsMechanicalDesignGeometricPresentationRepresentation node = do
   B.arguments 0 node
-  let !value = Parts.FieldsMechanicalDesignGeometricPresentationRepresentation 
+  let !value = Parts.FieldsMechanicalDesignGeometricPresentationRepresentation
   pure value
 
 buildFieldsMechanism :: B.Node -> B.Build s W.WipFieldsMechanism
@@ -13888,25 +13888,25 @@ buildFieldsMechanismBasePlacement node = do
 buildFieldsMinimumFunction :: B.Node -> B.Build s W.WipFieldsMinimumFunction
 buildFieldsMinimumFunction node = do
   B.arguments 0 node
-  let !value = Parts.FieldsMinimumFunction 
+  let !value = Parts.FieldsMinimumFunction
   pure value
 
 buildFieldsMinusExpression :: B.Node -> B.Build s W.WipFieldsMinusExpression
 buildFieldsMinusExpression node = do
   B.arguments 0 node
-  let !value = Parts.FieldsMinusExpression 
+  let !value = Parts.FieldsMinusExpression
   pure value
 
 buildFieldsMinusFunction :: B.Node -> B.Build s W.WipFieldsMinusFunction
 buildFieldsMinusFunction node = do
   B.arguments 0 node
-  let !value = Parts.FieldsMinusFunction 
+  let !value = Parts.FieldsMinusFunction
   pure value
 
 buildFieldsModExpression :: B.Node -> B.Build s W.WipFieldsModExpression
 buildFieldsModExpression node = do
   B.arguments 0 node
-  let !value = Parts.FieldsModExpression 
+  let !value = Parts.FieldsModExpression
   pure value
 
 buildFieldsModifiedGeometricTolerance :: B.Node -> B.Build s W.WipFieldsModifiedGeometricTolerance
@@ -13919,13 +13919,13 @@ buildFieldsModifiedGeometricTolerance node = do
 buildFieldsModifiedPattern :: B.Node -> B.Build s W.WipFieldsModifiedPattern
 buildFieldsModifiedPattern node = do
   B.arguments 0 node
-  let !value = Parts.FieldsModifiedPattern 
+  let !value = Parts.FieldsModifiedPattern
   pure value
 
 buildFieldsMomentsOfInertiaRepresentation :: B.Node -> B.Build s W.WipFieldsMomentsOfInertiaRepresentation
 buildFieldsMomentsOfInertiaRepresentation node = do
   B.arguments 0 node
-  let !value = Parts.FieldsMomentsOfInertiaRepresentation 
+  let !value = Parts.FieldsMomentsOfInertiaRepresentation
   pure value
 
 buildFieldsMotionLinkRelationship :: B.Node -> B.Build s W.WipFieldsMotionLinkRelationship
@@ -13938,7 +13938,7 @@ buildFieldsMotionLinkRelationship node = do
 buildFieldsMultExpression :: B.Node -> B.Build s W.WipFieldsMultExpression
 buildFieldsMultExpression node = do
   B.arguments 0 node
-  let !value = Parts.FieldsMultExpression 
+  let !value = Parts.FieldsMultExpression
   pure value
 
 buildFieldsMultiLanguageAttributeAssignment :: B.Node -> B.Build s W.WipFieldsMultiLanguageAttributeAssignment
@@ -13951,13 +13951,13 @@ buildFieldsMultiLanguageAttributeAssignment node = do
 buildFieldsMultipleArityBooleanExpression :: B.Node -> B.Build s W.WipFieldsMultipleArityBooleanExpression
 buildFieldsMultipleArityBooleanExpression node = do
   B.arguments 0 node
-  let !value = Parts.FieldsMultipleArityBooleanExpression 
+  let !value = Parts.FieldsMultipleArityBooleanExpression
   pure value
 
 buildFieldsMultipleArityFunctionCall :: B.Node -> B.Build s W.WipFieldsMultipleArityFunctionCall
 buildFieldsMultipleArityFunctionCall node = do
   B.arguments 0 node
-  let !value = Parts.FieldsMultipleArityFunctionCall 
+  let !value = Parts.FieldsMultipleArityFunctionCall
   pure value
 
 buildFieldsMultipleArityGenericExpression :: B.Node -> B.Build s W.WipFieldsMultipleArityGenericExpression
@@ -13970,7 +13970,7 @@ buildFieldsMultipleArityGenericExpression node = do
 buildFieldsMultipleArityNumericExpression :: B.Node -> B.Build s W.WipFieldsMultipleArityNumericExpression
 buildFieldsMultipleArityNumericExpression node = do
   B.arguments 0 node
-  let !value = Parts.FieldsMultipleArityNumericExpression 
+  let !value = Parts.FieldsMultipleArityNumericExpression
   pure value
 
 buildFieldsNameAssignment :: B.Node -> B.Build s W.WipFieldsNameAssignment
@@ -13998,49 +13998,49 @@ buildFieldsNamedUnit node = do
 buildFieldsNamedUnitVariable :: B.Node -> B.Build s W.WipFieldsNamedUnitVariable
 buildFieldsNamedUnitVariable node = do
   B.arguments 0 node
-  let !value = Parts.FieldsNamedUnitVariable 
+  let !value = Parts.FieldsNamedUnitVariable
   pure value
 
 buildFieldsNextAssemblyUsageOccurrence :: B.Node -> B.Build s W.WipFieldsNextAssemblyUsageOccurrence
 buildFieldsNextAssemblyUsageOccurrence node = do
   B.arguments 0 node
-  let !value = Parts.FieldsNextAssemblyUsageOccurrence 
+  let !value = Parts.FieldsNextAssemblyUsageOccurrence
   pure value
 
 buildFieldsNgonClosedProfile :: B.Node -> B.Build s W.WipFieldsNgonClosedProfile
 buildFieldsNgonClosedProfile node = do
   B.arguments 0 node
-  let !value = Parts.FieldsNgonClosedProfile 
+  let !value = Parts.FieldsNgonClosedProfile
   pure value
 
 buildFieldsNonManifoldSurfaceShapeRepresentation :: B.Node -> B.Build s W.WipFieldsNonManifoldSurfaceShapeRepresentation
 buildFieldsNonManifoldSurfaceShapeRepresentation node = do
   B.arguments 0 node
-  let !value = Parts.FieldsNonManifoldSurfaceShapeRepresentation 
+  let !value = Parts.FieldsNonManifoldSurfaceShapeRepresentation
   pure value
 
 buildFieldsNotExpression :: B.Node -> B.Build s W.WipFieldsNotExpression
 buildFieldsNotExpression node = do
   B.arguments 0 node
-  let !value = Parts.FieldsNotExpression 
+  let !value = Parts.FieldsNotExpression
   pure value
 
 buildFieldsNumericDefinedFunction :: B.Node -> B.Build s W.WipFieldsNumericDefinedFunction
 buildFieldsNumericDefinedFunction node = do
   B.arguments 0 node
-  let !value = Parts.FieldsNumericDefinedFunction 
+  let !value = Parts.FieldsNumericDefinedFunction
   pure value
 
 buildFieldsNumericExpression :: B.Node -> B.Build s W.WipFieldsNumericExpression
 buildFieldsNumericExpression node = do
   B.arguments 0 node
-  let !value = Parts.FieldsNumericExpression 
+  let !value = Parts.FieldsNumericExpression
   pure value
 
 buildFieldsNumericVariable :: B.Node -> B.Build s W.WipFieldsNumericVariable
 buildFieldsNumericVariable node = do
   B.arguments 0 node
-  let !value = Parts.FieldsNumericVariable 
+  let !value = Parts.FieldsNumericVariable
   pure value
 
 buildFieldsObjectRole :: B.Node -> B.Build s W.WipFieldsObjectRole
@@ -14054,7 +14054,7 @@ buildFieldsObjectRole node = do
 buildFieldsOddFunction :: B.Node -> B.Build s W.WipFieldsOddFunction
 buildFieldsOddFunction node = do
   B.arguments 0 node
-  let !value = Parts.FieldsOddFunction 
+  let !value = Parts.FieldsOddFunction
   pure value
 
 buildFieldsOffsetCurve2D :: B.Node -> B.Build s W.WipFieldsOffsetCurve2D
@@ -14095,25 +14095,25 @@ buildFieldsOneDirectionRepeatFactor node = do
 buildFieldsOpenPathProfile :: B.Node -> B.Build s W.WipFieldsOpenPathProfile
 buildFieldsOpenPathProfile node = do
   B.arguments 0 node
-  let !value = Parts.FieldsOpenPathProfile 
+  let !value = Parts.FieldsOpenPathProfile
   pure value
 
 buildFieldsOpenShell :: B.Node -> B.Build s W.WipFieldsOpenShell
 buildFieldsOpenShell node = do
   B.arguments 0 node
-  let !value = Parts.FieldsOpenShell 
+  let !value = Parts.FieldsOpenShell
   pure value
 
 buildFieldsOrExpression :: B.Node -> B.Build s W.WipFieldsOrExpression
 buildFieldsOrExpression node = do
   B.arguments 0 node
-  let !value = Parts.FieldsOrExpression 
+  let !value = Parts.FieldsOrExpression
   pure value
 
 buildFieldsOrdinateDimension :: B.Node -> B.Build s W.WipFieldsOrdinateDimension
 buildFieldsOrdinateDimension node = do
   B.arguments 0 node
-  let !value = Parts.FieldsOrdinateDimension 
+  let !value = Parts.FieldsOrdinateDimension
   pure value
 
 buildFieldsOrganization :: B.Node -> B.Build s W.WipFieldsOrganization
@@ -14243,7 +14243,7 @@ buildFieldsOrientedSurface node = do
 buildFieldsOuterBoundaryCurve :: B.Node -> B.Build s W.WipFieldsOuterBoundaryCurve
 buildFieldsOuterBoundaryCurve node = do
   B.arguments 0 node
-  let !value = Parts.FieldsOuterBoundaryCurve 
+  let !value = Parts.FieldsOuterBoundaryCurve
   pure value
 
 buildFieldsOverRidingStyledItem :: B.Node -> B.Build s W.WipFieldsOverRidingStyledItem
@@ -14256,7 +14256,7 @@ buildFieldsOverRidingStyledItem node = do
 buildFieldsPackageProductConceptFeature :: B.Node -> B.Build s W.WipFieldsPackageProductConceptFeature
 buildFieldsPackageProductConceptFeature node = do
   B.arguments 0 node
-  let !value = Parts.FieldsPackageProductConceptFeature 
+  let !value = Parts.FieldsPackageProductConceptFeature
   pure value
 
 buildFieldsPairActuator :: B.Node -> B.Build s W.WipFieldsPairActuator
@@ -14291,19 +14291,19 @@ buildFieldsParallelOffset node = do
 buildFieldsParallelismTolerance :: B.Node -> B.Build s W.WipFieldsParallelismTolerance
 buildFieldsParallelismTolerance node = do
   B.arguments 0 node
-  let !value = Parts.FieldsParallelismTolerance 
+  let !value = Parts.FieldsParallelismTolerance
   pure value
 
 buildFieldsParametricRepresentationContext :: B.Node -> B.Build s W.WipFieldsParametricRepresentationContext
 buildFieldsParametricRepresentationContext node = do
   B.arguments 0 node
-  let !value = Parts.FieldsParametricRepresentationContext 
+  let !value = Parts.FieldsParametricRepresentationContext
   pure value
 
 buildFieldsPartialCircularProfile :: B.Node -> B.Build s W.WipFieldsPartialCircularProfile
 buildFieldsPartialCircularProfile node = do
   B.arguments 0 node
-  let !value = Parts.FieldsPartialCircularProfile 
+  let !value = Parts.FieldsPartialCircularProfile
   pure value
 
 buildFieldsPath :: B.Node -> B.Build s W.WipFieldsPath
@@ -14316,25 +14316,25 @@ buildFieldsPath node = do
 buildFieldsPathFeatureComponent :: B.Node -> B.Build s W.WipFieldsPathFeatureComponent
 buildFieldsPathFeatureComponent node = do
   B.arguments 0 node
-  let !value = Parts.FieldsPathFeatureComponent 
+  let !value = Parts.FieldsPathFeatureComponent
   pure value
 
 buildFieldsPathShapeRepresentation :: B.Node -> B.Build s W.WipFieldsPathShapeRepresentation
 buildFieldsPathShapeRepresentation node = do
   B.arguments 0 node
-  let !value = Parts.FieldsPathShapeRepresentation 
+  let !value = Parts.FieldsPathShapeRepresentation
   pure value
 
 buildFieldsPatternOffsetMembership :: B.Node -> B.Build s W.WipFieldsPatternOffsetMembership
 buildFieldsPatternOffsetMembership node = do
   B.arguments 0 node
-  let !value = Parts.FieldsPatternOffsetMembership 
+  let !value = Parts.FieldsPatternOffsetMembership
   pure value
 
 buildFieldsPatternOmitMembership :: B.Node -> B.Build s W.WipFieldsPatternOmitMembership
 buildFieldsPatternOmitMembership node = do
   B.arguments 0 node
-  let !value = Parts.FieldsPatternOmitMembership 
+  let !value = Parts.FieldsPatternOmitMembership
   pure value
 
 buildFieldsPcurve :: B.Node -> B.Build s W.WipFieldsPcurve
@@ -14348,13 +14348,13 @@ buildFieldsPcurve node = do
 buildFieldsPerpendicularTo :: B.Node -> B.Build s W.WipFieldsPerpendicularTo
 buildFieldsPerpendicularTo node = do
   B.arguments 0 node
-  let !value = Parts.FieldsPerpendicularTo 
+  let !value = Parts.FieldsPerpendicularTo
   pure value
 
 buildFieldsPerpendicularityTolerance :: B.Node -> B.Build s W.WipFieldsPerpendicularityTolerance
 buildFieldsPerpendicularityTolerance node = do
   B.arguments 0 node
-  let !value = Parts.FieldsPerpendicularityTolerance 
+  let !value = Parts.FieldsPerpendicularityTolerance
   pure value
 
 buildFieldsPerson :: B.Node -> B.Build s W.WipFieldsPerson
@@ -14380,7 +14380,7 @@ buildFieldsPersonAndOrganization node = do
 buildFieldsPersonAndOrganizationAddress :: B.Node -> B.Build s W.WipFieldsPersonAndOrganizationAddress
 buildFieldsPersonAndOrganizationAddress node = do
   B.arguments 0 node
-  let !value = Parts.FieldsPersonAndOrganizationAddress 
+  let !value = Parts.FieldsPersonAndOrganizationAddress
   pure value
 
 buildFieldsPersonAndOrganizationAssignment :: B.Node -> B.Build s W.WipFieldsPersonAndOrganizationAssignment
@@ -14409,19 +14409,19 @@ buildFieldsPersonalAddress node = do
 buildFieldsPhysicallyModelledProductDefinition :: B.Node -> B.Build s W.WipFieldsPhysicallyModelledProductDefinition
 buildFieldsPhysicallyModelledProductDefinition node = do
   B.arguments 0 node
-  let !value = Parts.FieldsPhysicallyModelledProductDefinition 
+  let !value = Parts.FieldsPhysicallyModelledProductDefinition
   pure value
 
 buildFieldsPlacedDatumTargetFeature :: B.Node -> B.Build s W.WipFieldsPlacedDatumTargetFeature
 buildFieldsPlacedDatumTargetFeature node = do
   B.arguments 0 node
-  let !value = Parts.FieldsPlacedDatumTargetFeature 
+  let !value = Parts.FieldsPlacedDatumTargetFeature
   pure value
 
 buildFieldsPlacedFeature :: B.Node -> B.Build s W.WipFieldsPlacedFeature
 buildFieldsPlacedFeature node = do
   B.arguments 0 node
-  let !value = Parts.FieldsPlacedFeature 
+  let !value = Parts.FieldsPlacedFeature
   pure value
 
 buildFieldsPlacement :: B.Node -> B.Build s W.WipFieldsPlacement
@@ -14466,7 +14466,7 @@ buildFieldsPlanarExtent node = do
 buildFieldsPlanarPair :: B.Node -> B.Build s W.WipFieldsPlanarPair
 buildFieldsPlanarPair node = do
   B.arguments 0 node
-  let !value = Parts.FieldsPlanarPair 
+  let !value = Parts.FieldsPlanarPair
   pure value
 
 buildFieldsPlanarPairRange :: B.Node -> B.Build s W.WipFieldsPlanarPairRange
@@ -14493,31 +14493,31 @@ buildFieldsPlanarPairValue node = do
 buildFieldsPlanarShapeRepresentation :: B.Node -> B.Build s W.WipFieldsPlanarShapeRepresentation
 buildFieldsPlanarShapeRepresentation node = do
   B.arguments 0 node
-  let !value = Parts.FieldsPlanarShapeRepresentation 
+  let !value = Parts.FieldsPlanarShapeRepresentation
   pure value
 
 buildFieldsPlane :: B.Node -> B.Build s W.WipFieldsPlane
 buildFieldsPlane node = do
   B.arguments 0 node
-  let !value = Parts.FieldsPlane 
+  let !value = Parts.FieldsPlane
   pure value
 
 buildFieldsPlaneAngleMeasureWithUnit :: B.Node -> B.Build s W.WipFieldsPlaneAngleMeasureWithUnit
 buildFieldsPlaneAngleMeasureWithUnit node = do
   B.arguments 0 node
-  let !value = Parts.FieldsPlaneAngleMeasureWithUnit 
+  let !value = Parts.FieldsPlaneAngleMeasureWithUnit
   pure value
 
 buildFieldsPlaneAngleUnit :: B.Node -> B.Build s W.WipFieldsPlaneAngleUnit
 buildFieldsPlaneAngleUnit node = do
   B.arguments 0 node
-  let !value = Parts.FieldsPlaneAngleUnit 
+  let !value = Parts.FieldsPlaneAngleUnit
   pure value
 
 buildFieldsPlusExpression :: B.Node -> B.Build s W.WipFieldsPlusExpression
 buildFieldsPlusExpression node = do
   B.arguments 0 node
-  let !value = Parts.FieldsPlusExpression 
+  let !value = Parts.FieldsPlusExpression
   pure value
 
 buildFieldsPlusMinusTolerance :: B.Node -> B.Build s W.WipFieldsPlusMinusTolerance
@@ -14531,19 +14531,19 @@ buildFieldsPlusMinusTolerance node = do
 buildFieldsPocket :: B.Node -> B.Build s W.WipFieldsPocket
 buildFieldsPocket node = do
   B.arguments 0 node
-  let !value = Parts.FieldsPocket 
+  let !value = Parts.FieldsPocket
   pure value
 
 buildFieldsPocketBottom :: B.Node -> B.Build s W.WipFieldsPocketBottom
 buildFieldsPocketBottom node = do
   B.arguments 0 node
-  let !value = Parts.FieldsPocketBottom 
+  let !value = Parts.FieldsPocketBottom
   pure value
 
 buildFieldsPoint :: B.Node -> B.Build s W.WipFieldsPoint
 buildFieldsPoint node = do
   B.arguments 0 node
-  let !value = Parts.FieldsPoint 
+  let !value = Parts.FieldsPoint
   pure value
 
 buildFieldsPointOnCurve :: B.Node -> B.Build s W.WipFieldsPointOnCurve
@@ -14623,7 +14623,7 @@ buildFieldsPointOnSurfacePairValue node = do
 buildFieldsPointPlacementShapeRepresentation :: B.Node -> B.Build s W.WipFieldsPointPlacementShapeRepresentation
 buildFieldsPointPlacementShapeRepresentation node = do
   B.arguments 0 node
-  let !value = Parts.FieldsPointPlacementShapeRepresentation 
+  let !value = Parts.FieldsPointPlacementShapeRepresentation
   pure value
 
 buildFieldsPointReplica :: B.Node -> B.Build s W.WipFieldsPointReplica
@@ -14661,37 +14661,37 @@ buildFieldsPolyline node = do
 buildFieldsPositionTolerance :: B.Node -> B.Build s W.WipFieldsPositionTolerance
 buildFieldsPositionTolerance node = do
   B.arguments 0 node
-  let !value = Parts.FieldsPositionTolerance 
+  let !value = Parts.FieldsPositionTolerance
   pure value
 
 buildFieldsPowerExpression :: B.Node -> B.Build s W.WipFieldsPowerExpression
 buildFieldsPowerExpression node = do
   B.arguments 0 node
-  let !value = Parts.FieldsPowerExpression 
+  let !value = Parts.FieldsPowerExpression
   pure value
 
 buildFieldsPreDefinedColour :: B.Node -> B.Build s W.WipFieldsPreDefinedColour
 buildFieldsPreDefinedColour node = do
   B.arguments 0 node
-  let !value = Parts.FieldsPreDefinedColour 
+  let !value = Parts.FieldsPreDefinedColour
   pure value
 
 buildFieldsPreDefinedCurveFont :: B.Node -> B.Build s W.WipFieldsPreDefinedCurveFont
 buildFieldsPreDefinedCurveFont node = do
   B.arguments 0 node
-  let !value = Parts.FieldsPreDefinedCurveFont 
+  let !value = Parts.FieldsPreDefinedCurveFont
   pure value
 
 buildFieldsPreDefinedDimensionSymbol :: B.Node -> B.Build s W.WipFieldsPreDefinedDimensionSymbol
 buildFieldsPreDefinedDimensionSymbol node = do
   B.arguments 0 node
-  let !value = Parts.FieldsPreDefinedDimensionSymbol 
+  let !value = Parts.FieldsPreDefinedDimensionSymbol
   pure value
 
 buildFieldsPreDefinedGeometricalToleranceSymbol :: B.Node -> B.Build s W.WipFieldsPreDefinedGeometricalToleranceSymbol
 buildFieldsPreDefinedGeometricalToleranceSymbol node = do
   B.arguments 0 node
-  let !value = Parts.FieldsPreDefinedGeometricalToleranceSymbol 
+  let !value = Parts.FieldsPreDefinedGeometricalToleranceSymbol
   pure value
 
 buildFieldsPreDefinedItem :: B.Node -> B.Build s W.WipFieldsPreDefinedItem
@@ -14704,43 +14704,43 @@ buildFieldsPreDefinedItem node = do
 buildFieldsPreDefinedMarker :: B.Node -> B.Build s W.WipFieldsPreDefinedMarker
 buildFieldsPreDefinedMarker node = do
   B.arguments 0 node
-  let !value = Parts.FieldsPreDefinedMarker 
+  let !value = Parts.FieldsPreDefinedMarker
   pure value
 
 buildFieldsPreDefinedPointMarkerSymbol :: B.Node -> B.Build s W.WipFieldsPreDefinedPointMarkerSymbol
 buildFieldsPreDefinedPointMarkerSymbol node = do
   B.arguments 0 node
-  let !value = Parts.FieldsPreDefinedPointMarkerSymbol 
+  let !value = Parts.FieldsPreDefinedPointMarkerSymbol
   pure value
 
 buildFieldsPreDefinedPresentationStyle :: B.Node -> B.Build s W.WipFieldsPreDefinedPresentationStyle
 buildFieldsPreDefinedPresentationStyle node = do
   B.arguments 0 node
-  let !value = Parts.FieldsPreDefinedPresentationStyle 
+  let !value = Parts.FieldsPreDefinedPresentationStyle
   pure value
 
 buildFieldsPreDefinedSurfaceConditionSymbol :: B.Node -> B.Build s W.WipFieldsPreDefinedSurfaceConditionSymbol
 buildFieldsPreDefinedSurfaceConditionSymbol node = do
   B.arguments 0 node
-  let !value = Parts.FieldsPreDefinedSurfaceConditionSymbol 
+  let !value = Parts.FieldsPreDefinedSurfaceConditionSymbol
   pure value
 
 buildFieldsPreDefinedSymbol :: B.Node -> B.Build s W.WipFieldsPreDefinedSymbol
 buildFieldsPreDefinedSymbol node = do
   B.arguments 0 node
-  let !value = Parts.FieldsPreDefinedSymbol 
+  let !value = Parts.FieldsPreDefinedSymbol
   pure value
 
 buildFieldsPreDefinedTerminatorSymbol :: B.Node -> B.Build s W.WipFieldsPreDefinedTerminatorSymbol
 buildFieldsPreDefinedTerminatorSymbol node = do
   B.arguments 0 node
-  let !value = Parts.FieldsPreDefinedTerminatorSymbol 
+  let !value = Parts.FieldsPreDefinedTerminatorSymbol
   pure value
 
 buildFieldsPreDefinedTextFont :: B.Node -> B.Build s W.WipFieldsPreDefinedTextFont
 buildFieldsPreDefinedTextFont node = do
   B.arguments 0 node
-  let !value = Parts.FieldsPreDefinedTextFont 
+  let !value = Parts.FieldsPreDefinedTextFont
   pure value
 
 buildFieldsPrecisionQualifier :: B.Node -> B.Build s W.WipFieldsPrecisionQualifier
@@ -14753,7 +14753,7 @@ buildFieldsPrecisionQualifier node = do
 buildFieldsPresentationArea :: B.Node -> B.Build s W.WipFieldsPresentationArea
 buildFieldsPresentationArea node = do
   B.arguments 0 node
-  let !value = Parts.FieldsPresentationArea 
+  let !value = Parts.FieldsPresentationArea
   pure value
 
 buildFieldsPresentationLayerAssignment :: B.Node -> B.Build s W.WipFieldsPresentationLayerAssignment
@@ -14768,13 +14768,13 @@ buildFieldsPresentationLayerAssignment node = do
 buildFieldsPresentationRepresentation :: B.Node -> B.Build s W.WipFieldsPresentationRepresentation
 buildFieldsPresentationRepresentation node = do
   B.arguments 0 node
-  let !value = Parts.FieldsPresentationRepresentation 
+  let !value = Parts.FieldsPresentationRepresentation
   pure value
 
 buildFieldsPresentationSet :: B.Node -> B.Build s W.WipFieldsPresentationSet
 buildFieldsPresentationSet node = do
   B.arguments 0 node
-  let !value = Parts.FieldsPresentationSet 
+  let !value = Parts.FieldsPresentationSet
   pure value
 
 buildFieldsPresentationSize :: B.Node -> B.Build s W.WipFieldsPresentationSize
@@ -14802,13 +14802,13 @@ buildFieldsPresentationStyleByContext node = do
 buildFieldsPresentationView :: B.Node -> B.Build s W.WipFieldsPresentationView
 buildFieldsPresentationView node = do
   B.arguments 0 node
-  let !value = Parts.FieldsPresentationView 
+  let !value = Parts.FieldsPresentationView
   pure value
 
 buildFieldsPresentedItem :: B.Node -> B.Build s W.WipFieldsPresentedItem
 buildFieldsPresentedItem node = do
   B.arguments 0 node
-  let !value = Parts.FieldsPresentedItem 
+  let !value = Parts.FieldsPresentedItem
   pure value
 
 buildFieldsPresentedItemRepresentation :: B.Node -> B.Build s W.WipFieldsPresentedItemRepresentation
@@ -14822,7 +14822,7 @@ buildFieldsPresentedItemRepresentation node = do
 buildFieldsPrismaticPair :: B.Node -> B.Build s W.WipFieldsPrismaticPair
 buildFieldsPrismaticPair node = do
   B.arguments 0 node
-  let !value = Parts.FieldsPrismaticPair 
+  let !value = Parts.FieldsPrismaticPair
   pure value
 
 buildFieldsPrismaticPairRange :: B.Node -> B.Build s W.WipFieldsPrismaticPairRange
@@ -14843,13 +14843,13 @@ buildFieldsPrismaticPairValue node = do
 buildFieldsProcessOperation :: B.Node -> B.Build s W.WipFieldsProcessOperation
 buildFieldsProcessOperation node = do
   B.arguments 0 node
-  let !value = Parts.FieldsProcessOperation 
+  let !value = Parts.FieldsProcessOperation
   pure value
 
 buildFieldsProcessPlan :: B.Node -> B.Build s W.WipFieldsProcessPlan
 buildFieldsProcessPlan node = do
   B.arguments 0 node
-  let !value = Parts.FieldsProcessPlan 
+  let !value = Parts.FieldsProcessPlan
   pure value
 
 buildFieldsProcessProductAssociation :: B.Node -> B.Build s W.WipFieldsProcessProductAssociation
@@ -14903,7 +14903,7 @@ buildFieldsProductCategoryRelationship node = do
 buildFieldsProductClass :: B.Node -> B.Build s W.WipFieldsProductClass
 buildFieldsProductClass node = do
   B.arguments 0 node
-  let !value = Parts.FieldsProductClass 
+  let !value = Parts.FieldsProductClass
   pure value
 
 buildFieldsProductConcept :: B.Node -> B.Build s W.WipFieldsProductConcept
@@ -14945,7 +14945,7 @@ buildFieldsProductConceptFeatureAssociation node = do
 buildFieldsProductConceptFeatureCategory :: B.Node -> B.Build s W.WipFieldsProductConceptFeatureCategory
 buildFieldsProductConceptFeatureCategory node = do
   B.arguments 0 node
-  let !value = Parts.FieldsProductConceptFeatureCategory 
+  let !value = Parts.FieldsProductConceptFeatureCategory
   pure value
 
 buildFieldsProductConceptFeatureCategoryUsage :: B.Node -> B.Build s W.WipFieldsProductConceptFeatureCategoryUsage
@@ -15071,13 +15071,13 @@ buildFieldsProductDefinitionRelationship node = do
 buildFieldsProductDefinitionResource :: B.Node -> B.Build s W.WipFieldsProductDefinitionResource
 buildFieldsProductDefinitionResource node = do
   B.arguments 0 node
-  let !value = Parts.FieldsProductDefinitionResource 
+  let !value = Parts.FieldsProductDefinitionResource
   pure value
 
 buildFieldsProductDefinitionShape :: B.Node -> B.Build s W.WipFieldsProductDefinitionShape
 buildFieldsProductDefinitionShape node = do
   B.arguments 0 node
-  let !value = Parts.FieldsProductDefinitionShape 
+  let !value = Parts.FieldsProductDefinitionShape
   pure value
 
 buildFieldsProductDefinitionSubstitute :: B.Node -> B.Build s W.WipFieldsProductDefinitionSubstitute
@@ -15092,7 +15092,7 @@ buildFieldsProductDefinitionSubstitute node = do
 buildFieldsProductDefinitionUsage :: B.Node -> B.Build s W.WipFieldsProductDefinitionUsage
 buildFieldsProductDefinitionUsage node = do
   B.arguments 0 node
-  let !value = Parts.FieldsProductDefinitionUsage 
+  let !value = Parts.FieldsProductDefinitionUsage
   pure value
 
 buildFieldsProductDefinitionWithAssociatedDocuments :: B.Node -> B.Build s W.WipFieldsProductDefinitionWithAssociatedDocuments
@@ -15105,13 +15105,13 @@ buildFieldsProductDefinitionWithAssociatedDocuments node = do
 buildFieldsProductIdentification :: B.Node -> B.Build s W.WipFieldsProductIdentification
 buildFieldsProductIdentification node = do
   B.arguments 0 node
-  let !value = Parts.FieldsProductIdentification 
+  let !value = Parts.FieldsProductIdentification
   pure value
 
 buildFieldsProductProcessPlan :: B.Node -> B.Build s W.WipFieldsProductProcessPlan
 buildFieldsProductProcessPlan node = do
   B.arguments 0 node
-  let !value = Parts.FieldsProductProcessPlan 
+  let !value = Parts.FieldsProductProcessPlan
   pure value
 
 buildFieldsProductRelatedProductCategory :: B.Node -> B.Build s W.WipFieldsProductRelatedProductCategory
@@ -15124,7 +15124,7 @@ buildFieldsProductRelatedProductCategory node = do
 buildFieldsProductSpecification :: B.Node -> B.Build s W.WipFieldsProductSpecification
 buildFieldsProductSpecification node = do
   B.arguments 0 node
-  let !value = Parts.FieldsProductSpecification 
+  let !value = Parts.FieldsProductSpecification
   pure value
 
 buildFieldsProjectedZoneDefinition :: B.Node -> B.Build s W.WipFieldsProjectedZoneDefinition
@@ -15138,19 +15138,19 @@ buildFieldsProjectedZoneDefinition node = do
 buildFieldsProjectionCurve :: B.Node -> B.Build s W.WipFieldsProjectionCurve
 buildFieldsProjectionCurve node = do
   B.arguments 0 node
-  let !value = Parts.FieldsProjectionCurve 
+  let !value = Parts.FieldsProjectionCurve
   pure value
 
 buildFieldsProjectionDirectedCallout :: B.Node -> B.Build s W.WipFieldsProjectionDirectedCallout
 buildFieldsProjectionDirectedCallout node = do
   B.arguments 0 node
-  let !value = Parts.FieldsProjectionDirectedCallout 
+  let !value = Parts.FieldsProjectionDirectedCallout
   pure value
 
 buildFieldsPromissoryUsageOccurrence :: B.Node -> B.Build s W.WipFieldsPromissoryUsageOccurrence
 buildFieldsPromissoryUsageOccurrence node = do
   B.arguments 0 node
-  let !value = Parts.FieldsPromissoryUsageOccurrence 
+  let !value = Parts.FieldsPromissoryUsageOccurrence
   pure value
 
 buildFieldsPropertyDefinition :: B.Node -> B.Build s W.WipFieldsPropertyDefinition
@@ -15211,13 +15211,13 @@ buildFieldsQuantifiedAssemblyComponentUsage node = do
 buildFieldsQuasiUniformCurve :: B.Node -> B.Build s W.WipFieldsQuasiUniformCurve
 buildFieldsQuasiUniformCurve node = do
   B.arguments 0 node
-  let !value = Parts.FieldsQuasiUniformCurve 
+  let !value = Parts.FieldsQuasiUniformCurve
   pure value
 
 buildFieldsQuasiUniformSurface :: B.Node -> B.Build s W.WipFieldsQuasiUniformSurface
 buildFieldsQuasiUniformSurface node = do
   B.arguments 0 node
-  let !value = Parts.FieldsQuasiUniformSurface 
+  let !value = Parts.FieldsQuasiUniformSurface
   pure value
 
 buildFieldsRackAndPinionPair :: B.Node -> B.Build s W.WipFieldsRackAndPinionPair
@@ -15245,19 +15245,19 @@ buildFieldsRackAndPinionPairValue node = do
 buildFieldsRadiusDimension :: B.Node -> B.Build s W.WipFieldsRadiusDimension
 buildFieldsRadiusDimension node = do
   B.arguments 0 node
-  let !value = Parts.FieldsRadiusDimension 
+  let !value = Parts.FieldsRadiusDimension
   pure value
 
 buildFieldsRatioMeasureWithUnit :: B.Node -> B.Build s W.WipFieldsRatioMeasureWithUnit
 buildFieldsRatioMeasureWithUnit node = do
   B.arguments 0 node
-  let !value = Parts.FieldsRatioMeasureWithUnit 
+  let !value = Parts.FieldsRatioMeasureWithUnit
   pure value
 
 buildFieldsRatioUnit :: B.Node -> B.Build s W.WipFieldsRatioUnit
 buildFieldsRatioUnit node = do
   B.arguments 0 node
-  let !value = Parts.FieldsRatioUnit 
+  let !value = Parts.FieldsRatioUnit
   pure value
 
 buildFieldsRationalBSplineCurve :: B.Node -> B.Build s W.WipFieldsRationalBSplineCurve
@@ -15277,25 +15277,25 @@ buildFieldsRationalBSplineSurface node = do
 buildFieldsRealDefinedFunction :: B.Node -> B.Build s W.WipFieldsRealDefinedFunction
 buildFieldsRealDefinedFunction node = do
   B.arguments 0 node
-  let !value = Parts.FieldsRealDefinedFunction 
+  let !value = Parts.FieldsRealDefinedFunction
   pure value
 
 buildFieldsRealLiteral :: B.Node -> B.Build s W.WipFieldsRealLiteral
 buildFieldsRealLiteral node = do
   B.arguments 0 node
-  let !value = Parts.FieldsRealLiteral 
+  let !value = Parts.FieldsRealLiteral
   pure value
 
 buildFieldsRealNumericVariable :: B.Node -> B.Build s W.WipFieldsRealNumericVariable
 buildFieldsRealNumericVariable node = do
   B.arguments 0 node
-  let !value = Parts.FieldsRealNumericVariable 
+  let !value = Parts.FieldsRealNumericVariable
   pure value
 
 buildFieldsRectangularClosedProfile :: B.Node -> B.Build s W.WipFieldsRectangularClosedProfile
 buildFieldsRectangularClosedProfile node = do
   B.arguments 0 node
-  let !value = Parts.FieldsRectangularClosedProfile 
+  let !value = Parts.FieldsRectangularClosedProfile
   pure value
 
 buildFieldsRectangularCompositeSurface :: B.Node -> B.Build s W.WipFieldsRectangularCompositeSurface
@@ -15308,7 +15308,7 @@ buildFieldsRectangularCompositeSurface node = do
 buildFieldsRectangularPattern :: B.Node -> B.Build s W.WipFieldsRectangularPattern
 buildFieldsRectangularPattern node = do
   B.arguments 0 node
-  let !value = Parts.FieldsRectangularPattern 
+  let !value = Parts.FieldsRectangularPattern
   pure value
 
 buildFieldsRectangularTrimmedSurface :: B.Node -> B.Build s W.WipFieldsRectangularTrimmedSurface
@@ -15342,7 +15342,7 @@ buildFieldsRelativeEventOccurrence node = do
 buildFieldsRepItemGroup :: B.Node -> B.Build s W.WipFieldsRepItemGroup
 buildFieldsRepItemGroup node = do
   B.arguments 0 node
-  let !value = Parts.FieldsRepItemGroup 
+  let !value = Parts.FieldsRepItemGroup
   pure value
 
 buildFieldsReparametrisedCompositeCurveSegment :: B.Node -> B.Build s W.WipFieldsReparametrisedCompositeCurveSegment
@@ -15355,7 +15355,7 @@ buildFieldsReparametrisedCompositeCurveSegment node = do
 buildFieldsReplicateFeature :: B.Node -> B.Build s W.WipFieldsReplicateFeature
 buildFieldsReplicateFeature node = do
   B.arguments 0 node
-  let !value = Parts.FieldsReplicateFeature 
+  let !value = Parts.FieldsReplicateFeature
   pure value
 
 buildFieldsRepresentation :: B.Node -> B.Build s W.WipFieldsRepresentation
@@ -15451,13 +15451,13 @@ buildFieldsResultingPath node = do
 buildFieldsRetention :: B.Node -> B.Build s W.WipFieldsRetention
 buildFieldsRetention node = do
   B.arguments 0 node
-  let !value = Parts.FieldsRetention 
+  let !value = Parts.FieldsRetention
   pure value
 
 buildFieldsRevolutePair :: B.Node -> B.Build s W.WipFieldsRevolutePair
 buildFieldsRevolutePair node = do
   B.arguments 0 node
-  let !value = Parts.FieldsRevolutePair 
+  let !value = Parts.FieldsRevolutePair
   pure value
 
 buildFieldsRevolutePairRange :: B.Node -> B.Build s W.WipFieldsRevolutePairRange
@@ -15494,7 +15494,7 @@ buildFieldsRevolvedFaceSolid node = do
 buildFieldsRib :: B.Node -> B.Build s W.WipFieldsRib
 buildFieldsRib node = do
   B.arguments 0 node
-  let !value = Parts.FieldsRib 
+  let !value = Parts.FieldsRib
   pure value
 
 buildFieldsRightAngularWedge :: B.Node -> B.Build s W.WipFieldsRightAngularWedge
@@ -15538,7 +15538,7 @@ buildFieldsRoleAssociation node = do
 buildFieldsRollingCurvePair :: B.Node -> B.Build s W.WipFieldsRollingCurvePair
 buildFieldsRollingCurvePair node = do
   B.arguments 0 node
-  let !value = Parts.FieldsRollingCurvePair 
+  let !value = Parts.FieldsRollingCurvePair
   pure value
 
 buildFieldsRollingCurvePairValue :: B.Node -> B.Build s W.WipFieldsRollingCurvePairValue
@@ -15551,7 +15551,7 @@ buildFieldsRollingCurvePairValue node = do
 buildFieldsRollingSurfacePair :: B.Node -> B.Build s W.WipFieldsRollingSurfacePair
 buildFieldsRollingSurfacePair node = do
   B.arguments 0 node
-  let !value = Parts.FieldsRollingSurfacePair 
+  let !value = Parts.FieldsRollingSurfacePair
   pure value
 
 buildFieldsRollingSurfacePairValue :: B.Node -> B.Build s W.WipFieldsRollingSurfacePairValue
@@ -15573,25 +15573,25 @@ buildFieldsRotationAboutDirection node = do
 buildFieldsRoundHole :: B.Node -> B.Build s W.WipFieldsRoundHole
 buildFieldsRoundHole node = do
   B.arguments 0 node
-  let !value = Parts.FieldsRoundHole 
+  let !value = Parts.FieldsRoundHole
   pure value
 
 buildFieldsRoundedUProfile :: B.Node -> B.Build s W.WipFieldsRoundedUProfile
 buildFieldsRoundedUProfile node = do
   B.arguments 0 node
-  let !value = Parts.FieldsRoundedUProfile 
+  let !value = Parts.FieldsRoundedUProfile
   pure value
 
 buildFieldsRoundnessTolerance :: B.Node -> B.Build s W.WipFieldsRoundnessTolerance
 buildFieldsRoundnessTolerance node = do
   B.arguments 0 node
-  let !value = Parts.FieldsRoundnessTolerance 
+  let !value = Parts.FieldsRoundnessTolerance
   pure value
 
 buildFieldsRuledSurfaceSweptAreaSolid :: B.Node -> B.Build s W.WipFieldsRuledSurfaceSweptAreaSolid
 buildFieldsRuledSurfaceSweptAreaSolid node = do
   B.arguments 0 node
-  let !value = Parts.FieldsRuledSurfaceSweptAreaSolid 
+  let !value = Parts.FieldsRuledSurfaceSweptAreaSolid
   pure value
 
 buildFieldsRunoutZoneDefinition :: B.Node -> B.Build s W.WipFieldsRunoutZoneDefinition
@@ -15640,7 +15640,7 @@ buildFieldsScrewPairValue node = do
 buildFieldsSeamCurve :: B.Node -> B.Build s W.WipFieldsSeamCurve
 buildFieldsSeamCurve node = do
   B.arguments 0 node
-  let !value = Parts.FieldsSeamCurve 
+  let !value = Parts.FieldsSeamCurve
   pure value
 
 buildFieldsSeamEdge :: B.Node -> B.Build s W.WipFieldsSeamEdge
@@ -15694,13 +15694,13 @@ buildFieldsShapeAspect node = do
 buildFieldsShapeAspectAssociativity :: B.Node -> B.Build s W.WipFieldsShapeAspectAssociativity
 buildFieldsShapeAspectAssociativity node = do
   B.arguments 0 node
-  let !value = Parts.FieldsShapeAspectAssociativity 
+  let !value = Parts.FieldsShapeAspectAssociativity
   pure value
 
 buildFieldsShapeAspectDerivingRelationship :: B.Node -> B.Build s W.WipFieldsShapeAspectDerivingRelationship
 buildFieldsShapeAspectDerivingRelationship node = do
   B.arguments 0 node
-  let !value = Parts.FieldsShapeAspectDerivingRelationship 
+  let !value = Parts.FieldsShapeAspectDerivingRelationship
   pure value
 
 buildFieldsShapeAspectRelationship :: B.Node -> B.Build s W.WipFieldsShapeAspectRelationship
@@ -15716,43 +15716,43 @@ buildFieldsShapeAspectRelationship node = do
 buildFieldsShapeAspectTransition :: B.Node -> B.Build s W.WipFieldsShapeAspectTransition
 buildFieldsShapeAspectTransition node = do
   B.arguments 0 node
-  let !value = Parts.FieldsShapeAspectTransition 
+  let !value = Parts.FieldsShapeAspectTransition
   pure value
 
 buildFieldsShapeDefiningRelationship :: B.Node -> B.Build s W.WipFieldsShapeDefiningRelationship
 buildFieldsShapeDefiningRelationship node = do
   B.arguments 0 node
-  let !value = Parts.FieldsShapeDefiningRelationship 
+  let !value = Parts.FieldsShapeDefiningRelationship
   pure value
 
 buildFieldsShapeDefinitionRepresentation :: B.Node -> B.Build s W.WipFieldsShapeDefinitionRepresentation
 buildFieldsShapeDefinitionRepresentation node = do
   B.arguments 0 node
-  let !value = Parts.FieldsShapeDefinitionRepresentation 
+  let !value = Parts.FieldsShapeDefinitionRepresentation
   pure value
 
 buildFieldsShapeDimensionRepresentation :: B.Node -> B.Build s W.WipFieldsShapeDimensionRepresentation
 buildFieldsShapeDimensionRepresentation node = do
   B.arguments 0 node
-  let !value = Parts.FieldsShapeDimensionRepresentation 
+  let !value = Parts.FieldsShapeDimensionRepresentation
   pure value
 
 buildFieldsShapeRepresentation :: B.Node -> B.Build s W.WipFieldsShapeRepresentation
 buildFieldsShapeRepresentation node = do
   B.arguments 0 node
-  let !value = Parts.FieldsShapeRepresentation 
+  let !value = Parts.FieldsShapeRepresentation
   pure value
 
 buildFieldsShapeRepresentationRelationship :: B.Node -> B.Build s W.WipFieldsShapeRepresentationRelationship
 buildFieldsShapeRepresentationRelationship node = do
   B.arguments 0 node
-  let !value = Parts.FieldsShapeRepresentationRelationship 
+  let !value = Parts.FieldsShapeRepresentationRelationship
   pure value
 
 buildFieldsShapeRepresentationWithParameters :: B.Node -> B.Build s W.WipFieldsShapeRepresentationWithParameters
 buildFieldsShapeRepresentationWithParameters node = do
   B.arguments 0 node
-  let !value = Parts.FieldsShapeRepresentationWithParameters 
+  let !value = Parts.FieldsShapeRepresentationWithParameters
   pure value
 
 buildFieldsShellBasedSurfaceModel :: B.Node -> B.Build s W.WipFieldsShellBasedSurfaceModel
@@ -15773,19 +15773,19 @@ buildFieldsSiUnit node = do
 buildFieldsSimpleBooleanExpression :: B.Node -> B.Build s W.WipFieldsSimpleBooleanExpression
 buildFieldsSimpleBooleanExpression node = do
   B.arguments 0 node
-  let !value = Parts.FieldsSimpleBooleanExpression 
+  let !value = Parts.FieldsSimpleBooleanExpression
   pure value
 
 buildFieldsSimpleGenericExpression :: B.Node -> B.Build s W.WipFieldsSimpleGenericExpression
 buildFieldsSimpleGenericExpression node = do
   B.arguments 0 node
-  let !value = Parts.FieldsSimpleGenericExpression 
+  let !value = Parts.FieldsSimpleGenericExpression
   pure value
 
 buildFieldsSimpleNumericExpression :: B.Node -> B.Build s W.WipFieldsSimpleNumericExpression
 buildFieldsSimpleNumericExpression node = do
   B.arguments 0 node
-  let !value = Parts.FieldsSimpleNumericExpression 
+  let !value = Parts.FieldsSimpleNumericExpression
   pure value
 
 buildFieldsSimplePairRange :: B.Node -> B.Build s W.WipFieldsSimplePairRange
@@ -15798,25 +15798,25 @@ buildFieldsSimplePairRange node = do
 buildFieldsSimpleStringExpression :: B.Node -> B.Build s W.WipFieldsSimpleStringExpression
 buildFieldsSimpleStringExpression node = do
   B.arguments 0 node
-  let !value = Parts.FieldsSimpleStringExpression 
+  let !value = Parts.FieldsSimpleStringExpression
   pure value
 
 buildFieldsSinFunction :: B.Node -> B.Build s W.WipFieldsSinFunction
 buildFieldsSinFunction node = do
   B.arguments 0 node
-  let !value = Parts.FieldsSinFunction 
+  let !value = Parts.FieldsSinFunction
   pure value
 
 buildFieldsSlashExpression :: B.Node -> B.Build s W.WipFieldsSlashExpression
 buildFieldsSlashExpression node = do
   B.arguments 0 node
-  let !value = Parts.FieldsSlashExpression 
+  let !value = Parts.FieldsSlashExpression
   pure value
 
 buildFieldsSlidingCurvePair :: B.Node -> B.Build s W.WipFieldsSlidingCurvePair
 buildFieldsSlidingCurvePair node = do
   B.arguments 0 node
-  let !value = Parts.FieldsSlidingCurvePair 
+  let !value = Parts.FieldsSlidingCurvePair
   pure value
 
 buildFieldsSlidingCurvePairValue :: B.Node -> B.Build s W.WipFieldsSlidingCurvePairValue
@@ -15830,7 +15830,7 @@ buildFieldsSlidingCurvePairValue node = do
 buildFieldsSlidingSurfacePair :: B.Node -> B.Build s W.WipFieldsSlidingSurfacePair
 buildFieldsSlidingSurfacePair node = do
   B.arguments 0 node
-  let !value = Parts.FieldsSlidingSurfacePair 
+  let !value = Parts.FieldsSlidingSurfacePair
   pure value
 
 buildFieldsSlidingSurfacePairValue :: B.Node -> B.Build s W.WipFieldsSlidingSurfacePairValue
@@ -15845,31 +15845,31 @@ buildFieldsSlidingSurfacePairValue node = do
 buildFieldsSlot :: B.Node -> B.Build s W.WipFieldsSlot
 buildFieldsSlot node = do
   B.arguments 0 node
-  let !value = Parts.FieldsSlot 
+  let !value = Parts.FieldsSlot
   pure value
 
 buildFieldsSlotEnd :: B.Node -> B.Build s W.WipFieldsSlotEnd
 buildFieldsSlotEnd node = do
   B.arguments 0 node
-  let !value = Parts.FieldsSlotEnd 
+  let !value = Parts.FieldsSlotEnd
   pure value
 
 buildFieldsSolidAngleMeasureWithUnit :: B.Node -> B.Build s W.WipFieldsSolidAngleMeasureWithUnit
 buildFieldsSolidAngleMeasureWithUnit node = do
   B.arguments 0 node
-  let !value = Parts.FieldsSolidAngleMeasureWithUnit 
+  let !value = Parts.FieldsSolidAngleMeasureWithUnit
   pure value
 
 buildFieldsSolidAngleUnit :: B.Node -> B.Build s W.WipFieldsSolidAngleUnit
 buildFieldsSolidAngleUnit node = do
   B.arguments 0 node
-  let !value = Parts.FieldsSolidAngleUnit 
+  let !value = Parts.FieldsSolidAngleUnit
   pure value
 
 buildFieldsSolidModel :: B.Node -> B.Build s W.WipFieldsSolidModel
 buildFieldsSolidModel node = do
   B.arguments 0 node
-  let !value = Parts.FieldsSolidModel 
+  let !value = Parts.FieldsSolidModel
   pure value
 
 buildFieldsSolidReplica :: B.Node -> B.Build s W.WipFieldsSolidReplica
@@ -15899,7 +15899,7 @@ buildFieldsSphere node = do
 buildFieldsSphericalPair :: B.Node -> B.Build s W.WipFieldsSphericalPair
 buildFieldsSphericalPair node = do
   B.arguments 0 node
-  let !value = Parts.FieldsSphericalPair 
+  let !value = Parts.FieldsSphericalPair
   pure value
 
 buildFieldsSphericalPairRange :: B.Node -> B.Build s W.WipFieldsSphericalPairRange
@@ -15931,19 +15931,19 @@ buildFieldsSphericalSurface node = do
 buildFieldsSqlMappableDefinedFunction :: B.Node -> B.Build s W.WipFieldsSqlMappableDefinedFunction
 buildFieldsSqlMappableDefinedFunction node = do
   B.arguments 0 node
-  let !value = Parts.FieldsSqlMappableDefinedFunction 
+  let !value = Parts.FieldsSqlMappableDefinedFunction
   pure value
 
 buildFieldsSquareRootFunction :: B.Node -> B.Build s W.WipFieldsSquareRootFunction
 buildFieldsSquareRootFunction node = do
   B.arguments 0 node
-  let !value = Parts.FieldsSquareRootFunction 
+  let !value = Parts.FieldsSquareRootFunction
   pure value
 
 buildFieldsSquareUProfile :: B.Node -> B.Build s W.WipFieldsSquareUProfile
 buildFieldsSquareUProfile node = do
   B.arguments 0 node
-  let !value = Parts.FieldsSquareUProfile 
+  let !value = Parts.FieldsSquareUProfile
   pure value
 
 buildFieldsStandardUncertainty :: B.Node -> B.Build s W.WipFieldsStandardUncertainty
@@ -15956,19 +15956,19 @@ buildFieldsStandardUncertainty node = do
 buildFieldsStraightnessTolerance :: B.Node -> B.Build s W.WipFieldsStraightnessTolerance
 buildFieldsStraightnessTolerance node = do
   B.arguments 0 node
-  let !value = Parts.FieldsStraightnessTolerance 
+  let !value = Parts.FieldsStraightnessTolerance
   pure value
 
 buildFieldsStringDefinedFunction :: B.Node -> B.Build s W.WipFieldsStringDefinedFunction
 buildFieldsStringDefinedFunction node = do
   B.arguments 0 node
-  let !value = Parts.FieldsStringDefinedFunction 
+  let !value = Parts.FieldsStringDefinedFunction
   pure value
 
 buildFieldsStringExpression :: B.Node -> B.Build s W.WipFieldsStringExpression
 buildFieldsStringExpression node = do
   B.arguments 0 node
-  let !value = Parts.FieldsStringExpression 
+  let !value = Parts.FieldsStringExpression
   pure value
 
 buildFieldsStringLiteral :: B.Node -> B.Build s W.WipFieldsStringLiteral
@@ -15981,13 +15981,13 @@ buildFieldsStringLiteral node = do
 buildFieldsStringVariable :: B.Node -> B.Build s W.WipFieldsStringVariable
 buildFieldsStringVariable node = do
   B.arguments 0 node
-  let !value = Parts.FieldsStringVariable 
+  let !value = Parts.FieldsStringVariable
   pure value
 
 buildFieldsStructuredDimensionCallout :: B.Node -> B.Build s W.WipFieldsStructuredDimensionCallout
 buildFieldsStructuredDimensionCallout node = do
   B.arguments 0 node
-  let !value = Parts.FieldsStructuredDimensionCallout 
+  let !value = Parts.FieldsStructuredDimensionCallout
   pure value
 
 buildFieldsStyledItem :: B.Node -> B.Build s W.WipFieldsStyledItem
@@ -16015,19 +16015,19 @@ buildFieldsSubface node = do
 buildFieldsSubstringExpression :: B.Node -> B.Build s W.WipFieldsSubstringExpression
 buildFieldsSubstringExpression node = do
   B.arguments 0 node
-  let !value = Parts.FieldsSubstringExpression 
+  let !value = Parts.FieldsSubstringExpression
   pure value
 
 buildFieldsSurface :: B.Node -> B.Build s W.WipFieldsSurface
 buildFieldsSurface node = do
   B.arguments 0 node
-  let !value = Parts.FieldsSurface 
+  let !value = Parts.FieldsSurface
   pure value
 
 buildFieldsSurfaceConditionCallout :: B.Node -> B.Build s W.WipFieldsSurfaceConditionCallout
 buildFieldsSurfaceConditionCallout node = do
   B.arguments 0 node
-  let !value = Parts.FieldsSurfaceConditionCallout 
+  let !value = Parts.FieldsSurfaceConditionCallout
   pure value
 
 buildFieldsSurfaceCurve :: B.Node -> B.Build s W.WipFieldsSurfaceCurve
@@ -16096,7 +16096,7 @@ buildFieldsSurfacePatch node = do
 buildFieldsSurfaceProfileTolerance :: B.Node -> B.Build s W.WipFieldsSurfaceProfileTolerance
 buildFieldsSurfaceProfileTolerance node = do
   B.arguments 0 node
-  let !value = Parts.FieldsSurfaceProfileTolerance 
+  let !value = Parts.FieldsSurfaceProfileTolerance
   pure value
 
 buildFieldsSurfaceRenderingProperties :: B.Node -> B.Build s W.WipFieldsSurfaceRenderingProperties
@@ -16221,7 +16221,7 @@ buildFieldsSurfaceStyleUsage node = do
 buildFieldsSurfaceTextureRepresentation :: B.Node -> B.Build s W.WipFieldsSurfaceTextureRepresentation
 buildFieldsSurfaceTextureRepresentation node = do
   B.arguments 0 node
-  let !value = Parts.FieldsSurfaceTextureRepresentation 
+  let !value = Parts.FieldsSurfaceTextureRepresentation
   pure value
 
 buildFieldsSweptAreaSolid :: B.Node -> B.Build s W.WipFieldsSweptAreaSolid
@@ -16266,13 +16266,13 @@ buildFieldsSymbolColour node = do
 buildFieldsSymbolRepresentation :: B.Node -> B.Build s W.WipFieldsSymbolRepresentation
 buildFieldsSymbolRepresentation node = do
   B.arguments 0 node
-  let !value = Parts.FieldsSymbolRepresentation 
+  let !value = Parts.FieldsSymbolRepresentation
   pure value
 
 buildFieldsSymbolRepresentationMap :: B.Node -> B.Build s W.WipFieldsSymbolRepresentationMap
 buildFieldsSymbolRepresentationMap node = do
   B.arguments 0 node
-  let !value = Parts.FieldsSymbolRepresentationMap 
+  let !value = Parts.FieldsSymbolRepresentationMap
   pure value
 
 buildFieldsSymbolStyle :: B.Node -> B.Build s W.WipFieldsSymbolStyle
@@ -16295,43 +16295,43 @@ buildFieldsSymbolTarget node = do
 buildFieldsSymmetricShapeAspect :: B.Node -> B.Build s W.WipFieldsSymmetricShapeAspect
 buildFieldsSymmetricShapeAspect node = do
   B.arguments 0 node
-  let !value = Parts.FieldsSymmetricShapeAspect 
+  let !value = Parts.FieldsSymmetricShapeAspect
   pure value
 
 buildFieldsSymmetryTolerance :: B.Node -> B.Build s W.WipFieldsSymmetryTolerance
 buildFieldsSymmetryTolerance node = do
   B.arguments 0 node
-  let !value = Parts.FieldsSymmetryTolerance 
+  let !value = Parts.FieldsSymmetryTolerance
   pure value
 
 buildFieldsTactileAppearanceRepresentation :: B.Node -> B.Build s W.WipFieldsTactileAppearanceRepresentation
 buildFieldsTactileAppearanceRepresentation node = do
   B.arguments 0 node
-  let !value = Parts.FieldsTactileAppearanceRepresentation 
+  let !value = Parts.FieldsTactileAppearanceRepresentation
   pure value
 
 buildFieldsTanFunction :: B.Node -> B.Build s W.WipFieldsTanFunction
 buildFieldsTanFunction node = do
   B.arguments 0 node
-  let !value = Parts.FieldsTanFunction 
+  let !value = Parts.FieldsTanFunction
   pure value
 
 buildFieldsTangent :: B.Node -> B.Build s W.WipFieldsTangent
 buildFieldsTangent node = do
   B.arguments 0 node
-  let !value = Parts.FieldsTangent 
+  let !value = Parts.FieldsTangent
   pure value
 
 buildFieldsTaper :: B.Node -> B.Build s W.WipFieldsTaper
 buildFieldsTaper node = do
   B.arguments 0 node
-  let !value = Parts.FieldsTaper 
+  let !value = Parts.FieldsTaper
   pure value
 
 buildFieldsTeeProfile :: B.Node -> B.Build s W.WipFieldsTeeProfile
 buildFieldsTeeProfile node = do
   B.arguments 0 node
-  let !value = Parts.FieldsTeeProfile 
+  let !value = Parts.FieldsTeeProfile
   pure value
 
 buildFieldsTerminatorSymbol :: B.Node -> B.Build s W.WipFieldsTerminatorSymbol
@@ -16383,7 +16383,7 @@ buildFieldsTextLiteralWithExtent node = do
 buildFieldsTextStringRepresentation :: B.Node -> B.Build s W.WipFieldsTextStringRepresentation
 buildFieldsTextStringRepresentation node = do
   B.arguments 0 node
-  let !value = Parts.FieldsTextStringRepresentation 
+  let !value = Parts.FieldsTextStringRepresentation
   pure value
 
 buildFieldsTextStyle :: B.Node -> B.Build s W.WipFieldsTextStyle
@@ -16425,19 +16425,19 @@ buildFieldsTextStyleWithSpacing node = do
 buildFieldsThermodynamicTemperatureMeasureWithUnit :: B.Node -> B.Build s W.WipFieldsThermodynamicTemperatureMeasureWithUnit
 buildFieldsThermodynamicTemperatureMeasureWithUnit node = do
   B.arguments 0 node
-  let !value = Parts.FieldsThermodynamicTemperatureMeasureWithUnit 
+  let !value = Parts.FieldsThermodynamicTemperatureMeasureWithUnit
   pure value
 
 buildFieldsThermodynamicTemperatureUnit :: B.Node -> B.Build s W.WipFieldsThermodynamicTemperatureUnit
 buildFieldsThermodynamicTemperatureUnit node = do
   B.arguments 0 node
-  let !value = Parts.FieldsThermodynamicTemperatureUnit 
+  let !value = Parts.FieldsThermodynamicTemperatureUnit
   pure value
 
 buildFieldsThread :: B.Node -> B.Build s W.WipFieldsThread
 buildFieldsThread node = do
   B.arguments 0 node
-  let !value = Parts.FieldsThread 
+  let !value = Parts.FieldsThread
   pure value
 
 buildFieldsTimeInterval :: B.Node -> B.Build s W.WipFieldsTimeInterval
@@ -16484,13 +16484,13 @@ buildFieldsTimeIntervalWithBounds node = do
 buildFieldsTimeMeasureWithUnit :: B.Node -> B.Build s W.WipFieldsTimeMeasureWithUnit
 buildFieldsTimeMeasureWithUnit node = do
   B.arguments 0 node
-  let !value = Parts.FieldsTimeMeasureWithUnit 
+  let !value = Parts.FieldsTimeMeasureWithUnit
   pure value
 
 buildFieldsTimeUnit :: B.Node -> B.Build s W.WipFieldsTimeUnit
 buildFieldsTimeUnit node = do
   B.arguments 0 node
-  let !value = Parts.FieldsTimeUnit 
+  let !value = Parts.FieldsTimeUnit
   pure value
 
 buildFieldsToleranceValue :: B.Node -> B.Build s W.WipFieldsToleranceValue
@@ -16527,7 +16527,7 @@ buildFieldsToleranceZoneForm node = do
 buildFieldsTopologicalRepresentationItem :: B.Node -> B.Build s W.WipFieldsTopologicalRepresentationItem
 buildFieldsTopologicalRepresentationItem node = do
   B.arguments 0 node
-  let !value = Parts.FieldsTopologicalRepresentationItem 
+  let !value = Parts.FieldsTopologicalRepresentationItem
   pure value
 
 buildFieldsToroidalSurface :: B.Node -> B.Build s W.WipFieldsToroidalSurface
@@ -16550,13 +16550,13 @@ buildFieldsTorus node = do
 buildFieldsTotalRunoutTolerance :: B.Node -> B.Build s W.WipFieldsTotalRunoutTolerance
 buildFieldsTotalRunoutTolerance node = do
   B.arguments 0 node
-  let !value = Parts.FieldsTotalRunoutTolerance 
+  let !value = Parts.FieldsTotalRunoutTolerance
   pure value
 
 buildFieldsTransitionFeature :: B.Node -> B.Build s W.WipFieldsTransitionFeature
 buildFieldsTransitionFeature node = do
   B.arguments 0 node
-  let !value = Parts.FieldsTransitionFeature 
+  let !value = Parts.FieldsTransitionFeature
   pure value
 
 buildFieldsTrimmedCurve :: B.Node -> B.Build s W.WipFieldsTrimmedCurve
@@ -16587,13 +16587,13 @@ buildFieldsTypeQualifier node = do
 buildFieldsUnaryBooleanExpression :: B.Node -> B.Build s W.WipFieldsUnaryBooleanExpression
 buildFieldsUnaryBooleanExpression node = do
   B.arguments 0 node
-  let !value = Parts.FieldsUnaryBooleanExpression 
+  let !value = Parts.FieldsUnaryBooleanExpression
   pure value
 
 buildFieldsUnaryFunctionCall :: B.Node -> B.Build s W.WipFieldsUnaryFunctionCall
 buildFieldsUnaryFunctionCall node = do
   B.arguments 0 node
-  let !value = Parts.FieldsUnaryFunctionCall 
+  let !value = Parts.FieldsUnaryFunctionCall
   pure value
 
 buildFieldsUnaryGenericExpression :: B.Node -> B.Build s W.WipFieldsUnaryGenericExpression
@@ -16606,7 +16606,7 @@ buildFieldsUnaryGenericExpression node = do
 buildFieldsUnaryNumericExpression :: B.Node -> B.Build s W.WipFieldsUnaryNumericExpression
 buildFieldsUnaryNumericExpression node = do
   B.arguments 0 node
-  let !value = Parts.FieldsUnaryNumericExpression 
+  let !value = Parts.FieldsUnaryNumericExpression
   pure value
 
 buildFieldsUncertaintyAssignedRepresentation :: B.Node -> B.Build s W.WipFieldsUncertaintyAssignedRepresentation
@@ -16635,7 +16635,7 @@ buildFieldsUncertaintyQualifier node = do
 buildFieldsUnconstrainedPair :: B.Node -> B.Build s W.WipFieldsUnconstrainedPair
 buildFieldsUnconstrainedPair node = do
   B.arguments 0 node
-  let !value = Parts.FieldsUnconstrainedPair 
+  let !value = Parts.FieldsUnconstrainedPair
   pure value
 
 buildFieldsUnconstrainedPairValue :: B.Node -> B.Build s W.WipFieldsUnconstrainedPairValue
@@ -16648,13 +16648,13 @@ buildFieldsUnconstrainedPairValue node = do
 buildFieldsUniformCurve :: B.Node -> B.Build s W.WipFieldsUniformCurve
 buildFieldsUniformCurve node = do
   B.arguments 0 node
-  let !value = Parts.FieldsUniformCurve 
+  let !value = Parts.FieldsUniformCurve
   pure value
 
 buildFieldsUniformSurface :: B.Node -> B.Build s W.WipFieldsUniformSurface
 buildFieldsUniformSurface node = do
   B.arguments 0 node
-  let !value = Parts.FieldsUniformSurface 
+  let !value = Parts.FieldsUniformSurface
   pure value
 
 buildFieldsUniversalPair :: B.Node -> B.Build s W.WipFieldsUniversalPair
@@ -16685,13 +16685,13 @@ buildFieldsUniversalPairValue node = do
 buildFieldsValueFunction :: B.Node -> B.Build s W.WipFieldsValueFunction
 buildFieldsValueFunction node = do
   B.arguments 0 node
-  let !value = Parts.FieldsValueFunction 
+  let !value = Parts.FieldsValueFunction
   pure value
 
 buildFieldsValueRange :: B.Node -> B.Build s W.WipFieldsValueRange
 buildFieldsValueRange node = do
   B.arguments 0 node
-  let !value = Parts.FieldsValueRange 
+  let !value = Parts.FieldsValueRange
   pure value
 
 buildFieldsValueRepresentationItem :: B.Node -> B.Build s W.WipFieldsValueRepresentationItem
@@ -16704,13 +16704,13 @@ buildFieldsValueRepresentationItem node = do
 buildFieldsVariable :: B.Node -> B.Build s W.WipFieldsVariable
 buildFieldsVariable node = do
   B.arguments 0 node
-  let !value = Parts.FieldsVariable 
+  let !value = Parts.FieldsVariable
   pure value
 
 buildFieldsVariableSemantics :: B.Node -> B.Build s W.WipFieldsVariableSemantics
 buildFieldsVariableSemantics node = do
   B.arguments 0 node
-  let !value = Parts.FieldsVariableSemantics 
+  let !value = Parts.FieldsVariableSemantics
   pure value
 
 buildFieldsVector :: B.Node -> B.Build s W.WipFieldsVector
@@ -16724,13 +16724,13 @@ buildFieldsVector node = do
 buildFieldsVectorStyle :: B.Node -> B.Build s W.WipFieldsVectorStyle
 buildFieldsVectorStyle node = do
   B.arguments 0 node
-  let !value = Parts.FieldsVectorStyle 
+  let !value = Parts.FieldsVectorStyle
   pure value
 
 buildFieldsVeeProfile :: B.Node -> B.Build s W.WipFieldsVeeProfile
 buildFieldsVeeProfile node = do
   B.arguments 0 node
-  let !value = Parts.FieldsVeeProfile 
+  let !value = Parts.FieldsVeeProfile
   pure value
 
 buildFieldsVersionedActionRequest :: B.Node -> B.Build s W.WipFieldsVersionedActionRequest
@@ -16757,7 +16757,7 @@ buildFieldsVersionedActionRequestRelationship node = do
 buildFieldsVertex :: B.Node -> B.Build s W.WipFieldsVertex
 buildFieldsVertex node = do
   B.arguments 0 node
-  let !value = Parts.FieldsVertex 
+  let !value = Parts.FieldsVertex
   pure value
 
 buildFieldsVertexLoop :: B.Node -> B.Build s W.WipFieldsVertexLoop
@@ -16792,25 +16792,25 @@ buildFieldsViewVolume node = do
 buildFieldsVisualAppearanceRepresentation :: B.Node -> B.Build s W.WipFieldsVisualAppearanceRepresentation
 buildFieldsVisualAppearanceRepresentation node = do
   B.arguments 0 node
-  let !value = Parts.FieldsVisualAppearanceRepresentation 
+  let !value = Parts.FieldsVisualAppearanceRepresentation
   pure value
 
 buildFieldsVolumeMeasureWithUnit :: B.Node -> B.Build s W.WipFieldsVolumeMeasureWithUnit
 buildFieldsVolumeMeasureWithUnit node = do
   B.arguments 0 node
-  let !value = Parts.FieldsVolumeMeasureWithUnit 
+  let !value = Parts.FieldsVolumeMeasureWithUnit
   pure value
 
 buildFieldsVolumeUnit :: B.Node -> B.Build s W.WipFieldsVolumeUnit
 buildFieldsVolumeUnit node = do
   B.arguments 0 node
-  let !value = Parts.FieldsVolumeUnit 
+  let !value = Parts.FieldsVolumeUnit
   pure value
 
 buildFieldsXorExpression :: B.Node -> B.Build s W.WipFieldsXorExpression
 buildFieldsXorExpression node = do
   B.arguments 0 node
-  let !value = Parts.FieldsXorExpression 
+  let !value = Parts.FieldsXorExpression
   pure value
 
 buildFileDescription :: B.Node -> B.Build s W.WipFileDescription
