@@ -615,3 +615,15 @@ executable step-slab
   c-sources: experiments/mixed-layout/direct/gate.c,
              experiments/mixed-layout/direct/mapped-file.c
   ghc-options: -Wall -O2 -g2 -threaded -rtsopts
+
+-- Isolate the sizing pass feeding step-slab; not a semantic CAD loader.
+executable step-size
+  default-language: GHC2024
+  hs-source-dirs: experiments/nanbox-slab/app, experiments/mixed-layout/direct
+  main-is: SizeMain.hs
+  other-modules: MappedFile
+  build-depends: base >=4.22 && <4.23, stepladder:syntax-slab,
+                bytestring >=0.12 && <0.13, primitive >=0.9 && <0.10
+  c-sources: experiments/mixed-layout/direct/gate.c,
+             experiments/mixed-layout/direct/mapped-file.c
+  ghc-options: -Wall -O2 -g2 -threaded -rtsopts
