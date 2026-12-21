@@ -1,0 +1,17 @@
+representation=single-arena-NaN-boxed-syntax-slab; input=mmap; schema-validation=none
+load_start_ns=709273392314727
+load_stop_ns=709276713336655
+load_seconds=3.321021928
+input_bytes=241522213
+input_MB_per_second=72.72526897931401
+entities=3645173
+slab_words=76337096
+slab_bytes=610696768
+root_slot_bits=9221401712017801292
+load_allocated_bytes=12881440720
+load_copied_bytes=312534696
+load_gc_elapsed_ns=152564374
+load_gc_cpu_ns=151869315
+load_collections=2439
+load_major_collections=11
+load_live_bytes_after_gc=698222640

@@ -1,0 +1,296 @@
+{
+  "baselines": {
+    "root_cleanup": {
+      "load_seconds": {
+        "median": 3.3517708940000004,
+        "min": 3.294489581,
+        "max": 3.389488466
+      },
+      "load_allocated_bytes": {
+        "median": 13097222560.0,
+        "min": 13097222560,
+        "max": 13097222560
+      },
+      "load_copied_bytes": {
+        "median": 312490104.0,
+        "min": 312490104,
+        "max": 312490104
+      },
+      "load_gc_elapsed_ns": {
+        "median": 153659418.0,
+        "min": 150459138,
+        "max": 158846901
+      },
+      "load_live_bytes_after_gc": {
+        "median": 698222640.0,
+        "min": 698222640,
+        "max": 698222640
+      },
+      "slab_bytes": {
+        "median": 610696768.0,
+        "min": 610696768,
+        "max": 610696768
+      },
+      "entities": {
+        "median": 3645173.0,
+        "min": 3645173,
+        "max": 3645173
+      },
+      "instructions:u": {
+        "median": 46427533208.0,
+        "min": 46427529680.0,
+        "max": 46427541820.0
+      },
+      "cycles:u": {
+        "median": 14802382464.0,
+        "min": 14538120926.0,
+        "max": 14879123216.0
+      },
+      "branches:u": {
+        "median": 8444009061.0,
+        "min": 8444006362.0,
+        "max": 8444015892.0
+      },
+      "branch-misses:u": {
+        "median": 12615171.0,
+        "min": 12249217.0,
+        "max": 12996482.0
+      },
+      "minor-faults": {
+        "median": 110850.0,
+        "min": 108039.0,
+        "max": 116729.0
+      },
+      "major-faults": {
+        "median": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "cpu-migrations": {
+        "median": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      }
+    },
+    "pre_bitset_arena": {
+      "load_seconds": {
+        "median": 2.6779097624999997,
+        "min": 2.665559798,
+        "max": 2.684699893
+      },
+      "load_allocated_bytes": {
+        "median": 10554426064.0,
+        "min": 10554426064,
+        "max": 10554426064
+      },
+      "load_copied_bytes": {
+        "median": 763608.0,
+        "min": 763608,
+        "max": 763608
+      },
+      "load_gc_elapsed_ns": {
+        "median": 4987559.0,
+        "min": 4887931,
+        "max": 5058805
+      },
+      "entities": {
+        "median": 3645173.0,
+        "min": 3645173,
+        "max": 3645173
+      },
+      "slab_bytes": {
+        "median": 639858192.0,
+        "min": 639858192,
+        "max": 639858192
+      },
+      "instructions:u": {
+        "median": 38087566750.0,
+        "min": 38087562347.0,
+        "max": 38087568582.0
+      },
+      "cycles:u": {
+        "median": 12038762074.5,
+        "min": 11988383526.0,
+        "max": 12077192102.0
+      },
+      "branches:u": {
+        "median": 9321768107.5,
+        "min": 9321763761.0,
+        "max": 9321769179.0
+      },
+      "branch-misses:u": {
+        "median": 12714712.0,
+        "min": 12234777.0,
+        "max": 13385919.0
+      },
+      "minor-faults": {
+        "median": 114442.5,
+        "min": 110352.0,
+        "max": 115461.0
+      },
+      "major-faults": {
+        "median": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "cpu-migrations": {
+        "median": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      }
+    },
+    "bitset_packed_stack": {
+      "load_seconds": {
+        "median": 2.8777977024999997,
+        "min": 2.861976121,
+        "max": 2.897859726
+      },
+      "load_allocated_bytes": {
+        "median": 10927186960.0,
+        "min": 10927186960,
+        "max": 10927186960
+      },
+      "load_copied_bytes": {
+        "median": 788072.0,
+        "min": 788072,
+        "max": 788072
+      },
+      "load_gc_elapsed_ns": {
+        "median": 5224669.5,
+        "min": 5115589,
+        "max": 5267923
+      },
+      "entities": {
+        "median": 3645173.0,
+        "min": 3645173,
+        "max": 3645173
+      },
+      "slab_bytes": {
+        "median": 639858192.0,
+        "min": 639858192,
+        "max": 639858192
+      },
+      "instructions:u": {
+        "median": 43774518730.5,
+        "min": 43774500933.0,
+        "max": 43774536199.0
+      },
+      "cycles:u": {
+        "median": 12961548093.0,
+        "min": 12892087986.0,
+        "max": 13028060772.0
+      },
+      "branches:u": {
+        "median": 8525098813.5,
+        "min": 8525081165.0,
+        "max": 8525116370.0
+      },
+      "branch-misses:u": {
+        "median": 20557128.0,
+        "min": 20496444.0,
+        "max": 20708570.0
+      },
+      "minor-faults": {
+        "median": 135644.5,
+        "min": 118015.0,
+        "max": 153275.0
+      },
+      "major-faults": {
+        "median": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "cpu-migrations": {
+        "median": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      }
+    },
+    "no_normalize": {
+      "load_seconds": {
+        "median": 3.0390106550000002,
+        "min": 2.905926009,
+        "max": 3.086248716
+      },
+      "load_allocated_bytes": {
+        "median": 12881440800.0,
+        "min": 12881440800,
+        "max": 12881440800
+      },
+      "load_copied_bytes": {
+        "median": 312535464.0,
+        "min": 312535464,
+        "max": 312535464
+      },
+      "load_gc_elapsed_ns": {
+        "median": 147228181.5,
+        "min": 133985013,
+        "max": 150377811
+      },
+      "load_live_bytes_after_gc": {
+        "median": 698222640.0,
+        "min": 698222640,
+        "max": 698222640
+      },
+      "slab_bytes": {
+        "median": 610696768.0,
+        "min": 610696768,
+        "max": 610696768
+      },
+      "entities": {
+        "median": 3645173.0,
+        "min": 3645173,
+        "max": 3645173
+      },
+      "instructions:u": {
+        "median": 39860113533.0,
+        "min": 39860111797.0,
+        "max": 39860117247.0
+      },
+      "cycles:u": {
+        "median": 13028376037.0,
+        "min": 12341318392.0,
+        "max": 13224960912.0
+      },
+      "branches:u": {
+        "median": 7891989002.5,
+        "min": 7891986264.0,
+        "max": 7891990629.0
+      },
+      "branch-misses:u": {
+        "median": 12638845.0,
+        "min": 12395705.0,
+        "max": 14320233.0
+      },
+      "minor-faults": {
+        "median": 262726.0,
+        "min": 258785.0,
+        "max": 265691.0
+      },
+      "major-faults": {
+        "median": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "cpu-migrations": {
+        "median": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      }
+    }
+  },
+  "sources": [
+    {
+      "path": "experiments/nanbox-slab/profiling/root-coordinates-strict-stack/results.json",
+      "sha3_256": "552aa203ec723b86014f6d4f43f27b4546dc09ab98d31873938448ebae9caafc"
+    },
+    {
+      "path": "experiments/nanbox-slab/profiling/root-coordinates-strict-stack/existing-measurements.json",
+      "sha3_256": "bbae97283e73e7b66e972f6447d089f6cc6d0e84fc7ffd82efb9e2e211724542"
+    },
+    {
+      "path": "experiments/nanbox-slab/profiling/no-normalize/results.json",
+      "sha3_256": "02cd4516df717ada523d26c8dad33840d703793579d0ee50fed4a7b41b61055f"
+    }
+  ]
+}

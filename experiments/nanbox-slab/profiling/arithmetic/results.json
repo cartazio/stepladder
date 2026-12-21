@@ -1,0 +1,468 @@
+{
+  "rows": [
+    {
+      "run": "stat-1",
+      "load_start_ns": 709250274646973,
+      "load_stop_ns": 709253354078433,
+      "load_seconds": 3.07943146,
+      "input_bytes": 241522213,
+      "input_MB_per_second": 78.43078053115688,
+      "entities": 3645173,
+      "slab_words": 76337096,
+      "slab_bytes": 610696768,
+      "root_slot_bits": 9221401712017801292,
+      "load_allocated_bytes": 12881440720,
+      "load_copied_bytes": 312534696,
+      "load_gc_elapsed_ns": 144268708,
+      "load_gc_cpu_ns": 143624665,
+      "load_collections": 2439,
+      "load_major_collections": 11,
+      "load_live_bytes_after_gc": 698222640,
+      "cycles:u": 13192839181.0,
+      "instructions:u": 40280923291.0,
+      "branches:u": 7570273721.0,
+      "branch-misses:u": 12125899.0,
+      "minor-faults": 273496.0,
+      "major-faults": 0.0,
+      "task-clock": 3079.15,
+      "context-switches": 636.0,
+      "cpu-migrations": 0.0
+    },
+    {
+      "run": "stat-2",
+      "load_start_ns": 709253474439793,
+      "load_stop_ns": 709256567450900,
+      "load_seconds": 3.093011107,
+      "input_bytes": 241522213,
+      "input_MB_per_second": 78.08643572387922,
+      "entities": 3645173,
+      "slab_words": 76337096,
+      "slab_bytes": 610696768,
+      "root_slot_bits": 9221401712017801292,
+      "load_allocated_bytes": 12881440720,
+      "load_copied_bytes": 312534696,
+      "load_gc_elapsed_ns": 144795267,
+      "load_gc_cpu_ns": 144034209,
+      "load_collections": 2439,
+      "load_major_collections": 11,
+      "load_live_bytes_after_gc": 698222640,
+      "cycles:u": 13246960683.0,
+      "instructions:u": 40280914223.0,
+      "branches:u": 7570265602.0,
+      "branch-misses:u": 11865964.0,
+      "minor-faults": 265789.0,
+      "major-faults": 0.0,
+      "task-clock": 3092.49,
+      "context-switches": 636.0,
+      "cpu-migrations": 0.0
+    },
+    {
+      "run": "stat-3",
+      "load_start_ns": 709256694672466,
+      "load_stop_ns": 709259948847504,
+      "load_seconds": 3.254175038,
+      "input_bytes": 241522213,
+      "input_MB_per_second": 74.21918310467969,
+      "entities": 3645173,
+      "slab_words": 76337096,
+      "slab_bytes": 610696768,
+      "root_slot_bits": 9221401712017801292,
+      "load_allocated_bytes": 12881440720,
+      "load_copied_bytes": 312534696,
+      "load_gc_elapsed_ns": 155397656,
+      "load_gc_cpu_ns": 154630808,
+      "load_collections": 2439,
+      "load_major_collections": 11,
+      "load_live_bytes_after_gc": 698222640,
+      "cycles:u": 13894087586.0,
+      "instructions:u": 40280924755.0,
+      "branches:u": 7570267930.0,
+      "branch-misses:u": 12436177.0,
+      "minor-faults": 265280.0,
+      "major-faults": 0.0,
+      "task-clock": 3253.57,
+      "context-switches": 669.0,
+      "cpu-migrations": 0.0
+    },
+    {
+      "run": "stat-4",
+      "load_start_ns": 709260065553936,
+      "load_stop_ns": 709263171088467,
+      "load_seconds": 3.105534531,
+      "input_bytes": 241522213,
+      "input_MB_per_second": 77.77154322036421,
+      "entities": 3645173,
+      "slab_words": 76337096,
+      "slab_bytes": 610696768,
+      "root_slot_bits": 9221401712017801292,
+      "load_allocated_bytes": 12881440720,
+      "load_copied_bytes": 312534696,
+      "load_gc_elapsed_ns": 149107400,
+      "load_gc_cpu_ns": 148468102,
+      "load_collections": 2439,
+      "load_major_collections": 11,
+      "load_live_bytes_after_gc": 698222640,
+      "cycles:u": 13259752267.0,
+      "instructions:u": 40280916395.0,
+      "branches:u": 7570266151.0,
+      "branch-misses:u": 11867134.0,
+      "minor-faults": 265790.0,
+      "major-faults": 0.0,
+      "task-clock": 3104.88,
+      "context-switches": 645.0,
+      "cpu-migrations": 0.0
+    }
+  ],
+  "summary": {
+    "load_seconds": {
+      "median": 3.0992728190000003,
+      "min": 3.07943146,
+      "max": 3.254175038
+    },
+    "load_allocated_bytes": {
+      "median": 12881440720.0,
+      "min": 12881440720,
+      "max": 12881440720
+    },
+    "load_copied_bytes": {
+      "median": 312534696.0,
+      "min": 312534696,
+      "max": 312534696
+    },
+    "load_gc_elapsed_ns": {
+      "median": 146951333.5,
+      "min": 144268708,
+      "max": 155397656
+    },
+    "load_live_bytes_after_gc": {
+      "median": 698222640.0,
+      "min": 698222640,
+      "max": 698222640
+    },
+    "slab_bytes": {
+      "median": 610696768.0,
+      "min": 610696768,
+      "max": 610696768
+    },
+    "entities": {
+      "median": 3645173.0,
+      "min": 3645173,
+      "max": 3645173
+    },
+    "instructions:u": {
+      "median": 40280919843.0,
+      "min": 40280914223.0,
+      "max": 40280924755.0
+    },
+    "cycles:u": {
+      "median": 13253356475.0,
+      "min": 13192839181.0,
+      "max": 13894087586.0
+    },
+    "branches:u": {
+      "median": 7570267040.5,
+      "min": 7570265602.0,
+      "max": 7570273721.0
+    },
+    "branch-misses:u": {
+      "median": 11996516.5,
+      "min": 11865964.0,
+      "max": 12436177.0
+    },
+    "minor-faults": {
+      "median": 265789.5,
+      "min": 265280.0,
+      "max": 273496.0
+    },
+    "major-faults": {
+      "median": 0.0,
+      "min": 0.0,
+      "max": 0.0
+    },
+    "cpu-migrations": {
+      "median": 0.0,
+      "min": 0.0,
+      "max": 0.0
+    }
+  },
+  "comparisons": {
+    "root_cleanup": {
+      "load_seconds": {
+        "previous": 3.3517708940000004,
+        "current": 3.0992728190000003,
+        "change_percent": -7.533273692781228
+      },
+      "load_allocated_bytes": {
+        "previous": 13097222560.0,
+        "current": 12881440720.0,
+        "change_percent": -1.6475389267569973
+      },
+      "load_copied_bytes": {
+        "previous": 312490104.0,
+        "current": 312534696.0,
+        "change_percent": 0.014269891887530584
+      },
+      "load_gc_elapsed_ns": {
+        "previous": 153659418.0,
+        "current": 146951333.5,
+        "change_percent": -4.3655537599394005
+      },
+      "load_live_bytes_after_gc": {
+        "previous": 698222640.0,
+        "current": 698222640.0,
+        "change_percent": 0.0
+      },
+      "slab_bytes": {
+        "previous": 610696768.0,
+        "current": 610696768.0,
+        "change_percent": 0.0
+      },
+      "entities": {
+        "previous": 3645173.0,
+        "current": 3645173.0,
+        "change_percent": 0.0
+      },
+      "instructions:u": {
+        "previous": 46427533208.0,
+        "current": 40280919843.0,
+        "change_percent": -13.239155605064257
+      },
+      "cycles:u": {
+        "previous": 14802382464.0,
+        "current": 13253356475.0,
+        "change_percent": -10.464707237279502
+      },
+      "branches:u": {
+        "previous": 8444009061.0,
+        "current": 7570267040.5,
+        "change_percent": -10.347478480755267
+      },
+      "branch-misses:u": {
+        "previous": 12615171.0,
+        "current": 11996516.5,
+        "change_percent": -4.9040516375085215
+      },
+      "minor-faults": {
+        "previous": 110850.0,
+        "current": 265789.5,
+        "change_percent": 139.7740189445196
+      },
+      "major-faults": {
+        "previous": 0.0,
+        "current": 0.0,
+        "change_percent": null
+      },
+      "cpu-migrations": {
+        "previous": 0.0,
+        "current": 0.0,
+        "change_percent": null
+      }
+    },
+    "pre_bitset_arena": {
+      "load_seconds": {
+        "previous": 2.6779097624999997,
+        "current": 3.0992728190000003,
+        "change_percent": 15.734774278078412
+      },
+      "load_allocated_bytes": {
+        "previous": 10554426064.0,
+        "current": 12881440720.0,
+        "change_percent": 22.047761213062955
+      },
+      "load_copied_bytes": {
+        "previous": 763608.0,
+        "current": 312534696.0,
+        "change_percent": 40828.6827796461
+      },
+      "load_gc_elapsed_ns": {
+        "previous": 4987559.0,
+        "current": 146951333.5,
+        "change_percent": 2846.357797471669
+      },
+      "slab_bytes": {
+        "previous": 639858192.0,
+        "current": 610696768.0,
+        "change_percent": -4.557482324145967
+      },
+      "entities": {
+        "previous": 3645173.0,
+        "current": 3645173.0,
+        "change_percent": 0.0
+      },
+      "instructions:u": {
+        "previous": 38087566750.0,
+        "current": 40280919843.0,
+        "change_percent": 5.758711517059556
+      },
+      "cycles:u": {
+        "previous": 12038762074.5,
+        "current": 13253356475.0,
+        "change_percent": 10.089030690893907
+      },
+      "branches:u": {
+        "previous": 9321768107.5,
+        "current": 7570267040.5,
+        "change_percent": -18.789365352167444
+      },
+      "branch-misses:u": {
+        "previous": 12714712.0,
+        "current": 11996516.5,
+        "change_percent": -5.648539266953112
+      },
+      "minor-faults": {
+        "previous": 114442.5,
+        "current": 265789.5,
+        "change_percent": 132.24719837472966
+      },
+      "major-faults": {
+        "previous": 0.0,
+        "current": 0.0,
+        "change_percent": null
+      },
+      "cpu-migrations": {
+        "previous": 0.0,
+        "current": 0.0,
+        "change_percent": null
+      }
+    },
+    "bitset_packed_stack": {
+      "load_seconds": {
+        "previous": 2.8777977024999997,
+        "current": 3.0992728190000003,
+        "change_percent": 7.69599323495187
+      },
+      "load_allocated_bytes": {
+        "previous": 10927186960.0,
+        "current": 12881440720.0,
+        "change_percent": 17.88432619624547
+      },
+      "load_copied_bytes": {
+        "previous": 788072.0,
+        "current": 312534696.0,
+        "change_percent": 39558.13986539301
+      },
+      "load_gc_elapsed_ns": {
+        "previous": 5224669.5,
+        "current": 146951333.5,
+        "change_percent": 2712.643622721016
+      },
+      "slab_bytes": {
+        "previous": 639858192.0,
+        "current": 610696768.0,
+        "change_percent": -4.557482324145967
+      },
+      "entities": {
+        "previous": 3645173.0,
+        "current": 3645173.0,
+        "change_percent": 0.0
+      },
+      "instructions:u": {
+        "previous": 43774518730.5,
+        "current": 40280919843.0,
+        "change_percent": -7.98089616703388
+      },
+      "cycles:u": {
+        "previous": 12961548093.0,
+        "current": 13253356475.0,
+        "change_percent": 2.2513389597157207
+      },
+      "branches:u": {
+        "previous": 8525098813.5,
+        "current": 7570267040.5,
+        "change_percent": -11.200242881501465
+      },
+      "branch-misses:u": {
+        "previous": 20557128.0,
+        "current": 11996516.5,
+        "change_percent": -41.6430325286684
+      },
+      "minor-faults": {
+        "previous": 135644.5,
+        "current": 265789.5,
+        "change_percent": 95.94565205371393
+      },
+      "major-faults": {
+        "previous": 0.0,
+        "current": 0.0,
+        "change_percent": null
+      },
+      "cpu-migrations": {
+        "previous": 0.0,
+        "current": 0.0,
+        "change_percent": null
+      }
+    },
+    "no_normalize": {
+      "load_seconds": {
+        "previous": 3.0390106550000002,
+        "current": 3.0992728190000003,
+        "change_percent": 1.9829533634853291
+      },
+      "load_allocated_bytes": {
+        "previous": 12881440800.0,
+        "current": 12881440720.0,
+        "change_percent": -6.210485348212558e-07
+      },
+      "load_copied_bytes": {
+        "previous": 312535464.0,
+        "current": 312534696.0,
+        "change_percent": -0.0002457321131354995
+      },
+      "load_gc_elapsed_ns": {
+        "previous": 147228181.5,
+        "current": 146951333.5,
+        "change_percent": -0.18804008660529004
+      },
+      "load_live_bytes_after_gc": {
+        "previous": 698222640.0,
+        "current": 698222640.0,
+        "change_percent": 0.0
+      },
+      "slab_bytes": {
+        "previous": 610696768.0,
+        "current": 610696768.0,
+        "change_percent": 0.0
+      },
+      "entities": {
+        "previous": 3645173.0,
+        "current": 3645173.0,
+        "change_percent": 0.0
+      },
+      "instructions:u": {
+        "previous": 39860113533.0,
+        "current": 40280919843.0,
+        "change_percent": 1.0557077557032502
+      },
+      "cycles:u": {
+        "previous": 13028376037.0,
+        "current": 13253356475.0,
+        "change_percent": 1.7268494351181385
+      },
+      "branches:u": {
+        "previous": 7891989002.5,
+        "current": 7570267040.5,
+        "change_percent": -4.076563739484252
+      },
+      "branch-misses:u": {
+        "previous": 12638845.0,
+        "current": 11996516.5,
+        "change_percent": -5.082177208439543
+      },
+      "minor-faults": {
+        "previous": 262726.0,
+        "current": 265789.5,
+        "change_percent": 1.1660437109384025
+      },
+      "major-faults": {
+        "previous": 0.0,
+        "current": 0.0,
+        "change_percent": null
+      },
+      "cpu-migrations": {
+        "previous": 0.0,
+        "current": 0.0,
+        "change_percent": null
+      }
+    }
+  }
+}

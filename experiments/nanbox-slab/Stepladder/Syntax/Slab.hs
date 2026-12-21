@@ -17,13 +17,12 @@ import qualified Data.ByteString.Builder as Out
 import qualified Data.ByteString.Internal as BI
 import qualified Data.ByteString.Lazy as L
 import qualified Data.ByteString.Short.Internal as Short
-import Data.Bits ((.&.), unsafeShiftR)
+import Data.Bits ((.&.), complement, unsafeShiftR, xor)
 import Data.Int (Int64)
 import Data.Primitive.ByteArray
   ( ByteArray, MutableByteArray, copyPtrToMutableByteArray, indexByteArray
   , newByteArray, sizeofByteArray, getSizeofMutableByteArray, freezeByteArray
   , copyMutableByteArray, writeByteArray, setByteArray, cloneByteArray )
-import Data.Primitive.PrimArray (PrimArray, primArrayFromList, indexPrimArray)
 import Data.Word (Word8, Word64)
 import Foreign.ForeignPtr.Unsafe (unsafeForeignPtrToPtr)
 import Foreign.Ptr (Ptr, plusPtr)
@@ -68,23 +67,23 @@ data BuildState s = BuildState
 problem :: Int -> String -> String
 problem pos message = "byte " ++ show pos ++ ": " ++ message
 
--- Four words cover the complete Word8 domain. The word index is in [0,3]
--- and the shift count in [0,63]; neither operation needs a range branch.
-byteMember :: PrimArray Word64 -> Word8 -> Bool
-byteMember bits c =
-  let !i = fromIntegral c :: Int
-      !word = indexPrimArray bits (i `unsafeShiftR` 6)
-  in (word `unsafeShiftR` (i .&. 63)) .&. 1 /= 0
-
--- Token delimiters: space / backslash ( ) , ; =.
-tokenDelimiterBits :: PrimArray Word64
-tokenDelimiterBits = primArrayFromList [0x2800930100000000, 0x0000000010000000, 0, 0]
-
+-- Gray-code bit folding: CR maps to 11, LF to 15. Clearing bit 2
+-- merges exactly those two byte values; no table or short-circuit OR.
 isLineBreak :: Word8 -> Bool
-isLineBreak c = c == 10 || c == 13
+isLineBreak c =
+  let w = fromIntegral c :: Word64
+  in ((w `xor` (w `unsafeShiftR` 1)) .&. 0xfb) == 0x0b
 
+-- Broadcast one input byte and compare it with the eight delimiter bytes.
+-- Low-to-high lanes: space ( ) , / ; = backslash. The zero-byte identity
+-- is used only as an existential predicate, not as an exact lane mask.
 isTokenDelimiter :: Word8 -> Bool
-isTokenDelimiter = byteMember tokenDelimiterBits
+isTokenDelimiter c =
+  let w = fromIntegral c :: Word64
+      byteOnes = 0x0101010101010101 :: Word64
+      byteHighBits = 0x8080808080808080 :: Word64
+      differences = (w * byteOnes) `xor` 0x5c3d3b2f2c292820
+  in ((differences - byteOnes) .&. complement differences .&. byteHighBits) /= 0
 
 -- Skip CR/LF and ordinary space at syntax boundaries. The shared quote/comment
 -- boundary scanners are unchanged; quoted payload bytes are copied raw.
