@@ -1,53 +1,42 @@
 {-# LANGUAGE BangPatterns, MagicHash, OverloadedStrings #-}
-{-# LANGUAGE EmptyCase, UnboxedSums, UnboxedTuples #-}
+{-# LANGUAGE UnboxedSums #-}
 
 -- | STEP parameters, records and exchange files, independent of schema.
 -- References count words. Atom headers count inline bytes; other headers count
 -- payload words. Every object starts at a word-aligned position in one arena.
 module Stepladder.Syntax.Slab
-  ( Slab(..), Roots(..), Sections(..), loadValue, renderValue, loadRecord, renderRecord
+  ( Slab(..), loadValue, renderValue, loadRecord, renderRecord
   , loadFile, encodeFile, renderFile ) where
 
 import Control.Monad (unless, when)
 import Control.Monad.Primitive (touch)
 import Control.Monad.STE (STE, handleSTE, throwSTE)
-import Control.Monad.STE.Internal (STE(STE), unSTE)
 import Control.Monad.Trans.State.Strict (StateT(..))
 import qualified Data.ByteString as B
 import qualified Data.ByteString.Builder as Out
 import qualified Data.ByteString.Internal as BI
 import qualified Data.ByteString.Lazy as L
 import qualified Data.ByteString.Short.Internal as Short
-import Data.Bits ((.&.), complement, unsafeShiftR, xor)
+import Data.Bits ((.&.), unsafeShiftR)
 import Data.Int (Int64)
 import Data.Primitive.ByteArray
-  ( ByteArray, MutableByteArray(..), copyPtrToMutableByteArray, indexByteArray
+  ( ByteArray, MutableByteArray, copyPtrToMutableByteArray, indexByteArray
   , newByteArray, sizeofByteArray, getSizeofMutableByteArray, freezeByteArray
   , copyMutableByteArray, writeByteArray, setByteArray, cloneByteArray )
+import Data.Primitive.PrimArray (PrimArray, primArrayFromList, indexPrimArray)
 import Data.Word (Word8, Word64)
 import Foreign.ForeignPtr.Unsafe (unsafeForeignPtrToPtr)
 import Foreign.Ptr (Ptr, plusPtr)
-import GHC.Exts (Int(I#), Int#, MutableByteArray#, State#, (+#))
+import GHC.Exts (Int(I#))
 import Stepladder.Internal.Label (decimalLabel#)
 import Stepladder.Numeric (decodeReal, encodeReal)
 import Stepladder.Syntax.Slot
 import StructuralIndex (comment, quoted)
 
--- Distinguished coordinates of completed root objects, newest first.
-data Roots = NoRoots | RootCons
-  { rootCoordinate :: !WordOffset, remainingRoots :: !Roots }
-
--- File-envelope metadata only: no entity-reference collection. The writer
--- consumes sectionEntityCount coordinates from the shared root list.
-data Sections = NoSections | SectionInfo
-  { sectionParameters :: !SlotWord, sectionEntityCount :: !Int
-  , earlierSections :: !Sections }
-
 data Slab = Slab
-  { objectWords :: !ByteArray, rootSlot :: !SlotWord
-  , rootCoordinates :: !Roots, fileSections :: !Sections }
+  { objectWords :: !ByteArray, rootSlot :: !SlotWord }
 
--- These are grammar states, not allocated DATA/exchange objects.
+-- Grammar states; Exchange and Section close into arena objects 9 and 10.
 data Frame = Aggregate | Typed | Named | Complex | Header | Exchange | Section | Assignment
 
 data Slots = NoSlots | SlotCons
@@ -55,66 +44,44 @@ data Slots = NoSlots | SlotCons
 
 data Frames = NoFrames | FrameCons
   { production :: !Frame, parentCount :: !Int, parentSlots :: !Slots
-  , entitiesAtOpen :: !Int, parentFrames :: !Frames }
+  , parentFrames :: !Frames }
 
 -- The arena contains only completed objects. Open arguments and enclosing
 -- productions live in ordinary strict data stacks, never in its spare bytes.
 data BuildState s = BuildState
   { cursor :: !Int, entities :: !Int
   , buffer :: !(MutableByteArray s), wordFrontier :: !Int
-  , pendingCount :: !Int, pendingSlots :: !Slots, frames :: !Frames
-  , completedRoots :: !Roots, completedSections :: !Sections }
-
--- Calling convention only: the same BuildState fields, without a heap result
--- record between parser workers. The state token stays ordered with the fields.
-type BuildHandoff# s =
-  (# State# s, Int#, Int#, MutableByteArray# s, Int#, Int#
-   , Slots, Frames, Roots, Sections #)
-
-unpackBuildHandoff :: (# State# s, BuildState s #) -> BuildHandoff# s
-unpackBuildHandoff (# token, BuildState
-  { cursor = I# position, entities = I# count
-  , buffer = MutableByteArray arena, wordFrontier = I# frontier
-  , pendingCount = I# pending, pendingSlots = slots, frames = stack
-  , completedRoots = roots, completedSections = sections } #) =
-  (# token, position, count, arena, frontier, pending, slots, stack, roots, sections #)
-
-packBuildHandoff :: BuildHandoff# s -> (# State# s, BuildState s #)
-packBuildHandoff (# token, position, count, arena, frontier, pending, slots, stack, roots, sections #) =
-  (# token, BuildState
-    { cursor = I# position, entities = I# count
-    , buffer = MutableByteArray arena, wordFrontier = I# frontier
-    , pendingCount = I# pending, pendingSlots = slots, frames = stack
-    , completedRoots = roots, completedSections = sections } #)
+  , pendingCount :: !Int, pendingSlots :: !Slots, frames :: !Frames }
 
 problem :: Int -> String -> String
 problem pos message = "byte " ++ show pos ++ ": " ++ message
 
--- Gray-code bit folding: CR maps to 11, LF to 15. Clearing bit 2
--- merges exactly those two byte values; no table or short-circuit OR.
-isLineBreak :: Word8 -> Bool
-isLineBreak c =
-  let w = fromIntegral c :: Word64
-  in ((w `xor` (w `unsafeShiftR` 1)) .&. 0xfb) == 0x0b
+-- Four words cover the complete Word8 domain. The word index is in [0,3]
+-- and the shift count in [0,63]; neither operation needs a range branch.
+byteMember :: PrimArray Word64 -> Word8 -> Bool
+byteMember bits c =
+  let !i = fromIntegral c :: Int
+      !word = indexPrimArray bits (i `unsafeShiftR` 6)
+  in (word `unsafeShiftR` (i .&. 63)) .&. 1 /= 0
 
--- Broadcast one input byte and compare it with the eight delimiter bytes.
--- Low-to-high lanes: space ( ) , / ; = backslash. The zero-byte identity
--- is used only as an existential predicate, not as an exact lane mask.
-isTokenDelimiter :: Word8 -> Bool
-isTokenDelimiter c =
-  let w = fromIntegral c :: Word64
-      byteOnes = 0x0101010101010101 :: Word64
-      byteHighBits = 0x8080808080808080 :: Word64
-      differences = (w * byteOnes) `xor` 0x5c3d3b2f2c292820
-  in ((differences - byteOnes) .&. complement differences .&. byteHighBits) /= 0
+-- Controls 0..31 and 127; delimiters space / backslash ( ) , ; =.
+physicalBits, delimiterBits :: PrimArray Word64
+physicalBits = primArrayFromList [0x00000000ffffffff, 0x8000000000000000, 0, 0]
+delimiterBits = primArrayFromList [0x2800930100000000, 0x0000000010000000, 0, 0]
 
--- Skip CR/LF and ordinary space at syntax boundaries. The shared quote/comment
--- boundary scanners are unchanged; quoted payload bytes are copied raw.
+physical :: Word8 -> Bool
+physical = byteMember physicalBits
+
+delimiter :: Word8 -> Bool
+delimiter = byteMember delimiterBits
+
+-- Physical controls disappear even inside a token. Comments and print
+-- controls are trivia only at token boundaries (or inside quoted literals).
 skip :: B.ByteString -> Int -> Int -> STE String s Int
 skip src end = go
   where
     byte = B.index src
-    next !i | i < end && isLineBreak (byte i) = next (i + 1)
+    next !i | i < end && physical (byte i) = next (i + 1)
             | otherwise = i
     go !i
       | p == end = pure p
@@ -135,8 +102,8 @@ skip src end = go
       | otherwise = pure p
       where !p = next i
 
--- The cursor points to the first non-trivia byte, or EOF. No normalized
--- document or token copy is made.
+-- The cursor always points to the first non-trivia byte, or EOF. Physical
+-- controls may occur inside tokens; no normalized document copy is made.
 peek :: B.ByteString -> BuildState s -> Word8
 peek src st
   | cursor st == B.length src = 0
@@ -171,15 +138,15 @@ tokenEnd src st
     stop = plain start start
     plain !i !end
       | i == size = end
-      | isLineBreak b = plain (i+1) end
-      | isTokenDelimiter b = end
+      | physical b = plain (i+1) end
+      | delimiter b = end
       | otherwise = plain (i+1) (i+1)
       where b = B.index src i
 
--- A raw view of the original span: no rescan, filtering, or copying.
-rawTokenSlice :: B.ByteString -> Int -> Int -> B.ByteString
-rawTokenSlice src start end =
-  B.take (end - start) (B.drop start src)
+logical :: B.ByteString -> Int -> Int -> B.ByteString
+logical src start end =
+  let raw = B.take (end-start) (B.drop start src)
+  in if B.any physical raw then B.filter (not . physical) raw else raw
 
 identifier :: B.ByteString -> Bool
 identifier bs = case B.uncons bs of
@@ -217,25 +184,20 @@ advance !used !count
 
 -- Grow the sole arena, preserving only its completed-object prefix.
 -- The requested extent counts words.
-ensure :: Int -> BuildHandoff# s -> BuildHandoff# s
-ensure !needed (# token, position, count, arena, frontier, pending, slots, stack, roots, sections #) =
-  case unSTE action token of
-    (# nextToken, MutableByteArray nextArena #) ->
-      (# nextToken, position, count, nextArena, frontier, pending, slots, stack, roots, sections #)
-  where
-    action = do
-      capacityBytes <- getSizeofMutableByteArray (MutableByteArray arena)
-      let !capacity = capacityBytes `quot` 8
-      when (needed < 0 || needed > maxBound `quot` 8) (throwSTE "arena size overflow")
-      if needed <= capacity then pure (MutableByteArray arena) else do
-        let grow !n
-              | n >= needed = pure n
-              | n > maxBound `quot` 16 = throwSTE "arena doubling overflow"
-              | otherwise = grow (n*2)
-        size <- grow capacity
-        new <- newByteArray (8*size)
-        copyMutableByteArray new 0 (MutableByteArray arena) 0 (8 * I# frontier)
-        pure new
+ensure :: Int -> BuildState s -> STE String s (BuildState s)
+ensure !needed st = do
+  capacityBytes <- getSizeofMutableByteArray (buffer st)
+  let !capacity = capacityBytes `quot` 8
+  when (needed < 0 || needed > maxBound `quot` 8) (throwSTE "arena size overflow")
+  if needed <= capacity then pure st else do
+    let grow !n
+          | n >= needed = pure n
+          | n > maxBound `quot` 16 = throwSTE "arena doubling overflow"
+          | otherwise = grow (n*2)
+    size <- grow capacity
+    new <- newByteArray (8*size)
+    copyMutableByteArray new 0 (buffer st) 0 (8 * wordFrontier st)
+    pure $! st { buffer = new }
 
 push :: SlotWord -> BuildState s -> STE String s (BuildState s)
 push slot st = pure $! st
@@ -246,114 +208,71 @@ open :: Frame -> BuildState s -> STE String s (BuildState s)
 open tag st = pure $! st
   { pendingCount = 0, pendingSlots = NoSlots
   , frames = FrameCons tag (pendingCount st) (pendingSlots st)
-                       (entities st) (frames st) }
+                       (frames st) }
 
--- Publish a finished assignment, removing its temporary argument-stack entry.
-publish :: BuildState s -> STE String s (BuildState s)
-publish st = case pendingSlots st of
-  SlotCons slot rest | Just coordinate <- asRef slot -> pure $! st
-    { pendingCount = pendingCount st - 1, pendingSlots = rest
-    , completedRoots = RootCons coordinate (completedRoots st) }
-  _ -> throwSTE "expected a completed object coordinate"
+reserve :: Word8 -> Int -> BuildState s -> STE String s (BuildState s)
+reserve kind count st = do
+  let !base = wordFrontier st
+  header <- checked (packHeader kind count)
+  end <- advance base (count+1)
+  next <- ensure end st
+  writeByteArray (buffer next) base header
+  pure $! next { wordFrontier = end }
 
-reserve :: Word8 -> Int -> BuildHandoff# s -> BuildHandoff# s
-reserve kind count (# token, position, entities, arena, base, pending, slots, stack, roots, sections #) =
-  case unSTE (checked (packHeader kind count)) token of
-    (# headerToken, header #) ->
-      case unSTE (advance (I# base) (count+1)) headerToken of
-        (# extentToken, end@(I# frontier) #) ->
-          case ensure end (# extentToken, position, entities, arena, base, pending, slots, stack, roots, sections #) of
-            (# capacityToken, nextPosition, nextEntities, nextArena, _, nextPending, nextSlots, nextStack, nextRoots, nextSections #) ->
-              case unSTE (writeByteArray (MutableByteArray nextArena) (I# base) header) capacityToken of
-                (# writtenToken, () #) ->
-                  (# writtenToken, nextPosition, nextEntities, nextArena, frontier, nextPending, nextSlots, nextStack, nextRoots, nextSections #)
+-- Consume reverse cons order directly into descending positional slots.
+-- DATA collects completed assignment references; exchange collects sections.
+close :: BuildState s -> STE String s (BuildState s)
+close st = case frames st of
+  NoFrames -> throwSTE "empty grammar stack"
+  FrameCons tag oldCount oldSlots parents -> do
+    let !base = wordFrontier st
+        !n = pendingCount st
+    kind <- case tag of
+      Aggregate -> pure 0
+      Typed | n /= 2 -> throwSTE (problem (cursor st) "typed value needs one argument")
+            | otherwise -> pure 1
+      Named -> pure 1
+      Complex -> pure 8
+      Header -> pure 0
+      Exchange | n < 2 -> throwSTE (problem (cursor st) "missing DATA section")
+               | otherwise -> pure 9
+      Section -> pure 10
+      Assignment -> pure 11
+    next <- reserve kind n st
+    let fill !i NoSlots
+          | i == base = pure ()
+          | otherwise = throwSTE "pending slot count mismatch"
+        fill !i (SlotCons slot rest) = do
+          writeByteArray (buffer next) i (slotBits slot)
+          fill (i-1) rest
+    fill (base+n) (pendingSlots st)
+    slot <- checked (refSlot (WordOffset base))
+    push slot next
+      { pendingCount = oldCount, pendingSlots = oldSlots, frames = parents }
 
--- Reverse cons order is consumed directly into descending positional slots.
--- No intermediate reversal and no packed scratch storage.
-close :: BuildHandoff# s -> BuildHandoff# s
-close (# token, position, entities, arena, base, pending, slots, stack, roots, sections #) =
-  case stack of
-    NoFrames -> case unSTE (throwSTE "empty grammar stack") token of {}
-    FrameCons tag (I# oldCount) oldSlots mark parents ->
-      case tag of
-        Section -> case slots of
-          SlotCons parameters NoSlots ->
-            let !nextRoots = case asRef parameters of
-                  Just coordinate -> RootCons coordinate roots
-                  Nothing -> roots
-                !nextSections = SectionInfo parameters (I# entities - mark) sections
-            in (# token, position, entities, arena, base, oldCount, oldSlots, parents, nextRoots, nextSections #)
-          _ -> case unSTE (throwSTE "expected DATA parameters only on section stack") token of {}
-        Exchange -> case slots of
-          SlotCons header NoSlots ->
-            let !nextSlots = SlotCons header oldSlots
-            in (# token, position, entities, arena, base, oldCount +# 1#, nextSlots, parents, roots, sections #)
-          _ -> case unSTE (throwSTE "expected completed HEADER") token of {}
-        _ ->
-          let kind = case tag of
-                Aggregate -> pure 0
-                Typed | I# pending /= 2 -> throwSTE (problem (I# position) "typed value needs one argument")
-                      | otherwise -> pure 1
-                Named -> pure 1
-                Complex -> pure 8
-                Header -> pure 0
-                Assignment -> pure 11
-          in case unSTE kind token of
-            (# kindToken, objectKind #) ->
-              case reserve objectKind (I# pending) (# kindToken, position, entities, arena, base, pending, slots, stack, roots, sections #) of
-                (# reservedToken, nextPosition, nextEntities, nextArena, frontier, _, _, _, _, _ #) ->
-                  let fill !i NoSlots
-                        | i == I# base = pure ()
-                        | otherwise = throwSTE "pending slot count mismatch"
-                      fill !i (SlotCons slot rest) = do
-                        writeByteArray (MutableByteArray nextArena) i (slotBits slot)
-                        fill (i-1) rest
-                      finish = do
-                        fill (I# base + I# pending) slots
-                        checked (refSlot (WordOffset (I# base)))
-                  in case unSTE finish reservedToken of
-                    (# finishedToken, slot #) ->
-                      let !nextRoots = case tag of
-                            Header -> RootCons (WordOffset (I# base)) roots
-                            _ -> roots
-                          !nextSlots = SlotCons slot oldSlots
-                      in (# finishedToken, nextPosition, nextEntities, nextArena, frontier, oldCount +# 1#, nextSlots, parents, nextRoots, sections #)
+box :: Word8 -> Word64 -> BuildState s -> STE String s (BuildState s)
+box kind payload st = do
+  let !base = wordFrontier st
+  next <- reserve kind 1 st
+  writeByteArray (buffer next) (base+1) payload
+  slot <- checked (if kind == 5 then intBoxSlot (WordOffset base) else refSlot (WordOffset base))
+  push slot next
 
-box :: Word8 -> Word64 -> BuildHandoff# s -> BuildHandoff# s
-box kind payload handoff@(# _, _, _, _, base, _, _, _, _, _ #) =
-  case reserve kind 1 handoff of
-    (# token, position, count, arena, frontier, pending, slots, stack, roots, sections #) ->
-      let action = do
-            writeByteArray (MutableByteArray arena) (I# base + 1) payload
-            checked (if kind == 5 then intBoxSlot (WordOffset (I# base)) else refSlot (WordOffset (I# base)))
-      in case unSTE action token of
-        (# writtenToken, slot #) ->
-          let !nextSlots = SlotCons slot slots
-          in (# writtenToken, position, count, arena, frontier, pending +# 1#, nextSlots, stack, roots, sections #)
-
-atom :: Ptr Word8 -> Word8 -> Int -> Int -> BuildHandoff# s -> BuildHandoff# s
-atom src kind start end (# token, position, count, arena, base, pending, slots, stack, roots, sections #) =
-  let !len = end-start
-      prepare = do
-        when (len < 0 || len > maxBound-7) (throwSTE "atom size overflow")
-        checked (packHeader kind len)
-      !wordsNeeded = (len+7) `quot` 8
-      !dst = 8*(I# base+1)
-  in case unSTE prepare token of
-    (# headerToken, header #) ->
-      case unSTE (advance (I# base) (wordsNeeded+1)) headerToken of
-        (# extentToken, endOffset@(I# frontier) #) ->
-          case ensure endOffset (# extentToken, position, count, arena, base, pending, slots, stack, roots, sections #) of
-            (# capacityToken, nextPosition, nextCount, nextArena, _, nextPending, nextSlots, nextStack, nextRoots, nextSections #) ->
-              let action = do
-                    writeByteArray (MutableByteArray nextArena) (I# base) header
-                    copyPtrToMutableByteArray (MutableByteArray nextArena) dst (plusPtr src start :: Ptr Word8) len
-                    setByteArray (MutableByteArray nextArena) (dst+len) (8*wordsNeeded-len) (0 :: Word8)
-                    checked (refSlot (WordOffset (I# base)))
-              in case unSTE action capacityToken of
-                (# writtenToken, slot #) ->
-                  let !pushedSlots = SlotCons slot nextSlots
-                  in (# writtenToken, nextPosition, nextCount, nextArena, frontier, nextPending +# 1#, pushedSlots, nextStack, nextRoots, nextSections #)
+atom :: Ptr Word8 -> Word8 -> Int -> Int -> BuildState s -> STE String s (BuildState s)
+atom src kind start end st = do
+  let !base = wordFrontier st
+      !len = end-start
+  when (len < 0 || len > maxBound-7) (throwSTE "atom size overflow")
+  let !wordsNeeded = (len+7) `quot` 8
+      !dst = 8*(base+1)
+  header <- checked (packHeader kind len)
+  frontier <- advance base (wordsNeeded+1)
+  next <- ensure frontier st
+  writeByteArray (buffer next) base header
+  copyPtrToMutableByteArray (buffer next) dst (plusPtr src start :: Ptr Word8) len
+  setByteArray (buffer next) (dst+len) (8*wordsNeeded-len) (0 :: Word8)
+  slot <- checked (refSlot (WordOffset base))
+  push slot next { wordFrontier = frontier }
 
 -- The strict StateT boundary exposes the machine as one named record. Every
 -- grammar transition below is a saturated tail call. Only the strict data
@@ -367,36 +286,33 @@ walk entry src ptr = StateT $ \initial -> do
     1 -> record first
     _ -> value first
   where
-    scalar handoff = case packBuildHandoff handoff of
-      (# token, st #) -> unpackBuildHandoff (unSTE (action st) token)
-      where
-        action st = do
-          end <- tokenEnd src st
-          let !start = cursor st
-              bs = rawTokenSlice src start end
-          next <- following src st end
-          case B.index src start of
-            36 | B.length bs == 1 -> push missingSlot next
-            42 | B.length bs == 1 -> push derivedSlot next
-            -- Input is assumed valid. Preserve raw literal bytes; no decoding.
-            39 -> STE $ \token -> packBuildHandoff (atom ptr 3 start end (unpackBuildHandoff (# token, next #)))
-            34 -> STE $ \token -> packBuildHandoff (atom ptr 7 start end (unpackBuildHandoff (# token, next #)))
-            46 | B.length bs >= 3 && B.last bs == 46 && identifier (B.init (B.tail bs)) ->
-              STE $ \token -> packBuildHandoff (atom ptr 4 start end (unpackBuildHandoff (# token, next #)))
-            35 -> do
-              n <- magnitude (B.tail bs)
-              when (n == 0) (throwSTE (problem start "expected positive STEP id"))
-              STE $ \token -> packBuildHandoff (box 6 n (unpackBuildHandoff (# token, next #)))
-            _ | B.elem 46 bs -> case decodeReal bs of
-                  Left err -> throwSTE (problem start (show err))
-                  Right x -> do
-                    slot <- checked (realSlot x)
-                    push slot next
-              | otherwise -> do
-                  i <- integer bs
-                  case smallIntSlot i of
-                    Just slot -> push slot next
-                    Nothing -> STE $ \token -> packBuildHandoff (box 5 (fromIntegral i) (unpackBuildHandoff (# token, next #)))
+    scalar st = do
+      end <- tokenEnd src st
+      let !start = cursor st
+          bs = logical src start end
+      next <- following src st end
+      case B.index src start of
+        36 | B.length bs == 1 -> push missingSlot next
+        42 | B.length bs == 1 -> push derivedSlot next
+        -- Input is assumed valid. Preserve raw literal bytes; no decoding.
+        39 -> atom ptr 3 start end next
+        34 -> atom ptr 7 start end next
+        46 | B.length bs >= 3 && B.last bs == 46 && identifier (B.init (B.tail bs)) ->
+          atom ptr 4 start end next
+        35 -> do
+          n <- magnitude (B.tail bs)
+          when (n == 0) (throwSTE (problem start "expected positive STEP id"))
+          box 6 n next
+        _ | B.elem 46 bs -> case decodeReal bs of
+              Left err -> throwSTE (problem start (show err))
+              Right x -> do
+                slot <- checked (realSlot x)
+                push slot next
+          | otherwise -> do
+              i <- integer bs
+              case smallIntSlot i of
+                Just slot -> push slot next
+                Nothing -> box 5 (fromIntegral i) next
 
     value st
       | c == 40 = do
@@ -404,7 +320,7 @@ walk entry src ptr = StateT $ \initial -> do
           arguments next
       | c == 33 || c == 95 || (65 <= c && c <= 90) = named Typed st
       | otherwise = do
-          next <- STE $ \token -> packBuildHandoff (scalar (unpackBuildHandoff (# token, st #)))
+          next <- scalar st
           after next
       where c = peek src st
 
@@ -421,12 +337,12 @@ walk entry src ptr = StateT $ \initial -> do
       namedBody tag (cursor st) end next
 
     namedBody tag begin end st = do
-      let bs = rawTokenSlice src begin end
+      let bs = logical src begin end
           body = if B.head bs == 33 then B.tail bs else bs
       unless (identifier body) (throwSTE (problem begin "expected constructor name"))
       frame <- open tag st
       -- The name becomes positional slot zero when the strict argument stack closes.
-      next <- STE $ \token -> packBuildHandoff (atom ptr 2 begin end (unpackBuildHandoff (# token, frame #)))
+      next <- atom ptr 2 begin end frame
       arguments next
 
     arguments st = do
@@ -435,7 +351,7 @@ walk entry src ptr = StateT $ \initial -> do
 
     endGroup st = do
       next <- punct src 41 st
-      result <- STE $ \token -> packBuildHandoff (close (unpackBuildHandoff (# token, next #)))
+      result <- close next
       after result
 
     separator st
@@ -448,7 +364,7 @@ walk entry src ptr = StateT $ \initial -> do
     -- what token must follow it, not the representation of the slot itself.
     after st = case frames st of
       NoFrames -> pure ((),st)
-      FrameCons tag _ _ _ _ -> case tag of
+      FrameCons tag _ _ _ -> case tag of
         Aggregate -> separator st
         Typed -> separator st
         Named -> separator st
@@ -463,15 +379,15 @@ walk entry src ptr = StateT $ \initial -> do
           assignments next
         Assignment -> do
           next <- punct src 59 st
-          row <- STE $ \token -> packBuildHandoff (close (unpackBuildHandoff (# token, next #)))
-          rooted <- publish row
-          assignments $! rooted { entities = entities rooted + 1 }
+          row <- close next
+          assignments $! row { entities = entities row + 1 }
 
-    -- Assignment kind 11 retains the existing STEP-id/record representation.
-    -- HEADER and section grammar states do not collect entity references.
+    -- 9 exchange [HEADER aggregate, DATA sections ...]
+    -- 10 DATA [parameters aggregate or $, completed assignments ...]
+    -- 11 assignment [positive external id box, simple or complex record]
     keyword expected st = do
       end <- tokenEnd src st
-      unless (rawTokenSlice src (cursor st) end == expected)
+      unless (logical src (cursor st) end == expected)
         (throwSTE (problem (cursor st) ("expected " ++ show expected)))
       next <- following src st end
       punct src 59 next
@@ -486,17 +402,17 @@ walk entry src ptr = StateT $ \initial -> do
     headers st = do
       end <- tokenEnd src st
       next <- following src st end
-      if rawTokenSlice src (cursor st) end == "ENDSEC" && peek src next == 59
+      if logical src (cursor st) end == "ENDSEC" && peek src next == 59
         then do
           done <- punct src 59 next
-          header <- STE $ \token -> packBuildHandoff (close (unpackBuildHandoff (# token, done #)))
+          header <- close done
           sections header
         else namedBody Named (cursor st) end next
 
     sections st = do
       end <- tokenEnd src st
       next <- following src st end
-      case rawTokenSlice src (cursor st) end of
+      case logical src (cursor st) end of
         "DATA" -> do
           section <- open Section next
           if peek src section == 40 then do
@@ -508,25 +424,25 @@ walk entry src ptr = StateT $ \initial -> do
             assignments first
         "END-ISO-10303-21" -> do
           lastToken <- punct src 59 next
-          done <- STE $ \token -> packBuildHandoff (close (unpackBuildHandoff (# token, lastToken #)))
+          done <- close lastToken
           pure ((),done)
         section -> throwSTE (problem (cursor st) ("unsupported exchange section " ++ show section))
 
     assignments st
       | peek src st == 35 = do
           row <- open Assignment st
-          label <- STE $ \token -> packBuildHandoff (scalar (unpackBuildHandoff (# token, row #)))
+          label <- scalar row
           body <- punct src 61 label
           record body
       | otherwise = do
           end <- keyword "ENDSEC" st
-          section <- STE $ \token -> packBuildHandoff (close (unpackBuildHandoff (# token, end #)))
+          section <- close end
           sections section
 
 load :: Word8 -> B.ByteString -> Either String (Slab,Int)
 load entry src = handleSTE id $ do
   arena <- newByteArray 4096
-  let initial = BuildState 0 0 arena 0 0 NoSlots NoFrames NoRoots NoSections
+  let initial = BuildState 0 0 arena 0 0 NoSlots NoFrames
       (owner,start,_) = BI.toForeignPtr src
       ptr = plusPtr (unsafeForeignPtrToPtr owner) start
   ((), final) <- runStateT (walk entry src ptr) initial
@@ -537,13 +453,7 @@ load entry src = handleSTE id $ do
     _ -> throwSTE "expected completed parse with empty frame stack"
   -- freezeByteArray copies exactly the completed prefix, with no scratch tail.
   heap <- freezeByteArray (buffer final) 0 (8 * wordFrontier final)
-  let !roots = if entry == 9 then completedRoots final else
-        case asRef root of
-          Just coordinate -> RootCons coordinate NoRoots
-          Nothing -> case asIntBox root of
-            Just coordinate -> RootCons coordinate NoRoots
-            Nothing -> NoRoots
-      !slab = Slab heap root roots (completedSections final)
+  let !slab = Slab heap root
       !count = entities final
   pure (slab,count)
 
@@ -557,7 +467,7 @@ loadFile = load 9
 -- Follow slots in syntactic order. Objects may be shared or placed anywhere
 -- in the slab. As for the builder, references must form an acyclic graph.
 render :: Word8 -> Slab -> Either String Out.Builder
-render mode (Slab heap root roots fileLayout) = do
+render mode (Slab heap root) = do
   unless (sizeofByteArray heap `rem` 8 == 0) (Left "misaligned slab length")
   case mode of
     9 -> exchange root
@@ -625,41 +535,39 @@ render mode (Slab heap root roots fileLayout) = do
               field <- value (slot i)
               let comma = if i == p then mempty else ","
               go (i+1) (prefix <> comma <> field)
-    exchange header = do
-      (hk,hn,hp) <- object header
+    exchange s = do
+      (kind,n,p) <- object s
+      unless (kind == 9 && n >= 2) (Left "invalid exchange")
+      (hk,hn,hp) <- object (slot p)
       unless (hk == 0) (Left "invalid HEADER")
       hs <- headers hp (hp+hn) "ISO-10303-21;\nHEADER;\n"
-      ds <- sections fileLayout roots "END-ISO-10303-21;\n"
-      pure (hs <> "ENDSEC;\n" <> ds)
+      ds <- sections (p+1) (p+n) (hs <> "ENDSEC;\n")
+      pure (ds <> "END-ISO-10303-21;\n")
     headers !i !end !prefix
       | i == end = Right prefix
       | otherwise = do
           header <- record False (slot i)
           headers (i+1) end (prefix <> header <> ";\n")
-    sections NoSections _ suffix = Right suffix
-    sections (SectionInfo parameters count previous) coordinates suffix = do
-      (params, entityRoots) <- if parameters == missingSlot
-        then Right (mempty,coordinates)
-        else do
-          (pk,pn,pp) <- object parameters
-          unless (pk == 0) (Left "invalid DATA parameters")
-          rendered <- arguments pp pn
-          case coordinates of
-            RootCons coordinate rest | asRef parameters == Just coordinate ->
-              Right (rendered,rest)
-            _ -> Left "missing DATA parameter root"
-      (rows,rest) <- assignments count entityRoots mempty
-      sections previous rest ("DATA" <> params <> ";\n" <> rows <> "ENDSEC;\n" <> suffix)
-    assignments 0 coordinates prefix = Right (prefix,coordinates)
-    assignments !n (RootCons coordinate rest) prefix = do
-      (kind,width,p) <- target coordinate
-      unless (kind == 11 && width == 2) (Left "invalid assignment")
-      (ik,idWidth,idAt) <- object (slot p)
-      unless (ik == 6 && idWidth == 1 && raw idAt /= 0) (Left "invalid entity id")
-      rhs <- record True (slot (p+1))
-      let row = "#" <> Out.word64Dec (raw idAt) <> "=" <> rhs <> ";\n"
-      assignments (n-1) rest (row <> prefix)
-    assignments _ NoRoots _ = Left "missing entity root"
+    sections !i !end !prefix
+      | i == end = Right prefix
+      | otherwise = do
+          (kind,n,p) <- object (slot i)
+          unless (kind == 10 && n >= 1) (Left "invalid DATA section")
+          params <- if slot p == missingSlot then Right mempty else do
+            (pk,pn,pp) <- object (slot p)
+            unless (pk == 0) (Left "invalid DATA parameters")
+            arguments pp pn
+          rows <- assignments (p+1) (p+n) (prefix <> "DATA" <> params <> ";\n")
+          sections (i+1) end (rows <> "ENDSEC;\n")
+    assignments !i !end !prefix
+      | i == end = Right prefix
+      | otherwise = do
+          (kind,n,p) <- object (slot i)
+          unless (kind == 11 && n == 2) (Left "invalid assignment")
+          (ik,width,idAt) <- object (slot p)
+          unless (ik == 6 && width == 1 && raw idAt /= 0) (Left "invalid entity id")
+          rhs <- record True (slot (p+1))
+          assignments (i+1) end (prefix <> "#" <> Out.word64Dec (raw idAt) <> "=" <> rhs <> ";\n")
     components !i !end !prefix
       | i == end = Right (prefix <> ")")
       | otherwise = do
