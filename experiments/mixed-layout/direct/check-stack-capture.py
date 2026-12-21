@@ -12,7 +12,7 @@ import struct
 import subprocess
 
 
-def inspect(path, exe):
+def inspect(path, exe, expected_cpu=2):
     phase = dict(line.split("=",1) for line in path.with_suffix(".out").read_text().splitlines() if "=" in line)
     rows, records, attrs = [], Counter(), {}
     with path.open("rb") as f:
@@ -64,7 +64,7 @@ def inspect(path, exe):
             if a['config']==9:continue
             assert (a['kind'],a['config'])==(1,0)
             assert int(phase['load_start_ns'])<=timestamp<=int(phase['load_stop_ns'])
-            assert cpu==2 and 6 in regs and 7 in regs
+            assert cpu==expected_cpu and 6 in regs and 7 in regs
             bp,sp=regs[6],regs[7]
             rows.append(dict(ip=hex(ip),timestamp_ns=timestamp,cpu=cpu,mode=misc&7,
                 bp=hex(bp),sp=hex(sp),captured_end=hex(sp+dynamic),requested_stack_bytes=a['stack_request'],

@@ -6,7 +6,7 @@ import json
 import struct
 
 
-def inspect(path):
+def inspect(path, expected_cpu=2):
     phase_output = path.with_suffix(".out")
     pairs = dict(line.split("=", 1) for line in phase_output.read_text().splitlines() if "=" in line)
     start, stop = int(pairs["load_start_ns"]), int(pairs["load_stop_ns"])
@@ -95,7 +95,7 @@ def inspect(path):
         assert f.tell() == data + data_size
         bad = {kind: types[kind] for kind in (2, 5, 6, 13) if types[kind]}
         assert not bad, ("lost/throttled records", bad)
-        assert samples and set(cpus) == {2}
+        assert samples and set(cpus) == {expected_cpu}
         if pmu == 13:
             assert len(low_bits) > 1, "no observed counter-bit variation"
         return dict(pmu=pmu, config=hex(config), requested_period=period,
