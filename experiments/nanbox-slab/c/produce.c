@@ -10,6 +10,18 @@
 #include <time.h>
 #include <locale.h>
 #include <sys/resource.h>
+#include <sys/mman.h>
+#include <unistd.h>
+
+#ifndef POPULATE_ARENA
+#define POPULATE_ARENA 0
+#endif
+#ifndef POPULATE_COPY
+#define POPULATE_COPY 0
+#endif
+#if OBJECT_MALLOC && (POPULATE_ARENA || POPULATE_COPY)
+#error population experiments require the slab allocation policy
+#endif
 
 /* Standalone STEP syntax producer. Allocation policy is selected at compile
    time; both builds use the same lexical routines and grammar state machine.
@@ -36,6 +48,25 @@ static _Noreturn void fail(const Scan *s, const char *reason) {
     fprintf(stderr, "byte %zu: %s\n", s->cursor, reason);
     exit(EXIT_FAILURE);
 }
+
+#if POPULATE_ARENA || POPULATE_COPY
+/* Preserve malloc's allocation/layout. Advise only whole pages contained in
+   this object, not allocator metadata or neighbouring allocations. Partial
+   boundary pages remain demand-paged. Advice is timed inside the load gate. */
+static size_t populate_write(Scan *s, void *buffer, size_t bytes) {
+    long raw_page = sysconf(_SC_PAGESIZE);
+    if (raw_page <= 0) fail(s, "cannot determine page size");
+    size_t page = (size_t)raw_page;
+    size_t skip = (page - (uintptr_t)buffer % page) % page;
+    if (bytes <= skip) return 0;
+    size_t length = (bytes - skip) / page * page;
+    if (length && madvise((unsigned char *)buffer + skip, length, MADV_POPULATE_WRITE)) {
+        perror("MADV_POPULATE_WRITE");
+        fail(s, "writable page population failed");
+    }
+    return length;
+}
+#endif
 
 static bool line_break(unsigned char c) { return c == 10 || c == 13; }
 
@@ -463,11 +494,24 @@ int main(int argc, char **argv) {
     Scan s = {.input = input, .length = length, .capacity = capacity};
     s.arena = malloc(capacity * 8);
     if (!s.arena) fail(&s, "initial arena allocation failed");
+    uint64_t arena_advice_start = 0, arena_advice_stop = 0;
+    uint64_t copy_advice_start = 0, copy_advice_stop = 0;
+    size_t arena_advised_bytes = 0, copy_advised_bytes = 0;
+#if POPULATE_ARENA
+    arena_advice_start = now();
+    arena_advised_bytes = populate_write(&s, s.arena, capacity * 8);
+    arena_advice_stop = now();
+#endif
     uint64_t root = produce(&s);
     uint64_t built = now();
 #if !OBJECT_MALLOC
     uint64_t *exact = malloc(s.frontier * 8);
     if (!exact) fail(&s, "final slab allocation failed");
+#if POPULATE_COPY
+    copy_advice_start = now();
+    copy_advised_bytes = populate_write(&s, exact, s.frontier * 8);
+    copy_advice_stop = now();
+#endif
     memcpy(exact, s.arena, s.frontier * 8);
     free(s.arena); s.arena = exact;
 #endif
@@ -493,6 +537,12 @@ int main(int argc, char **argv) {
     printf("load_seconds=%.9f\nmmap_seconds=%.9f\nbuild_seconds=%.9f\nfinalize_seconds=%.9f\nteardown_seconds=%.9f\n",
            (stop-start)/1e9, (mapped-start)/1e9, (built-mapped)/1e9, (stop-built)/1e9,
            (teardown_stop-teardown_start)/1e9);
+    printf("arena_advice_start_ns=%" PRIu64 "\narena_advice_stop_ns=%" PRIu64
+           "\ncopy_advice_start_ns=%" PRIu64 "\ncopy_advice_stop_ns=%" PRIu64 "\n",
+           arena_advice_start, arena_advice_stop, copy_advice_start, copy_advice_stop);
+    printf("arena_advice_seconds=%.9f\ncopy_advice_seconds=%.9f\narena_advised_bytes=%zu\ncopy_advised_bytes=%zu\n",
+           (arena_advice_stop-arena_advice_start)/1e9, (copy_advice_stop-copy_advice_start)/1e9,
+           arena_advised_bytes, copy_advised_bytes);
     printf("input_bytes=%zu\nentities=%zu\nslab_words=%zu\nslab_bytes=%zu\nroot_slot=%" PRIu64 "\n",
            length, s.entities, s.frontier, s.frontier*8, canonical_root);
     printf("objects=%zu\ninitial_capacity_bytes=%zu\ncapacity_bytes=%zu\ngrowths=%zu\npeak_rss_kib=%ld\n",
