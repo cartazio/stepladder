@@ -22,6 +22,11 @@ PRODUCER_SOURCES := $(ROOT)/experiments/nanbox-slab/c/produce.c \
                     $(ROOT)/experiments/mixed-layout/direct/mapped-file.c \
                     $(ROOT)/experiments/mixed-layout/direct/gate.c
 
+# AVX2 is confined to the annotated token scanner; other functions retain
+# the baseline compiler target. Run on AVX2/BMI1 hosts (the measured 5950X).
+$(OUT)/step-produce-c-avx2-token: $(PRODUCER_SOURCES) | $(OUT)
+	$(CC) $(CFLAGS) -D_GNU_SOURCE -DDELIMITER_TABLE=0 -DOBJECT_MALLOC=0 -DAVX2_TOKEN_SCAN=1 $(PRODUCER_SOURCES) -o $@
+
 $(OUT)/step-produce-c-slab: $(PRODUCER_SOURCES) | $(OUT)
 	$(CC) $(CFLAGS) -D_GNU_SOURCE -DDELIMITER_TABLE=0 -DOBJECT_MALLOC=0 $(PRODUCER_SOURCES) -o $@
 

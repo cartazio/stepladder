@@ -13,6 +13,16 @@
 #include <sys/mman.h>
 #include <unistd.h>
 
+#ifndef AVX2_TOKEN_SCAN
+#define AVX2_TOKEN_SCAN 0
+#endif
+#if AVX2_TOKEN_SCAN
+#include <immintrin.h>
+#define AVX2_TARGET __attribute__((target("avx2,bmi")))
+#else
+#define AVX2_TARGET
+#endif
+
 #ifndef POPULATE_ARENA
 #define POPULATE_ARENA 0
 #endif
@@ -160,16 +170,52 @@ static void punct(Scan *s, unsigned char c) {
     following(s, s->cursor + 1);
 }
 
-static size_t token_end(Scan *s) {
+#if AVX2_TOKEN_SCAN
+/* Exactly the scalar delimiter set. High nibbles 2, 3 and 5 identify
+   disjoint groups; low-nibble entries carry membership bits for those groups.
+   VPSHUFB has two independent 128-bit lanes, hence duplicate each table. */
+AVX2_TARGET static inline uint32_t delimiter_mask(__m256i bytes) {
+    const __m256i low = _mm256_setr_epi8(
+        1,0,0,0,0,0,0,0,1,1,0,2,5,2,0,1,
+        1,0,0,0,0,0,0,0,1,1,0,2,5,2,0,1);
+    const __m256i high = _mm256_setr_epi8(
+        0,0,1,2,0,4,0,0,0,0,0,0,0,0,0,0,
+        0,0,1,2,0,4,0,0,0,0,0,0,0,0,0,0);
+    __m256i nibble = _mm256_set1_epi8(15);
+    __m256i a = _mm256_shuffle_epi8(low, _mm256_and_si256(bytes, nibble));
+    __m256i b = _mm256_shuffle_epi8(high,
+        _mm256_and_si256(_mm256_srli_epi16(bytes, 4), nibble));
+    return ~(uint32_t)_mm256_movemask_epi8(_mm256_cmpeq_epi8(
+        _mm256_and_si256(a, b), _mm256_setzero_si256()));
+}
+#endif
+
+AVX2_TARGET static size_t token_end(Scan *s) {
     size_t start = s->cursor, end = start;
     if (start == s->length) fail(s, "unexpected end of input");
     if (s->input[start] == '\'' || s->input[start] == '"') return quote_end(s, start);
+#if AVX2_TOKEN_SCAN
+    size_t p = start;
+    while (s->length - p >= 32) {
+        __m256i bytes = _mm256_loadu_si256((const __m256i *)(s->input + p));
+        uint32_t mask = delimiter_mask(bytes);
+        if (mask) { p += _tzcnt_u32(mask); goto boundary; }
+        p += 32;
+    }
+    while (p < s->length && !delimiter(s->input[p])) ++p;
+boundary:
+    end = p;
+    /* CR/LF never delimit a token, but trailing CR/LF do not extend its span.
+       Interior bytes and quoted spans are neither copied nor normalized. */
+    while (end > start && line_break(s->input[end - 1])) --end;
+#else
     for (size_t p = start; p < s->length; ++p) {
         unsigned char c = s->input[p];
         if (line_break(c)) continue;
         if (delimiter(c)) break;
         end = p + 1;
     }
+#endif
     if (end == start) fail(s, "expected token");
     return end;
 }
@@ -533,6 +579,7 @@ int main(int argc, char **argv) {
     uint64_t teardown_stop = now();
     if (dump && fclose(dump)) { perror("dump"); return EXIT_FAILURE; }
     printf("kernel=C-producer; allocation=%s; delimiter=boolean\n", OBJECT_MALLOC ? "malloc-object" : "slab-3x-copy");
+    printf("avx2_token_scan=%d\n", AVX2_TOKEN_SCAN);
     printf("load_start_ns=%" PRIu64 "\nload_stop_ns=%" PRIu64 "\n", start, stop);
     printf("load_seconds=%.9f\nmmap_seconds=%.9f\nbuild_seconds=%.9f\nfinalize_seconds=%.9f\nteardown_seconds=%.9f\n",
            (stop-start)/1e9, (mapped-start)/1e9, (built-mapped)/1e9, (stop-built)/1e9,
