@@ -22,14 +22,19 @@
 #ifndef FUSED_NUMBER_CLASSIFY
 #define FUSED_NUMBER_CLASSIFY 0
 #endif
+#ifndef SIMD_INTEGER_DIGITS
+#define SIMD_INTEGER_DIGITS 0
+#endif
 #if AVX2_MASK_CACHE && !AVX2_TOKEN_SCAN
 #error mask caching requires AVX2 token scanning
 #endif
 #if FUSED_NUMBER_CLASSIFY && !AVX2_TOKEN_SCAN
 #error fused classification requires AVX2 token scanning
 #endif
-#if AVX2_TOKEN_SCAN
+#if AVX2_TOKEN_SCAN || SIMD_INTEGER_DIGITS
 #include <immintrin.h>
+#endif
+#if AVX2_TOKEN_SCAN
 #define AVX2_TARGET __attribute__((target("avx2,bmi")))
 #else
 #define AVX2_TARGET
@@ -419,10 +424,50 @@ static void named(Scan *s, Tag tag) {
     named_body(s, tag, start, end);
 }
 
-static uint64_t unsigned_decimal(Scan *s, size_t start, size_t end, uint64_t limit) {
+#if SIMD_INTEGER_DIGITS
+#define DIGIT_TARGET __attribute__((target("ssse3")))
+/* Little-endian x86: load exactly 4 or 8 bytes, then reduce decimal pairs
+   (10,1), quadruples (100,1), and octuples (10000,1). No scalar dependency
+   chain per digit. The saturated pair operation cannot saturate for digits. */
+DIGIT_TARGET static inline bool decimal_group(const unsigned char *p,
+        unsigned count, uint32_t *value) {
+    uint64_t raw = 0;
+    memcpy(&raw, p, count);
+    __m128i digits = _mm_sub_epi8(_mm_cvtsi64_si128((long long)raw), _mm_set1_epi8('0'));
+    __m128i valid = _mm_cmpeq_epi8(digits, _mm_min_epu8(digits, _mm_set1_epi8(9)));
+    unsigned wanted = (1u << count) - 1;
+    if (((unsigned)_mm_movemask_epi8(valid) & wanted) != wanted) return false;
+    __m128i pairs = _mm_maddubs_epi16(digits,
+        _mm_setr_epi8(10,1,10,1,10,1,10,1,0,0,0,0,0,0,0,0));
+    __m128i fours = _mm_madd_epi16(pairs, _mm_setr_epi16(100,1,100,1,0,0,0,0));
+    uint32_t first = (uint32_t)_mm_cvtsi128_si32(fours);
+    *value = count == 4 ? first : first * 10000 +
+        (uint32_t)_mm_cvtsi128_si32(_mm_srli_si128(fours, 4));
+    return true;
+}
+#else
+#define DIGIT_TARGET
+#endif
+
+DIGIT_TARGET static uint64_t unsigned_decimal(Scan *s, size_t start, size_t end, uint64_t limit) {
     uint64_t value = 0;
     bool any = false;
     for (size_t p = start; p < end; ++p) {
+#if SIMD_INTEGER_DIGITS
+        uint32_t chunk;
+        if (end - p >= 8 && decimal_group(s->input + p, 8, &chunk)) {
+            if (chunk > limit || value > (limit - chunk) / UINT64_C(100000000))
+                fail(s, "decimal integer overflow");
+            value = value * UINT64_C(100000000) + chunk;
+            p += 7; any = true; continue;
+        }
+        if (end - p >= 4 && decimal_group(s->input + p, 4, &chunk)) {
+            if (chunk > limit || value > (limit - chunk) / UINT64_C(10000))
+                fail(s, "decimal integer overflow");
+            value = value * UINT64_C(10000) + chunk;
+            p += 3; any = true; continue;
+        }
+#endif
         unsigned char c = s->input[p];
         if (line_break(c)) continue;
         if (c < '0' || c > '9') fail(s, "invalid decimal integer");
@@ -665,6 +710,7 @@ int main(int argc, char **argv) {
     printf("avx2_token_scan=%d\n", AVX2_TOKEN_SCAN);
     printf("avx2_mask_cache=%d\n", AVX2_MASK_CACHE);
     printf("fused_number_classify=%d\n", FUSED_NUMBER_CLASSIFY);
+    printf("simd_integer_digits=%d\n", SIMD_INTEGER_DIGITS);
     printf("load_start_ns=%" PRIu64 "\nload_stop_ns=%" PRIu64 "\n", start, stop);
     printf("load_seconds=%.9f\nmmap_seconds=%.9f\nbuild_seconds=%.9f\nfinalize_seconds=%.9f\nteardown_seconds=%.9f\n",
            (stop-start)/1e9, (mapped-start)/1e9, (built-mapped)/1e9, (stop-built)/1e9,
