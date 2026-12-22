@@ -17,7 +17,7 @@ Carter explicitly requested the standalone C slab producer, a separate
 flame charts, and plain shell timings. No tests or unrelated loader changes.
 
 - `main` in `/home/carter/local_dev/stepladder` and
-  `experiment/nanbox-c-no-peak` in this worktree track the same science tip.
+  `experiment/nanbox-c-populate-write` in this worktree track the same science tip.
   Carter requested advancing both, not leaving current work only in a worktree.
 - The C producer builds the same untyped syntax objects as Haskell, not a
   schema-validated semantic CAD model. The scanner only counts sizes.
@@ -35,6 +35,16 @@ flame charts, and plain shell timings. No tests or unrelated loader changes.
 - Page-fault analysis distinguishes observed fault-chain CPU samples from
   other kernel CPU time. No madvise/prefault policy is mixed into the no-peak
   comparison; any such experiment must include setup time in its total.
+- Carter subsequently requested separate arena-only and final-copy-only
+  `MADV_POPULATE_WRITE` experiments, advice time included, plus actual huge-page
+  backing inspection. Those are separate compile-time Makefile targets; the
+  ordinary slab target still enables neither. No THP/system policy was changed.
+- Actual backing is inspected with `c/inspect-mappings.py` in separate GDB
+  full-file runs (ASLR enabled), not during the performance runs. `smaps` VMA
+  counters are retained with the profiling result; configuration alone is not
+  treated as proof of actual huge-page backing.
+- The current interactive profile bundle is in this repository at
+  `experiments/nanbox-slab/c/profiles/current.speedscope.json`.
 - Preserve `experiment/nanbox-data-packed-table-arena-3x` as the Haskell control.
 - Retain source and compact measurements in Git. Keep requested flame charts,
   not temporary binaries, slab dumps, build directories or raw captures.
@@ -48,9 +58,12 @@ Current C files (relative to either checkout):
 | Build both producers and both scanner classifiers | `experiments/nanbox-slab/c/Makefile` |
 | Full-file timing/counter/sampling runner | `experiments/nanbox-slab/c/profile.py` |
 | Symbolization, additive CPU tables, flame graphs, Speedscope | `experiments/nanbox-slab/c/report.py` |
+| Actual arena/final-allocation VMA backing, separate diagnostic | `experiments/nanbox-slab/c/inspect-mappings.py` |
 
 Build: `make -f experiments/nanbox-slab/c/Makefile OUT=/tmp/stepladder-c`.
-Run either `step-produce-c-slab` or `step-produce-c-malloc` with
+The additional targets are `step-produce-c-populate-arena` and
+`step-produce-c-populate-copy`. Run those or `step-produce-c-slab` /
+`step-produce-c-malloc` with
 `--load-only INPUT`; scanner targets use `--scan-only INPUT`.
 Producer `--dump PATH` is an untimed full-output diagnostic, not part of the
 performance workload. Malloc teardown is outside the load gate but included

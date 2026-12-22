@@ -43,10 +43,10 @@ for arm, binary in plan['arms'].items():
     info = {'repetitions': len(rows), 'seconds': [float(r['load_seconds']) for r in rows],
             'median_seconds': median(float(r['load_seconds']) for r in rows),
             'phase_means': {k: mean(float(r[k]) for r in rows) for k in
-                ['mmap_seconds','build_seconds','finalize_seconds','teardown_seconds','scan_seconds'] if k in rows[0]},
+                ['mmap_seconds','build_seconds','finalize_seconds','teardown_seconds','scan_seconds','arena_advice_seconds','copy_advice_seconds'] if k in rows[0]},
             'counter_medians': {k: median(r[k] for r in stat) for k in stat[0]},
             'cache_counters': counters(capture/(arm+'-cache-stat.stat'))}
-    for k in ['slab_bytes','objects','growths','capacity_bytes','stack_peak_bytes','peak_rss_kib','load_allocated_bytes','load_live_bytes_after_gc']:
+    for k in ['slab_bytes','objects','growths','capacity_bytes','arena_advised_bytes','copy_advised_bytes','stack_peak_bytes','peak_rss_kib','load_allocated_bytes','load_live_bytes_after_gc']:
         if k in rows[0]: info[k] = median(float(r[k]) for r in rows)
     prefix = capture/(arm+'-cpu-time')
     data = prefix.with_suffix('.data'); raw = out/(arm+'.script')
@@ -85,16 +85,23 @@ for arm, binary in plan['arms'].items():
     start = int(phase['load_start_ns'])
     mapped = start + int(Decimal(phase.get('mmap_seconds','0')) * 10**9)
     built = mapped + int(Decimal(phase.get('build_seconds','0')) * 10**9)
+    advice_ranges = []
+    for kind in ['arena','copy']:
+        lo, hi = int(phase.get(kind+'_advice_start_ns','0')), int(phase.get(kind+'_advice_stop_ns','0'))
+        if hi:
+            assert start <= lo <= hi <= int(phase['load_stop_ns'])
+            advice_ranges.append((lo,hi,kind+'_advice'))
     for row in accepted:
+        advice_phase = next((name for lo,hi,name in advice_ranges if lo <= row['ns'] < hi), None)
         leaf = row['frames'][0]; name = label(*leaf)
         counts[name] += row['weight']
         kernel = leaf[2] == '[kernel.kallsyms]'
         kernel_names = {sym.split('+')[0].split('.')[0] for _,sym,dso in row['frames'] if dso == '[kernel.kallsyms]'}
-        fault = kernel and bool(kernel_names & (fault_names | anon_names | file_names))
-        bucket = 'fault_chain' if fault else ('other_kernel' if kernel else 'userspace')
+        fault = kernel and not advice_phase and bool(kernel_names & (fault_names | anon_names | file_names))
+        bucket = 'advice_kernel' if kernel and advice_phase else ('fault_chain' if fault else ('other_kernel' if kernel else 'userspace'))
         kernel_partition[bucket] += row['weight']
         if 'build_seconds' in phase:
-            segment = 'mmap' if row['ns'] < mapped else ('build' if row['ns'] < built else 'finalize')
+            segment = advice_phase or ('mmap' if row['ns'] < mapped else ('build' if row['ns'] < built else 'finalize'))
             phase_partition[(segment, bucket)] += row['weight']
         if fault:
             category = 'anonymous_or_cow' if kernel_names & anon_names else ('file_backed' if kernel_names & file_names else 'unspecified_fault')

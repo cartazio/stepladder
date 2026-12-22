@@ -15,13 +15,13 @@ rng = random.Random(seed)
 cycle = list(arms)
 rng.shuffle(cycle)
 order = [cycle[i:] + cycle[:i] for i in range(len(cycle))]
-order *= 2
+order *= 4
 rng.shuffle(order)
 def fingerprint(path):
     p = pathlib.Path(path)
     with p.open('rb') as f: digest = hashlib.file_digest(f, 'sha3_256').hexdigest()
     return {'path': str(p), 'bytes': p.stat().st_size, 'sha3_256': digest}
-plan = {'author': 'Carter Schonwald', 'seed': str(seed), 'python': sys.version, 'cycle': cycle, 'randomization': 'OS secrets.randbits(64); Python random.Random(seed); shuffle arm cycle, form all cyclic rotations, shuffle repetition order; each arm occupies each position twice', 'order': order, 'input': fingerprint(source), 'arms': {n: fingerprint(p) for n,p in arms.items()}, 'flags': '-O2 -g2; no -prof; no tests', 'cpu': int(os.environ.get('SL_CPU', '2')), 'RTS_Haskell_only': ['-T','-s'], 'environment': {k: os.environ.get(k) for k in ['PERF','LD_LIBRARY_PATH','GHCRTS','SL_CPU']}}
+plan = {'author': 'Carter Schonwald', 'seed': str(seed), 'python': sys.version, 'cycle': cycle, 'randomization': 'OS secrets.randbits(64); Python random.Random(seed); shuffle arm cycle, form all cyclic rotations, shuffle repetition order; each arm occupies each position four times', 'order': order, 'input': fingerprint(source), 'arms': {n: fingerprint(p) for n,p in arms.items()}, 'flags': '-O2 -g2; no -prof; no tests', 'cpu': int(os.environ.get('SL_CPU', '2')), 'RTS_Haskell_only': ['-T','-s'], 'environment': {k: os.environ.get(k) for k in ['PERF','LD_LIBRARY_PATH','GHCRTS','SL_CPU']}}
 (out/'processes-before.txt').write_text(subprocess.check_output(['ps','-eo','pid,ppid,psr,comm,args'],text=True))
 (out/'plan.json').write_text(json.dumps(plan, indent=2)+'\n')
 env = dict(os.environ); env.pop('GHCRTS', None)
