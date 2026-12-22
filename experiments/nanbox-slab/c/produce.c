@@ -18,9 +18,9 @@ typedef enum { AGGREGATE, TYPED, NAMED, COMPLEX, HEADER, EXCHANGE,
                SECTION, ASSIGNMENT } Tag;
 typedef struct {
     const unsigned char *input;
-    size_t length, cursor, frontier, depth, peak, entities;
+    size_t length, cursor, frontier, depth, entities;
     uint64_t *arena;
-    size_t capacity, frame_depth, objects, growths, stack_peak;
+    size_t capacity, frame_depth, objects, growths;
 } Scan;
 
 #define WORD_LIMIT UINT64_C(0x1000000000000)
@@ -179,16 +179,9 @@ static void ensure(Scan *s, size_t words) {
     free(s->arena); s->arena = p; s->capacity = cap; ++s->growths;
 }
 
-static void peak(Scan *s) {
-    size_t used = s->frontier + s->depth;
-    if (used > s->peak) s->peak = used;
-    if (s->depth > s->stack_peak) s->stack_peak = s->depth;
-}
-
 static void push(Scan *s, uint64_t slot) {
     ensure(s, 1);
     s->arena[s->capacity - ++s->depth] = slot;
-    peak(s);
 }
 
 /* The output reference payload is an offset or a checked low-48-bit address.
@@ -210,7 +203,6 @@ static uint64_t *object(Scan *s, unsigned kind, size_t count, size_t words,
 #endif
     s->frontier += words; ++s->objects;
     p[0] = ((uint64_t)count << 8) | kind;
-    peak(s);
     return p;
 }
 
@@ -237,7 +229,6 @@ static void open_frame(Scan *s, Tag tag) {
     s->arena[at] = s->frame_depth;
     s->arena[at + 1] = tag;
     s->frame_depth = s->depth;
-    peak(s);
 }
 
 static Tag frame_tag(const Scan *s) {
@@ -504,8 +495,8 @@ int main(int argc, char **argv) {
            (teardown_stop-teardown_start)/1e9);
     printf("input_bytes=%zu\nentities=%zu\nslab_words=%zu\nslab_bytes=%zu\nroot_slot=%" PRIu64 "\n",
            length, s.entities, s.frontier, s.frontier*8, canonical_root);
-    printf("objects=%zu\ninitial_capacity_bytes=%zu\ncapacity_bytes=%zu\ngrowths=%zu\nstack_peak_bytes=%zu\npeak_rss_kib=%ld\n",
-           s.objects, capacity*8, s.capacity*8, s.growths, s.stack_peak*8, usage.ru_maxrss);
+    printf("objects=%zu\ninitial_capacity_bytes=%zu\ncapacity_bytes=%zu\ngrowths=%zu\npeak_rss_kib=%ld\n",
+           s.objects, capacity*8, s.capacity*8, s.growths, usage.ru_maxrss);
     sl_unmap_file(input, length);
     return EXIT_SUCCESS;
 }
