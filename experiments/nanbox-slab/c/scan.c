@@ -9,6 +9,21 @@
 #include <string.h>
 #include <time.h>
 
+#ifndef AVX2_TOKEN_SCAN
+#define AVX2_TOKEN_SCAN 0
+#endif
+#ifndef AVX2_NUMERIC_SCAN
+#define AVX2_NUMERIC_SCAN 0
+#endif
+#if AVX2_TOKEN_SCAN
+#include "delimiter-avx2.h"
+#else
+#define AVX2_TARGET
+#endif
+#if AVX2_NUMERIC_SCAN && !AVX2_TOKEN_SCAN
+#error numeric scan requires AVX2 token scanning
+#endif
+
 /* Counting counterpart of scanSizingSTE. No values, numeric conversions,
    pending value slots, or per-token allocations. The frame vector contains
    only grammar tags and the virtual packed-stack depths. */
@@ -122,16 +137,29 @@ static void punct(Scan *s, unsigned char c) {
     following(s, s->cursor + 1);
 }
 
-static size_t token_end(Scan *s) {
+AVX2_TARGET static size_t token_end(Scan *s) {
     size_t start = s->cursor, end = start;
     if (start == s->length) fail(s, "unexpected end of input");
     if (s->input[start] == '\'' || s->input[start] == '"') return quote_end(s, start);
+#if AVX2_TOKEN_SCAN
+    size_t p = start;
+    while (s->length - p >= 32) {
+        uint32_t mask = delimiter_mask(_mm256_loadu_si256((const __m256i *)(s->input + p)));
+        if (mask) { p += _tzcnt_u32(mask); goto boundary; }
+        p += 32;
+    }
+    while (p < s->length && !delimiter(s->input[p])) ++p;
+boundary:
+    end = p;
+    while (end > start && line_break(s->input[end - 1])) --end;
+#else
     for (size_t p = start; p < s->length; ++p) {
         unsigned char c = s->input[p];
         if (line_break(c)) continue;
         if (delimiter(c)) break;
         end = p + 1;
     }
+#endif
     if (end == start) fail(s, "expected token");
     return end;
 }
@@ -204,6 +232,33 @@ static void named(Scan *s, Tag tag) {
     named_body(s, tag, end - start);
 }
 
+#if AVX2_NUMERIC_SCAN
+/* Sizing does not decode real values: dot membership and a token boundary
+   suffice. Only integer tokens need the existing significant-digit/bound
+   comparison that decides between an immediate slot and a full-width box. */
+AVX2_TARGET static size_t numeric_end(Scan *s, bool *real) {
+    size_t p = s->cursor;
+    *real = false;
+    while (s->length - p >= 32) {
+        __m256i bytes = _mm256_loadu_si256((const __m256i *)(s->input + p));
+        uint32_t mask = delimiter_mask(bytes);
+        unsigned n = mask ? _tzcnt_u32(mask) : 32;
+        uint32_t dots = (uint32_t)_mm256_movemask_epi8(
+            _mm256_cmpeq_epi8(bytes, _mm256_set1_epi8('.')));
+        *real |= (dots & (uint32_t)((UINT64_C(1) << n) - 1)) != 0;
+        p += n;
+        if (mask) goto boundary;
+    }
+    while (p < s->length && !delimiter(s->input[p])) {
+        *real |= s->input[p] == '.';
+        ++p;
+    }
+boundary:
+    while (p > s->cursor && line_break(s->input[p - 1])) --p;
+    return p;
+}
+#endif
+
 static void numeric(Scan *s) {
     size_t start = s->cursor, p = start, end = start;
     const unsigned char *bound = (const unsigned char *)
@@ -212,6 +267,16 @@ static void numeric(Scan *s) {
     unsigned digits = 0;
     int order = 0;
     bool real = false;
+#if AVX2_NUMERIC_SCAN
+    end = numeric_end(s, &real);
+    if (!real) for (; p < end; ++p) {
+        unsigned char c = s->input[p];
+        if (c >= '0' && c <= '9' && (digits || c != '0')) {
+            if (digits < 15 && !order) order = (c > bound[digits]) - (c < bound[digits]);
+            if (digits < 16) ++digits;
+        }
+    }
+#else
     for (; p < s->length; ++p) {
         unsigned char c = s->input[p];
         if (line_break(c)) continue;
@@ -223,6 +288,7 @@ static void numeric(Scan *s) {
             if (digits < 16) ++digits;
         }
     }
+#endif
     if (end == start) fail(s, "expected numeric token");
     bool boxed = !real && (digits > 15 || (digits == 15 && order > 0));
     following(s, end);
@@ -337,6 +403,7 @@ int main(int argc, char **argv) {
     SlabSizing result = scan(&s);
     uint64_t stop = now(); gate(0);
     printf("kernel=C-sizing; delimiter=%s\n", DELIMITER_TABLE ? "table" : "boolean");
+    printf("avx2_token_scan=%d\navx2_numeric_scan=%d\n", AVX2_TOKEN_SCAN, AVX2_NUMERIC_SCAN);
     printf("load_start_ns=%" PRIu64 "\nload_stop_ns=%" PRIu64 "\n", start, stop);
     printf("load_seconds=%.9f\nmmap_seconds=%.9f\nscan_seconds=%.9f\n",
            (stop-start)/1e9, (mapped-start)/1e9, (stop-mapped)/1e9);
