@@ -1,9 +1,0 @@
-name,seconds
-Slab.hs,2.178535548
-step-slab,0.399197582
-[kernel.kallsyms],0.308926772
-Decimal.hs,0.264794376
-libc.so.6,0.188565692
-Label.hs,0.082246738
-StructuralIndex.hs,0.079237711
-libgmp.so.10.5.0,0.028084252

@@ -1,5 +1,0 @@
-# Preserve generated evidence byte-for-byte, including perf's alignment spaces.
-*.report -whitespace
-*.err whitespace=-blank-at-eof
-*.csv whitespace=cr-at-eol
-analysis/*worker-extracts.txt -whitespace

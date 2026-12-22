@@ -8,7 +8,20 @@ SOURCES := $(ROOT)/experiments/nanbox-slab/c/scan.c \
            $(ROOT)/experiments/mixed-layout/direct/gate.c
 
 .PHONY: all
-all: $(OUT)/step-size-c-table $(OUT)/step-size-c-bools $(OUT)/step-produce-c-slab $(OUT)/step-produce-c-malloc $(OUT)/step-produce-c-populate-arena $(OUT)/step-produce-c-populate-copy
+all: $(OUT)/step-size-c-table \
+     $(OUT)/step-size-c-bools \
+     $(OUT)/step-size-c-avx2-token \
+     $(OUT)/step-size-c-avx2-numeric \
+     $(OUT)/step-produce-c-slab \
+     $(OUT)/step-produce-c-malloc \
+     $(OUT)/step-produce-c-populate-arena \
+     $(OUT)/step-produce-c-populate-copy \
+     $(OUT)/step-produce-c-avx2-token \
+     $(OUT)/step-produce-c-avx2-cache \
+     $(OUT)/step-produce-c-avx2-fused \
+     $(OUT)/step-produce-c-avx2-cached-fused \
+     $(OUT)/step-produce-c-simd-digits \
+     $(OUT)/step-produce-c-fast-decimal
 
 $(OUT):
 	mkdir -p $@

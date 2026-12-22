@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Full-file phase-gated profiling; no test or probe workload.
-Usage: compare.py NEW_OUTPUT_DIR INPUT ARM=EXECUTABLE [ARM=EXECUTABLE ...]
+Usage: profile.py NEW_OUTPUT_DIR INPUT ARM=EXECUTABLE [ARM=EXECUTABLE ...]
 PERF and LD_LIBRARY_PATH are inherited. Only the loader is pinned by perf-phase.sh.
 """
 import hashlib, json, os, pathlib, random, secrets, subprocess, sys, time

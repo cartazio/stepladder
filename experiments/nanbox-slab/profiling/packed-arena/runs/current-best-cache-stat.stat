@@ -1,6 +1,0 @@
-# started on Mon Dec 21 15:34:18 2026
-
-9526595776;;L1-dcache-loads:u;2786677530;100.00;;
-227361990;;L1-dcache-load-misses:u;2786677530;100.00;;
-627507781;;cache-references:u;2786677530;100.00;;
-38576756;;cache-misses:u;2786677530;100.00;;

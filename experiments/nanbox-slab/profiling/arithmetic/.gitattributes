@@ -1,6 +1,0 @@
-*.report -whitespace
-*.asm -whitespace
-*.log -whitespace
-*.err -whitespace
-*.txt -whitespace
-*.csv whitespace=cr-at-eol

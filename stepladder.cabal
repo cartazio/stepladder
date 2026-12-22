@@ -12,6 +12,7 @@ build-type: Simple
 extra-source-files: test/upstream/unicode/*.TXT,
                     test/upstream/unicode/LICENSE.txt,
                     tools/Generate-CodePages.py, tools/Check-CodePages.hs,
+                    tools/Generate-SchemaLibrary.ps1,
                     vendor/ryu/LICENSE, vendor/ryu/provenance.toml,
                     test/upstream/express/ap242.exp, test/upstream/express/COPYING,
                     test/upstream/express/ap203.exp, test/upstream/express/ap214e3.exp,
@@ -33,8 +34,11 @@ extra-source-files: test/upstream/unicode/*.TXT,
                     experiments/nanbox-slab/model/*.agda,
                     experiments/nanbox-slab/model/*.py,
                     experiments/nanbox-slab/model/*.md,
-                    experiments/nanbox-slab/model/evidence/*.json,
-                    experiments/nanbox-slab/model/evidence/*.log
+                    experiments/nanbox-slab/c/Makefile,
+                    experiments/nanbox-slab/c/*.c,
+                    experiments/nanbox-slab/c/*.h,
+                    experiments/nanbox-slab/c/*.py,
+                    experiments/nanbox-slab/c/vendor/*.h
 
 flag native-shared
   description: Native immutable constructors with state-saturated shared handoffs

@@ -1,5 +1,0 @@
-Events disabled
-Events enabled
-Events disabled
-[ perf record: Woken up 21 times to write data ]
-[ perf record: Captured and wrote 0.266 MB immutable-pap-targets.data (4899 samples) ]
