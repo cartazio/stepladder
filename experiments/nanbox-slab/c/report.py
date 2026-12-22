@@ -6,6 +6,7 @@ Native DWARF stack segments are not complete logical Haskell stacks.
 from pathlib import Path
 from collections import Counter
 from statistics import median, mean
+from decimal import Decimal
 import hashlib, importlib.util, json, os, re, subprocess, sys
 sys.dont_write_bytecode = True
 root = Path(__file__).resolve().parents[3]
@@ -71,12 +72,36 @@ for arm, binary in plan['arms'].items():
         if binary['sha3_256'] == 'c5b021e426c9176980911295a9400db1566892efd65720ad2236b36f03ab90d8' and 0x41b8b8 <= ip < 0x41bb30:
             return 'Stepladder.Syntax.Slab.logical.control_scan [Cmm+assembly]'
         if op and (name := op(loc.get('source',''))): return name
-        return time.display(loc.get('dwarf_function', sym))
+        return time.display(loc['dwarf_function'] if loc.get('dwarf_function') not in (None, '??') else sym)
     counts, modules, depths = Counter(), Counter(), Counter()
     stacks, weights = [], []
+    kernel_partition, fault_details, fault_callers, phase_partition = (Counter() for _ in range(4))
+    # Classify kernel samples by observed ancestors, counting each sample once.
+    # A missing ancestor is not proof that an incomplete callchain wasn't a fault.
+    fault_names = {'do_user_addr_fault', 'handle_mm_fault', '__handle_mm_fault',
+                   'exc_page_fault', 'asm_exc_page_fault'}
+    anon_names = {'do_anonymous_page', 'do_huge_pmd_anonymous_page', 'do_wp_page', 'wp_page_copy'}
+    file_names = {'filemap_fault', 'do_read_fault', 'do_fault'}
+    start = int(phase['load_start_ns'])
+    mapped = start + int(Decimal(phase.get('mmap_seconds','0')) * 10**9)
+    built = mapped + int(Decimal(phase.get('build_seconds','0')) * 10**9)
     for row in accepted:
         leaf = row['frames'][0]; name = label(*leaf)
         counts[name] += row['weight']
+        kernel = leaf[2] == '[kernel.kallsyms]'
+        kernel_names = {sym.split('+')[0].split('.')[0] for _,sym,dso in row['frames'] if dso == '[kernel.kallsyms]'}
+        fault = kernel and bool(kernel_names & (fault_names | anon_names | file_names))
+        bucket = 'fault_chain' if fault else ('other_kernel' if kernel else 'userspace')
+        kernel_partition[bucket] += row['weight']
+        if 'build_seconds' in phase:
+            segment = 'mmap' if row['ns'] < mapped else ('build' if row['ns'] < built else 'finalize')
+            phase_partition[(segment, bucket)] += row['weight']
+        if fault:
+            category = 'anonymous_or_cow' if kernel_names & anon_names else ('file_backed' if kernel_names & file_names else 'unspecified_fault')
+            fault_details[category] += row['weight']
+            caller = next((f for f in row['frames'] if f[0] in resolved), None)
+            caller_label = label(*caller) if caller else 'unresolved userspace caller'
+            fault_callers[caller_label] += row['weight']
         location = resolved.get(leaf[0], {}).get('source','')
         hs_module = re.search(r'/(Stepladder/[^:]+)\.hs:', location)
         symbol_module = re.search(r'(?:^|_)((?:[A-Z][A-Za-z0-9]*\.)+[A-Z][A-Za-z0-9]*)_', name)
@@ -93,7 +118,13 @@ for arm, binary in plan['arms'].items():
             stack.append(frame_ids[name])
         stacks.append(stack); weights.append(row['weight'])
     total = sum(weights)
-    assert sum(counts.values()) == sum(modules.values()) == total
+    assert sum(counts.values()) == sum(modules.values()) == sum(kernel_partition.values()) == total
+    assert sum(fault_details.values()) == sum(fault_callers.values()) == kernel_partition['fault_chain']
+    if phase_partition: assert sum(phase_partition.values()) == total
+    info['kernel_partition_seconds'] = {k:v/1e9 for k,v in kernel_partition.items()}
+    info['fault_detail_seconds'] = {k:v/1e9 for k,v in fault_details.items()}
+    info['fault_caller_seconds'] = {k:v/1e9 for k,v in fault_callers.most_common()}
+    info['phase_partition_seconds'] = [{'phase':p,'category':c,'seconds':v/1e9} for (p,c),v in phase_partition.items()]
     info.update(sampled_cpu_seconds=total/1e9, profile_wall_seconds=float(phase['load_seconds']),
         samples=len(accepted), outside_phase=len(samples)-len(accepted), record_counts=dict(records),
         stack_depths=dict(depths), functions=[(n,w/1e9) for n,w in counts.most_common()],
@@ -108,17 +139,18 @@ for arm, binary in plan['arms'].items():
         hot = []
         for row in [x for x in symbolized['addresses'] if x['resolution'] != 'perf DSO/kernel'][:10]:
             ip = int(row['ip'],16)
-            text = subprocess.check_output(['objdump','-D','-j','.text','--no-show-raw-insn',
+            text = subprocess.check_output(['objdump','-d','--no-show-raw-insn',
                 '--start-address='+hex(ip),'--stop-address='+hex(ip+16),str(exe)],text=True)
             ins = [m[2] for l in text.splitlines() if (m:=re.fullmatch(r'\s*([0-9a-f]+):\s+(.+)',l)) and int(m[1],16)==ip]
             assert len(ins)==1 and '(bad)' not in ins[0]
-            hot.append(dict(row,instruction=ins[0]))
+            symbol = re.search(r'(?m)^[0-9a-f]+ <([^>]+)>:', text)
+            hot.append(dict(row,instruction=ins[0],disassembly_symbol=symbol[1] if symbol else None))
         info['ibs'][mode] = {k:v for k,v in audit.items() if k not in ['accepted_ip_counts','top_ips','op_counter_low7']}
         info['ibs'][mode].update(random_counter_values=len(audit['op_counter_low7']),hot_instructions=hot)
     result['arms'][arm] = info
     print(arm, 'median',info['median_seconds'],'sample CPU',info['sampled_cpu_seconds'],flush=True)
     print(info['functions'][:12],flush=True)
 (out/'profiles.speedscope.json').write_text(json.dumps({'$schema':'https://www.speedscope.app/file-format-schema.json',
-    'name':'Full Voron — C producers and scanner; Haskell controls', 'activeProfileIndex':0,
+    'name':'Full Voron — '+', '.join(plan['arms']), 'activeProfileIndex':0,
     'shared':{'frames':frames},'profiles':profiles}))
 (out/'results.json').write_text(json.dumps(result,indent=2)+'\n')
