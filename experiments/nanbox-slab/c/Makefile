@@ -39,6 +39,13 @@ $(OUT)/step-produce-c-avx2-cached-fused: $(PRODUCER_SOURCES) | $(OUT)
 $(OUT)/step-produce-c-simd-digits: $(PRODUCER_SOURCES) | $(OUT)
 	$(CC) $(CFLAGS) -D_GNU_SOURCE -DDELIMITER_TABLE=0 -DOBJECT_MALLOC=0 -DAVX2_TOKEN_SCAN=1 -DSIMD_INTEGER_DIGITS=1 $(PRODUCER_SOURCES) -o $@
 
+FAST_DECIMAL_SOURCE := $(ROOT)/experiments/nanbox-slab/c/fast-decimal.c
+FAST_DECIMAL_HEADERS := $(ROOT)/experiments/nanbox-slab/c/fast-decimal.h \
+                        $(ROOT)/experiments/nanbox-slab/c/vendor/ffc.h
+
+$(OUT)/step-produce-c-fast-decimal: $(PRODUCER_SOURCES) $(FAST_DECIMAL_SOURCE) $(FAST_DECIMAL_HEADERS) | $(OUT)
+	$(CC) $(CFLAGS) -D_GNU_SOURCE -DDELIMITER_TABLE=0 -DOBJECT_MALLOC=0 -DAVX2_TOKEN_SCAN=1 -DFAST_DECIMAL=1 $(PRODUCER_SOURCES) $(FAST_DECIMAL_SOURCE) -o $@
+
 $(OUT)/step-produce-c-slab: $(PRODUCER_SOURCES) | $(OUT)
 	$(CC) $(CFLAGS) -D_GNU_SOURCE -DDELIMITER_TABLE=0 -DOBJECT_MALLOC=0 $(PRODUCER_SOURCES) -o $@
 

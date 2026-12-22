@@ -25,6 +25,12 @@
 #ifndef SIMD_INTEGER_DIGITS
 #define SIMD_INTEGER_DIGITS 0
 #endif
+#ifndef FAST_DECIMAL
+#define FAST_DECIMAL 0
+#endif
+#if FAST_DECIMAL
+#include "fast-decimal.h"
+#endif
 #if AVX2_MASK_CACHE && !AVX2_TOKEN_SCAN
 #error mask caching requires AVX2 token scanning
 #endif
@@ -508,9 +514,16 @@ static void number(Scan *s, size_t start, size_t end) {
                 if (!line_break(s->input[p])) dst[n++] = s->input[p];
             dst[n] = 0; text = dst;
         }
-        char *tail;
-        double value = strtod(text, &tail);
-        if (tail != text + n) fail(s, "invalid real token");
+        double value;
+#if FAST_DECIMAL
+        if (!sl_fast_double(text, n, &value)) {
+#endif
+            char *tail;
+            value = strtod(text, &tail);
+            if (tail != text + n) fail(s, "invalid real token");
+#if FAST_DECIMAL
+        }
+#endif
         uint64_t bits;
         memcpy(&bits, &value, 8);
         free(allocated);
@@ -711,6 +724,7 @@ int main(int argc, char **argv) {
     printf("avx2_mask_cache=%d\n", AVX2_MASK_CACHE);
     printf("fused_number_classify=%d\n", FUSED_NUMBER_CLASSIFY);
     printf("simd_integer_digits=%d\n", SIMD_INTEGER_DIGITS);
+    printf("fast_decimal=%d\n", FAST_DECIMAL);
     printf("load_start_ns=%" PRIu64 "\nload_stop_ns=%" PRIu64 "\n", start, stop);
     printf("load_seconds=%.9f\nmmap_seconds=%.9f\nbuild_seconds=%.9f\nfinalize_seconds=%.9f\nteardown_seconds=%.9f\n",
            (stop-start)/1e9, (mapped-start)/1e9, (built-mapped)/1e9, (stop-built)/1e9,
