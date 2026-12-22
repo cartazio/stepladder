@@ -19,8 +19,14 @@
 #ifndef AVX2_MASK_CACHE
 #define AVX2_MASK_CACHE 0
 #endif
+#ifndef FUSED_NUMBER_CLASSIFY
+#define FUSED_NUMBER_CLASSIFY 0
+#endif
 #if AVX2_MASK_CACHE && !AVX2_TOKEN_SCAN
 #error mask caching requires AVX2 token scanning
+#endif
+#if FUSED_NUMBER_CLASSIFY && !AVX2_TOKEN_SCAN
+#error fused classification requires AVX2 token scanning
 #endif
 #if AVX2_TOKEN_SCAN
 #include <immintrin.h>
@@ -52,6 +58,12 @@ typedef struct {
 #if AVX2_MASK_CACHE
     size_t block_start, block_end;
     uint32_t delimiter_bits;
+#if FUSED_NUMBER_CLASSIFY
+    uint32_t dot_bits, break_bits;
+#endif
+#endif
+#if FUSED_NUMBER_CLASSIFY
+    bool token_has_dot, token_has_break;
 #endif
 } Scan;
 
@@ -198,6 +210,22 @@ AVX2_TARGET static inline uint32_t delimiter_mask(__m256i bytes) {
     return ~(uint32_t)_mm256_movemask_epi8(_mm256_cmpeq_epi8(
         _mm256_and_si256(a, b), _mm256_setzero_si256()));
 }
+#if FUSED_NUMBER_CLASSIFY
+AVX2_TARGET static inline uint32_t byte_mask(__m256i bytes, char c) {
+    return (uint32_t)_mm256_movemask_epi8(_mm256_cmpeq_epi8(bytes, _mm256_set1_epi8(c)));
+}
+
+/* Classification is accumulated only up to this token's delimiter. Keep the
+   first CR/LF position so trailing CR/LF, excluded from the span, cannot force
+   a numeric temporary copy. This state is consumed immediately by number(). */
+static inline void note_token_bytes(Scan *s, size_t p, unsigned count,
+        uint32_t dots, uint32_t breaks, size_t *first_break) {
+    uint32_t prefix = (uint32_t)((UINT64_C(1) << count) - 1);
+    s->token_has_dot |= (dots & prefix) != 0;
+    breaks &= prefix;
+    if (breaks && *first_break == SIZE_MAX) *first_break = p + __builtin_ctz(breaks);
+}
+#endif
 #endif
 
 AVX2_TARGET static size_t token_end(Scan *s) {
@@ -206,6 +234,10 @@ AVX2_TARGET static size_t token_end(Scan *s) {
     if (s->input[start] == '\'' || s->input[start] == '"') return quote_end(s, start);
 #if AVX2_TOKEN_SCAN
     size_t p = start;
+#if FUSED_NUMBER_CLASSIFY
+    size_t first_break = SIZE_MAX;
+    s->token_has_dot = false;
+#endif
 #if AVX2_MASK_CACHE
     for (;;) {
         if (p < s->block_start || p >= s->block_end) {
@@ -213,8 +245,17 @@ AVX2_TARGET static size_t token_end(Scan *s) {
             __m256i bytes = _mm256_loadu_si256((const __m256i *)(s->input + p));
             s->block_start = p; s->block_end = p + 32;
             s->delimiter_bits = delimiter_mask(bytes);
+#if FUSED_NUMBER_CLASSIFY
+            s->dot_bits = byte_mask(bytes, '.');
+            s->break_bits = byte_mask(bytes, '\r') | byte_mask(bytes, '\n');
+#endif
         }
         uint32_t mask = s->delimiter_bits >> (p - s->block_start);
+#if FUSED_NUMBER_CLASSIFY
+        note_token_bytes(s, p, mask ? _tzcnt_u32(mask) : s->block_end - p,
+            s->dot_bits >> (p - s->block_start),
+            s->break_bits >> (p - s->block_start), &first_break);
+#endif
         if (mask) { p += _tzcnt_u32(mask); goto boundary; }
         p = s->block_end;
     }
@@ -222,16 +263,30 @@ AVX2_TARGET static size_t token_end(Scan *s) {
     while (s->length - p >= 32) {
         __m256i bytes = _mm256_loadu_si256((const __m256i *)(s->input + p));
         uint32_t mask = delimiter_mask(bytes);
+#if FUSED_NUMBER_CLASSIFY
+        note_token_bytes(s, p, mask ? _tzcnt_u32(mask) : 32,
+            byte_mask(bytes, '.'), byte_mask(bytes, '\r') | byte_mask(bytes, '\n'),
+            &first_break);
+#endif
         if (mask) { p += _tzcnt_u32(mask); goto boundary; }
         p += 32;
     }
 #endif
-    while (p < s->length && !delimiter(s->input[p])) ++p;
+    while (p < s->length && !delimiter(s->input[p])) {
+#if FUSED_NUMBER_CLASSIFY
+        s->token_has_dot |= s->input[p] == '.';
+        if (first_break == SIZE_MAX && line_break(s->input[p])) first_break = p;
+#endif
+        ++p;
+    }
 boundary:
     end = p;
     /* CR/LF never delimit a token, but trailing CR/LF do not extend its span.
        Interior bytes and quoted spans are neither copied nor normalized. */
     while (end > start && line_break(s->input[end - 1])) --end;
+#if FUSED_NUMBER_CLASSIFY
+    s->token_has_break = first_break < end;
+#endif
 #else
     for (size_t p = start; p < s->length; ++p) {
         unsigned char c = s->input[p];
@@ -381,11 +436,15 @@ static uint64_t unsigned_decimal(Scan *s, size_t start, size_t end, uint64_t lim
 }
 
 static void number(Scan *s, size_t start, size_t end) {
+#if FUSED_NUMBER_CLASSIFY
+    bool real = s->token_has_dot, breaks = s->token_has_break;
+#else
     bool real = false, breaks = false;
     for (size_t p = start; p < end; ++p) {
         real |= s->input[p] == '.';
         breaks |= line_break(s->input[p]);
     }
+#endif
     if (real) {
         /* Valid STEP real tokens terminate before punctuation. strtod therefore
            stops inside the mapping. The fallback also handles an EOF token and
@@ -605,6 +664,7 @@ int main(int argc, char **argv) {
     printf("kernel=C-producer; allocation=%s; delimiter=boolean\n", OBJECT_MALLOC ? "malloc-object" : "slab-3x-copy");
     printf("avx2_token_scan=%d\n", AVX2_TOKEN_SCAN);
     printf("avx2_mask_cache=%d\n", AVX2_MASK_CACHE);
+    printf("fused_number_classify=%d\n", FUSED_NUMBER_CLASSIFY);
     printf("load_start_ns=%" PRIu64 "\nload_stop_ns=%" PRIu64 "\n", start, stop);
     printf("load_seconds=%.9f\nmmap_seconds=%.9f\nbuild_seconds=%.9f\nfinalize_seconds=%.9f\nteardown_seconds=%.9f\n",
            (stop-start)/1e9, (mapped-start)/1e9, (built-mapped)/1e9, (stop-built)/1e9,
