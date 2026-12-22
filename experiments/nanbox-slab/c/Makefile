@@ -7,7 +7,7 @@ SOURCES := $(ROOT)/experiments/nanbox-slab/c/scan.c \
            $(ROOT)/experiments/mixed-layout/direct/gate.c
 
 .PHONY: all
-all: $(OUT)/step-size-c-table $(OUT)/step-size-c-bools
+all: $(OUT)/step-size-c-table $(OUT)/step-size-c-bools $(OUT)/step-produce-c-slab $(OUT)/step-produce-c-malloc
 
 $(OUT):
 	mkdir -p $@
@@ -17,3 +17,13 @@ $(OUT)/step-size-c-table: $(SOURCES) | $(OUT)
 
 $(OUT)/step-size-c-bools: $(SOURCES) | $(OUT)
 	$(CC) $(CFLAGS) -D_GNU_SOURCE -DDELIMITER_TABLE=0 $(SOURCES) -o $@
+
+PRODUCER_SOURCES := $(ROOT)/experiments/nanbox-slab/c/produce.c \
+                    $(ROOT)/experiments/mixed-layout/direct/mapped-file.c \
+                    $(ROOT)/experiments/mixed-layout/direct/gate.c
+
+$(OUT)/step-produce-c-slab: $(PRODUCER_SOURCES) | $(OUT)
+	$(CC) $(CFLAGS) -D_GNU_SOURCE -DDELIMITER_TABLE=0 -DOBJECT_MALLOC=0 $(PRODUCER_SOURCES) -o $@
+
+$(OUT)/step-produce-c-malloc: $(PRODUCER_SOURCES) | $(OUT)
+	$(CC) $(CFLAGS) -D_GNU_SOURCE -DDELIMITER_TABLE=0 -DOBJECT_MALLOC=1 $(PRODUCER_SOURCES) -o $@
