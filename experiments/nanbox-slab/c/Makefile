@@ -32,7 +32,8 @@ all: $(OUT)/step-size-c-table \
      $(OUT)/step-size-c-mark-l1-flat \
      $(OUT)/step-produce-c-mark-l1-flat-fast \
      $(OUT)/step-size-c-mark-rev \
-     $(OUT)/step-produce-c-mark-rev
+     $(OUT)/step-produce-c-mark-rev \
+     $(OUT)/step-produce-c-dragon
 
 $(OUT):
 	mkdir -p $@
@@ -133,3 +134,6 @@ $(OUT)/step-size-c-mark-rev: $(ROOT)/experiments/nanbox-slab/c/scan-marked-rev.c
 
 $(OUT)/step-produce-c-mark-rev: $(ROOT)/experiments/nanbox-slab/c/produce-marked-rev.c $(REV_MARK_HEADER) $(MARK_HEADER) $(FAST_DECIMAL_SOURCE) $(FAST_DECIMAL_HEADERS) $(SHARED_SUPPORT) | $(OUT)
 	$(CC) $(CFLAGS) -D_GNU_SOURCE -DWHOLE_FILE=0 -DSL_CHUNK_BLOCKS=256 $(ROOT)/experiments/nanbox-slab/c/produce-marked-rev.c $(FAST_DECIMAL_SOURCE) $(SHARED_SUPPORT) -o $@
+
+$(OUT)/step-produce-c-dragon: $(ROOT)/experiments/nanbox-slab/c/produce-dragon.c $(REV_MARK_HEADER) $(MARK_HEADER) $(FAST_DECIMAL_SOURCE) $(FAST_DECIMAL_HEADERS) $(SHARED_SUPPORT) | $(OUT)
+	$(CC) $(CFLAGS) -pthread -D_GNU_SOURCE $(ROOT)/experiments/nanbox-slab/c/produce-dragon.c $(FAST_DECIMAL_SOURCE) $(SHARED_SUPPORT) -o $@
