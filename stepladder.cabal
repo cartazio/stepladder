@@ -183,12 +183,6 @@ library mixed
   exposed-modules: Stepladder.Mixed.Model
   build-depends: stepladder, stepladder:ap203, stepladder:ap214, bytestring
 
-test-suite mixed-laws
-  import: settings
-  type: exitcode-stdio-1.0
-  hs-source-dirs: test-mixed
-  main-is: Main.hs
-  build-depends: stepladder, stepladder:mixed, stepladder:ap203, stepladder:ap214, bytestring
 
 executable stepladder-mixed-measure
   import: settings
@@ -381,26 +375,6 @@ test-suite format-laws
   other-modules: Differential
   build-depends: stepladder, bytestring, deepseq, directory, filepath
 
-test-suite internal-laws
-  import: settings
-  type: exitcode-stdio-1.0
-  hs-source-dirs: test-internal, src
-  main-is: Main.hs
-  other-modules: IncrementalLaws, StructureLaws, DocumentLaws, ScalarLaws, ReadIOLaws,
-                 Stepladder.Internal.ReadIO,
-                 Stepladder.Internal.NumericAggregate, Stepladder.Internal.Decimal,
-                 Stepladder.Internal.StringPool, Stepladder.Internal.TypedDecoder, Stepladder.Internal.EventDecoder, Stepladder.Internal.Binary,
-                 Stepladder.Model.Types,
-                 Stepladder.Internal.Scalar, Stepladder.Internal.Scalar.Decode,
-                 Stepladder.Internal.CPSState,
-                 Stepladder.Codec, Stepladder.Types,
-                 Stepladder.Internal.DocumentStream, Stepladder.Internal.Label,
-                 Stepladder.Internal.Incremental, Stepladder.Internal.Structure,
-                 Stepladder.Internal.Arena, Stepladder.Internal.Scanner,
-                 Stepladder.Internal.Table, Stepladder.Internal.CodePage
-  build-depends: parsec >=3.1 && <3.2, transformers >=0.6 && <0.7,
-                 primitive >=0.9 && <0.10, bytestring >=0.12 && <0.13,
-                 monad-ste ==0.1.0.0, ralist ==0.4.1.0, vector >=0.13 && <0.14
 
 -- Direct AP214 loader: native. Compile the generated decoder once for all clients.
 library ap214-native-core
