@@ -33,7 +33,8 @@ all: $(OUT)/step-size-c-table \
      $(OUT)/step-produce-c-mark-l1-flat-fast \
      $(OUT)/step-size-c-mark-rev \
      $(OUT)/step-produce-c-mark-rev \
-     $(OUT)/step-produce-c-dragon
+     $(OUT)/step-produce-c-dragon \
+     $(OUT)/step-presyntax-test
 
 $(OUT):
 	mkdir -p $@
@@ -137,3 +138,6 @@ $(OUT)/step-produce-c-mark-rev: $(ROOT)/experiments/nanbox-slab/c/produce-marked
 
 $(OUT)/step-produce-c-dragon: $(ROOT)/experiments/nanbox-slab/c/produce-dragon.c $(REV_MARK_HEADER) $(MARK_HEADER) $(FAST_DECIMAL_SOURCE) $(FAST_DECIMAL_HEADERS) $(SHARED_SUPPORT) | $(OUT)
 	$(CC) $(CFLAGS) -pthread -D_GNU_SOURCE $(ROOT)/experiments/nanbox-slab/c/produce-dragon.c $(FAST_DECIMAL_SOURCE) $(SHARED_SUPPORT) -o $@
+
+$(OUT)/step-presyntax-test: $(ROOT)/experiments/nanbox-slab/c/test_presyntax.c $(ROOT)/experiments/nanbox-slab/c/sl_presyntax.c $(ROOT)/experiments/nanbox-slab/c/sl_presyntax.h $(REV_MARK_HEADER) $(MARK_HEADER) $(FAST_DECIMAL_SOURCE) $(FAST_DECIMAL_HEADERS) $(SHARED_SUPPORT) | $(OUT)
+	$(CC) $(CFLAGS) -pthread -D_GNU_SOURCE $(ROOT)/experiments/nanbox-slab/c/test_presyntax.c $(ROOT)/experiments/nanbox-slab/c/sl_presyntax.c $(FAST_DECIMAL_SOURCE) $(SHARED_SUPPORT) -o $@
