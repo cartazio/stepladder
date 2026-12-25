@@ -21,7 +21,14 @@ all: $(OUT)/step-size-c-table \
      $(OUT)/step-produce-c-avx2-fused \
      $(OUT)/step-produce-c-avx2-cached-fused \
      $(OUT)/step-produce-c-simd-digits \
-     $(OUT)/step-produce-c-fast-decimal
+     $(OUT)/step-produce-c-fast-decimal \
+     $(OUT)/step-mark-c \
+     $(OUT)/step-size-c-mark-whole \
+     $(OUT)/step-size-c-mark-l1 \
+     $(OUT)/step-produce-c-mark-whole \
+     $(OUT)/step-produce-c-mark-l1 \
+     $(OUT)/step-produce-c-mark-whole-fast \
+     $(OUT)/step-produce-c-mark-l1-fast
 
 $(OUT):
 	mkdir -p $@
@@ -81,3 +88,29 @@ $(OUT)/step-produce-c-populate-copy: $(PRODUCER_SOURCES) | $(OUT)
 $(OUT)/step-produce-c-avx2-token $(OUT)/step-produce-c-avx2-cache \
 $(OUT)/step-produce-c-avx2-fused $(OUT)/step-produce-c-avx2-cached-fused \
 $(OUT)/step-produce-c-simd-digits $(OUT)/step-produce-c-fast-decimal: $(CLASSIFIER_HEADER)
+
+
+MARK_HEADER := $(ROOT)/experiments/nanbox-slab/c/mark-avx2.h
+SHARED_SUPPORT := $(ROOT)/experiments/mixed-layout/direct/mapped-file.c \
+                  $(ROOT)/experiments/mixed-layout/direct/gate.c
+
+$(OUT)/step-mark-c: $(ROOT)/experiments/nanbox-slab/c/mark.c $(MARK_HEADER) $(SHARED_SUPPORT) | $(OUT)
+	$(CC) $(CFLAGS) -D_GNU_SOURCE $(ROOT)/experiments/nanbox-slab/c/mark.c $(SHARED_SUPPORT) -o $@
+
+$(OUT)/step-size-c-mark-whole: $(ROOT)/experiments/nanbox-slab/c/scan-marked.c $(MARK_HEADER) $(SHARED_SUPPORT) | $(OUT)
+	$(CC) $(CFLAGS) -D_GNU_SOURCE -DWHOLE_FILE=1 $(ROOT)/experiments/nanbox-slab/c/scan-marked.c $(SHARED_SUPPORT) -o $@
+
+$(OUT)/step-size-c-mark-l1: $(ROOT)/experiments/nanbox-slab/c/scan-marked.c $(MARK_HEADER) $(SHARED_SUPPORT) | $(OUT)
+	$(CC) $(CFLAGS) -D_GNU_SOURCE -DWHOLE_FILE=0 $(ROOT)/experiments/nanbox-slab/c/scan-marked.c $(SHARED_SUPPORT) -o $@
+
+$(OUT)/step-produce-c-mark-whole: $(ROOT)/experiments/nanbox-slab/c/produce-marked.c $(MARK_HEADER) $(SHARED_SUPPORT) | $(OUT)
+	$(CC) $(CFLAGS) -D_GNU_SOURCE -DWHOLE_FILE=1 $(ROOT)/experiments/nanbox-slab/c/produce-marked.c $(SHARED_SUPPORT) -o $@
+
+$(OUT)/step-produce-c-mark-l1: $(ROOT)/experiments/nanbox-slab/c/produce-marked.c $(MARK_HEADER) $(SHARED_SUPPORT) | $(OUT)
+	$(CC) $(CFLAGS) -D_GNU_SOURCE -DWHOLE_FILE=0 $(ROOT)/experiments/nanbox-slab/c/produce-marked.c $(SHARED_SUPPORT) -o $@
+
+$(OUT)/step-produce-c-mark-whole-fast: $(ROOT)/experiments/nanbox-slab/c/produce-marked.c $(MARK_HEADER) $(FAST_DECIMAL_SOURCE) $(FAST_DECIMAL_HEADERS) $(SHARED_SUPPORT) | $(OUT)
+	$(CC) $(CFLAGS) -D_GNU_SOURCE -DWHOLE_FILE=1 -DSIMD_INTEGER_DIGITS=1 -DFAST_DECIMAL=1 $(ROOT)/experiments/nanbox-slab/c/produce-marked.c $(FAST_DECIMAL_SOURCE) $(SHARED_SUPPORT) -o $@
+
+$(OUT)/step-produce-c-mark-l1-fast: $(ROOT)/experiments/nanbox-slab/c/produce-marked.c $(MARK_HEADER) $(FAST_DECIMAL_SOURCE) $(FAST_DECIMAL_HEADERS) $(SHARED_SUPPORT) | $(OUT)
+	$(CC) $(CFLAGS) -D_GNU_SOURCE -DWHOLE_FILE=0 -DSIMD_INTEGER_DIGITS=1 -DFAST_DECIMAL=1 $(ROOT)/experiments/nanbox-slab/c/produce-marked.c $(FAST_DECIMAL_SOURCE) $(SHARED_SUPPORT) -o $@
