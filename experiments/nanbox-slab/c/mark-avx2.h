@@ -126,7 +126,7 @@ static inline void sl_mark_set_bit(uint64_t *arr, size_t base_block, size_t pos)
  * blk_end <= range_end <= len. Handles all rare STEP constructs: comments,
  * \N\/\F\ directives, quote escapes, double quotes, control bytes touching
  * quotes, glued quotes, interior CR/LF in atoms, and final partial block. */
-static size_t sl_mark_scalar_block(SlMarkState *st, const unsigned char *in, size_t len,
+__attribute__((unused)) static size_t sl_mark_scalar_block(SlMarkState *st, const unsigned char *in, size_t len,
                                    size_t blk_start, size_t blk_end, size_t base_block,
                                    uint64_t *starts, uint64_t *ends, uint64_t *dots) {
     size_t p = blk_start;
@@ -381,7 +381,7 @@ SL_MARK_TARGET static inline uint64_t sl_ctrl_mask_64(__m256i v0, __m256i v1) {
  * When covering EOF (base_block + block_count > len / 64), pass one extra
  * block if len % 64 == 0 and call sl_mark_finish() to flush an EOF token end.
  * Returns true on success, false on lexical error (see st->error). */
-SL_MARK_TARGET static bool sl_mark_blocks(
+SL_MARK_TARGET __attribute__((unused)) static bool sl_mark_blocks(
     SlMarkState *st,
     const unsigned char *in,
     size_t len,

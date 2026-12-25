@@ -28,7 +28,11 @@ all: $(OUT)/step-size-c-table \
      $(OUT)/step-produce-c-mark-whole \
      $(OUT)/step-produce-c-mark-l1 \
      $(OUT)/step-produce-c-mark-whole-fast \
-     $(OUT)/step-produce-c-mark-l1-fast
+     $(OUT)/step-produce-c-mark-l1-fast \
+     $(OUT)/step-size-c-mark-l1-flat \
+     $(OUT)/step-produce-c-mark-l1-flat-fast \
+     $(OUT)/step-size-c-mark-rev \
+     $(OUT)/step-produce-c-mark-rev
 
 $(OUT):
 	mkdir -p $@
@@ -114,3 +118,18 @@ $(OUT)/step-produce-c-mark-whole-fast: $(ROOT)/experiments/nanbox-slab/c/produce
 
 $(OUT)/step-produce-c-mark-l1-fast: $(ROOT)/experiments/nanbox-slab/c/produce-marked.c $(MARK_HEADER) $(FAST_DECIMAL_SOURCE) $(FAST_DECIMAL_HEADERS) $(SHARED_SUPPORT) | $(OUT)
 	$(CC) $(CFLAGS) -D_GNU_SOURCE -DWHOLE_FILE=0 -DSIMD_INTEGER_DIGITS=1 -DFAST_DECIMAL=1 $(ROOT)/experiments/nanbox-slab/c/produce-marked.c $(FAST_DECIMAL_SOURCE) $(SHARED_SUPPORT) -o $@
+
+
+REV_MARK_HEADER := $(ROOT)/experiments/nanbox-slab/c/mark-rev-avx2.h
+
+$(OUT)/step-size-c-mark-l1-flat: $(ROOT)/experiments/nanbox-slab/c/scan-marked.c $(MARK_HEADER) $(SHARED_SUPPORT) | $(OUT)
+	$(CC) $(CFLAGS) -D_GNU_SOURCE -DWHOLE_FILE=0 -DFLAT_LOOP=1 -DSL_CHUNK_BLOCKS=512 $(ROOT)/experiments/nanbox-slab/c/scan-marked.c $(SHARED_SUPPORT) -o $@
+
+$(OUT)/step-produce-c-mark-l1-flat-fast: $(ROOT)/experiments/nanbox-slab/c/produce-marked.c $(MARK_HEADER) $(FAST_DECIMAL_SOURCE) $(FAST_DECIMAL_HEADERS) $(SHARED_SUPPORT) | $(OUT)
+	$(CC) $(CFLAGS) -D_GNU_SOURCE -DWHOLE_FILE=0 -DFLAT_LOOP=1 -DFAST_UINT=1 -DSL_CHUNK_BLOCKS=256 -DSIMD_INTEGER_DIGITS=1 -DFAST_DECIMAL=1 $(ROOT)/experiments/nanbox-slab/c/produce-marked.c $(FAST_DECIMAL_SOURCE) $(SHARED_SUPPORT) -o $@
+
+$(OUT)/step-size-c-mark-rev: $(ROOT)/experiments/nanbox-slab/c/scan-marked-rev.c $(REV_MARK_HEADER) $(MARK_HEADER) $(SHARED_SUPPORT) | $(OUT)
+	$(CC) $(CFLAGS) -D_GNU_SOURCE -DWHOLE_FILE=0 -DSL_CHUNK_BLOCKS=256 $(ROOT)/experiments/nanbox-slab/c/scan-marked-rev.c $(SHARED_SUPPORT) -o $@
+
+$(OUT)/step-produce-c-mark-rev: $(ROOT)/experiments/nanbox-slab/c/produce-marked-rev.c $(REV_MARK_HEADER) $(MARK_HEADER) $(FAST_DECIMAL_SOURCE) $(FAST_DECIMAL_HEADERS) $(SHARED_SUPPORT) | $(OUT)
+	$(CC) $(CFLAGS) -D_GNU_SOURCE -DWHOLE_FILE=0 -DSL_CHUNK_BLOCKS=256 $(ROOT)/experiments/nanbox-slab/c/produce-marked-rev.c $(FAST_DECIMAL_SOURCE) $(SHARED_SUPPORT) -o $@

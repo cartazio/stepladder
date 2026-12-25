@@ -14,17 +14,15 @@
 #ifndef WHOLE_FILE
 #define WHOLE_FILE 1
 #endif
-
-/* Counting counterpart of scan.c driven by mark-avx2.h bitmasks.
- * WHOLE_FILE=1: full non-incremental Stage-1 sweep -> Stage-2 bitmask grammar.
- * WHOLE_FILE=0: 4 KiB L1-resident ring-buffered Stage-1 -> Stage-2 grammar.
- */
-
-enum {
-    SL_CHUNK_BLOCKS = 64,   /* 4 KiB per L1 chunk */
-    SL_RING_BLOCKS  = 128,  /* 2-chunk ring (3 KiB total for starts/ends/dots) */
-    SL_RING_MASK    = SL_RING_BLOCKS - 1
-};
+#ifndef FLAT_LOOP
+#define FLAT_LOOP 0
+#endif
+#ifndef SL_CHUNK_BLOCKS
+#define SL_CHUNK_BLOCKS 64
+#endif
+#define SL_RING_BLOCKS (SL_CHUNK_BLOCKS * 2)
+#define SL_RING_MASK   (SL_RING_BLOCKS - 1)
+_Static_assert((SL_CHUNK_BLOCKS & (SL_CHUNK_BLOCKS - 1)) == 0, "SL_CHUNK_BLOCKS must be power of 2");
 
 typedef enum { AGGREGATE, TYPED, NAMED, COMPLEX, HEADER, EXCHANGE,
                SECTION, ASSIGNMENT } Tag;
@@ -279,9 +277,39 @@ SL_MARK_TARGET static inline void scalar(Scan *s) {
     storage(s, words);
 }
 
-SL_MARK_TARGET static SlabSizing scan(Scan *s) {
-    enum { HEADERS, SECTIONS, ASSIGNMENTS, RECORD, VALUE, ARGUMENTS, AFTER, DONE } phase = HEADERS;
+#if FLAT_LOOP
+SL_MARK_TARGET static void parse_arg_tree(Scan *s, size_t target_frames) {
+    if (peek(s) == ')') goto close_top;
+    for (;;) {
+        unsigned char c = peek(s);
+        if (c == '(') {
+            open_frame(s, AGGREGATE);
+            advance_start(s);
+            if (peek(s) == ')') goto close_top;
+            continue;
+        }
+        if (c == '!' || c == '_' || (c >= 'A' && c <= 'Z')) {
+            named(s, TYPED);
+            if (peek(s) == ')') goto close_top;
+            continue;
+        }
+        scalar(s);
+        if (peek(s) == ',') { advance_start(s); continue; }
+    close_top:
+        for (;;) {
+            punct(s, ')');
+            close_frame(s);
+            if (s->frame_count == target_frames) return;
+            if (peek(s) == ',') { advance_start(s); break; }
+        }
+    }
+}
+#endif
 
+SL_MARK_TARGET static SlabSizing scan(Scan *s) {
+#if !FLAT_LOOP
+    enum { HEADERS, SECTIONS, ASSIGNMENTS, RECORD, VALUE, ARGUMENTS, AFTER, DONE } phase = HEADERS;
+#endif
     s->nwords = (s->length >> 6) + 1;
     sl_mark_init(&s->mark);
 #if WHOLE_FILE
@@ -310,6 +338,74 @@ SL_MARK_TARGET static SlabSizing scan(Scan *s) {
     keyword(s, "HEADER");
     open_frame(s, EXCHANGE);
     open_frame(s, HEADER);
+#if FLAT_LOOP
+    /* HEADER entities */
+    for (;;) {
+        size_t start, end;
+        consume_token(s, &start, &end);
+        bool last = token_is(s, start, end, "ENDSEC");
+        if (last && peek(s) == ';') { punct(s, ';'); close_frame(s); break; }
+        size_t saved = s->frame_count;
+        named_body(s, NAMED, end - start);
+        parse_arg_tree(s, saved);
+        punct(s, ';');
+    }
+    /* DATA sections */
+    for (;;) {
+        size_t start, end;
+        consume_token(s, &start, &end);
+        bool data = token_is(s, start, end, "DATA");
+        bool last = token_is(s, start, end, "END-ISO-10303-21");
+        if (data) {
+            open_frame(s, SECTION);
+            if (peek(s) == '(') {
+                size_t saved = s->frame_count;
+                open_frame(s, AGGREGATE);
+                advance_start(s);
+                parse_arg_tree(s, saved);
+                punct(s, ';');
+            } else {
+                storage(s, 0);
+                punct(s, ';');
+            }
+            while (peek(s) == '#') {
+                open_frame(s, ASSIGNMENT);
+                size_t astart, aend;
+                consume_token(s, &astart, &aend);
+                storage(s, 2);
+                punct(s, '=');
+                if (peek(s) == '(') {
+                    advance_start(s);
+                    open_frame(s, COMPLEX);
+                    do {
+                        size_t saved = s->frame_count;
+                        named(s, NAMED);
+                        parse_arg_tree(s, saved);
+                    } while (peek(s) != ')');
+                    advance_start(s);
+                    close_frame(s);
+                } else {
+                    size_t saved = s->frame_count;
+                    named(s, NAMED);
+                    parse_arg_tree(s, saved);
+                }
+                punct(s, ';');
+                close_frame(s);
+                ++s->entities;
+            }
+            keyword(s, "ENDSEC");
+            close_frame(s);
+        } else if (last) {
+            punct(s, ';');
+            close_frame(s);
+            break;
+        } else {
+            fail(s, "unsupported exchange section");
+        }
+    }
+    if (s->has_cur || s->frame_count || s->depth != 1) fail(s, "incomplete scan");
+    return (SlabSizing){s->frontier, s->peak};
+#else
     for (;;) switch (phase) {
     case HEADERS: {
         size_t start, end;
@@ -380,6 +476,7 @@ SL_MARK_TARGET static SlabSizing scan(Scan *s) {
         if (s->has_cur || s->frame_count || s->depth != 1) fail(s, "incomplete scan");
         return (SlabSizing){s->frontier, s->peak};
     }
+#endif
 }
 
 extern int sl_map_file(const char *, unsigned char **, size_t *);

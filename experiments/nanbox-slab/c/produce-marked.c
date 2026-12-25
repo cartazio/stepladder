@@ -16,6 +16,12 @@
 #ifndef WHOLE_FILE
 #define WHOLE_FILE 1
 #endif
+#ifndef FLAT_LOOP
+#define FLAT_LOOP 0
+#endif
+#ifndef FAST_UINT
+#define FAST_UINT 0
+#endif
 #ifndef SIMD_INTEGER_DIGITS
 #define SIMD_INTEGER_DIGITS 0
 #endif
@@ -29,14 +35,15 @@
 /* Standalone STEP pre-syntax NaN-boxed slab producer driven by mark-avx2.h.
  * Produces bit-for-bit identical slabs to produce.c (step-produce-c-slab).
  * WHOLE_FILE=1: full non-incremental Stage-1 bitmask sweep -> Stage-2 build.
- * WHOLE_FILE=0: 4 KiB L1-resident ring-buffered Stage-1 -> Stage-2 build.
+ * WHOLE_FILE=0: L1-resident ring-buffered Stage-1 -> Stage-2 build.
  */
 
-enum {
-    SL_CHUNK_BLOCKS = 64,
-    SL_RING_BLOCKS  = 128,
-    SL_RING_MASK    = SL_RING_BLOCKS - 1
-};
+#ifndef SL_CHUNK_BLOCKS
+#define SL_CHUNK_BLOCKS 64
+#endif
+#define SL_RING_BLOCKS (SL_CHUNK_BLOCKS * 2)
+#define SL_RING_MASK   (SL_RING_BLOCKS - 1)
+_Static_assert((SL_CHUNK_BLOCKS & (SL_CHUNK_BLOCKS - 1)) == 0, "SL_CHUNK_BLOCKS must be power of 2");
 
 typedef enum { AGGREGATE, TYPED, NAMED, COMPLEX, HEADER, EXCHANGE,
                SECTION, ASSIGNMENT } Tag;
@@ -295,7 +302,36 @@ DIGIT_TARGET static inline bool decimal_group(const unsigned char *p,
 #define DIGIT_TARGET
 #endif
 
-DIGIT_TARGET static uint64_t unsigned_decimal(Scan *s, size_t start, size_t end, uint64_t limit) {
+DIGIT_TARGET static inline uint64_t unsigned_decimal(Scan *s, size_t start, size_t end, uint64_t limit) {
+#if FAST_UINT
+    /* When Stage 1 proved zero interior CR/LF and length is 1..18 digits with
+     * limit >= 10^18-1 (true for all #id refs and signed ints), overflow is
+     * mathematically impossible: no division, no overflow check, no CR/LF check. */
+    size_t len = end - start;
+    if (__builtin_expect(!s->mark.any_interior_break && len >= 1 && len <= 18 &&
+                         limit >= UINT64_C(999999999999999999), 1)) {
+        const unsigned char *p = s->input + start;
+        uint64_t value = 0;
+        size_t i = 0;
+#if SIMD_INTEGER_DIGITS
+        uint32_t chunk;
+        while (len - i >= 8 && decimal_group(p + i, 8, &chunk)) {
+            value = value * UINT64_C(100000000) + chunk;
+            i += 8;
+        }
+        if (len - i >= 4 && decimal_group(p + i, 4, &chunk)) {
+            value = value * UINT64_C(10000) + chunk;
+            i += 4;
+        }
+#endif
+        for (; i < len; ++i) {
+            unsigned d = (unsigned)(p[i] - '0');
+            if (__builtin_expect(d > 9, 0)) fail(s, "invalid decimal integer");
+            value = value * 10 + d;
+        }
+        return value;
+    }
+#endif
     uint64_t value = 0;
     bool any = false;
     for (size_t p = start; p < end; ++p) {
@@ -411,8 +447,39 @@ SL_MARK_TARGET static inline void scalar(Scan *s) {
     else number(s, start, end);
 }
 
+#if FLAT_LOOP
+SL_MARK_TARGET static void parse_arg_tree(Scan *s, size_t target_frame_depth) {
+    if (peek(s) == ')') goto close_top;
+    for (;;) {
+        unsigned char c = peek(s);
+        if (c == '(') {
+            open_frame(s, AGGREGATE);
+            advance_start(s);
+            if (peek(s) == ')') goto close_top;
+            continue;
+        }
+        if (c == '!' || c == '_' || (c >= 'A' && c <= 'Z')) {
+            named(s, TYPED);
+            if (peek(s) == ')') goto close_top;
+            continue;
+        }
+        scalar(s);
+        if (peek(s) == ',') { advance_start(s); continue; }
+    close_top:
+        for (;;) {
+            punct(s, ')');
+            close_frame(s);
+            if (s->frame_depth == target_frame_depth) return;
+            if (peek(s) == ',') { advance_start(s); break; }
+        }
+    }
+}
+#endif
+
 SL_MARK_TARGET static uint64_t produce(Scan *s, uint64_t *mark_ns_out) {
+#if !FLAT_LOOP
     enum { HEADERS, SECTIONS, ASSIGNMENTS, RECORD, VALUE, ARGUMENTS, AFTER, DONE } phase = HEADERS;
+#endif
 
     s->nwords = (s->length >> 6) + 1;
     sl_mark_init(&s->mark);
@@ -448,6 +515,70 @@ SL_MARK_TARGET static uint64_t produce(Scan *s, uint64_t *mark_ns_out) {
     keyword(s, "HEADER");
     open_frame(s, EXCHANGE);
     open_frame(s, HEADER);
+#if FLAT_LOOP
+    for (;;) {
+        size_t start, end;
+        consume_token(s, &start, &end);
+        bool last = token_is(s, start, end, "ENDSEC");
+        if (last && peek(s) == ';') { punct(s, ';'); close_frame(s); break; }
+        size_t saved = s->frame_depth;
+        named_body(s, NAMED, start, end);
+        parse_arg_tree(s, saved);
+        punct(s, ';');
+    }
+    for (;;) {
+        size_t start, end;
+        consume_token(s, &start, &end);
+        bool data = token_is(s, start, end, "DATA");
+        bool last = token_is(s, start, end, "END-ISO-10303-21");
+        if (data) {
+            open_frame(s, SECTION);
+            if (peek(s) == '(') {
+                size_t saved = s->frame_depth;
+                open_frame(s, AGGREGATE);
+                advance_start(s);
+                parse_arg_tree(s, saved);
+                punct(s, ';');
+            } else {
+                push(s, MISSING);
+                punct(s, ';');
+            }
+            while (peek(s) == '#') {
+                open_frame(s, ASSIGNMENT);
+                scalar(s);
+                punct(s, '=');
+                if (peek(s) == '(') {
+                    advance_start(s);
+                    open_frame(s, COMPLEX);
+                    do {
+                        size_t saved = s->frame_depth;
+                        named(s, NAMED);
+                        parse_arg_tree(s, saved);
+                    } while (peek(s) != ')');
+                    advance_start(s);
+                    close_frame(s);
+                } else {
+                    size_t saved = s->frame_depth;
+                    named(s, NAMED);
+                    parse_arg_tree(s, saved);
+                }
+                punct(s, ';');
+                close_frame(s);
+                ++s->entities;
+            }
+            keyword(s, "ENDSEC");
+            close_frame(s);
+        } else if (last) {
+            punct(s, ';');
+            close_frame(s);
+            break;
+        } else {
+            fail(s, "unsupported exchange section");
+        }
+    }
+    if (s->has_cur || s->frame_depth || s->depth != 1) fail(s, "incomplete scan");
+    return s->arena[s->capacity - 1];
+#else
     for (;;) switch (phase) {
     case HEADERS: {
         size_t start, end;
@@ -511,6 +642,7 @@ SL_MARK_TARGET static uint64_t produce(Scan *s, uint64_t *mark_ns_out) {
         if (s->has_cur || s->frame_depth || s->depth != 1) fail(s, "incomplete scan");
         return s->arena[s->capacity - 1];
     }
+#endif
 }
 
 extern int sl_map_file(const char *, unsigned char **, size_t *);
