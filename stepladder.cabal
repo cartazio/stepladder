@@ -571,7 +571,14 @@ library syntax-slab
   hs-source-dirs: experiments/nanbox-slab,
                   experiments/mixed-layout/direct/structure,
                   src
-  exposed-modules: Stepladder.Syntax.Slot, Stepladder.Syntax.Slab, Stepladder.Syntax.CodecVia
+  exposed-modules: Stepladder.Syntax.Slot, Stepladder.Syntax.Slab,
+                   Stepladder.Syntax.CodecVia, Stepladder.Syntax.CSlab
+  c-sources: experiments/nanbox-slab/c/sl_presyntax.c,
+             experiments/nanbox-slab/c/sl_presyntax_ffi.c,
+             experiments/nanbox-slab/c/fast-decimal.c
+  include-dirs: experiments/nanbox-slab/c
+  cc-options: -std=c11 -O2 -g2 -D_GNU_SOURCE -pthread
+  extra-libraries: pthread
   other-modules: StructuralIndex, Stepladder.Numeric,
                  Stepladder.Internal.Decimal,
                  Stepladder.Internal.Label,
@@ -604,4 +611,15 @@ executable step-size
                 bytestring >=0.12 && <0.13, primitive >=0.9 && <0.10
   c-sources: experiments/mixed-layout/direct/gate.c,
              experiments/mixed-layout/direct/mapped-file.c
+  ghc-options: -Wall -O2 -g2 -threaded -rtsopts
+
+
+executable step-cslab-demo
+  default-language: GHC2024
+  hs-source-dirs: experiments/nanbox-slab/app, experiments/mixed-layout/direct
+  main-is: CSlabDemo.hs
+  other-modules: MappedFile
+  build-depends: base >=4.22 && <4.23, stepladder:syntax-slab,
+                 bytestring >=0.12 && <0.13
+  c-sources: experiments/mixed-layout/direct/mapped-file.c
   ghc-options: -Wall -O2 -g2 -threaded -rtsopts
