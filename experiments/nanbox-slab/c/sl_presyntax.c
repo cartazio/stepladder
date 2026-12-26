@@ -1962,6 +1962,305 @@ static bool compare_slots(const uint64_t *a, size_t alen, uint64_t sa,
     return true;
 }
 
+/* ==========================================================================
+ * N-WAY PARALLEL ZERO-COPY SEGMENTED LOADER (reuses FwdHead, inductive proof)
+ * ========================================================================== */
+
+#define SL_MAX_SEG_WORKERS 16
+
+typedef struct {
+    FwdHead fwd;
+    size_t  slice_off;
+    size_t  stop_at;
+    int     worker_id;
+    int     num_workers;
+    int     cpu;
+    bool    ok;
+    size_t  ended_global;
+} SegWorker;
+
+static size_t sl_find_entity_cut(const unsigned char *in, size_t len, size_t from) {
+    for (size_t p = from; p + 3 < len; ++p) {
+        if (in[p] == ';') {
+            if (in[p + 1] == '\n' && in[p + 2] == '#') return p + 2;
+            if (in[p + 1] == '\r' && in[p + 2] == '\n' && in[p + 3] == '#') return p + 3;
+        }
+    }
+    return len;
+}
+
+static void *seg_worker_run(void *arg) {
+    SegWorker *sw = (SegWorker *)arg;
+    FwdHead *f = &sw->fwd;
+    pin_this_thread(sw->cpu);
+
+    f->nwords = (f->length >> 6) + 1;
+    sl_mark_init(&f->mark);
+    if (!fwd_refill(f)) return NULL;
+    f->sw = f->starts[0];
+    f->ew = f->ends[0];
+    if (!fwd_advance(f)) return NULL;
+
+    size_t ts, te;
+    if (sw->worker_id == 0) {
+        if (!fwd_consume(f, &ts, &te) || !fwd_token_is(f, ts, te, "ISO-10303-21") || !fwd_punct(f, ';')) {
+            if (f->err.kind == SL_OK) fwd_fail(f, SL_ERR_SYNTAX, "expected ISO-10303-21");
+            return NULL;
+        }
+        if (!fwd_consume(f, &ts, &te) || !fwd_token_is(f, ts, te, "HEADER") || !fwd_punct(f, ';')) {
+            if (f->err.kind == SL_OK) fwd_fail(f, SL_ERR_SYNTAX, "expected HEADER");
+            return NULL;
+        }
+        if (!fwd_open(f, HEADER)) return NULL;
+        for (;;) {
+            if (!fwd_consume(f, &ts, &te)) return NULL;
+            if (fwd_token_is(f, ts, te, "ENDSEC") && f->cur_byte == ';') {
+                if (!fwd_punct(f, ';') || !fwd_close(f)) return NULL;
+                break;
+            }
+            size_t saved = f->frame_depth;
+            if (!fwd_open(f, NAMED) || !fwd_atom(f, 2, ts, te) || !fwd_punct(f, '(') ||
+                !fwd_parse_arg_tree(f, saved) || !fwd_punct(f, ';'))
+                return NULL;
+        }
+        f->exch_slots[f->exch_slot_count++] = f->arena[f->capacity - f->depth--];
+
+        if (!fwd_consume(f, &ts, &te) || !fwd_token_is(f, ts, te, "DATA")) {
+            if (f->err.kind == SL_OK) fwd_fail(f, SL_ERR_SYNTAX, "expected DATA");
+            return NULL;
+        }
+        if (f->cur_byte == '(') {
+            size_t saved = f->frame_depth;
+            if (!fwd_open(f, AGGREGATE) || !fwd_advance(f) ||
+                !fwd_parse_arg_tree(f, saved) || !fwd_punct(f, ';'))
+                return NULL;
+            f->active_sec_params = f->arena[f->capacity - f->depth--];
+        } else {
+            if (!fwd_punct(f, ';')) return NULL;
+            f->active_sec_params = MISSING;
+        }
+    }
+
+    while (f->has_cur && f->cur_byte == '#' && f->cur_pos < sw->stop_at) {
+        if (!fwd_parse_one_entity(f)) return NULL;
+    }
+
+    if (sw->worker_id == sw->num_workers - 1) {
+        if (!fwd_consume(f, &ts, &te) || !fwd_token_is(f, ts, te, "ENDSEC") || !fwd_punct(f, ';')) {
+            if (f->err.kind == SL_OK) fwd_fail(f, SL_ERR_SYNTAX, "expected ENDSEC");
+            return NULL;
+        }
+        /* In single-worker mode (including fallback), support additional DATA sections cleanly. */
+        for (;;) {
+            if (!fwd_consume(f, &ts, &te)) return NULL;
+            if (fwd_token_is(f, ts, te, "END-ISO-10303-21")) {
+                if (!fwd_punct(f, ';')) return NULL;
+                break;
+            }
+            if (sw->num_workers == 1 && fwd_token_is(f, ts, te, "DATA")) {
+                if (f->cur_byte == '(') {
+                    size_t saved = f->frame_depth;
+                    if (!fwd_open(f, AGGREGATE) || !fwd_advance(f) ||
+                        !fwd_parse_arg_tree(f, saved) || !fwd_punct(f, ';'))
+                        return NULL;
+                    (void)f->arena[f->capacity - f->depth--];
+                } else {
+                    if (!fwd_punct(f, ';')) return NULL;
+                }
+                while (f->has_cur && f->cur_byte == '#') {
+                    if (!fwd_parse_one_entity(f)) return NULL;
+                }
+                if (!fwd_consume(f, &ts, &te) || !fwd_token_is(f, ts, te, "ENDSEC") || !fwd_punct(f, ';')) {
+                    if (f->err.kind == SL_OK) fwd_fail(f, SL_ERR_SYNTAX, "expected ENDSEC");
+                    return NULL;
+                }
+                continue;
+            }
+            if (f->err.kind == SL_OK) fwd_fail(f, SL_ERR_SYNTAX, "expected END-ISO-10303-21");
+            return NULL;
+        }
+        if (f->has_cur || f->frame_depth || f->depth != 0) {
+            fwd_fail(f, SL_ERR_SYNTAX, "trailing tokens after END-ISO-10303-21");
+            return NULL;
+        }
+    }
+
+    /* Convert local entity_starts to global file byte offsets */
+    if (f->record_starts && sw->slice_off > 0) {
+        for (size_t i = 0; i < f->sec_ent_count; ++i)
+            f->sec_ent_starts[i] += (uint64_t)sw->slice_off;
+    }
+    sw->ended_global = sw->slice_off + f->cur_pos;
+    sw->ok = true;
+    return NULL;
+}
+
+bool sl_load_segmented_slab(
+    const unsigned char *input,
+    size_t length,
+    const SlLoadOptions *options,
+    SlSegmentedSlab *out,
+    SlError *err)
+{
+    SlLoadOptions opt = options ? *options : sl_default_options();
+    if (err) *err = (SlError){SL_OK, 0, NULL};
+    memset(out, 0, sizeof(*out));
+
+    if (length == 0) { set_err(err, SL_ERR_SYNTAX, 0, "empty input"); return false; }
+    if (length > (WORD_LIMIT * 8 - 7) / 3) {
+        set_err(err, SL_ERR_LIMIT, 0, "input exceeds 48-bit slab capacity");
+        return false;
+    }
+
+    int P = opt.threads == 0 ? 2 : (int)opt.threads;
+    if (P > SL_MAX_SEG_WORKERS) P = SL_MAX_SEG_WORKERS;
+    if (length < 262144) P = 1;
+
+    uint64_t t0 = now_ns();
+    size_t cuts[SL_MAX_SEG_WORKERS + 1];
+    cuts[0] = 0;
+    cuts[P] = length;
+    for (int k = 1; k < P; ++k) {
+        size_t guess = (length * (size_t)k) / (size_t)P;
+        size_t c = sl_find_entity_cut(input, length, guess);
+        if (c <= cuts[k - 1] || c >= length) { P = k; cuts[P] = length; break; }
+        cuts[k] = c;
+    }
+
+    SegWorker *W = calloc((size_t)P, sizeof(SegWorker));
+    if (!W) { set_err(err, SL_ERR_ALLOC, 0, "worker array allocation failed"); return false; }
+
+    for (int k = 0; k < P; ++k) {
+        size_t chunk_bytes = cuts[k + 1] - cuts[k];
+        size_t cap = (chunk_bytes * 4 + 7) / 8;
+        if (cap < 4096) cap = 4096;
+        uint64_t *arena = malloc(cap * 8);
+        if (!arena) {
+            for (int j = 0; j < k; ++j) fwd_free(&W[j].fwd);
+            free(W);
+            set_err(err, SL_ERR_ALLOC, 0, "segment arena allocation failed");
+            return false;
+        }
+        int cpu = (opt.cpu0 >= 0) ? (opt.cpu0 + k) : -1;
+        W[k] = (SegWorker){
+            .fwd = {
+                .input = input + cuts[k],
+                .length = length - cuts[k],
+                .arena = arena,
+                .capacity = cap,
+                .record_starts = opt.record_entity_starts,
+            },
+            .slice_off = cuts[k],
+            .stop_at = (k == P - 1) ? SIZE_MAX : (cuts[k + 1] - cuts[k]),
+            .worker_id = k,
+            .num_workers = P,
+            .cpu = cpu,
+        };
+    }
+
+    pthread_t th[SL_MAX_SEG_WORKERS];
+    int spawned = 0;
+    for (int k = 1; k < P; ++k) {
+        if (pthread_create(&th[k], NULL, seg_worker_run, &W[k]) != 0) {
+            for (int j = 1; j <= spawned; ++j) pthread_join(th[j], NULL);
+            for (int j = 0; j < P; ++j) fwd_free(&W[j].fwd);
+            free(W);
+            set_err(err, SL_ERR_THREAD, 0, "pthread_create failed");
+            return false;
+        }
+        ++spawned;
+    }
+    seg_worker_run(&W[0]);
+    for (int k = 1; k < P; ++k) pthread_join(th[k], NULL);
+
+    /* Runtime-checked inductive boundary witness:
+     * Worker 0 starts in true Outside at byte 0; by induction on k, if Worker k
+     * succeeded and halted at exact global byte cuts[k+1] with a live '#' start,
+     * then cuts[k+1] is a genuine Outside entity boundary for Worker k+1. */
+    bool valid = true;
+    for (int k = 0; k < P; ++k) {
+        if (!W[k].ok) { valid = false; break; }
+        if (k + 1 < P && (!W[k].fwd.has_cur || W[k].fwd.cur_byte != '#' ||
+                          W[k].ended_global != cuts[k + 1])) {
+            valid = false;
+            break;
+        }
+    }
+
+    if (!valid) {
+        SlError first_err = W[0].fwd.err;
+        for (int k = 0; k < P; ++k) fwd_free(&W[k].fwd);
+        free(W);
+        if (P == 1) {
+            if (err) *err = first_err.kind != SL_OK
+                ? first_err : (SlError){SL_ERR_SYNTAX, 0, "segmented parse failed"};
+            return false;
+        }
+        /* Clean fallback to 1-thread exact forward parse (handles multi-DATA or
+         * adversarial ";\n#" inside multi-line string/comment at a candidate cut!). */
+        SlLoadOptions single = opt;
+        single.threads = 1;
+        return sl_load_segmented_slab(input, length, &single, out, err);
+    }
+
+    SlSegment *segs = calloc((size_t)P, sizeof(SlSegment));
+    if (!segs) {
+        for (int k = 0; k < P; ++k) fwd_free(&W[k].fwd);
+        free(W);
+        set_err(err, SL_ERR_ALLOC, 0, "segment descriptor allocation failed");
+        return false;
+    }
+
+    size_t tot_ents = 0, tot_words = 0, tot_objs = 0;
+    for (int k = 0; k < P; ++k) {
+        FwdHead *f = &W[k].fwd;
+        segs[k] = (SlSegment){
+            .words = f->arena,
+            .word_count = f->frontier,
+            .entities = f->sec_entities,
+            .entity_count = f->sec_ent_count,
+            .entity_starts = f->sec_ent_starts,
+            .objects = f->objects,
+        };
+        tot_ents  += f->sec_ent_count;
+        tot_words += f->frontier;
+        tot_objs  += f->objects;
+        free(f->all_ent_starts);
+    }
+    uint64_t hdr_ref = W[0].fwd.exch_slot_count > 0 ? W[0].fwd.exch_slots[0] : MISSING;
+    uint64_t sec_p   = W[0].fwd.active_sec_params;
+    free(W);
+    uint64_t t1 = now_ns();
+
+    *out = (SlSegmentedSlab){
+        .segments = segs,
+        .segment_count = (size_t)P,
+        .header_ref = hdr_ref,
+        .section_params = sec_p,
+        .total_entities = tot_ents,
+        .total_words = tot_words,
+        .total_objects = tot_objs,
+        .build_ns = t1 - t0,
+    };
+    return true;
+}
+
+void sl_segment_free(SlSegment *seg) {
+    if (!seg) return;
+    free(seg->words);
+    free(seg->entities);
+    free(seg->entity_starts);
+    memset(seg, 0, sizeof(*seg));
+}
+
+void sl_segmented_slab_free(SlSegmentedSlab *slab) {
+    if (!slab) return;
+    for (size_t i = 0; i < slab->segment_count; ++i)
+        sl_segment_free(&slab->segments[i]);
+    free(slab->segments);
+    memset(slab, 0, sizeof(*slab));
+}
+
 bool sl_slabs_equivalent(
     const uint64_t *a, size_t a_words, uint64_t root_a,
     const uint64_t *b, size_t b_words, uint64_t root_b)

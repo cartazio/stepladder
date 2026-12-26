@@ -140,6 +140,47 @@ bool sl_load_slab_recover(
 
 void sl_recover_result_free(SlRecoverResult *res);
 
+/* One independent 0-based forward segment (all REFs are standard 0-based offsets
+ * into `words`). Each segment owns its own buffers so managed callers (e.g. GHC
+ * ForeignPtr) can decode segment-by-segment and call sl_segment_free() early to
+ * smear managed allocation and release C memory incrementally. */
+typedef struct {
+    uint64_t *words;         /* 0-based NaN-boxed slab [0 .. word_count) */
+    size_t    word_count;
+    uint64_t *entities;      /* entity_count ASSIGNMENT refs (0-based into words) */
+    size_t    entity_count;
+    uint64_t *entity_starts; /* NULL unless record_entity_starts; global byte offsets */
+    size_t    objects;
+} SlSegment;
+
+typedef struct {
+    SlSegment *segments;
+    size_t     segment_count;
+    uint64_t   header_ref;     /* 0-based in segments[0].words */
+    uint64_t   section_params; /* 0-based in segments[0].words or MISSING */
+    size_t     total_entities;
+    size_t     total_words;
+    size_t     total_objects;
+    uint64_t   build_ns;
+} SlSegmentedSlab;
+
+/* Strict N-way parallel zero-copy segmented load (options->threads in 1..16).
+ * Uses candidate ";\n#" / ";\r\n#" splits with inductive Outside verification;
+ * automatically falls back to single-segment forward load if an adversarial split
+ * or multi-DATA-section file is encountered. */
+bool sl_load_segmented_slab(
+    const unsigned char *input,
+    size_t length,
+    const SlLoadOptions *options,
+    SlSegmentedSlab *out,
+    SlError *err);
+
+/* Release a single segment's buffers (idempotent; safe before sl_segmented_slab_free). */
+void sl_segment_free(SlSegment *seg);
+
+/* Release all remaining segments and the segments[] array. */
+void sl_segmented_slab_free(SlSegmentedSlab *slab);
+
 /* Deep semantic equivalence check between two standard 0-based slabs. */
 bool sl_slabs_equivalent(
     const uint64_t *a, size_t a_words, uint64_t root_a,

@@ -80,7 +80,40 @@ static int run_error_suite(void) {
     }
     sl_slab_free(&slab);
 
-    printf("error-suite: PASS (%zu malformed cases clean SlError + valid entity_starts)\n", n);
+    /* Multi-DATA section + adversarial ";\n#" inside a multi-line quoted string (>256 KiB) */
+    {
+        const char *multi =
+            "ISO-10303-21;HEADER;ENDSEC;DATA;#1=A(1);ENDSEC;DATA;#2=B(2);ENDSEC;END-ISO-10303-21;";
+        SlSegmentedSlab seg;
+        opt.threads = 4;
+        if (!sl_load_segmented_slab((const unsigned char *)multi, strlen(multi), &opt, &seg, &err) ||
+            seg.total_entities != 2) {
+            fprintf(stderr, "FAIL [multi-DATA segmented]: %s\n", err.message ? err.message : "count");
+            return EXIT_FAILURE;
+        }
+        sl_segmented_slab_free(&seg);
+
+        /* Adversarial 300 KiB file where a quoted string spans the midpoint and contains ";\n#99=FAKE();" */
+        size_t big_cap = 320000;
+        char *big = malloc(big_cap);
+        size_t p = 0;
+        p += (size_t)snprintf(big + p, big_cap - p, "ISO-10303-21;\nHEADER;ENDSEC;\nDATA;\n#1=BIG('");
+        for (size_t i = 0; i < 6000; ++i)
+            p += (size_t)snprintf(big + p, big_cap - p, "padding_line_%04zu;\n#99=FAKE();\n", i);
+        p += (size_t)snprintf(big + p, big_cap - p, "');\n#2=AFTER(42);\nENDSEC;\nEND-ISO-10303-21;\n");
+        opt.threads = 4;
+        if (!sl_load_segmented_slab((const unsigned char *)big, p, &opt, &seg, &err) ||
+            seg.total_entities != 2 || seg.segment_count != 1) {
+            fprintf(stderr, "FAIL [adversarial fake split]: ok-ents=%zu segs=%zu err=%s\n",
+                    seg.total_entities, seg.segment_count, err.message ? err.message : "none");
+            free(big);
+            return EXIT_FAILURE;
+        }
+        sl_segmented_slab_free(&seg);
+        free(big);
+    }
+
+    printf("error-suite: PASS (%zu malformed cases + multi-DATA + adversarial fake-split fallback)\n", n);
     return EXIT_SUCCESS;
 }
 
@@ -149,8 +182,30 @@ static int run_verify_file(const char *path) {
         return EXIT_FAILURE;
     }
 
+    /* Verify 8-thread zero-copy sl_load_segmented_slab + global entity_starts + early segment free */
+    SlLoadOptions o8 = o2;
+    o8.threads = 8;
+    o8.cpu0 = 8;
+    SlSegmentedSlab seg;
+    if (!sl_load_segmented_slab(in, len, &o8, &seg, &err) ||
+        seg.total_entities != s1.entities || seg.segment_count != 8) {
+        fprintf(stderr, "FAIL 8c segmented: segs=%zu ents=%zu want=%zu err=%s\n",
+                seg.segment_count, seg.total_entities, s1.entities, err.message ? err.message : "none");
+        return EXIT_FAILURE;
+    }
+    size_t gidx = 0;
+    for (size_t k = 0; k < seg.segment_count; ++k) {
+        for (size_t j = 0; j < seg.segments[k].entity_count; ++j, ++gidx) {
+            if (seg.segments[k].entity_starts[j] != s2.entity_starts[gidx]) {
+                fprintf(stderr, "FAIL 8c entity_starts mismatch at %zu\n", gidx);
+                return EXIT_FAILURE;
+            }
+        }
+        sl_segment_free(&seg.segments[k]); /* test incremental early segment release! */
+    }
+    sl_segmented_slab_free(&seg);
     printf("verify-file: PASS (%zu bytes, %zu entities, %zu words, 1c==2c tree eq, "
-           "all %zu entity_starts exact, dual + healthy-recover PASS)\n",
+           "all %zu entity_starts exact across 2c & 8c-segmented, dual + recover PASS)\n",
            len, s2.entities, s2.word_count, s2.entities);
 
     sl_slab_free(&s1);
